@@ -36,4 +36,12 @@ A polished, modern, dark-mode gaming dashboard with a purpose-built gaming-libra
 
 Design for multiple Steam profiles from inception; Steam and authorized Steam-key retailers; configurable unattended synchronization; in-app notification center and optional ntfy; no mandatory AI (optional future integration); general public adoption; no mandatory paid APIs or subscriptions. The authentication model, provider selection and integration details remain open. This decision does not authorize coding, deployment or live account probes.
 
+## D-010 — Initial pricing provider and adoption scope (accepted, 2026-11-29)
+
+Select IsThereAnyDeal (ITAD) as the initial pricing provider. The intended initial use is small-scale, noncommercial, self-hosted personal library intelligence, potentially a single installation; public source availability is not a commitment to marketing, a hosted service or a separate public web presence. The maintainer considers supplementary pricing functionality distinguishable from a competing public price-comparison service. This is a project decision, not a determination of ITAD's interpretation or evidence of permission.
+
+Proceed with provider-independent design and ITAD as the selected candidate rather than requiring written clarification as a prerequisite to further planning. Before registration, live activation or distribution of an enabled integration, review current applicable terms and registration requirements, confirm the contemplated use is permitted, and resolve material ambiguity with the provider if necessary. Respect quotas, attribution, affiliate links, caching and retention restrictions, and use individually authorized credentials. Disable the integration if access or permission is denied. Keep pricing optional and monitor only user-selected games; do not operate a centralized price service or distribute provider data or keys.
+
+Defer CheapShark unless ITAD proves unsuitable. Reassess ITAD terms and seek clarification as appropriate if adoption, publicity, polling scale, commercial plans, provider policy or distribution model materially changes. This decision supersedes the original recommendation to obtain written clarification before proceeding with planning, but does not waive provider terms or authorize live probes, coding or deployment. General-purpose multi-profile architecture and public source remain approved; active promotion is not planned.
+
 New entries should record date, status, rationale, alternatives and consequences. Supersede rather than silently erase accepted decisions.

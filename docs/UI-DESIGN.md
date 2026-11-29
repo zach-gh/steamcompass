@@ -33,4 +33,4 @@ Use a collapsible sidebar on desktop and compact navigation on small screens. De
 - Prioritize fast perceived response, pagination or progressive loading for large libraries, and accessible interactions.
 - Test responsive widths (including 1280x800 handheld landscape and narrow phone widths), keyboard interaction and representative loading/error states with synthetic data.
 
-Validate the visual concept with the maintainer before extensive UI implementation. The proposed Python/server-rendered stack is compatible with a polished design; choose frontend tools only after architecture approval.
+Validate the visual concept with the maintainer before extensive UI implementation. The approved Python/FastAPI/Jinja2/HTMX stack is compatible with a polished design; choose detailed frontend tooling within that architecture. Include a profile selector and clear active-profile context; never treat UI profile selection as authorization.

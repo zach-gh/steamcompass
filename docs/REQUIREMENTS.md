@@ -6,6 +6,15 @@ SteamCompass is a new public, independent application built from scratch. Steam 
 
 The maintainer has agreed in principle to the original fourteen-feature product set and a polished, modern, dark-mode gaming dashboard (2026-11-29). This is approval of product direction, not verification of provider availability, final release allocation, or permission to implement.
 
+## Approved operating requirements (2026-11-29)
+
+- Design for multiple Steam profiles from inception. Separate shared game metadata from profile-specific ownership, playtime, achievements, wishlist, notes, preferences and alerts. Profile selection is not authentication; define application-user access and isolation before LAN release.
+- Cover Steam and authorized retailers offering Steam-activated keys. Verify activation, edition, region, currency and provider terms before comparing prices.
+- Provide configurable unattended synchronization and an in-app notification center, with optional ntfy delivery.
+- Support secure LAN operation without public exposure by default, Docker Compose on an always-on Linux host, and portability to Unraid.
+- Design for general public adoption without requiring paid APIs, subscriptions or AI services. Optional AI remains a future enhancement.
+- Use Python, FastAPI, Jinja2/HTMX, SQLite and TOML.
+
 ## Proposed v1 scope
 
 | ID | Requirement | Proposed acceptance |
@@ -54,8 +63,8 @@ No automatic purchases, Steam account modifications, DRM circumvention, mandator
 
 ## Later candidates
 
-Multiple household profiles, Steam Families access, manual non-Steam ownership, duplicate purchase warnings, optional local Ollama and read-only MCP, client installation detection and anti-cheat enrichment. Priorities remain open.
+Shared-library access through Steam Families, manual non-Steam ownership, duplicate purchase warnings, optional local Ollama and read-only MCP, client installation detection and anti-cheat enrichment. Priorities remain open.
 
 ## Open decisions
 
-Profile privacy and import alternatives; single/multi-account v1 scope; price-provider terms and store scope; ProtonDB/Deck access and data licensing; notification transport; authentication model; final UI and stack; public release ambition. All external integrations require feasibility validation before commitment.
+Profile privacy and import alternatives; exact multi-profile access controls and authentication model; provider terms, availability, licenses and rate limits; UI details; provider-specific acceptance criteria and release allocation. All external integrations require feasibility validation before commitment.

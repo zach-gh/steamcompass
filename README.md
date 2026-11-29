@@ -18,7 +18,7 @@ Phase 0 — requirements and feasibility planning. There is no runnable applicat
 
 ## Design direction
 
-Independent, Linux-first, open source, self-hosted and read-only with respect to Steam accounts. The proposed stack is Python, FastAPI, Jinja2/HTMX, SQLite and Docker; architecture remains subject to approval. No paid API or AI service is required for the core product.
+Independent, Linux-first, open source, self-hosted and read-only with respect to Steam accounts. The approved stack is Python, FastAPI, Jinja2/HTMX, SQLite, TOML and Docker Compose. The design supports multiple Steam profiles, unattended refresh, authorized Steam-key retailer pricing, in-app notifications and optional ntfy. Secure LAN operation is intended, without public exposure by default. No mandatory paid API, subscription or AI service is permitted for the core product. Provider feasibility and detailed design remain under review.
 
 ## Planning documents
 
@@ -26,6 +26,8 @@ Independent, Linux-first, open source, self-hosted and read-only with respect to
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)
 - [Decision log](docs/DECISIONS.md)
+- [UI design brief](docs/UI-DESIGN.md)
+- [Provider feasibility plan](docs/PROVIDER-FEASIBILITY.md)
 - [Development instructions](AGENTS.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security](SECURITY.md)

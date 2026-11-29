@@ -1,8 +1,10 @@
-# Requirements — draft for maintainer review
+# Requirements — product direction agreed; detailed acceptance draft
 
 ## Approved direction
 
 SteamCompass is a new public, independent application built from scratch. Steam Library Matrix is excluded as a codebase or foundation. The product helps users decide what they own, what runs on their devices, what to play, and when a desired game is a good purchase.
+
+The maintainer has agreed in principle to the original fourteen-feature product set and a polished, modern, dark-mode gaming dashboard (2026-11-29). This is approval of product direction, not verification of provider availability, final release allocation, or permission to implement.
 
 ## Proposed v1 scope
 
@@ -11,6 +13,9 @@ SteamCompass is a new public, independent application built from scratch. Steam 
 | LIB-01 | Steam library and playtime import | Owned games keyed by AppID; repeated sync is idempotent; private/unavailable responses are distinguished from valid empty libraries. |
 | LIB-02 | Metadata and browsing | Cover/grid and sortable table; search and filters for genres, playtime, reviews, co-op, controller support and compatibility where data is available. |
 | COMP-01 | Linux and Steam Deck | Display native Linux, ProtonDB and Deck status independently; include source, freshness and unknown values. |
+| COMP-03 | Hardware-specific suitability | Display relevant community observations with hardware, date and confidence where available; never imply measured FPS or guaranteed compatibility. |
+| LIB-03 | Achievements | Show unlocked/total and progress where permitted and supported; distinguish unavailable data from zero progress. |
+| LIB-04 | Completion-time estimates | Show sourced estimates and matching confidence where lawful and available; label estimates and unknown values. |
 | COMP-02 | Device profiles | Configurable desktop, handheld and streaming profiles; personal compatibility overrides and notes; no ungrounded FPS claims. |
 | BACK-01 | Backlog | Manual statuses, tags, exclusions, saved searches and statistics; playtime is not completion. |
 | REC-01 | Game picker | Filter and rank candidates by device, mode, preferences and backlog; explain scoring and allow random selection. |
@@ -20,8 +25,28 @@ SteamCompass is a new public, independent application built from scratch. Steam 
 | OPS-01 | Unattended refresh | Independent provider cadences, manual refresh, bounded requests, retries, visible health and last success. |
 | OPS-02 | Persistence | Versioned SQLite migrations, transactional writes, consistent backup/restore, and restart recovery. |
 | SEC-01 | Security | No credentials in source, frontend or logs; local-only default, authenticated LAN access when enabled, least privilege. |
-| UI-01 | Responsive dashboard | Usable from desktop and mobile/handheld browsers; accessible labels and non-color-only status indicators. |
+| UI-01 | Responsive dashboard | Polished, purpose-built gaming interface; dark mode by default; responsive desktop, handheld and mobile layouts; accessible labels and non-color-only status indicators. See [UI design brief](UI-DESIGN.md). |
 | CLI-01 | Operator CLI | Sync, status and diagnostics; optional library/deal queries. |
+
+## Approved feature direction and provider candidates
+
+| Capability | Candidate source | Dependency risk / release consideration |
+|---|---|---|
+| Steam inventory and playtime | Official Steam Web API | Validate account visibility and credentials. |
+| Backlog analysis | Local database | Core; user-defined completion statuses. |
+| ProtonDB ratings | Permitted community endpoints or data exports | Validate terms, availability, freshness and licensing. |
+| Steam Deck compatibility | Steam compatibility data | Validate access method; independent of ProtonDB. |
+| Cover artwork | Steam CDN or permitted metadata URLs | Validate reuse/caching rights. |
+| Wishlist sync | Undocumented Steam endpoint | Validate stability and privacy; manual fallback. |
+| Current sale prices | Steam or authorized pricing API | Region, edition, activation and currency must match. |
+| Historical lowest prices | Authorized third-party API or local price observations | Clearly distinguish historical scope and time coverage. |
+| Co-op/multiplayer classification | Steam store metadata | Distinguish local, online and other modes; allow unknown. |
+| Steam user reviews | Steam review data | Show score, count and date where available. |
+| Achievements | Steam API, subject to access | Planned; unsupported titles and private data are not zero. |
+| Completion-time estimates | Permitted third-party data | Planned; conditional on lawful, reliable access and title matching. |
+| Hardware-specific performance | Relevant community reports | Planned; evidence-based qualitative suitability, not synthetic benchmarks. |
+
+Inventory and playtime are listed together here but are distinct approved capabilities. All fourteen capabilities remain product targets; integration-dependent features may be deferred if feasibility is not established, with maintainer review. Exact delivery priority remains open.
 
 ## Non-goals for initial release
 
@@ -29,7 +54,7 @@ No automatic purchases, Steam account modifications, DRM circumvention, mandator
 
 ## Later candidates
 
-Multiple household profiles, Steam Families access, manual non-Steam ownership, duplicate purchase warnings, optional local Ollama and read-only MCP, client installation detection, achievements, completion-time estimates and anti-cheat enrichment. Priorities remain open.
+Multiple household profiles, Steam Families access, manual non-Steam ownership, duplicate purchase warnings, optional local Ollama and read-only MCP, client installation detection and anti-cheat enrichment. Priorities remain open.
 
 ## Open decisions
 

@@ -1,0 +1,36 @@
+# UI design brief
+
+## Approved direction
+
+A polished, modern, dark-mode gaming dashboard that feels like a purpose-built gaming product rather than a generic administration interface. The following are proposed design details, not approved final mockups or implementation authorization.
+
+## Proposed visual system
+
+Deep navy/charcoal surfaces, restrained blue accent, clear typography and generous artwork. Use original SteamCompass branding; avoid implying Valve affiliation. Use consistent labeled compatibility and deal indicators, with accessible contrast, keyboard navigation, visible focus, scalable text and reduced-motion support. Never convey state by color alone. Avoid decorative clutter and unnecessary animation.
+
+## Proposed navigation and screens
+
+| Screen | Primary purpose |
+|---|---|
+| Overview | Actionable recommendations, library and backlog summary, wishlist highlights; unobtrusive sync freshness. |
+| Library | Cover grid and sortable compact table; quick search, combinable filters, saved searches and game detail. |
+| Game detail | Artwork, reviews, playtime, compatibility evidence, achievement progress, completion estimates, personal notes, links to Steam. |
+| Discover | Device and session-aware game picker with explainable recommendations. |
+| Backlog | Personal statuses, goals or queues, filters, statistics and exclusions. |
+| Wishlist | Current/historical prices, target price, retailer/edition/activation distinctions, price history where available and alert status. |
+| Alerts | Alert history and preferences; deduplicated meaningful events. |
+| Settings / health | Profiles, provider configuration, manual refresh, last success, stale and unavailable data, diagnostics. Keep administrative detail off the primary dashboard. |
+
+Use a collapsible sidebar on desktop and compact navigation on small screens. Device context should distinguish Linux desktop, Steam Deck and streamed play; switching context should not change remote source facts.
+
+## Proposed interaction acceptance
+
+- Desktop and handheld/mobile layouts remain usable without horizontal overflow in primary views; wide tables can scroll within their container.
+- Search and filters combine predictably, with clear reset and empty states. Grid and compact table offer equivalent core information.
+- All game and provider data states distinguish unknown, stale, unavailable and valid empty results.
+- Art loading errors use local placeholders. No unlicensed assets or personal data in public screenshots or test fixtures.
+- Price and compatibility detail identify evidence, freshness and uncertainty; personal notes remain distinct from external observations.
+- Prioritize fast perceived response, pagination or progressive loading for large libraries, and accessible interactions.
+- Test responsive widths (including 1280x800 handheld landscape and narrow phone widths), keyboard interaction and representative loading/error states with synthetic data.
+
+Validate the visual concept with the maintainer before extensive UI implementation. The proposed Python/server-rendered stack is compatible with a polished design; choose frontend tools only after architecture approval.

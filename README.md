@@ -1,6 +1,10 @@
-# SteamCompass
+<p align="center">
+  <img src="docs/assets/steamcompass.svg" alt="SteamCompass compass emblem" width="128" height="128">
+</p>
 
-**Know what you own. Know what runs. Know what to play.**
+<h1 align="center">SteamCompass</h1>
+
+<p align="center"><strong>Know what you own. Know what runs. Know what to play.</strong></p>
 
 SteamCompass is a planned self-hosted gaming library intelligence dashboard for Steam, focused on Linux and Steam Deck compatibility, backlog management, personalized game recommendations, wishlist price monitoring, and deal alerts.
 

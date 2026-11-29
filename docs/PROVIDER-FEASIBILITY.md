@@ -2,6 +2,8 @@
 
 Status: open. Initial documentation research is recorded in [Provider feasibility and selection report](PROVIDER-ASSESSMENT.md) (2026-11-29); maintainer review and validation gates remain pending. This is a research and validation plan, not evidence of successful integration or approval of any provider. No live account probes or credentials are authorized by this document.
 
+Phase 0A public technical research is recorded in [Provider Technical Validation and Integration Contracts](PROVIDER-TECHNICAL-VALIDATION.md). Remaining public checks were blocked by research tooling; authenticated Phase 0B and final acceptance are still pending separate authorization.
+
 ## Pricing provider disposition
 
 ITAD is the selected initial candidate under [D-010](DECISIONS.md). Proceed with design for small-scale personal self-hosted use; written clarification is not a prerequisite to planning. Before live use or distributing an enabled integration, verify applicable terms, registration requirements and permitted use; resolve material ambiguity as needed. Reassess if adoption, publicity, usage or policies change. No provider permission is inferred from this decision. CheapShark is deferred unless needed.

@@ -34,7 +34,8 @@ Independent, Linux-first, open source, self-hosted and read-only with respect to
 - [Provider feasibility plan](docs/PROVIDER-FEASIBILITY.md)
 - [Development instructions](AGENTS.md)
 - [Contributing](CONTRIBUTING.md)
-- [Security](SECURITY.md)
+- [Security policy](SECURITY.md)
+- [Security, authentication and privacy specification](docs/SECURITY-PRIVACY.md)
 
 ## License and affiliation
 

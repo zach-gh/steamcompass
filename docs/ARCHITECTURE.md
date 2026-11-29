@@ -26,6 +26,8 @@ Proposed starting cadences: owned games 12h, wishlist/prices 4h, compatibility 2
 
 Docker Compose on an always-on Linux host with persistent local data, portable to Unraid; optional native Linux service later. Personal deployment details belong in private configuration, not public documentation. Run non-root, minimize mounts and permissions, bind to loopback by default; explicit authenticated LAN access with TLS or a trusted reverse proxy. No public exposure by default. Use protected secret files or environment injection; never log or return secrets. Provide local consistent backup and documented restore. Standard GitHub-hosted CI only.
 
+The proposed [security and privacy specification](SECURITY-PRIVACY.md) details bootstrap, local accounts, profile authorization, secrets, network boundaries, backups and retention; implementation and exact defaults await maintainer approval.
+
 ## Proposed source layout
 
     src/steamcompass/

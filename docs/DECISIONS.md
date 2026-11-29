@@ -44,8 +44,8 @@ Proceed with provider-independent design and ITAD as the selected candidate rath
 
 Defer CheapShark unless ITAD proves unsuitable. Reassess ITAD terms and seek clarification as appropriate if adoption, publicity, polling scale, commercial plans, provider policy or distribution model materially changes. This decision supersedes the original recommendation to obtain written clarification before proceeding with planning, but does not waive provider terms or authorize live probes, coding or deployment. General-purpose multi-profile architecture and public source remain approved; active promotion is not planned.
 
-## D-011 — Security, authentication and privacy (proposed, 2026-11-29)
+## D-011 — Security, authentication and privacy (accepted, 2026-11-29)
 
-Use local application accounts, protected first-run bootstrap, administrator and standard-user roles, explicit profile assignments, revocable server-side sessions, protected local provider credentials, authenticated TLS LAN access and least-privilege Docker deployment. No telemetry, mandatory MFA or external identity service. Provide consent, scoped export/deletion and consistent configurable local backups. See [security specification](SECURITY-PRIVACY.md) for proposed controls, defaults and acceptance gates. Maintainer authorized specification preparation, not implementation; review and approval pending.
+Use local application accounts, protected first-run bootstrap, administrator and standard-user roles, explicit profile assignments, revocable server-side sessions, protected local provider credentials, authenticated TLS LAN access and least-privilege Docker deployment. No telemetry, mandatory MFA or external identity service. Provide consent, scoped export/deletion and consistent configurable local backups. See [security specification](SECURITY-PRIVACY.md) for accepted controls, defaults and acceptance gates. Maintainer approved PR #6; implementation and deployment remain unauthorized. Exact libraries and operational tuning remain open.
 
 New entries should record date, status, rationale, alternatives and consequences. Supersede rather than silently erase accepted decisions.

@@ -1,6 +1,6 @@
 # Security, Authentication and Privacy Specification
 
-Status: Phase 0 proposal for maintainer review, 2026-11-29. Authorization to prepare this specification is not authorization to implement or deploy it. Controls and defaults below are proposed acceptance requirements; none are implemented or tested yet.
+Status: Phase 0 specification accepted by maintainer (PR #6, 2026-11-29). Controls and defaults are approved design requirements; no implementation or deployment authorized, and none are implemented or tested yet. Exact operational tuning remains subject to documented review.
 
 ## 1. Scope and threat model
 
@@ -87,4 +87,4 @@ Phase 1 designs schema, centralized auth boundaries, provider-safe credential ab
 
 Consulted 2026-11-29: NIST SP 800-63B-4 https://pages.nist.gov/800-63-4/sp800-63b.html ; OWASP Password Storage https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html ; OWASP Session Management https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html ; OWASP CSRF https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html ; OWASP Cryptographic Storage https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html ; Docker port publishing https://docs.docker.com/engine/network/port-publishing/ ; Docker firewalls https://docs.docker.com/engine/network/packet-filtering-firewalls/ . Additional implementation references to verify: SQLite online backup https://sqlite.org/backup.html ; OWASP SSRF https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html .
 
-Open: exact authentication/hash/encryption libraries, host proxy/certificate mechanism, file ownership and container runtime versions, token/session/retention tunings, provider-specific privacy and retention, consent UX and backup encryption workflow. Defaults are proposed, not measured or formal NIST/OWASP compliance certification. No code, runtime tests, provider access, host inspection or deployment performed. Maintainer review and explicit approval required.
+Open: exact authentication/hash/encryption libraries, host proxy/certificate mechanism, file ownership and container runtime versions, token/session/retention tunings, provider-specific privacy and retention, consent UX and backup encryption workflow. Defaults are proposed, not measured or formal NIST/OWASP compliance certification. No code, runtime tests, provider access, host inspection or deployment performed. Explicit implementation and deployment authorization still required.

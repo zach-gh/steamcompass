@@ -32,6 +32,7 @@ Independent, Linux-first, open source, self-hosted and read-only with respect to
 - [Decision log](docs/DECISIONS.md)
 - [UI design brief](docs/UI-DESIGN.md)
 - [Provider feasibility plan](docs/PROVIDER-FEASIBILITY.md)
+- [Provider technical validation and integration contracts](docs/PROVIDER-TECHNICAL-VALIDATION.md)
 - [Development instructions](AGENTS.md)
 - [Contributing](CONTRIBUTING.md)
 - [Security policy](SECURITY.md)

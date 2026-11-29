@@ -4,6 +4,23 @@
 
 A polished, modern, dark-mode gaming dashboard that feels like a purpose-built gaming product rather than a generic administration interface. The following are proposed design details, not approved final mockups or implementation authorization.
 
+## Brand emblem
+
+![SteamCompass compass emblem](assets/steamcompass.svg)
+
+The maintainer selected the original navy compass design with a blue and silver northeast-pointing needle. The canonical vector asset is [steamcompass.svg](assets/steamcompass.svg). Preserve its proportions, transparent outer background and colors; reuse it for the README and future application branding. Small-size favicon and application icon treatments may be derived from this asset after visual testing. It contains no Valve logos or external artwork.
+
+| Brand color | Hex |
+|---|---|
+| Compass face | `#162332` |
+| Rim | `#54778e` |
+| Dial markings | `#8ba5b9` |
+| Cardinal marks | `#d3e0e8` |
+| Blue needle | `#5db4e3` |
+| Silver-blue needle | `#7690a3` |
+
+Tagline: **Know what you own. Know what runs. Know what to play.**
+
 ## Proposed visual system
 
 Deep navy/charcoal surfaces, restrained blue accent, clear typography and generous artwork. Use original SteamCompass branding; avoid implying Valve affiliation. Use consistent labeled compatibility and deal indicators, with accessible contrast, keyboard navigation, visible focus, scalable text and reduced-motion support. Never convey state by color alone. Avoid decorative clutter and unnecessary animation.

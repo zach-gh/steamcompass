@@ -221,3 +221,25 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# SteamCompass private configuration and runtime data
+.env.*
+!.env.example
+/config.toml
+/config.local.toml
+/config.local.*
+/secrets/
+/data/
+/backups/
+/exports/
+/local/
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db
+*.db-wal
+*.db-shm
+*.db-journal

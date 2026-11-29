@@ -1,0 +1,26 @@
+# SteamCompass development instructions
+
+## Authority and scope
+
+- This repository is an independent, from-scratch project. Do not clone, fork, import, copy or adapt Steam Library Matrix code or assets as a foundation.
+- Current stage: Phase 0 (planning). Do not begin application implementation, deploy services, acquire credentials, or run live provider probes until the maintainer explicitly authorizes the relevant phase.
+- Read README.md and docs/REQUIREMENTS.md, docs/ARCHITECTURE.md, docs/ROADMAP.md and docs/DECISIONS.md before making changes. Distinguish approved requirements from proposals. Record material decisions; do not silently expand scope.
+- Work on focused branches and use reviewable pull requests after the initial planning baseline. Never rewrite shared history or merge without authorization. Report actual changes, test results, known gaps and next steps; never claim unexecuted tests passed.
+
+## Technical principles (proposed stack pending approval)
+
+- Favor a small modular Python application, server-rendered responsive UI, SQLite, and isolated external-provider adapters. Avoid mandatory AI, extra databases and microservices.
+- Separate provider fetches, persistence, domain logic, UI and scheduled work. Identify Steam games by AppID; keep user-specific records separate from shared metadata.
+- Treat missing, stale, private, failed and empty responses distinctly. Preserve last-known-good data; never delete ownership based on an ambiguous or failed fetch.
+- Use bounded timeouts, throttling, retries with jitter, idempotent updates, single-flight scheduling, transactional migrations and consistent backups. Avoid notification duplication across restarts.
+- Show source, freshness and uncertainty. Do not equate ProtonDB rating with hardware benchmarks or Steam Deck verification. Do not infer completion solely from playtime.
+- Verify provider terms, access methods and redistribution rights before implementing integrations; document provenance and fallback behavior.
+
+## Security and public-repository rules
+
+- No real credentials, Steam IDs, private library exports, personal configuration, internal addresses, production logs or live databases in commits, tests, artifacts or public issues. Use synthetic fixtures and redacted evidence.
+- Read-only Steam access; no automated purchasing, account modification or collection of Steam passwords/session cookies. Do not bypass provider access controls.
+- Bind locally by default; LAN access must be explicitly configured with appropriate authentication and transport protection. Use least privilege, non-root containers, narrow mounts and redacted logging.
+- CI must use standard GitHub-hosted runners, not personal self-hosted runners. Minimize workflow permissions, pin third-party actions to reviewed immutable SHAs when introduced, and never expose secrets to untrusted PRs.
+- Use deterministic mocked provider tests by default; live integration tests must be separately authorized and opt-in. Test failures, malformed responses, retries, concurrent sync, migrations, backups, and restoration as applicable.
+- No automatic dependency or production deployment changes without review. Maintain reproducible dependency locks and document installation and rollback.

@@ -24,4 +24,12 @@ Always-on Linux host for initial use, portable container deployment, local SQLit
 
 Verify access, privacy, API terms, data licenses, rate limits and fallback behavior for each provider before adopting it. Pricing scope and notification mechanism remain undecided.
 
+## D-007 — Product feature direction (accepted in principle, 2026-11-29)
+
+The original fourteen-feature set is the intended product scope: inventory, playtime, backlog, ProtonDB, Deck compatibility, artwork, wishlist, current and historical pricing, multiplayer classification, reviews, achievements, completion-time estimates and hardware-specific observations. Data access, terms, exact acceptance criteria and release priority remain open. This does not authorize coding.
+
+## D-008 — Visual direction (accepted, 2026-11-29)
+
+A polished, modern, dark-mode gaming dashboard with a purpose-built gaming-library feel, not an administration interface. See UI-DESIGN.md for proposed interaction and visual details, which remain subject to review.
+
 New entries should record date, status, rationale, alternatives and consequences. Supersede rather than silently erase accepted decisions.

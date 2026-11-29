@@ -2,6 +2,10 @@
 
 Research date: 2026-11-29. Status: documentation assessment complete; recommendations pending maintainer review. No application code, credential acquisition, live API probes, account access, provider registration or external correspondence was performed. Source documentation was retrieved via public web research; accessible text may be cached. Findings are not legal advice, provider approval or measured integration results.
 
+## Maintainer disposition (2026-11-29)
+
+Following acceptance of this report, the maintainer selected ITAD for the initial small-scale personal self-hosted use case (D-010). Further planning may proceed without first contacting ITAD. The report below preserves the original research findings; the written-clarification sequencing recommendation is superseded by D-010. Selection is not provider permission: review applicable current terms and registration requirements and resolve material ambiguity before live activation or distribution of an enabled adapter. Reassess if adoption, scope or policies change. CheapShark is deferred. No provider contact, registration, live probes or coding have been authorized by this decision.
+
 ## 1. Executive recommendation
 
 Proceed with the approved Python/FastAPI/Jinja2/HTMX/SQLite/TOML/Docker architecture. The core library, local backlog, profile-scoped preferences, deterministic recommendations, scheduler and in-app alerts are feasible without paid services. Provider-dependent features must be independently gated. No core application startup should require an optional integration or a paid subscription.

@@ -20,7 +20,7 @@
 
 ## Security and public-repository rules
 
-- Consult docs/SECURITY-PRIVACY.md for proposed detailed security controls and acceptance gates; distinguish proposals from approved decisions. Do not expose a LAN service before security acceptance and explicit deployment authorization.
+- Follow approved security specification docs/SECURITY-PRIVACY.md and acceptance gates. Consult docs/PROVIDER-TECHNICAL-VALIDATION.md for provider contracts, evidence levels, and unresolved enablement gates. Do not implement the deprecated Steam appreviews endpoint. Do not expose a LAN service before security acceptance and explicit deployment authorization.
 
 - No real credentials, Steam IDs, private library exports, personal configuration, internal addresses, production logs or live databases in commits, tests, artifacts or public issues. Use synthetic fixtures and redacted evidence.
 - Read-only Steam access; no automated purchasing, account modification or collection of Steam passwords/session cookies. Do not bypass provider access controls.

@@ -1,6 +1,6 @@
 # Provider feasibility plan
 
-Status: open. This is a research and validation plan, not evidence of successful integration or approval of any provider. No live account probes or credentials are authorized by this document.
+Status: open. Initial documentation research is recorded in [Provider feasibility and selection report](PROVIDER-ASSESSMENT.md) (2026-11-29); maintainer review and validation gates remain pending. This is a research and validation plan, not evidence of successful integration or approval of any provider. No live account probes or credentials are authorized by this document.
 
 ## Candidate sources and fallback
 

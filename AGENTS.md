@@ -20,6 +20,8 @@
 
 ## Security and public-repository rules
 
+- Consult docs/SECURITY-PRIVACY.md for proposed detailed security controls and acceptance gates; distinguish proposals from approved decisions. Do not expose a LAN service before security acceptance and explicit deployment authorization.
+
 - No real credentials, Steam IDs, private library exports, personal configuration, internal addresses, production logs or live databases in commits, tests, artifacts or public issues. Use synthetic fixtures and redacted evidence.
 - Read-only Steam access; no automated purchasing, account modification or collection of Steam passwords/session cookies. Do not bypass provider access controls.
 - Bind locally by default; LAN access must be explicitly configured with appropriate authentication and transport protection. Use least privilege, non-root containers, narrow mounts and redacted logging.

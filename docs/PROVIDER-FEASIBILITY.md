@@ -2,6 +2,10 @@
 
 Status: open. Initial documentation research is recorded in [Provider feasibility and selection report](PROVIDER-ASSESSMENT.md) (2026-11-29); maintainer review and validation gates remain pending. This is a research and validation plan, not evidence of successful integration or approval of any provider. No live account probes or credentials are authorized by this document.
 
+## Pricing provider disposition
+
+ITAD is the selected initial candidate under [D-010](DECISIONS.md). Proceed with design for small-scale personal self-hosted use; written clarification is not a prerequisite to planning. Before live use or distributing an enabled integration, verify applicable terms, registration requirements and permitted use; resolve material ambiguity as needed. Reassess if adoption, publicity, usage or policies change. No provider permission is inferred from this decision. CheapShark is deferred unless needed.
+
 ## Candidate sources and fallback
 
 | Capability | Candidate | Questions and fallback |
@@ -13,7 +17,7 @@ Status: open. Initial documentation research is recorded in [Provider feasibilit
 | Deck compatibility | Steam compatibility data | Permitted endpoint and stability, status mapping; unknown rather than inference. |
 | ProtonDB / hardware observations | Community data or permitted exports | Terms, license, attribution, update cadence and report-level hardware coverage; link out or show unknown if access is not viable. |
 | Wishlist | Steam wishlist data | Documented vs undocumented access, privacy, pagination, completeness; manual wishlist fallback. |
-| Current and historic prices | Steam plus candidates such as IsThereAnyDeal and CheapShark | Public distribution permission, free tier, retailer authorization, Steam activation, edition/region/currency mapping, historical scope; local observations or disable unsupported comparisons. |
+| Current and historic prices | Steam plus selected IsThereAnyDeal; CheapShark deferred | Public distribution permission, free tier, retailer authorization, Steam activation, edition/region/currency mapping, historical scope; local observations or disable unsupported comparisons. |
 | Completion estimates | Permitted third-party data | License, lawful access, stable identifiers and matching confidence; manual estimates or unknown. |
 | Notifications | Local in-app center; optional ntfy | Self-hosting and hosted-service terms, authentication and privacy; in-app delivery independent of ntfy. |
 

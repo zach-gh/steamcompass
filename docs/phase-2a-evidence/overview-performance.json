@@ -1,0 +1,63 @@
+{
+  "python": "3.14.10",
+  "sqlite": "3.54.1",
+  "os": "Linux",
+  "architecture": "x86_64",
+  "logical_cpus": 20,
+  "method": "actual loopback HTTP; full authentication, SQL, Jinja render, response headers/body; fresh TCP per request; no remote provider/artwork",
+  "cases": [
+    {
+      "games_per_profile": 5000,
+      "profiles": 2,
+      "selected_profile": 1,
+      "requests": 30,
+      "cold_ms": 25.15,
+      "warm_p50_ms": 5.23,
+      "warm_p95_ms": 6.24,
+      "server_memory_mib": {
+        "VmRSS": 63.4,
+        "VmHWM": 72.6
+      }
+    },
+    {
+      "games_per_profile": 5000,
+      "profiles": 2,
+      "selected_profile": 2,
+      "requests": 30,
+      "cold_ms": 5.03,
+      "warm_p50_ms": 5.03,
+      "warm_p95_ms": 5.45,
+      "server_memory_mib": {
+        "VmRSS": 63.4,
+        "VmHWM": 72.6
+      }
+    },
+    {
+      "games_per_profile": 10000,
+      "profiles": 2,
+      "selected_profile": 1,
+      "requests": 30,
+      "cold_ms": 27.87,
+      "warm_p50_ms": 7.59,
+      "warm_p95_ms": 9.19,
+      "server_memory_mib": {
+        "VmRSS": 63.99,
+        "VmHWM": 72.78
+      }
+    },
+    {
+      "games_per_profile": 10000,
+      "profiles": 2,
+      "selected_profile": 2,
+      "requests": 30,
+      "cold_ms": 7.42,
+      "warm_p50_ms": 7.49,
+      "warm_p95_ms": 8.01,
+      "server_memory_mib": {
+        "VmRSS": 63.99,
+        "VmHWM": 72.78
+      }
+    }
+  ],
+  "performance_assertions_in_ci": false
+}

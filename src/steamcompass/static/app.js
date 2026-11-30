@@ -13,3 +13,11 @@ document.addEventListener('click', function (event) {
     reveal.hidden = true;
   }
 });
+
+// Only server-selected branded failures may replace the page on error status.
+document.addEventListener('htmx:beforeSwap', function (event) {
+  if (event.detail.xhr.getResponseHeader('HX-Retarget') === 'body') {
+    event.detail.shouldSwap = true;
+    event.detail.isError = false;
+  }
+});

@@ -1,0 +1,7 @@
+<form class="profile-picker" action="{{ request.url.path }}" method="get" hx-get="{{ request.url.path }}" hx-target="#main" hx-select="#main" hx-swap="outerHTML" hx-push-url="true">
+  <label for="profile">ACTIVE PROFILE</label><div>
+  <select id="profile" name="profile" aria-label="Active profile"{% if not profiles %} disabled{% endif %}>
+    {% for p in profiles %}<option value="{{ p }}"{{ ' selected' if p==pid else '' }}>{% if concept %}{{ 'Explorer' if loop.index==1 else 'Co-pilot' }} · Synthetic{% else %}Local profile {{ p }}{% endif %}</option>{% else %}<option>No assigned profiles</option>{% endfor %}
+  </select><button type="submit" class="secondary"{% if not profiles %} disabled{% endif %}>Switch</button></div>
+<span class="loading-state" role="status">Loading local records…</span>
+</form>

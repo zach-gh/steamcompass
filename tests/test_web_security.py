@@ -19,7 +19,7 @@ ORIGIN = "http://127.0.0.1:8000"
 def browser(tmp_path):
     db = Database(tmp_path / "browser.sqlite3")
     seed(db, SECRET)
-    app = create_app(Settings(database_path=db.path), _concept=True)
+    app = create_app(Settings(database_path=db.path), _concept=False)
     with TestClient(app, base_url=ORIGIN) as client:
         yield client, app.state.auth
 
@@ -58,7 +58,7 @@ def test_bootstrap_browser_flow_no_implicit_database(tmp_path):
         assert post(c, "/login", username="pilot", password=SECRET).status_code == 303
         assert c.get("/").url.path == "/onboarding"
         assert post(c, "/onboarding", privacy="yes").status_code == 303
-        assert "awaits visual approval" in c.get("/").text
+        assert "Your library, in sight." in c.get("/").text
         assert Auth(db).initialized()
         assert c.get("/setup", follow_redirects=False).headers["location"] == "/login"
 
@@ -88,7 +88,7 @@ def test_cookie_security_logout_rotation_headers(browser):
     assert "strict-transport-security" not in page.headers
     assert post(c, "/logout").status_code == 303
     c.cookies.set("sc_session", old)
-    assert c.get("/").status_code == 403
+    assert "Your session was revoked" in c.get("/").text
     with a.db.transaction() as connection:
         assert connection.execute("SELECT revoked FROM sessions").fetchone()[0] == 1
 
@@ -219,7 +219,7 @@ def test_profile_scoping_hostile_text_substitution_and_private_appid_probe(brows
         1
     ].text
     auth.assign(admin, 2, 1, False)
-    assert c.get("/?profile=1").status_code == 403
+    assert "Your session was revoked" in c.get("/?profile=1").text
 
 
 def test_no_get_business_mutations_or_cross_user_cache(browser):

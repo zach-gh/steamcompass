@@ -362,3 +362,24 @@ MIGRATIONS = (
         ),
     ),
 )
+
+
+# Published v1–v4 remain immutable. Old pending invitations cannot prove current authority.
+MIGRATIONS = (
+    *MIGRATIONS,
+    Migration(
+        5,
+        (
+            "UPDATE profile_consent SET changed_at=strftime('%Y-%m-%dT%H:%M:%f+00:00',"
+            "CAST(changed_at AS REAL),'unixepoch') WHERE scope='local.profile' "
+            "AND confirmation='owner-confirmed-browser' AND changed_at NOT GLOB '*[^0-9.]*' "
+            "AND length(changed_at)-length(replace(changed_at,'.',''))=1 "
+            "AND substr(changed_at,1,1)!='.' AND substr(changed_at,-1)!='.' "
+            "AND CAST(changed_at AS REAL)>=0 "
+            "AND strftime('%Y',CAST(changed_at AS REAL),'unixepoch') IS NOT NULL",
+            "DELETE FROM auth_tokens WHERE purpose='activation'",
+            "CREATE TRIGGER activation_identity_update AFTER UPDATE ON app_users "
+            "BEGIN DELETE FROM auth_tokens WHERE user_id=NEW.id AND purpose='activation'; END",
+        ),
+    ),
+)

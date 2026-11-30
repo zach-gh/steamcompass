@@ -1,101 +1,36 @@
 {% extends 'shell.html' %}
-{% block content %}<div class="page-heading">
-<div>
-<p class="eyebrow">A LITTLE DIRECTION FOR YOUR DOWNTIME</p>
-<h1>Your library, in sight.</h1>
-<p class="muted">A quiet place to keep your games in perspective.</p>
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">YOUR COMPASS · LIBRARY OVERVIEW</p><h1>Your library, in sight.</h1>
+  <p class="muted">A quiet place to keep your games in perspective.</p></div>
+  {% include 'profile_picker.html' %}
 </div>
-<form class="profile-picker" action="/" method="get" hx-get="/" hx-target="#main" hx-select="#main" hx-swap="outerHTML" hx-push-url="true">
-<label for="profile">ACTIVE PROFILE</label>
-<div>
-<select id="profile" name="profile" aria-label="Active profile">{% for p in profiles %}<option value="{{ p }}"{{ ' selected' if p==pid else '' }}>{{ 'Explorer' if loop.index==1 else 'Co-pilot' }} · Synthetic</option>{% endfor %}</select>
-<button type="submit" class="secondary">Switch</button>
-</div>
-</form>
-</div>
-<div class="demo-strip">
-<span class="chip">DESIGN PREVIEW</span>
-<p>Invented games and local sample records. All external providers are disabled.</p>
-</div>
+{% if concept %}<div class="demo-strip"><span class="chip">SYNTHETIC DEMO</span><p>Invented games and local sample records. All external providers are disabled.</p></div>{% endif %}
 <section class="metrics" aria-label="Library summary">
-<article>
-<p>Games in library</p>
-<strong>{{ count }}</strong>
-<span>Locally recorded ownership</span>
-</article>
-<article>
-<p>Recent activity recorded</p>
-<strong>{{ recorded }}</strong>
-<span>Games with observed recent playtime</span>
-</article>
-<article>
-<p>Playtime coverage</p>
-<strong>{{ known }}<small> / {{ count }}</small>
-</strong>
-<span>Games with known total playtime</span>
-</article>
+  <article><p>Games in library</p><strong>{{ count }}</strong><span>Locally recorded ownership</span></article>
+  <article><p>Recent activity recorded</p><strong>{{ recorded if recent_known else 'Unknown' }}</strong><span>{{ recent_known }} games with known recent playtime</span></article>
+  <article><p>Playtime coverage</p><strong>{{ known }}<small> / {{ count }}</small></strong><span>Games with known total playtime</span></article>
 </section>
 <div class="overview-columns">
-<section class="recent">
-<div class="section-heading">
-<div>
-<h2>Back on your radar</h2>
-<p class="muted">Recent activity in this synthetic library</p>
-</div>
-<span class="subtle-label">LOCAL SAMPLE</span>
-</div>
-<div class="game-grid">{% for g in games %}<article class="game-card">
-<div class="art art-{{ loop.index }}" role="img" aria-label="Original abstract artwork placeholder for {{ g.name }}">
-<span class="art-index">SC / 0{{ loop.index }}</span>
-<div class="art-shape">
-</div>
-<span class="art-title">{{ g.name }}</span>
-<span class="art-caption">ORIGINAL PLACEHOLDER</span>
-</div>
-<div class="game-info">
-<h3>{{ g.name }}</h3>
-<p>{{ ((g.recent_minutes or 0)/60)|round(1) }}h recent <span>·</span> {{ (g.total_minutes/60)|round(1) if g.total_minutes is not none else 'Unknown' }}{{ 'h recorded' if g.total_minutes is not none else ' total playtime' }}</p>
-<span class="source-label">Synthetic local record</span>
-</div>
-</article>{% else %}<div class="empty">
-<h3>A clear horizon.</h3>
-<p>No local games recorded for this profile.</p>
-</div>{% endfor %}</div>
-<p class="evidence-note">Sample observation: 30 Nov 2026 · Playtime describes recorded activity, not completion.</p>
-</section>
-<aside class="health">
-<div class="section-heading">
-<h2>Library bearings</h2>
-<span aria-hidden="true">⌁</span>
-</div>
-<div class="health-state">
-<span class="status-dot">
-</span>
-<div>
-<b>Local data available</b>
-<p>This preview works entirely offline.</p>
-</div>
-</div>
-<dl>
-<div>
-<dt>Source</dt>
-<dd>Synthetic fixture</dd>
-</div>
-<div>
-<dt>Last live sync</dt>
-<dd>Not enabled</dd>
-</div>
-<div>
-<dt>Artwork</dt>
-<dd>Local placeholders</dd>
-</div>
-</dl>
-<hr>
-<h3>Providers at rest</h3>
-<p class="help">Connections are unavailable in this phase. Nothing is requested in the background.</p>
-<ul class="providers">{% for provider in ['Steam','ProtonDB','IsThereAnyDeal','IGDB','ntfy'] %}<li>{{ provider }}<span>Disabled</span>
-</li>{% endfor %}</ul>
-<div class="quiet-note">Compatibility, prices and recommendations arrive in later phases.</div>
-</aside>
+  <section class="recent">
+    <div class="section-heading"><div><h2>Back on your radar</h2><p class="muted">Recorded activity · {{ 'Synthetic' if concept else 'Local' }} library</p></div><span class="subtle-label">{{ 'LOCAL SAMPLE' if concept else 'LOCAL RECORDS' }}</span></div>
+    <div class="game-grid">
+    {% for g in games %}
+      <article class="game-card">
+        <div class="art art-{{ loop.index }}" role="img" aria-label="Original abstract artwork placeholder for {{ g.name }}">
+          <span class="art-index">SC / 0{{ loop.index }}</span><div class="art-shape"></div><span class="art-title">{{ g.name }}</span><span class="art-caption">LOCAL PLACEHOLDER</span>
+        </div>
+        <div class="game-info"><h3>{{ g.name }}</h3>
+          <p>{% if g.recent_minutes is not none %}{{ (g.recent_minutes/60)|round(1) }}h recent{% else %}Recent playtime unknown{% endif %} <span>·</span> {% if g.total_minutes is not none %}{{ (g.total_minutes/60)|round(1) }}h recorded{% else %}Total playtime unknown{% endif %}</p>
+          <span class="source-label">{{ g.source_label }} · {{ g.freshness }}</span>
+        </div>
+      </article>
+    {% else %}
+      <div class="empty"><h3>A clear horizon.</h3><p>{{ 'No local games recorded for this profile.' if pid else 'No profiles are available to your account. An administrator can create or assign a consenting profile.' }}</p></div>
+    {% endfor %}
+    </div>
+    <p class="evidence-note">{{ observed }} · Records may retain older field observations. Playtime describes recorded activity, not completion.</p>
+  </section>
+  {% include 'health.html' %}
 </div>
 {% endblock %}

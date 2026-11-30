@@ -1,6 +1,6 @@
 # SteamCompass v1.0 — Requirements and Implementation Acceptance Specification
 
-Phase update (2026-11-30): Phase 1C accepted and PR #14 merged; Phase 2A.1 and limited 2A.2 now explicitly authorized. Stop at the mandatory visual approval checkpoint before 2A.3; all live/deployment/Phase 2B gates remain closed. Historical authorization statements above are superseded only to this extent.
+Phase update (2026-11-30): Phase 1C accepted / PR #14 merged. The maintainer explicitly approved the visual direction and authorized Phase 2A.3 completion after checkpoint a06fdd6. Stop after Phase 2A; no Phase 2B, live provider/personal-data or deployment authority. This supersedes older authorization limits only within that scope.
 
 **Status:** accepted by the maintainer via merged PR #11 (2026-11-29 US Eastern), baseline `fe3fd82a9389666e0f241874a14923742bafa432`. The maintainer accepted Phase 1B after merged PR #13 and separately authorized Phase 1C implementation/synthetic verification only. Phase 2A and subsequent work packages, real account integration, further live provider requests and deployment require separate authorization.
 

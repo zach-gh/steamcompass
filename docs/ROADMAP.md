@@ -1,6 +1,6 @@
 # Roadmap
 
-Current authority: Phase 1C accepted and PR #14 merged (`2c69543`); Phase 2A.1 authentication/protected onboarding and limited 2A.2 synthetic design sample explicitly authorized. Stop for visual approval before 2A.3. Live providers, real credentials/account imports, deployment/LAN exposure and Phase 2B remain separately gated. See [Phase 2A record](PHASE-2A-IMPLEMENTATION.md).
+Current authority: Phase 2A.3 explicitly authorized after visual approval and independent review of checkpoint a06fdd63d270d2996ae149e1c7f8790b6ac233b8. Complete protected Overview/account/profile/settings foundation and synthetic verification on the existing branch. Stop after Phase 2A; Phase 2B, live providers/real credentials/personal imports and deployment/LAN/public exposure remain separately gated. See [Phase 2A record](PHASE-2A-IMPLEMENTATION.md).
 
 The architecture, security and operating defaults are approved. See the [v1.0 acceptance specification](V1-ACCEPTANCE-SPEC.md) for accepted detailed phase subdivisions, acceptance IDs and release gates. Phase execution requires explicit authorization; specification approval alone does not start Phase 1. No dates or implementation claims are implied.
 

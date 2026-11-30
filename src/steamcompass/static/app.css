@@ -1158,3 +1158,35 @@ footer {
     width:100%
   }
 }
+
+/* Approved design refinements: readable metadata, modest density, sticky short mobile nav. */
+.content { padding-top:26px; }
+.page-heading { margin-bottom:20px; }
+.metrics { padding:17px 0; margin-bottom:25px; }
+.section-heading .muted,.game-info p,.source-label,.evidence-note,.health dl,.health .help,.health-state p,.quiet-note { font-size:12px; }
+.health dt,.health dd { overflow-wrap:anywhere; }
+.health dl div { gap:12px; }
+.health dd { text-align:right; }
+.problem-page { max-width:650px; margin:12vh auto; padding:30px; }
+.problem-page .brand { margin-bottom:50px; }
+.problem-page .muted { margin-top:20px; }
+button:disabled,select:disabled { opacity:.65; cursor:default; }
+.htmx-request { cursor:progress; }
+@media(min-width:601px) and (max-width:1000px) { .health { display:block; } }
+@media(max-width:600px) {
+  .sidebar { position:sticky;top:0;z-index:6; }
+  .sidebar nav { gap:0; }
+  .sidebar .nav-item { min-width:0;padding:8px 4px; }
+  .sidebar nav .nav-text { font-size:9px; }
+  .sidebar nav .nav-item { flex:1; }
+  .game-info p,.source-label,.evidence-note { font-size:11px; }
+}
+
+.loading-state { display:none;font-size:12px;color:var(--muted); }
+.htmx-request .loading-state { display:block; }
+
+@media(min-width:1001px) {
+  .sidebar .nav-item { padding:10px 12px;margin-bottom:3px; }
+  .sidebar-bottom .nav-item { padding:8px 12px; }
+  .collapse { margin:10px 0 8px; }
+}

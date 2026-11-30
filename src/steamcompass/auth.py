@@ -35,6 +35,24 @@ class AuthError(Exception):
         super().__init__("Unable to authenticate or complete this operation")
 
 
+class AuthBusy(AuthError):
+    pass
+
+
+class SessionRequired(AccessDenied):
+    def __init__(self, reason: str = "expired") -> None:
+        self.reason = reason
+        super().__init__()
+
+
+class ReauthenticationRequired(AccessDenied):
+    pass
+
+
+class CSRFRejected(AccessDenied):
+    pass
+
+
 class PasswordPolicy(Exception):
     def __init__(self) -> None:
         super().__init__(
@@ -96,7 +114,7 @@ class Auth:
         # The supported foreground server has one process. The semaphore remains
         # authoritative even if an OS pause outlasts a database recovery lease.
         if not _HASH_CONCURRENCY.acquire(blocking=False):
-            raise AuthError()
+            raise AuthBusy()
         lease = secrets.token_hex(16)
         reserved = False
         try:
@@ -105,7 +123,7 @@ class Auth:
                 used = {r[0] for r in c.execute("SELECT slot FROM hash_slots")}
                 free = next((s for s in (1, 2) if s not in used), None)
                 if free is None:
-                    raise AuthError()
+                    raise AuthBusy()
                 c.execute("INSERT INTO hash_slots VALUES(?,?,?)", (free, lease, self.clock() + 120))
                 reserved = True
             yield
@@ -145,11 +163,11 @@ class Auth:
 
     def check_csrf(self, cookie: str, submitted: str, session: Session | None) -> None:
         if not cookie or not secrets.compare_digest(digest(cookie), digest(submitted)):
-            raise AccessDenied()
+            raise CSRFRejected()
         hashed = digest(cookie)
         if session:
             if not secrets.compare_digest(hashed, session.csrf_digest):
-                raise AccessDenied()
+                raise CSRFRejected()
         else:
             with self.db.transaction() as c:
                 if (
@@ -159,18 +177,18 @@ class Auth:
                     ).fetchone()
                     is None
                 ):
-                    raise AccessDenied()
+                    raise CSRFRejected()
 
     def _reserve(self, keys: tuple[str, ...]) -> None:
         now = self.clock()
         with self.db.transaction(write=True) as c:
             c.execute("DELETE FROM auth_throttle WHERE window<=?", (now - 900,))
             if c.execute("SELECT count(*) FROM auth_throttle").fetchone()[0] > 10000:
-                raise AuthError()
+                raise AuthBusy()
             for key in keys:
                 row = c.execute("SELECT * FROM auth_throttle WHERE bucket=?", (key,)).fetchone()
                 if row and row["eligible"] > now:
-                    raise AuthError()
+                    raise AuthBusy()
             # Reserve attempts before hashing, including parallel requests. Successful
             # accounts reset only their own bucket; global/source limits still apply.
             for key in keys:
@@ -241,6 +259,7 @@ class Auth:
                 (canonical,),
             ).fetchone()
             initialized = c.execute("SELECT initialized FROM auth_state").fetchone()[0]
+            revision = self._revision(c, row["id"] if row else -1)
         encoded = row["encoded"] if row and row["encoded"] else DUMMY
         verified = self._verify(encoded, value)
         parameters = extract_parameters(encoded)
@@ -264,6 +283,7 @@ class Auth:
                 or not current
                 or not current["enabled"]
                 or current["encoded"] != encoded
+                or self._revision(c, row["id"] if row else -1) != revision
             ):
                 self._event(c, self.clock(), "login_failed")
                 result = None
@@ -293,6 +313,15 @@ class Auth:
             raise AuthError()
         return result
 
+    @staticmethod
+    def _revision(c: sqlite3.Connection, uid: int) -> int:
+        row = c.execute(
+            "SELECT revision FROM authorization_revisions WHERE kind='identity' "
+            "AND principal=? AND profile_id=0 AND scope=''",
+            (uid,),
+        ).fetchone()
+        return int(row[0]) if row else 0
+
     def resolve(self, token: str) -> Session:
         with self.db.transaction(write=True) as c:
             return self._session(c, token, touch=True)
@@ -314,16 +343,16 @@ class Auth:
             ),
             (digest(token),),
         ).fetchone()
-        if (
-            not row
-            or row["revoked"]
-            or not row["enabled"]
-            or row["expires"] <= now
-            or row["activity"] + IDLE <= now
-            or (recent and row["reauthenticated"] + RECENT <= now)
-            or (admin and row["role"] != "admin")
-        ):
+        if not row:
+            raise SessionRequired("missing")
+        if row["revoked"] or not row["enabled"]:
+            raise SessionRequired("revoked")
+        if row["expires"] <= now or row["activity"] + IDLE <= now:
+            raise SessionRequired("expired")
+        if admin and row["role"] != "admin":
             raise AccessDenied()
+        if recent and row["reauthenticated"] + RECENT <= now:
+            raise ReauthenticationRequired()
         if touch:
             c.execute("UPDATE sessions SET activity=? WHERE digest=?", (now, digest(token)))
         return Session(
@@ -412,6 +441,25 @@ class Auth:
             self._event(c, self.clock(), "account")
         return activation
 
+    def reissue(self, token: str, uid: int) -> str:
+        activation = secrets.token_urlsafe(32)
+        with self.db.transaction(write=True) as c:
+            self._session(c, token, recent=True, admin=True)
+            row = c.execute(
+                "SELECT 1 FROM app_users u WHERE id=? AND enabled=1 "
+                "AND NOT EXISTS(SELECT 1 FROM passwords p WHERE p.user_id=u.id)",
+                (uid,),
+            ).fetchone()
+            if not row:
+                raise AuthError()
+            c.execute("DELETE FROM auth_tokens WHERE user_id=? AND purpose='activation'", (uid,))
+            c.execute(
+                "INSERT INTO auth_tokens VALUES(?,'activation',?,?)",
+                (digest(activation), uid, self.clock() + IDLE),
+            )
+            self._event(c, self.clock(), "account")
+        return activation
+
     def activate(self, token: str, value: str, source: str) -> None:
         self._reserve(("activation", "source:" + digest(source)))
         encoded = self.encode(value)
@@ -444,6 +492,7 @@ class Auth:
             if (
                 target["enabled"]
                 and target["role"] == "admin"
+                and c.execute("SELECT 1 FROM passwords WHERE user_id=?", (uid,)).fetchone()
                 and (not enabled or role != "admin")
                 and c.execute(
                     "SELECT count(*) FROM app_users u JOIN passwords p ON p.user_id=u.id WHERE "

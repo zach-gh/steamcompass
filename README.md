@@ -10,7 +10,7 @@ SteamCompass is a planned self-hosted gaming library intelligence dashboard for 
 
 ## Project status
 
-Phase 1C accepted (merged PR #14). Phase 2A authentication, protected onboarding and a limited synthetic visual concept are in development. Stop for explicit visual approval before dashboard foundation work (2A.3). See [implementation record](docs/PHASE-2A-IMPLEMENTATION.md). No live provider, real account import, production authentication or deployment is qualified.
+Phase 1C accepted (merged PR #14). Visual design approved; Phase 2A.3 authorized. Protected authentication, onboarding, normal-instance Overview, account/profile/settings and redacted provider-health foundation are implemented for synthetic verification. See [Phase 2A evidence](docs/PHASE-2A-IMPLEMENTATION.md). Final acceptance remains subject to review and hosted checks; no live providers, personal imports, production authentication or deployment are qualified.
 
 ## Development
 

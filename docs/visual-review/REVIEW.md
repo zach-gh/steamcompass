@@ -1,4 +1,6 @@
-# SteamCompass — intermediate visual review
+# SteamCompass — historical intermediate visual review
+
+Continuation update: the maintainer has explicitly approved this direction and authorized Phase 2A.3. The HOLD statements below describe the historical intermediate checkpoint; final evidence is in [Phase 2A review](../phase-2a-evidence/REVIEW.md).
 
 **Status: visual direction favorably reviewed; intermediate HOLD retained at maintainer request.** This is limited 2A.2, alongside the protected 2A.1 foundation; not final Phase 2A acceptance. Branch `codex/phase-2a-auth-ui`, based on merged Phase 1C `2c69543`. Do not proceed into 2A.3 without separate explicit continuation authorization.
 

@@ -1,6 +1,6 @@
 # Requirements — original agreed product direction
 
-Current authority: Phase 1C accepted and PR #14 merged (`2c69543`); Phase 2A.1 authentication/protected onboarding and limited 2A.2 synthetic design sample explicitly authorized. Stop for visual approval before 2A.3. Live providers, real credentials/account imports, deployment/LAN exposure and Phase 2B remain separately gated. See [Phase 2A record](PHASE-2A-IMPLEMENTATION.md).
+Current authority: Phase 2A.3 explicitly authorized after visual approval and independent review of checkpoint a06fdd63d270d2996ae149e1c7f8790b6ac233b8. Complete protected Overview/account/profile/settings foundation and synthetic verification on the existing branch. Stop after Phase 2A; Phase 2B, live providers/real credentials/personal imports and deployment/LAN/public exposure remain separately gated. See [Phase 2A record](PHASE-2A-IMPLEMENTATION.md).
 
 The accepted consolidated release allocation and acceptance matrix is [v1.0 requirements and implementation acceptance specification](V1-ACCEPTANCE-SPEC.md). It supersedes the detailed proposals and open release-allocation questions below. The original feature direction is preserved for traceability. D-011 security is accepted; core Steam and ITAD limited live checks passed; remaining provider tests are allocated to relevant development phases. No implementation authorization is implied.
 

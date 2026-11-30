@@ -23,14 +23,16 @@ from steamcompass.design_demo import seed
 
 PROJECT = Path(__file__).resolve().parents[1]
 ORIGIN = "http://127.0.0.1:18181"
-EVIDENCE = PROJECT / "docs/visual-review"
+EVIDENCE = PROJECT / "docs/phase-2a-evidence"
 
 
 @contextmanager
-def server(path):
+def server(path, *, normal=False):
     env = {**os.environ, "PYTHONPATH": str(PROJECT / "tests/network_guard")}
     process = subprocess.Popen(
-        [sys.executable, str(PROJECT / "tools/browser_server.py"), str(path)], env=env
+        [sys.executable, str(PROJECT / "tools/browser_server.py"), str(path)]
+        + (["--normal"] if normal else []),
+        env=env,
     )
     try:
         for _ in range(100):
@@ -98,7 +100,8 @@ def main():
             "console",
             lambda message: (
                 errors.append("console error")
-                if message.type == "error" and "400" not in message.text
+                if message.type == "error"
+                and not any(code in message.text for code in ("400", "403"))
                 else None
             ),
         )
@@ -113,7 +116,7 @@ def main():
         initial.initialize()
         auth = Auth(initial)
         token = auth.issue_bootstrap()
-        with server(initial.path):
+        with server(initial.path, normal=True):
             page.goto(ORIGIN + "/setup")
             screenshot("setup-desktop.png", 1440, 900)
             screenshot("setup-mobile.png", 390, 844)
@@ -223,6 +226,80 @@ def main():
             page.get_by_role("button", name="Sign out", exact=True).click()
             page.wait_for_url(ORIGIN + "/login")
             report["checks"].append("Protected logout")
+        context.clear_cookies()
+        normal = Database(Path(directory) / "normal.sqlite3")
+        seed(normal, secret)
+        with normal.transaction(write=True) as c:
+            c.execute("UPDATE library SET observed_at='2020-01-01T00:00:00+00:00'")
+            c.execute(
+                "UPDATE library SET total_minutes=NULL,recent_minutes=NULL WHERE appid=3000000"
+            )
+        with server(normal.path, normal=True):
+            page.goto(ORIGIN + "/login")
+            page.get_by_label("Username", exact=True).fill("explorer")
+            page.get_by_label("Password", exact=True).fill(secret)
+            page.get_by_role("button", name="Sign in", exact=True).click()
+            page.wait_for_url(ORIGIN + "/")
+            for name, width, height in [
+                ("normal-overview-desktop.png", 1440, 900),
+                ("normal-overview-handheld.png", 1280, 800),
+                ("normal-overview-mobile.png", 390, 844),
+            ]:
+                screenshot(name, width, height)
+                assert page.get_by_text("Stale local records", exact=True).count() == 1
+                assert not page.get_by_text("SYNTHETIC DEMO", exact=True).count()
+            page.set_viewport_size({"width": 1280, "height": 800})
+            page.goto(ORIGIN + "/settings?profile=1")
+            expect(page.get_by_role("heading", name="Installation settings")).to_be_visible()
+            screenshot("normal-settings-handheld.png", 1280, 800)
+            page.goto(ORIGIN + "/?profile=2")
+            expect(page.get_by_text("A clear horizon.")).to_be_visible()
+            screenshot("normal-empty-mobile.png", 390, 844)
+            page.goto(ORIGIN + "/?profile=1")
+            page.evaluate("""() => {
+                const option = document.createElement('option');
+                option.value='999999'; option.textContent='Unavailable profile';
+                document.querySelector('#profile').append(option);
+            }""")
+            page.get_by_label("Active profile", exact=True).select_option("999999")
+            page.get_by_role("button", name="Switch", exact=True).click()
+            expect(page.get_by_role("heading", name="Access denied", exact=True)).to_be_visible()
+            screenshot("access-denied-mobile.png", 390, 844)
+            with normal.transaction(write=True) as c:
+                c.execute("UPDATE sessions SET activity=0")
+            page.goto(ORIGIN + "/account")
+            page.wait_for_url(ORIGIN + "/login?state=expired")
+            screenshot("session-expired-mobile.png", 390, 844)
+            page.get_by_label("Username", exact=True).fill("explorer")
+            page.get_by_label("Password", exact=True).fill(secret)
+            page.get_by_role("button", name="Sign in", exact=True).click()
+            page.wait_for_url(ORIGIN + "/")
+            with normal.transaction(write=True) as c:
+                c.execute("UPDATE sessions SET reauthenticated=?", (time.time() - 601,))
+            page.goto(ORIGIN + "/admin")
+            page.get_by_label("Username", exact=True).fill("pending-review")
+            page.get_by_role("button", name="Create single-use activation token").click()
+            page.wait_for_url(ORIGIN + "/reauth")
+            screenshot("reauthentication-mobile.png", 390, 844)
+            page.get_by_label("Current password", exact=True).fill("wrong synthetic password")
+            page.get_by_role("button", name="Confirm password", exact=True).click()
+            expect(page.get_by_role("alert")).to_be_visible()
+            screenshot("reauthentication-error-mobile.png", 390, 844)
+            page.get_by_label("Current password", exact=True).fill(secret)
+            page.get_by_role("button", name="Confirm password", exact=True).click()
+            page.wait_for_url(ORIGIN + "/account")
+            with normal.transaction() as c:
+                assert (
+                    c.execute(
+                        "SELECT count(*) FROM app_users WHERE username='pending-review'"
+                    ).fetchone()[0]
+                    == 0
+                )
+            report["checks"].append(
+                "Normal-instance authorized Overview/settings, stale and unknown records, "
+                "empty profile, "
+                "expired-session login and reauthentication without sensitive-form replay"
+            )
         browser.close()
         report["external_requests"] = len(unexpected)
         # HTMX handles generic validation errors without script/CSP errors.

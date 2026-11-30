@@ -1,4 +1,6 @@
-# Requirements — product direction agreed; detailed acceptance draft
+# Requirements — original agreed product direction
+
+The proposed consolidated release allocation and acceptance matrix is [v1.0 requirements and implementation acceptance specification](V1-ACCEPTANCE-SPEC.md). Upon approval, it supersedes the detailed proposals and open release-allocation questions below. The original feature direction is preserved for traceability. D-011 security is accepted; core Steam and ITAD limited live checks passed; remaining provider tests are allocated to relevant development phases. No implementation authorization is implied.
 
 ## Approved direction
 
@@ -33,7 +35,7 @@ The maintainer has agreed in principle to the original fourteen-feature product 
 | ALERT-01 | Notifications | Optional target price, historical low and material compatibility change alerts; persistent deduplication and history. |
 | OPS-01 | Unattended refresh | Independent provider cadences, manual refresh, bounded requests, retries, visible health and last success. |
 | OPS-02 | Persistence | Versioned SQLite migrations, transactional writes, consistent backup/restore, and restart recovery. |
-| SEC-01 | Security | No credentials in source, frontend or logs; local-only default, authenticated LAN access when enabled, least privilege. Detailed proposed SEC-02 through SEC-09 requirements and acceptance tests: [security specification](SECURITY-PRIVACY.md). |
+| SEC-01 | Security | No credentials in source, frontend or logs; local-only default, authenticated LAN access when enabled, least privilege. Detailed accepted SEC-02 through SEC-09 requirements and acceptance tests: [security specification](SECURITY-PRIVACY.md). |
 | UI-01 | Responsive dashboard | Polished, purpose-built gaming interface; dark mode by default; responsive desktop, handheld and mobile layouts; accessible labels and non-color-only status indicators. See [UI design brief](UI-DESIGN.md). |
 | CLI-01 | Operator CLI | Sync, status and diagnostics; optional library/deal queries. |
 

@@ -9,6 +9,7 @@ import pytest
 def isolated_environment(monkeypatch, tmp_path):
     monkeypatch.delenv("STEAMCOMPASS_CONFIG", raising=False)
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
+    monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
 
     def forbidden(*args, **kwargs):
         raise AssertionError("network access is forbidden in tests")

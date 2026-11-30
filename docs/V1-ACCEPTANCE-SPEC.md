@@ -1,6 +1,6 @@
 # SteamCompass v1.0 — Requirements and Implementation Acceptance Specification
 
-**Status:** accepted by the maintainer via merged PR #11 (2026-11-29 US Eastern), baseline `fe3fd82a9389666e0f241874a14923742bafa432`. The maintainer separately authorized Phase 1 implementation restricted to Phase 1A. Subsequent work packages, real account integration, further live provider requests and deployment require separate authorization.
+**Status:** accepted by the maintainer via merged PR #11 (2026-11-29 US Eastern), baseline `fe3fd82a9389666e0f241874a14923742bafa432`. The maintainer accepted Phase 1A after merged PR #12 and separately authorized Phase 1B only. Phase 1C and subsequent work packages, real account integration, further live provider requests and deployment require separate authorization.
 
 ## 1. Authority, intent and release scope
 

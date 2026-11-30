@@ -10,11 +10,11 @@ SteamCompass is a planned self-hosted gaming library intelligence dashboard for 
 
 ## Project status
 
-Phase 1A — project scaffold and engineering foundation. PR #11 is accepted and merged; the maintainer explicitly authorized Phase 1A. The package provides configuration validation, a local operator CLI and a minimal health endpoint. Product features below remain planned. Provider integrations, authentication, persistence and deployment are not implemented. Phase 1B/1C and later work, real account access, further live requests and deployment require separate authorization.
+Phase 1B — database and persistence foundation, explicitly authorized after Phase 1A acceptance and merged PR #12. Includes explicit SQLite lifecycle/migrations and internal profile-scoped persistence alongside the package, configuration, CLI and minimal health endpoint. Product features below remain planned. Provider adapters, authentication and deployment remain deferred. Phase 1C and later work, real accounts/credentials, live provider requests and deployment require separate authorization.
 
 ## Development
 
-See [developer workflow](docs/DEVELOPMENT.md) and the [Phase 1A implementation record](docs/PHASE-1A-IMPLEMENTATION.md) for installation, checks, evidence and limitations. Keep the same local project folder across phases.
+See [developer workflow](docs/DEVELOPMENT.md) and the [Phase 1B implementation record](docs/PHASE-1B-IMPLEMENTATION.md) for installation, checks, evidence and limitations. Keep the same local project folder across phases.
 
 ## Planned capabilities
 

@@ -1,6 +1,6 @@
 # Roadmap
 
-Current authority: PR #11 accepted and merged; Phase 1A explicitly authorized. See [implementation record](PHASE-1A-IMPLEMENTATION.md). Phase 1B/1C, later phases, live account/provider access and deployment remain separately gated.
+Current authority: PR #12 merged; Phase 1A accepted and Phase 1B explicitly authorized. See [implementation record](PHASE-1B-IMPLEMENTATION.md) and [database design](DATABASE.md). Phase 1C, later phases, real account/credential/provider access and deployment remain separately gated.
 
 The architecture, security and operating defaults are approved. See the [v1.0 acceptance specification](V1-ACCEPTANCE-SPEC.md) for accepted detailed phase subdivisions, acceptance IDs and release gates. Phase execution requires explicit authorization; specification approval alone does not start Phase 1. No dates or implementation claims are implied.
 

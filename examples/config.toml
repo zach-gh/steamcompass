@@ -1,4 +1,7 @@
-# Non-secret Phase 1A configuration. Provider credentials are unsupported.
+# Non-secret foundation configuration. Provider credentials are unsupported.
 # The development listener is fixed to 127.0.0.1.
 [server]
 port = 8000
+
+# [database] path is optional and must be an absolute local file path.
+# Omit it to use the XDG data directory. See docs/DATABASE.md.

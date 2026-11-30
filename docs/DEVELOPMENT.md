@@ -1,4 +1,4 @@
-# Phase 1A developer workflow
+# Developer workflow — Phase 1B
 
 Use the existing local project folder for every phase. Switch focused branches in that checkout; do not create another worktree or relocate it. Linux CPython 3.12–3.14 is supported; 3.15 is intentionally excluded until verified. This is a development foundation, not a deployable personal-library service.
 
@@ -12,13 +12,13 @@ uv run --no-sync steamcompass --config examples/config.toml config-check
 uv run --no-sync steamcompass status
 ```
 
-`uv.lock` pins runtime/development transitive dependencies and artifact hashes; `--locked` rejects stale resolution rather than updating it. Runtime-only install: `uv sync --locked --no-dev --no-editable`. Recreate `.venv` through sync to recover an environment; no database or persisted application state exists yet. Package build: `uv build`; generated `dist/` artifacts are ignored. Do not publish artifacts in this phase. Dependency changes require review: edit pyproject, resolve with `uv lock`, inspect changes, audit and run checks. No automatic upgrades. The Hatchling backend version is explicitly pinned in pyproject.
+`uv.lock` pins runtime/development transitive dependencies and artifact hashes; `--locked` rejects stale resolution rather than updating it. Runtime-only install: `uv sync --locked --no-dev --no-editable`. Recreate `.venv` through sync to recover an environment; preserve any explicitly initialized database separately; recreating .venv does not migrate or remove it. Package build: `uv build`; generated `dist/` artifacts are ignored. Do not publish artifacts in this phase. Dependency changes require review: edit pyproject, resolve with `uv lock`, inspect changes, audit and run checks. No automatic upgrades. The Hatchling backend version is explicitly pinned in pyproject.
 
 The `steamcompass` executable and `python -m steamcompass` share an entry point. Global `--config FILE` precedes the subcommand. Exit statuses: 0 success, 2 configuration/usage error; unexpected runtime failures remain nonzero. Help/version do not read configuration. `status` validates local config and reports foundation capability only, never a running-server assertion. Run as the local trusted operator; no elevated privileges needed. No provider API key arguments or credential handling exist.
 
 ## Configuration
 
-Only `[server] port` is supported (integer 1024–65535, default 8000). The development host is fixed to `127.0.0.1`; changing host is unsupported. Files are at most 64 KiB, UTF-8 TOML; unknown fields, wrong types and malformed documents fail. Do not put provider secrets in TOML. This phase cannot configure or contact providers.
+`[server] port` is supported (integer 1024–65535, default 8000). The development host is fixed to `127.0.0.1`; changing host is unsupported. Files are at most 64 KiB, UTF-8 TOML; unknown fields, wrong types and malformed documents fail. Do not put provider secrets in TOML. Phase 1B also accepts optional `[database] path` as an absolute local file path; see [database design](DATABASE.md). This phase cannot configure or contact providers.
 
 Select the first source below, without merging:
 
@@ -35,7 +35,7 @@ Relative explicitly selected paths are relative to the caller's current director
 uv run --no-sync steamcompass serve
 ```
 
-This explicitly starts a foreground development process on IPv4 loopback only; stop with Ctrl-C. `GET /health` returns only `{"status":"ok"}`. It indicates process health, not provider/database readiness. No dashboard, auth, API schema/docs, persistence or background tasks. Proxy headers are untrusted/disabled, access logging disabled, allowed Hosts limited to 127.0.0.1 and localhost. Do not expose it through a proxy, container, LAN or public listener. Authentication, full browser security and deployment acceptance remain future gates.
+This explicitly starts a foreground development process on IPv4 loopback only; stop with Ctrl-C. `GET /health` returns only `{"status":"ok"}`. It indicates process health, not provider/database readiness. No dashboard, auth, API schema/docs, database access or background tasks in the web process. Proxy headers are untrusted/disabled, access logging disabled, allowed Hosts limited to 127.0.0.1 and localhost. Do not expose it through a proxy, container, LAN or public listener. Authentication, full browser security and deployment acceptance remain future gates.
 
 ## Quality checks
 
@@ -51,6 +51,21 @@ uv run --no-sync pip-audit --disable-pip --no-deps -r /tmp/steamcompass-audit.tx
 
 Tests use synthetic TOML and in-process ASGI requests. An autouse guard blocks socket connections and DNS in every test, including startup. No live provider requests, credentials, personal records or external service writes. pip-audit accesses the vulnerability database; installation accesses package indexes. The secret scan disables online verification, reports filenames only, and scans tracked/unignored source files; it excludes public lockfile hashes. Neither scan proves absence of all vulnerabilities or sensitive information; manually review the diff too. Mypy strict checks application source; test code is linted and executed.
 
-Hosted CI uses clean, noneditable installs on ubuntu-24.04 and all three Python versions, runs quality checks and offline secret scan, and audits the full locked runtime/dev dependency set on 3.14. Immutable official action pins were verified against release refs; see D-013. No secrets, personal runners, elevated PR events or deployment. CI results and local measurements are recorded separately in [Phase 1A evidence](PHASE-1A-IMPLEMENTATION.md).
+Hosted CI uses clean, noneditable installs on ubuntu-24.04 and all three Python versions, runs quality checks and offline secret scan, and audits the full locked runtime/dev dependency set on 3.14. Immutable official action pins were verified against release refs; see D-013. No secrets, personal runners, elevated PR events or deployment. CI results and local measurements are recorded separately in [Phase 1B evidence](PHASE-1B-IMPLEMENTATION.md), with historical [Phase 1A evidence](PHASE-1A-IMPLEMENTATION.md) retained.
 
 Dependency behavior references: [uv locked syncing](https://docs.astral.sh/uv/concepts/projects/sync/) and [FastAPI manual server startup](https://fastapi.tiangolo.com/deployment/manually/). No external application implementation used.
+
+## Database development
+
+Read [database design](DATABASE.md) before creating persistent state. Database paths are never printed. Global --config precedes db; optional --path precedes its operation:
+
+```sh
+uv run --no-sync steamcompass db status
+uv run --no-sync steamcompass db init
+uv run --no-sync steamcompass db migrate
+uv run --no-sync python -m tests.measure_database
+```
+
+Only init creates a file. Use --config with a protected non-secret TOML selecting a disposable local database during development; no credentials or real account data. Default data location uses XDG_DATA_HOME, independently of config location. CLI --path overrides TOML and must be absolute. Status is read-only and prints only a state. Exit 0: initialized/success; 2: configuration/usage failure; 3: absent/outdated/newer/invalid/constraint or any noninitialized status; 4: unavailable/busy mutation. Argument-parser errors deliberately omit unrecognized values, including credential-like input. No user/profile provisioning CLI or authentication bypass endpoint.
+
+All original Phase 1A tests remain. New tests use real temporary SQLite files for locks/transactions and independently authored generated data for two users, overlapping profiles, independent metrics and annotations. Exception rollback and killed-process ordinary-write rollback are separate tests; no power-loss/disk-full/production-backup claim. The measurement command prints only synthetic sizes/timings/runtime versions, never a database path or record. No timing thresholds in CI. See [Phase 1B evidence](PHASE-1B-IMPLEMENTATION.md) for results and remaining acceptance gates. No dependency upgrades; uv.lock and the hosted Python matrix are preserved.

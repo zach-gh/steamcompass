@@ -48,4 +48,10 @@ Defer CheapShark unless ITAD proves unsuitable. Reassess ITAD terms and seek cla
 
 Use local application accounts, protected first-run bootstrap, administrator and standard-user roles, explicit profile assignments, revocable server-side sessions, protected local provider credentials, authenticated TLS LAN access and least-privilege Docker deployment. No telemetry, mandatory MFA or external identity service. Provide consent, scoped export/deletion and consistent configurable local backups. See [security specification](SECURITY-PRIVACY.md) for accepted controls, defaults and acceptance gates. Maintainer approved PR #6; implementation and deployment remain unauthorized. Exact libraries and operational tuning remain open.
 
+## D-012 — Remaining provider qualification and v1 acceptance baseline (2026-11-29)
+
+**Accepted sequencing:** The maintainer approved deferring remaining provider tests to the development of the relevant features after PR #10. Limited live Steam and ITAD evidence establishes feasibility of tested paths only. No optional or conditional provider should block provider-independent foundation work; no unresolved gate is waived. Alternative of qualifying all external services before core development rejected as unnecessarily delaying foundation work.
+
+**Proposed baseline (PR #11):** Adopt [V1-ACCEPTANCE-SPEC.md](V1-ACCEPTANCE-SPEC.md) as the consolidated requirements, release allocation, acceptance criteria and phase gates, subject to maintainer approval. Proposed quantitative performance budgets and detailed phase subdivisions are included for review; existing approved security and provider decisions remain in force. Phase 1 implementation requires separate explicit authorization, and live tests/deployment require relevant separate authority.
+
 New entries should record date, status, rationale, alternatives and consequences. Supersede rather than silently erase accepted decisions.

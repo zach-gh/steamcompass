@@ -272,3 +272,27 @@ def test_missing_history_and_ledger_gaps(database):
     assert database.status() == DatabaseState.INVALID
     with pytest.raises(DatabaseError):
         database.migrate()
+
+
+def test_commit_contention_rolls_back_without_partial_write(database):
+    contender = Database(database.path, busy_timeout_ms=30)
+    with database.transaction() as reader:
+        assert reader.execute("SELECT count(*) FROM app_users").fetchone()[0] == 0
+        with pytest.raises(DatabaseError) as error, contender.transaction(write=True) as writer:
+            writer.execute("INSERT INTO app_users VALUES (1,'synthetic','standard',1)")
+        assert error.value.state == DatabaseState.BUSY
+    with database.transaction() as connection:
+        assert connection.execute("SELECT count(*) FROM app_users").fetchone()[0] == 0
+    database.migrate()
+
+
+def test_status_does_not_write_and_detects_fk_corruption(database):
+    before = database.path.read_bytes()
+    assert database.status() == DatabaseState.INITIALIZED
+    assert database.path.read_bytes() == before
+    with sqlite3.connect(database.path) as connection:
+        connection.execute("PRAGMA foreign_keys=OFF")
+        connection.execute("INSERT INTO profile_assignments VALUES (999,999)")
+    assert database.status() == DatabaseState.INVALID
+    with pytest.raises(DatabaseError):
+        database.migrate()

@@ -92,3 +92,10 @@ def test_argument_errors_never_echo_values(arguments, capsys):
         main(arguments)
     assert error.value.code == 2
     assert "synthetic-secret" not in capsys.readouterr().err
+
+
+def test_mutation_unavailable_and_invalid_path_exit_codes(tmp_path, capsys):
+    assert main(["db", "--path", str(tmp_path), "migrate"]) == 4
+    assert str(tmp_path) not in capsys.readouterr().err
+    assert main(["db", "--path", "synthetic-relative", "init"]) == 2
+    assert "synthetic-relative" not in capsys.readouterr().err

@@ -12,7 +12,7 @@ Implemented Database lifecycle and migration ledger/catalog validation, v1 schem
 
 Executed `uv sync --locked` (same 57-package lock), `ruff format`, `ruff check .`, `mypy` and `uv run --no-sync pytest`. Initial suite: 103 passed on CPython 3.14.10. Expanded suite initially reported 1 failed/106 passed: altered migration sequence incorrectly classified unavailable instead of invalid; corrected error translation and verified 107 passed. Additional schema/regular-file hardening produced **110 passed** on 3.14.10. Tests use real temporary files, injected mid-migration DDL/data failure, independent connections/threads, scoped counts/writes, concurrent init/migration, revocation ordering, and actual killed-subprocess ordinary write. No claim of power-loss/disk-full/interrupted-migration qualification. Mypy passes 9 application source files. Ruff lint/format passes.
 
-Offline source scan flagged a deliberately synthetic unsupported API-key field in a config-rejection fixture. Reviewed and narrowly allowlisted that fixture line; no actual credential. Final scan pending. Initial expected catalog matching was hardened to exclude only SQLite's reserved sqlite_ prefix (not similarly named user objects); added regression and reject nonregular files without blocking. No provider/host service operations.
+Offline source scan flagged a deliberately synthetic unsupported API-key field in a config-rejection fixture. Reviewed and narrowly allowlisted that fixture line; no actual credential. Offline scan then passed across 46 source files; no findings. Initial expected catalog matching was hardened to exclude only SQLite's reserved sqlite_ prefix (not similarly named user objects); added regression and reject nonregular files without blocking. No provider/host service operations.
 
 ## Database-only measurement
 
@@ -20,10 +20,10 @@ Executed `uv run --no-sync python -m tests.measure_database` on Linux x86_64, CP
 
 | Shared games | Ownership rows | Shared write s | Two-profile write s | Repeat-all s | Query p50 ms | Query p95 ms |
 |---|---|---|---|---|---|---|
-| 5,000 | 10,000 | 0.0126 | 0.0532 | 0.0662 | 0.360 | 0.378 |
-| 10,000 | 20,000 | 0.0253 | 0.1046 | 0.1312 | 0.360 | 0.375 |
+| 5,000 | 10,000 | 0.0127 | 0.0532 | 0.0662 | 0.364 | 0.377 |
+| 10,000 | 20,000 | 0.0248 | 0.1045 | 0.1327 | 0.365 | 0.379 |
 
-Indexed query confirmed in both cases; combined peak process RSS 34.75 MiB. These are Phase 1B database observations only, not Phase 1C import, dashboard response budgets or final large-library acceptance.
+Indexed query confirmed in both cases; combined peak process RSS 34.59 MiB. These are Phase 1B database observations only, not Phase 1C import, dashboard response budgets or final large-library acceptance.
 
 ## Acceptance mapping and remaining work
 
@@ -34,11 +34,19 @@ Indexed query confirmed in both cases; combined peak process RSS 34.75 MiB. Thes
 | OPS-02 partial | SQLite lifecycle, constraints, transactional migration/history/rollback; full backup/restore and production upgrade qualification deferred. |
 | SEC-04 partial | Internal persisted-role and assignment checks on scoped reads/counts/writes with revocation ordering; real authentication, web/HTMX/session boundaries deferred. |
 | SEC-05 partial | No secrets in TOML/SQLite/arguments, presence-only fake credential protocol, consent prerequisites fail closed; protected storage/encryption/key lifecycle deferred. |
-| SEC-07 partial | Existing locked dependencies/least-privilege hosted checks preserved; final audit/secret/hosted results pending. |
+| SEC-07 partial | Existing locked dependencies/least-privilege hosted checks preserved; local dependency audit/secret scan passed; hosted results pending. |
 | NFR-01 partial | Deterministic 5k/10k generators, exact identities/counts, overlap/isolation/notes, indexed bounded query; full engine/UI scale tests deferred. |
 | NFR-04 partial | Failed migration/atomic batch rollback, lock contention, concurrent migration and killed-process ordinary write; provider/disk-full/backup/power-loss cases deferred. |
 | NFR-06 partial | Synthetic data, network guard and safe errors; full security suite remains outstanding. |
 | CLI-01 partial | Genuine db init/migrate/status, no records/paths/credentials printed, safe argument errors; import/sync/recovery/backup commands deferred. |
-| 1B exit | Schema/migrations, internal authorization/consent, safe credential interface and 5k/10k generators implemented; final local matrix and hosted verification pending. |
+| 1B exit | Schema/migrations, internal authorization/consent, safe credential interface and 5k/10k generators implemented; final local matrix passed; hosted verification pending. |
 
-Next action: preserve this tested foundation checkpoint, run clean noneditable installs and full checks on 3.12/3.13/3.14, final source/dependency scans and diff review; open PR and inspect final hosted CI. Recommendation: HOLD until required final verification passes. No scope deviation; SQLite >=3.37 is an explicit runtime prerequisite. Phase 1C remains unauthorized.
+## Final local verification and publishing checkpoint
+
+Preserved tested foundation as commit `c9c0deda0a26c9bc53326ba064a32091870fa351` via the connected GitHub Git-object/ref APIs (direct Git push authentication was unavailable in Phase 1A). Published tree `a4a210069e2eb0b7096123497cec1d430438b318` exactly matched the staged local tree. Fetched and fast-forwarded the same local branch; no history rewrite or worktree. No permission rejection or credential acquisition.
+
+Clean noneditable installs: `UV_PROJECT_ENVIRONMENT=<temporary environment> uv sync --locked --no-editable --python <3.12|3.13|3.14>` succeeded. Initial full matrix: 110 passed each, Ruff lint/format and strict mypy passed each. Final review added commit-time lock rollback, read-only status/FK corruption and mutation/usage exit-code tests; final `python -m pytest` result: **113 passed, no skips, on each of CPython 3.12.16, 3.13.18 and 3.14.10**. Ruff check/format and mypy again passed on each (9 application source files). `steamcompass --version` passed each. Installed import and actual db status/init/migrate/status CLI sequence also passed outside the checkout against a disposable synthetic database; status did not create it. No running listener or provider traffic.
+
+`uv build` built sdist/wheel. `uv lock --check` passed. Exported the full unchanged lock with `uv export --locked --no-emit-project --format requirements-txt`, then `pip-audit --disable-pip --no-deps -r <temporary export>`: no known vulnerabilities, no suppressions. All new data synthetic; offline `python tools/check_secrets.py` passed after the narrow fixture allowlist. Review confirmed no dependency/CI changes, original tests retained, branding/license/provider evidence and Phase 1A history preserved. Database/runtime/build artifacts remain ignored and untracked. No architecture/scope deviation or known unresolved integrity issue. See DATABASE.md for limits and future qualification.
+
+Next action: commit final regression tests/evidence, open the focused PR and inspect hosted CI for its final commit. Recommendation: HOLD only until hosted verification completes. No scope deviation; SQLite >=3.37 is an explicit runtime prerequisite. Phase 1C remains unauthorized.

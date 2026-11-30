@@ -10,6 +10,10 @@ Maintainer executed the authorized standalone Python public-only validation harn
 
 See [authenticated Steam validation evidence](STEAM-AUTH-VALIDATION.md). Owned-games and recently-played methods both passed limited live shape checks with a consenting profile. Platform-specific playtime and last-played field presence are documented; achievement validation was skipped. Personal counts and identifiers deliberately omitted. Original research gates below are historical; remaining privacy, error, semantics and other provider checks remain open.
 
+## Subsequent authenticated ITAD validation — 2026-11-30 UTC
+
+See [authenticated ITAD validation evidence](ITAD-AUTH-VALIDATION.md). All seven authorized requests returned HTTP 200 and passed limited shape checks: public US retailer discovery, three Steam AppID mappings, batched prices, general historical lows and Steam store lows. Three of five offers lacked DRM entries; overlap with Steam storefront offers is not established. No price values, secrets, account identifiers or network details published. Original Phase 0A research dispositions below are retained for provenance; this subsequent evidence supersedes the pending live checks for the tested paths only. D-010 conditions and outstanding failure, quota, comparability and scope tests remain in force.
+
 ## 1. Evidence levels and disposition
 
 - D: official documentation reviewed.

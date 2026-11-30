@@ -34,12 +34,12 @@ Indexed query confirmed in both cases; combined peak process RSS 34.59 MiB. Thes
 | OPS-02 partial | SQLite lifecycle, constraints, transactional migration/history/rollback; full backup/restore and production upgrade qualification deferred. |
 | SEC-04 partial | Internal persisted-role and assignment checks on scoped reads/counts/writes with revocation ordering; real authentication, web/HTMX/session boundaries deferred. |
 | SEC-05 partial | No secrets in TOML/SQLite/arguments, presence-only fake credential protocol, consent prerequisites fail closed; protected storage/encryption/key lifecycle deferred. |
-| SEC-07 partial | Existing locked dependencies/least-privilege hosted checks preserved; local dependency audit/secret scan passed; hosted results pending. |
+| SEC-07 partial | Existing locked dependencies/least-privilege hosted checks preserved; local dependency audit/secret scan and hosted matrix passed. |
 | NFR-01 partial | Deterministic 5k/10k generators, exact identities/counts, overlap/isolation/notes, indexed bounded query; full engine/UI scale tests deferred. |
 | NFR-04 partial | Failed migration/atomic batch rollback, lock contention, concurrent migration and killed-process ordinary write; provider/disk-full/backup/power-loss cases deferred. |
 | NFR-06 partial | Synthetic data, network guard and safe errors; full security suite remains outstanding. |
 | CLI-01 partial | Genuine db init/migrate/status, no records/paths/credentials printed, safe argument errors; import/sync/recovery/backup commands deferred. |
-| 1B exit | Schema/migrations, internal authorization/consent, safe credential interface and 5k/10k generators implemented; final local matrix passed; hosted verification pending. |
+| 1B exit | Schema/migrations, internal authorization/consent, safe credential interface and 5k/10k generators implemented; final local and hosted matrices passed. |
 
 ## Final local verification and publishing checkpoint
 
@@ -49,4 +49,12 @@ Clean noneditable installs: `UV_PROJECT_ENVIRONMENT=<temporary environment> uv s
 
 `uv build` built sdist/wheel. `uv lock --check` passed. Exported the full unchanged lock with `uv export --locked --no-emit-project --format requirements-txt`, then `pip-audit --disable-pip --no-deps -r <temporary export>`: no known vulnerabilities, no suppressions. All new data synthetic; offline `python tools/check_secrets.py` passed after the narrow fixture allowlist. Review confirmed no dependency/CI changes, original tests retained, branding/license/provider evidence and Phase 1A history preserved. Database/runtime/build artifacts remain ignored and untracked. No architecture/scope deviation or known unresolved integrity issue. See DATABASE.md for limits and future qualification.
 
-Next action: commit final regression tests/evidence, open the focused PR and inspect hosted CI for its final commit. Recommendation: HOLD only until hosted verification completes. No scope deviation; SQLite >=3.37 is an explicit runtime prerequisite. Phase 1C remains unauthorized.
+Final local regressions/evidence committed as `c53e99a35af600e644c47176620b16ae8b2f793f`; [PR #13](https://github.com/zach-gh/steamcompass/pull/13) opened and local branch synchronized with matching tree `d7835f2c4add73ed7bad77d19ae3e768316ab94a`.
+
+## Hosted verification and handoff
+
+[Hosted run 46341716322](https://github.com/zach-gh/steamcompass/actions/runs/46341716322) on `c53e99a` completed success. Inspected all three job step summaries: Python 3.12/3.13/3.14 each passed clean noneditable installation, Ruff lint/format, strict mypy, pytest, version/example-config CLI checks and offline secret scan. Full locked dependency audit passed on 3.14; intentionally skipped on 3.12/3.13 to avoid redundant vulnerability-database traffic. Final local suite has no skipped tests. This evidence-only handoff update triggers another run; inspect that final head before accepting the PR.
+
+**Recommendation: PASS for Phase 1B foundation, subject to maintainer review and successful final-head hosted checks.** No remaining known Phase 1B blocker or scope deviation. Full functional/security/operations acceptance remains partial as mapped above. Do not interpret synthetic SQLite results as live provider, complete import, dashboard, credential lifecycle, production backup/restore or power-loss qualification. No real account data, provider calls, secret material, host configuration changes or deployment used. Original Phase 1A tests, license/branding and historical provider evidence preserved; no runtime artifacts tracked.
+
+Exact next action: maintainer reviews PR #13 and its latest green hosted checks, then decides whether to merge. Do not merge automatically. Stop after Phase 1B and await review; Phase 1C requires separate explicit authorization. Keep the same local project folder. No scope deviation; SQLite >=3.37 is an explicit runtime prerequisite. Phase 1C remains unauthorized.

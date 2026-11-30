@@ -34,6 +34,14 @@ Final local checks: **35/35 tests passed on each of CPython 3.12.16, 3.13.18 and
 
 Final diff review against baseline: changes limited to foundation, checks and authority/developer docs; MIT license, branding and historical live evidence unchanged. No private/runtime files added; ignore rules verified for virtualenv/config/secrets/database/build/export examples. Parsed all 57 lock entries: only public PyPI HTTPS artifacts and relative project source. No credentials or account data used; no provider calls or listener deployment.
 
-Remaining: commit, push, PR and hosted verification. Exact next action: commit the reviewed foundation on codex/phase-1a-foundation, push/open PR and inspect hosted checks. No provider/deployment/credential work authorized. Recommendation: HOLD until hosted checks verified.
+Foundation committed and published as `3025411ca4e3726e1b8321298896028fe0b781c6`; [PR #12](https://github.com/zach-gh/steamcompass/pull/12) is open and unmerged. Local branch fast-forwarded to the same commit; published tree `680a32917f44e365e4ff455755af539bad4e16a2` exactly matched the reviewed local index. Working tree clean after synchronization. Installed package import, CLI help and factory initialization also passed from outside the checkout.
 
 Publishing checkpoint: direct Git push could not authenticate. The connected GitHub app reports push permission; use its Git object/ref and pull-request APIs as the publishing fallback, then verify the remote tree matches the local index. The sandbox requires elevated local Git metadata writes. No secret was displayed or acquired.
+
+## Hosted acceptance and handoff
+
+[Foundation checks run 46336871728](https://github.com/zach-gh/steamcompass/actions/runs/46336871728) on foundation commit `3025411` completed **success**. Inspected all three job step summaries: Python 3.12, 3.13 and 3.14 each passed clean noneditable install, Ruff lint/format, mypy, pytest, CLI version/config-check and offline secret scan. Full-lock pip-audit passed on 3.14; audit steps intentionally skipped on 3.12/3.13 to avoid redundant database traffic. No test skips in the final local suite. Initial failed/stalled checks and their corrections are documented above; not represented as passes.
+
+**Recommendation: PASS for Phase 1A foundation**, subject to maintainer review. No known remaining Phase 1A implementation blocker or scope deviation. Full CLI-01/OPS-01/security/NFR requirements remain partial, and all historical provider enablement gates remain unresolved to their documented extent. Database/migrations, large-library performance, auth, UI, credential lifecycle, provider tests and deployment are intentionally deferred, not failed or counted as delivered. Python 3.15 is not supported. The current commit adds this evidence only; inspect its hosted rerun before accepting the final PR head.
+
+Exact next action: maintainer reviews PR #12 and its latest hosted checks, then decides whether to merge. Do not merge automatically. Stop after 1A; request separate explicit authorization before 1B/1C or any real account/provider/deployment work. Keep the same local project folder.

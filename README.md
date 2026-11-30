@@ -10,7 +10,7 @@ SteamCompass is a planned self-hosted gaming library intelligence dashboard for 
 
 ## Project status
 
-Phase 0 — requirements and feasibility planning. There is no runnable application yet. Features below describe the intended direction, not implemented capabilities.
+Phase 0 — final requirements review. Limited live Steam ownership/recent activity, reviews and ITAD pricing checks passed; ProtonDB archive and prefix inspection passed. Remaining provider gates are allocated to their relevant development phases. There is no runnable application yet. Features below describe intended capabilities, not implementation. Phase 1 requires explicit authorization.
 
 ## Planned capabilities
 
@@ -26,6 +26,7 @@ Independent, Linux-first, open source, self-hosted and read-only with respect to
 
 ## Planning documents
 
+- [v1.0 requirements and implementation acceptance specification](docs/V1-ACCEPTANCE-SPEC.md) — proposed final baseline for review
 - [Requirements](docs/REQUIREMENTS.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Roadmap](docs/ROADMAP.md)

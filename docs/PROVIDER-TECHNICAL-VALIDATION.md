@@ -6,6 +6,10 @@ Date: 2026-11-29. Scope authorized: public, read-only research and public techni
 
 Maintainer executed the authorized standalone Python public-only validation harness on the intended Linux test environment and returned sanitized output. Start: 2026-11-30T00:31:38.418777+00:00. See [public validation evidence](PUBLIC-VALIDATION-EVIDENCE.md). The live public checks described below are no longer blocked: Steam reviews and ITAD US shop discovery returned HTTP 200 and passed limited contract checks; the pinned ProtonDB archive was downloaded and its archive structure and first 20 JSON records were inspected. The original Phase 0A research limits below remain historical. No authenticated endpoints, full dataset parse, provider permission determinations or application tests have been completed.
 
+## Subsequent authenticated Steam validation — 2026-11-30 UTC
+
+See [authenticated Steam validation evidence](STEAM-AUTH-VALIDATION.md). Owned-games and recently-played methods both passed limited live shape checks with a consenting profile. Platform-specific playtime and last-played field presence are documented; achievement validation was skipped. Personal counts and identifiers deliberately omitted. Original research gates below are historical; remaining privacy, error, semantics and other provider checks remain open.
+
 ## 1. Evidence levels and disposition
 
 - D: official documentation reviewed.

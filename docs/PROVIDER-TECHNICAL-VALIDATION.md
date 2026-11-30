@@ -2,6 +2,10 @@
 
 Date: 2026-11-29. Scope authorized: public, read-only research and public technical validation, no personal account access, registration, credential acquisition, application implementation or deployment. Status: public contract review complete with blocked empirical checks; Phase 0B pending separate authorization. This is not live integration qualification.
 
+## Subsequent public validation — 2026-11-30 UTC (2026-11-29 US Eastern)
+
+Maintainer executed the authorized standalone Python public-only validation harness on the intended Linux test environment and returned sanitized output. Start: 2026-11-30T00:31:38.418777+00:00. See [public validation evidence](PUBLIC-VALIDATION-EVIDENCE.md). The live public checks described below are no longer blocked: Steam reviews and ITAD US shop discovery returned HTTP 200 and passed limited contract checks; the pinned ProtonDB archive was downloaded and its archive structure and first 20 JSON records were inspected. The original Phase 0A research limits below remain historical. No authenticated endpoints, full dataset parse, provider permission determinations or application tests have been completed.
+
 ## 1. Evidence levels and disposition
 
 - D: official documentation reviewed.

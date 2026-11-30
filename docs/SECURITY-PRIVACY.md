@@ -1,6 +1,6 @@
 # Security, Authentication and Privacy Specification
 
-Status: Phase 0 specification accepted by maintainer (PR #6, 2026-11-29). Controls and defaults are approved design requirements; no implementation or deployment authorized, and none are implemented or tested yet. Exact operational tuning remains subject to documented review.
+Status: Phase 0 specification accepted by maintainer (PR #6, 2026-11-29). Controls and defaults are approved design requirements. Phase 1A foundation implementation is now separately authorized after PR #11; see [implementation evidence](PHASE-1A-IMPLEMENTATION.md) for partial controls actually tested. Full security acceptance and deployment remain outstanding. Exact operational tuning remains subject to documented review.
 
 ## 1. Scope and threat model
 

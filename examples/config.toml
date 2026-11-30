@@ -1,0 +1,4 @@
+# Non-secret Phase 1A configuration. Provider credentials are unsupported.
+# The development listener is fixed to 127.0.0.1.
+[server]
+port = 8000

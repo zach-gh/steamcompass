@@ -4,4 +4,6 @@
 
 - Established SteamCompass as an independent public project.
 - Documented proposed requirements, architecture, roadmap and development/security principles.
-- Application implementation has not started.
+- Accepted the v1 specification and recorded explicit Phase 1A authorization.
+- Added the installable Phase 1A Python foundation, non-secret TOML configuration, local CLI, minimal loopback health endpoint and synthetic hosted CI.
+- Documented the rule to retain the same local project folder across all phases.

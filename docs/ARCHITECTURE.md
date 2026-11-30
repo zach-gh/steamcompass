@@ -1,6 +1,8 @@
 # Architecture — approved stack and operating direction; detailed design draft
 
-See [v1.0 acceptance specification](V1-ACCEPTANCE-SPEC.md) for proposed consolidated data contracts, performance budgets, phase boundaries and verification requirements.
+Current authority: PR #11 accepted and merged; Phase 1A explicitly authorized. See [implementation record](PHASE-1A-IMPLEMENTATION.md). Phase 1B/1C, later phases, live account/provider access and deployment remain separately gated.
+
+See [v1.0 acceptance specification](V1-ACCEPTANCE-SPEC.md) for accepted consolidated data contracts, performance budgets, phase boundaries and verification requirements.
 
 ## Design
 

@@ -1,8 +1,8 @@
 # Provider feasibility plan
 
-Status: open. Initial documentation research is recorded in [Provider feasibility and selection report](PROVIDER-ASSESSMENT.md) (2026-11-29); maintainer review and validation gates remain pending. This is a research and validation plan, not evidence of successful integration or approval of any provider. No live account probes or credentials are authorized by this document.
+Status: initial research and scoped live checks completed; feature-specific qualification gates remain open. Initial documentation research is recorded in [Provider feasibility and selection report](PROVIDER-ASSESSMENT.md) (2026-11-29). This document is the historical feasibility plan, not blanket provider approval or authorization for additional live account probes.
 
-Phase 0A public technical research is recorded in [Provider Technical Validation and Integration Contracts](PROVIDER-TECHNICAL-VALIDATION.md). Remaining public checks were blocked by research tooling; authenticated Phase 0B and final acceptance are still pending separate authorization.
+Phase 0A public technical research is recorded in [Provider Technical Validation and Integration Contracts](PROVIDER-TECHNICAL-VALIDATION.md). Subsequent [public evidence](PUBLIC-VALIDATION-EVIDENCE.md), [Steam authenticated evidence](STEAM-AUTH-VALIDATION.md) and [ITAD authenticated evidence](ITAD-AUTH-VALIDATION.md) supersede the blocked/pending status of tested paths. Maintainer agreed to perform remaining qualification during corresponding feature development. See [v1 acceptance specification](V1-ACCEPTANCE-SPEC.md) for proposed release allocation and gates.
 
 ## Pricing provider disposition
 

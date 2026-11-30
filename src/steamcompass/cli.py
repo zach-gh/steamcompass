@@ -2,6 +2,7 @@
 
 import argparse
 import sys
+import time
 from collections.abc import Sequence
 from pathlib import Path
 from typing import Never
@@ -11,6 +12,10 @@ import uvicorn
 from steamcompass import __version__
 from steamcompass.config import ConfigError, database_path, load_config
 from steamcompass.database import Database, DatabaseError, DatabaseState
+from steamcompass.imports import commit, preview, read_import
+from steamcompass.jobs import Jobs
+from steamcompass.records import ValidationError
+from steamcompass.repository import AccessDenied, Store
 from steamcompass.web import create_app
 
 
@@ -34,12 +39,69 @@ def main(argv: Sequence[str] | None = None) -> int:
     db_subparsers.add_parser("init", help="initialize schema")
     db_subparsers.add_parser("migrate", help="apply supported migrations")
     db_subparsers.add_parser("status", help="read-only redacted schema status")
+    imports = commands.add_parser("import", help="trusted local manual import")
+    imports.add_argument(
+        "--operator-user",
+        type=int,
+        required=True,
+        help="persisted execution identity; trusted host only",
+    )
+    imports.add_argument("--profile", type=int, required=True)
+    imports.add_argument("--file", type=Path, required=True)
+    imports.add_argument(
+        "--commit", action="store_true", help="explicitly apply; default preview only"
+    )
+    sync = commands.add_parser("sync", help="redacted synchronization foundation")
+    sync.add_argument("operation", choices=["status", "inspect", "recover", "tick", "exercise"])
+    sync.add_argument("--operator-user", type=int)
+    sync.add_argument("--profile", type=int)
     args = parser.parse_args(argv)
     try:
         config = load_config(args.config)
     except ConfigError as exc:
         print(f"Configuration error: {exc}", file=sys.stderr)
         return 2
+    if args.command in ("import", "sync"):
+        try:
+            if args.command == "sync" and args.operation == "exercise":
+                from steamcompass.synthetic import exercise
+
+                print(exercise())
+                return 0
+            store = Store(Database(database_path(config.settings)))
+            if args.command == "sync" and args.operation in ("recover", "tick"):
+                jobs = Jobs(store, settings=config.settings)
+                count = jobs.recover() if args.operation == "recover" else jobs.tick()
+                print(f"Synchronization operations: {count}; live dispatch disabled")
+                return 0
+            if args.operator_user is None or args.profile is None:
+                raise ValidationError(
+                    "explicit host execution identity and target profile required"
+                )
+            actor = store.trusted_actor(args.operator_user)
+            if args.command == "import":
+                result = read_import(args.file, time.time())
+                summary = preview(store, actor, args.profile, result)
+                if args.commit:
+                    commit(store, actor, args.profile, result)
+                print(
+                    f"Manual import {'committed' if args.commit else 'preview'}: "
+                    f"{summary['valid_records']} valid records"
+                )
+            else:
+                jobs = Jobs(store, settings=config.settings)
+                print(
+                    jobs.health(actor, args.profile)
+                    if args.operation == "status"
+                    else jobs.inspect(actor, args.profile)
+                )
+            return 0
+        except (ValidationError, AccessDenied):
+            print("Operation rejected: check input, identity and profile access", file=sys.stderr)
+            return 2
+        except DatabaseError as exc:
+            print(str(exc), file=sys.stderr)
+            return 4 if exc.state in (DatabaseState.BUSY, DatabaseState.UNAVAILABLE) else 3
     if args.command == "db":
         try:
             database = Database(database_path(config.settings, args.path))
@@ -62,7 +124,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"Configuration valid (source: {config.source})")
     elif args.command == "status":
         print(f"SteamCompass {__version__}; foundation only; configuration: {config.source}")
-        print("Providers: unavailable in Phase 1B; service readiness: not probed")
+        print("Providers: live dispatch disabled in Phase 1C; service readiness: not probed")
     else:
         uvicorn.run(
             create_app(config.settings),

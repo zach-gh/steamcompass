@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "games": [
+    {"appid": 1, "name": "Synthetic One", "total_minutes": 0, "linux_minutes": 0},
+    {"appid": 2, "name": "Synthetic Two", "total_minutes": 120, "recent_minutes": 0}
+  ]
+}

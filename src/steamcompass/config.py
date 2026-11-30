@@ -16,8 +16,16 @@ class ConfigError(ValueError):
 class Settings:
     port: int = 8000
     database_path: Path | None = None
+    steam_enabled: bool = False
+    owned_hours: int = 12
+    recent_hours: int = 12
 
     def __post_init__(self) -> None:
+        if type(self.steam_enabled) is not bool:
+            raise ConfigError("steam.enabled must be a boolean")
+        for cadence in (self.owned_hours, self.recent_hours):
+            if type(cadence) is not int or not 1 <= cadence <= 168:
+                raise ConfigError("Steam cadences must be integer hours between 1 and 168")
         if self.database_path is not None:
             if not isinstance(self.database_path, Path) or not self.database_path.is_absolute():
                 raise ConfigError("database.path must be an absolute file path")
@@ -66,10 +74,8 @@ def load_config(path: Path | None = None) -> LoadedConfig:
         data = tomllib.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, tomllib.TOMLDecodeError):
         raise ConfigError("configuration must be valid UTF-8 TOML") from None
-    if set(data) - {"server", "database"}:
-        raise ConfigError(
-            "unsupported configuration field; only [server] and [database] are supported"
-        )
+    if set(data) - {"server", "database", "steam"}:
+        raise ConfigError("unsupported configuration field; unsupported section")
     server = data.get("server", {})
     if not isinstance(server, dict) or set(server) - {"port"}:
         raise ConfigError("server must be a table containing only port")
@@ -80,7 +86,19 @@ def load_config(path: Path | None = None) -> LoadedConfig:
     if value is not None and (not isinstance(value, str) or not value):
         raise ConfigError("database.path must be an absolute file path")
     selected = Path(value) if value is not None else None
-    return LoadedConfig(Settings(port=server.get("port", 8000), database_path=selected), source)
+    steam = data.get("steam", {})
+    if not isinstance(steam, dict) or set(steam) - {"enabled", "owned_hours", "recent_hours"}:
+        raise ConfigError("unsupported Steam configuration")
+    return LoadedConfig(
+        Settings(
+            port=server.get("port", 8000),
+            database_path=selected,
+            steam_enabled=steam.get("enabled", False),
+            owned_hours=steam.get("owned_hours", 12),
+            recent_hours=steam.get("recent_hours", 12),
+        ),
+        source,
+    )
 
 
 def database_path(settings: Settings, override: Path | None = None) -> Path:

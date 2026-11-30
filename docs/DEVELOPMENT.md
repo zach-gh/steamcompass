@@ -69,3 +69,18 @@ uv run --no-sync python -m tests.measure_database
 Only init creates a file. Use --config with a protected non-secret TOML selecting a disposable local database during development; no credentials or real account data. Default data location uses XDG_DATA_HOME, independently of config location. CLI --path overrides TOML and must be absolute. Status is read-only and prints only a state. Exit 0: initialized/success; 2: configuration/usage failure; 3: absent/outdated/newer/invalid/constraint or any noninitialized status; 4: unavailable/busy mutation. Argument-parser errors deliberately omit unrecognized values, including credential-like input. No user/profile provisioning CLI or authentication bypass endpoint.
 
 All original Phase 1A tests remain. New tests use real temporary SQLite files for locks/transactions and independently authored generated data for two users, overlapping profiles, independent metrics and annotations. Exception rollback and killed-process ordinary-write rollback are separate tests; no power-loss/disk-full/production-backup claim. The measurement command prints only synthetic sizes/timings/runtime versions, never a database path or record. No timing thresholds in CI. See [Phase 1B evidence](PHASE-1B-IMPLEMENTATION.md) for results and remaining acceptance gates. No dependency upgrades; uv.lock and the hosted Python matrix are preserved.
+
+## Phase 1C synthetic engine
+
+Phase 1B is accepted and Phase 1C synthetic implementation is authorized; live credentials/account imports/provider requests, deployment and Phase 2A remain gated. See [engine](STEAM-ENGINE.md) and [manual import v1](MANUAL-IMPORT.md). Run `steamcompass db migrate` explicitly on a disposable synthetic database before using new commands. Config/import/status/health never initialize or migrate automatically.
+
+```sh
+uv run --no-sync steamcompass sync exercise
+uv run --no-sync python -m tests.measure_engine
+```
+
+Exercise creates and removes an isolated synthetic database and fake credential/transport, without reading a provider key or selecting the operator's database. Measurement covers fake transport, parsing/normalization, atomic snapshot/job commits, repeat sync, overlapping profiles, manual import, concurrent reads and memory. No fragile timing thresholds in CI. Subprocess tests inherit a sitecustomize socket/DNS guard before application imports; this guard is test infrastructure, not shipped in the application.
+
+`sync status` and `sync inspect` require explicit --operator-user and --profile and print only safe health/job metadata after persisted access checks. `sync recover` is a trusted host maintenance command marking expired claims only; `sync tick` is a controlled scheduling tick with the default closed execution gate. Neither runs a provider request. Interrupted work requires deliberate resubmission after recovery/consent review. No service is installed or started. No key arguments/discovery or private routes.
+
+Optional `[steam]` settings: enabled=false, owned_hours=12, recent_hours=12; hours must be integers 1–168. Changing enabled cannot satisfy live authorization. Synthetic callers explicitly inject their own configured gate/transport/credential source and pass Settings to Jobs for cadence selection. Normal startup never schedules work. HTTPX2's already locked version is now a direct runtime dependency; other versions/artifacts remain unchanged. CI additionally builds the package and runs the explicit isolated exercise under the subprocess network guard.

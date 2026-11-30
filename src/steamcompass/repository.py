@@ -11,6 +11,7 @@ from dataclasses import astuple, dataclass
 from typing import Protocol
 
 from steamcompass.database import Database
+from steamcompass.evidence import write_game, write_library
 from steamcompass.records import (
     Consent,
     Game,
@@ -176,15 +177,7 @@ class HostRepository:
     def put_games(self, games: Iterable[Game]) -> None:
         with self._database.transaction(write=True) as connection:
             for game in games:
-                connection.execute(
-                    "INSERT INTO games(appid, source, observed_at, name, "
-                    "icon_reference) VALUES (?, ?, ?, ?, ?) "
-                    "ON CONFLICT(appid) DO UPDATE SET source=excluded.source, "
-                    "observed_at=excluded.observed_at, "
-                    "name=COALESCE(excluded.name, games.name), "
-                    "icon_reference=COALESCE(excluded.icon_reference, games.icon_reference)",
-                    astuple(game),
-                )
+                write_game(connection, game, "local-api", "local-api")
 
     def game(self, appid: int) -> Game | None:
         integer(appid, 2**32 - 1)
@@ -279,23 +272,8 @@ class ProfileRepository:
         with self._store.database.transaction(write=True) as connection:
             self._store._authorize(connection, self._actor, profile_id)
             for observation in observations:
-                connection.execute(
-                    "INSERT INTO library(appid, source, observed_at, snapshot_reference, "
-                    "total_minutes, recent_minutes, windows_minutes, linux_minutes, macos_minutes, "
-                    "deck_minutes, disconnected_minutes, last_played_raw, profile_id) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(profile_id, appid) "
-                    "DO UPDATE SET source=excluded.source, observed_at=excluded.observed_at, "
-                    "snapshot_reference=excluded.snapshot_reference, "
-                    "total_minutes=COALESCE(excluded.total_minutes, library.total_minutes), "
-                    "recent_minutes=COALESCE(excluded.recent_minutes, library.recent_minutes), "
-                    "windows_minutes=COALESCE(excluded.windows_minutes, library.windows_minutes), "
-                    "linux_minutes=COALESCE(excluded.linux_minutes, library.linux_minutes), "
-                    "macos_minutes=COALESCE(excluded.macos_minutes, library.macos_minutes), "
-                    "deck_minutes=COALESCE(excluded.deck_minutes, library.deck_minutes), "
-                    "disconnected_minutes=COALESCE(excluded.disconnected_minutes, "
-                    "library.disconnected_minutes), "
-                    "last_played_raw=COALESCE(excluded.last_played_raw, library.last_played_raw)",
-                    (*astuple(observation), profile_id),
+                write_library(
+                    connection, profile_id, observation, "local-api", observation.snapshot_reference
                 )
 
     def annotate(self, profile_id: int, appid: int, note: str) -> None:

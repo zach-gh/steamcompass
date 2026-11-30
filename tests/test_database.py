@@ -118,13 +118,15 @@ def test_upgrade_order_idempotence_and_preservation(database):
     with database.transaction(write=True) as connection:
         connection.execute("INSERT INTO app_users VALUES (1,'synthetic','standard',1)")
     second = Migration(
-        2,
+        len(MIGRATIONS) + 1,
         (
             "CREATE TABLE synthetic_upgrade(value TEXT) STRICT",
             "INSERT INTO synthetic_upgrade VALUES ('preserved')",
         ),
     )
-    third = Migration(3, ("ALTER TABLE synthetic_upgrade ADD COLUMN extra INTEGER",))
+    third = Migration(
+        len(MIGRATIONS) + 2, ("ALTER TABLE synthetic_upgrade ADD COLUMN extra INTEGER",)
+    )
     sequence = (*MIGRATIONS, second, third)
     assert database.status(migrations=sequence) == DatabaseState.OUTDATED
     database._migrate(sequence)
@@ -136,7 +138,7 @@ def test_upgrade_order_idempotence_and_preservation(database):
         assert [
             row[0]
             for row in connection.execute("SELECT version FROM schema_history ORDER BY version")
-        ] == [1, 2, 3]
+        ] == list(range(1, len(MIGRATIONS) + 3))
     with pytest.raises(DatabaseError):
         database._migrate((*MIGRATIONS, third, second))
     changed = replace(second, statements=("SELECT 1",))
@@ -147,7 +149,7 @@ def test_failed_migration_rolls_back_ddl_data_and_version(database):
     with database.transaction(write=True) as connection:
         connection.execute("INSERT INTO app_users VALUES (1,'synthetic','standard',1)")
     failure = Migration(
-        2,
+        len(MIGRATIONS) + 1,
         (
             "CREATE TABLE synthetic_partial(value TEXT) STRICT",
             "UPDATE app_users SET username='changed' WHERE id=1",
@@ -165,8 +167,10 @@ def test_failed_migration_rolls_back_ddl_data_and_version(database):
             ).fetchone()[0]
             == 0
         )
-        assert connection.execute("PRAGMA user_version").fetchone()[0] == 1
-        assert connection.execute("SELECT count(*) FROM schema_history").fetchone()[0] == 1
+        assert connection.execute("PRAGMA user_version").fetchone()[0] == len(MIGRATIONS)
+        assert connection.execute("SELECT count(*) FROM schema_history").fetchone()[0] == len(
+            MIGRATIONS
+        )
 
 
 def test_busy_is_bounded_and_recoverable(database):
@@ -180,7 +184,10 @@ def test_busy_is_bounded_and_recoverable(database):
 
 
 def test_concurrent_migration_serializes(database):
-    sequence = (*MIGRATIONS, Migration(2, ("CREATE TABLE synthetic_once(value INTEGER) STRICT",)))
+    sequence = (
+        *MIGRATIONS,
+        Migration(len(MIGRATIONS) + 1, ("CREATE TABLE synthetic_once(value INTEGER) STRICT",)),
+    )
 
     def run():
         Database(database.path)._migrate(sequence)

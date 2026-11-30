@@ -1,6 +1,6 @@
 # Roadmap
 
-Current authority: PR #12 merged; Phase 1A accepted and Phase 1B explicitly authorized. See [implementation record](PHASE-1B-IMPLEMENTATION.md) and [database design](DATABASE.md). Phase 1C, later phases, real account/credential/provider access and deployment remain separately gated.
+Current authority: PR #13 merged; Phase 1B accepted and Phase 1C explicitly authorized for implementation/synthetic verification. See [implementation record](PHASE-1C-IMPLEMENTATION.md), [engine](STEAM-ENGINE.md) and [database](DATABASE.md). Phase 2A, real credentials/accounts/provider requests and deployment remain separately gated.
 
 The architecture, security and operating defaults are approved. See the [v1.0 acceptance specification](V1-ACCEPTANCE-SPEC.md) for accepted detailed phase subdivisions, acceptance IDs and release gates. Phase execution requires explicit authorization; specification approval alone does not start Phase 1. No dates or implementation claims are implied.
 

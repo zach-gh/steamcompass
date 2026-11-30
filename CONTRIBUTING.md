@@ -1,6 +1,6 @@
 # Contributing
 
-SteamCompass is currently in Phase 1B database foundation development. Please discuss proposed features or fixes before submitting substantial implementation.
+SteamCompass is currently in Phase 1C synthetic engine development. Please discuss proposed features or fixes before submitting substantial implementation.
 
 - Read AGENTS.md and the planning documents; keep changes focused.
 - Use a feature branch and a pull request with rationale, scope, validation and limitations.

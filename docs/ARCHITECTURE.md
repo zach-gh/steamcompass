@@ -1,6 +1,6 @@
 # Architecture — approved stack and operating direction; detailed design draft
 
-Current authority: PR #11 accepted and merged; Phase 1A explicitly authorized. See [implementation record](PHASE-1A-IMPLEMENTATION.md). Phase 1B/1C, later phases, live account/provider access and deployment remain separately gated.
+Current authority: PR #12 merged; Phase 1A accepted and Phase 1B explicitly authorized. See [implementation record](PHASE-1B-IMPLEMENTATION.md) and [database design](DATABASE.md). Phase 1C, later phases, real account/credential/provider access and deployment remain separately gated.
 
 See [v1.0 acceptance specification](V1-ACCEPTANCE-SPEC.md) for accepted consolidated data contracts, performance budgets, phase boundaries and verification requirements.
 

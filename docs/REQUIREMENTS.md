@@ -1,6 +1,6 @@
 # Requirements — original agreed product direction
 
-Current authority: PR #11 accepted and merged; Phase 1A explicitly authorized. See [implementation record](PHASE-1A-IMPLEMENTATION.md). Phase 1B/1C, later phases, live account/provider access and deployment remain separately gated.
+Current authority: PR #12 merged; Phase 1A accepted and Phase 1B explicitly authorized. See [implementation record](PHASE-1B-IMPLEMENTATION.md) and [database design](DATABASE.md). Phase 1C, later phases, real account/credential/provider access and deployment remain separately gated.
 
 The accepted consolidated release allocation and acceptance matrix is [v1.0 requirements and implementation acceptance specification](V1-ACCEPTANCE-SPEC.md). It supersedes the detailed proposals and open release-allocation questions below. The original feature direction is preserved for traceability. D-011 security is accepted; core Steam and ITAD limited live checks passed; remaining provider tests are allocated to relevant development phases. No implementation authorization is implied.
 

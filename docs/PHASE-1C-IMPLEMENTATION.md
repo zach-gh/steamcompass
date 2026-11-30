@@ -52,8 +52,18 @@ Clean noneditable installs succeeded via `UV_PROJECT_ENVIRONMENT=<temporary envi
 | NFR-03 core | Recorded baseline 34.68 MiB/peak 65.84 MiB <512 MiB; ProtonDB memory and production deployment budgets not claimed. |
 | NFR-04 | Synthetic malformed/timeout/rate/auth/partial/transaction/claim/revocation failures and actual worker-kill expiry recovery; power loss/disk full/production restore remain later. |
 | NFR-06 | Fake transports plus parent/subprocess network guards, redaction/secret checks and synthetic public artifacts; full SEC suite remains partial. |
-| Phase 1C exit | Authorized implementation and local synthetic evidence complete; final diff/hosted inspection pending. |
+| Phase 1C exit | Authorized implementation, local synthetic evidence and hosted implementation checks passed; final handoff-head inspection required. |
 
 Next action: finish review, commit final regressions/evidence, open reviewable PR and inspect hosted CI at its final head. HOLD until hosted verification completes. No architecture/scope deviation; live provider gates and all Phase 2A/deployment work remain unresolved and unauthorized.
 
 Final diff/scope review completed against 75dbbb6: v1 checksum/frozen fixture matched; historical provider and prior phase evidence, MIT license and branding unchanged. Original regression intent retained with schema-relative test versions. No tracked databases/secrets/logs/runtime artifacts. Installed runtime-only package also completed its synthetic exercise outside the checkout. `git diff --check` passed. No known synthetic-scope blocker remains except pending hosted verification; all live/production gates remain explicit.
+
+## Hosted verification and handoff
+
+Final reviewed implementation/regressions committed as f8a6ee243c5836d3c28ce64858950198ee281dd3; [PR #14](https://github.com/zach-gh/steamcompass/pull/14) is open and unmerged. Published tree ffc047653d7ab8b05bc98a4c0197f2ff224adb79 exactly matched the local index; local branch synchronized cleanly.
+
+[Hosted run 46349191242](https://github.com/zach-gh/steamcompass/actions/runs/46349191242) passed on f8a6ee2. Inspected all three job step summaries: Python 3.12/3.13/3.14 passed clean locked/noneditable install, Ruff lint/format, strict mypy, package build, pytest, guarded synthetic CLI exercise, version/example-config checks and offline scan. Full-lock dependency audit passed on 3.14; intentionally skipped on the other two to avoid redundant database traffic. No final local test skips. The current evidence-only commit reruns hosted checks; inspect its final head before acceptance.
+
+**PASS recommendation for the authorized synthetic Phase 1C implementation scope, subject to maintainer review and final-head hosted success.** No remaining known synthetic-scope blocker or architecture/scope deviation. This is not production/live Steam qualification. Live application terms/credentials/privacy/visibility/field-semantics/transport acceptance, full authentication/security, production backup/restore/deployment and Phase 2A remain separately gated. No real keys/accounts/library data or live data-endpoint calls, service installation, LAN/public exposure or host infrastructure changes. No private/runtime artifacts tracked.
+
+Exact next action: maintainer reviews PR #14 and latest green checks, decides whether to merge, and separately authorizes any further work. Do not merge automatically. Stop after Phase 1C; do not begin Phase 2A or live account/provider/deployment work. Continue using the same project folder in future authorized phases.

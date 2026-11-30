@@ -200,6 +200,22 @@ class ProfileRepository:
             assert row is not None
             return Profile(int(row[0]), str(row[1]))
 
+    def game(self, profile_id: int, appid: int) -> Game | None:
+        """Authorized display metadata: local fields override independent public facts."""
+        integer(appid, 2**32 - 1)
+        with self._store.database.transaction() as c:
+            self._store._authorize(c, self._actor, profile_id)
+            row = c.execute(
+                "SELECT g.appid,COALESCE(p.name,g.name) AS "
+                "name,COALESCE(p.icon_reference,g.icon_reference) AS "
+                "icon_reference,COALESCE(p.source,g.source) AS "
+                "source,COALESCE(p.observed_at,g.observed_at) AS observed_at "
+                "FROM games g LEFT JOIN profile_games p ON p.appid=g.appid AND "
+                "p.profile_id=? WHERE g.appid=?",
+                (profile_id, appid),
+            ).fetchone()
+            return Game(**dict(row)) if row else None
+
     def consent(self, profile_id: int, scope: str) -> Consent | None:
         text(scope, 64)
         with self._store.database.transaction() as connection:

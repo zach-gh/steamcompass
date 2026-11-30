@@ -12,6 +12,7 @@ import uvicorn
 from steamcompass import __version__
 from steamcompass.config import ConfigError, database_path, load_config
 from steamcompass.database import Database, DatabaseError, DatabaseState
+from steamcompass.engine_models import Outcome
 from steamcompass.imports import commit, preview, read_import
 from steamcompass.jobs import Jobs
 from steamcompass.records import ValidationError
@@ -83,7 +84,13 @@ def main(argv: Sequence[str] | None = None) -> int:
                 result = read_import(args.file, time.time())
                 summary = preview(store, actor, args.profile, result)
                 if args.commit:
-                    commit(store, actor, args.profile, result)
+                    outcome = commit(store, actor, args.profile, result)
+                    if outcome == Outcome.PARTIAL:
+                        print(
+                            "Manual import committed with conflicts (partial): "
+                            f"{summary['valid_records']} valid records; review profile evidence"
+                        )
+                        return 5
                 print(
                     f"Manual import {'committed' if args.commit else 'preview'}: "
                     f"{summary['valid_records']} valid records"

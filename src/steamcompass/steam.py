@@ -163,8 +163,6 @@ class SteamAdapter:
                 assert self._transport is not None
                 response = await self._transport.handle_async_request(request)
                 now = self.clock()
-                if now - start >= budget:
-                    return Result(Outcome.TIMEOUT, scope, now)
                 status = response.status_code
                 if status in (401, 403):
                     return Result(Outcome.DENIED, scope, now)
@@ -175,7 +173,16 @@ class SteamAdapter:
                         now,
                         retry_after=retry_after(response.headers.get("retry-after"), now),
                     )
-                if status in (408, 500, 502, 503, 504):
+                if status == 503:
+                    return Result(
+                        Outcome.TRANSIENT,
+                        scope,
+                        now,
+                        retry_after=retry_after(response.headers.get("retry-after"), now),
+                    )
+                if now - start >= budget:
+                    return Result(Outcome.TIMEOUT, scope, now)
+                if status in (408, 500, 502, 504):
                     return Result(Outcome.TRANSIENT, scope, now)
                 if status == 404:
                     return Result(Outcome.UNSUPPORTED, scope, now)

@@ -20,7 +20,11 @@ def _field(
     reference: str,
 ) -> bool:
     # Identifiers are exclusively internal constants, never supplied by files/providers.
-    evidence = "game_evidence" if table == "games" else "library_evidence"
+    evidence = {
+        "games": "game_evidence",
+        "library": "library_evidence",
+        "profile_games": "profile_game_evidence",
+    }[table]
     predicate = "appid=?" if table == "games" else "profile_id=? AND appid=?"
     columns = "appid" if table == "games" else "profile_id,appid"
     joined_predicate = predicate.replace("appid", "e.appid").replace("profile_id", "e.profile_id")
@@ -112,5 +116,50 @@ def write_library(
             "UPDATE library SET source=?,observed_at=?,snapshot_reference=? WHERE "
             "profile_id=? AND appid=?",
             (item.source, item.observed_at, reference, profile, item.appid),
+        )
+    return valid
+
+
+def write_profile_game(
+    c: sqlite3.Connection, profile: int, game: Game, scope: str, reference: str
+) -> bool:
+    """Profile responses establish identity only globally; metadata/provenance stays local."""
+    c.execute(
+        "INSERT INTO games(appid,source,observed_at) VALUES "
+        "(?,'identity','1970-01-01T00:00:00+00:00') ON CONFLICT DO NOTHING",
+        (game.appid,),
+    )
+    c.execute(
+        "INSERT INTO profile_games(profile_id,appid,source,observed_at) VALUES "
+        "(?,?,?,?) ON CONFLICT DO NOTHING",
+        (profile, game.appid, game.source, game.observed_at),
+    )
+    observed = datetime.fromisoformat(game.observed_at).timestamp()
+    valid = True
+    for name in ("name", "icon_reference"):
+        value = getattr(game, name)
+        if value is not None:
+            valid = (
+                _field(
+                    c,
+                    "profile_games",
+                    (profile, game.appid),
+                    name,
+                    value,
+                    observed,
+                    game.source,
+                    scope,
+                    reference,
+                )
+                and valid
+            )
+    old = c.execute(
+        "SELECT observed_at FROM profile_games WHERE profile_id=? AND appid=?",
+        (profile, game.appid),
+    ).fetchone()[0]
+    if datetime.fromisoformat(old).timestamp() <= observed:
+        c.execute(
+            "UPDATE profile_games SET source=?,observed_at=? WHERE profile_id=? AND appid=?",
+            (game.source, game.observed_at, profile, game.appid),
         )
     return valid

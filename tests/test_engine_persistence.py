@@ -102,7 +102,8 @@ def test_freshness_zero_conflict_and_out_of_order(tmp_path):
     item = store.personal(actor).library(profile.id)[0]
     assert item.observation.total_minutes == 0
     assert item.observation.linux_minutes == 8
-    assert host.game(1).name == "Synthetic one"
+    assert store.personal(actor).game(profile.id, 1).name == "Synthetic one"
+    assert host.game(1).name is None
     evidence = service.evidence(actor, profile.id, 1)
     linux = next(row for row in evidence["library"] if row["field"] == "linux_minutes")
     assert linux == next(row for row in initial["library"] if row["field"] == "linux_minutes")
@@ -188,7 +189,9 @@ def test_manual_preview_commit_repeat_zero_notes_and_hostile_text(tmp_path, form
         and item.observation.total_minutes == 0
         and item.observation.linux_minutes is None
     )
-    assert host.game(1).source == "manual"
+    assert store.personal(actor).game(profile.id, 1).source == "manual"
+    assert store.personal(actor).game(profile.id, 1).name == "=synthetic()"
+    assert host.game(1).name is None
     with db.transaction() as c:
         assert c.execute("SELECT count(*) FROM snapshots").fetchone()[0] == 1
         assert c.execute("SELECT state FROM memberships").fetchone()[0] == "local"

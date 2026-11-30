@@ -7,7 +7,7 @@ from dataclasses import replace
 from typing import Any
 
 from steamcompass.engine_models import SUCCESS, Outcome, Result
-from steamcompass.evidence import write_game, write_library
+from steamcompass.evidence import write_library, write_profile_game
 from steamcompass.records import Consent, ValidationError, integer
 from steamcompass.repository import AccessDenied, Actor, Store
 
@@ -67,8 +67,57 @@ class Snapshots:
             )
             consistent = True
             for entry in result.entries:
-                consistent = write_game(c, entry.game, result.scope.key, reference) and consistent
+                consistent = (
+                    write_profile_game(c, profile, entry.game, result.scope.key, reference)
+                    and consistent
+                )
+                c.execute("INSERT INTO snapshot_items VALUES (?,?)", (reference, entry.game.appid))
             _checkpoint("metadata")
+            head = c.execute(
+                "SELECT * FROM scope_heads WHERE profile_id=? AND scope=?",
+                (profile, result.scope.key),
+            ).fetchone()
+            incoming = {entry.game.appid for entry in result.entries}
+            prior = (
+                set()
+                if head is None
+                else {
+                    r[0]
+                    for r in c.execute(
+                        "SELECT appid FROM snapshot_items WHERE snapshot_id=?",
+                        (head["snapshot_id"],),
+                    )
+                }
+            )
+            collision = (
+                head is not None
+                and head["observed"] == result.observed
+                and (
+                    not incoming.issubset(prior)
+                    or (result.outcome in (Outcome.COMPLETE, Outcome.EMPTY) and incoming != prior)
+                )
+            )
+            # Equal-time positive partial evidence may predate the first complete set.
+            if result.scope.kind == "owned" and result.outcome in (Outcome.COMPLETE, Outcome.EMPTY):
+                same_time = {
+                    row[0]
+                    for row in c.execute(
+                        "SELECT appid FROM memberships WHERE profile_id=? AND scope=? "
+                        "AND observed=? AND state='present'",
+                        (profile, result.scope.key, result.observed),
+                    )
+                }
+                collision = collision or not same_time.issubset(incoming)
+            if collision:
+                consistent = False
+                c.execute(
+                    "UPDATE scope_heads SET conflicted=1 WHERE profile_id=? AND scope=?",
+                    (profile, result.scope.key),
+                )
+                c.execute(
+                    "UPDATE memberships SET conflicted=1 WHERE profile_id=? AND scope=?",
+                    (profile, result.scope.key),
+                )
             for entry in result.entries:
                 appid = entry.game.appid
                 if (
@@ -84,29 +133,56 @@ class Snapshots:
                     and consistent
                 )
                 if result.scope.kind != "recent":
+                    stale_absence = (
+                        head is not None
+                        and head["observed"] >= result.observed
+                        and appid not in prior
+                    )
+                    state = (
+                        "local"
+                        if result.source == "manual"
+                        else "not_observed"
+                        if stale_absence
+                        else "present"
+                    )
+                    observed = head["observed"] if stale_absence else result.observed
+                    membership_reference = head["snapshot_id"] if stale_absence else reference
+                    uncertain = int(collision or (stale_absence and head["conflicted"]))
                     c.execute(
-                        "INSERT INTO memberships VALUES (?,?,?,?,?,?) ON "
+                        "INSERT INTO memberships VALUES (?,?,?,?,?,?,?) ON "
                         "CONFLICT(profile_id,appid,scope) "
                         "DO UPDATE SET "
                         "state=excluded.state,observed=excluded.observed,"
-                        "snapshot_id=excluded.snapshot_id "
+                        "snapshot_id=excluded.snapshot_id,conflicted=excluded.conflicted "
                         "WHERE memberships.observed<excluded.observed",
                         (
                             profile,
                             appid,
                             result.scope.key,
-                            "local" if result.source == "manual" else "present",
-                            result.observed,
-                            reference,
+                            state,
+                            observed,
+                            membership_reference,
+                            uncertain,
                         ),
                     )
             outcome = result.outcome if consistent else Outcome.PARTIAL
-            if result.scope.kind == "owned" and outcome in (Outcome.COMPLETE, Outcome.EMPTY):
+            if (
+                result.scope.kind == "owned"
+                and outcome in (Outcome.COMPLETE, Outcome.EMPTY)
+                and (head is None or result.observed > head["observed"])
+            ):
+                c.execute(
+                    "INSERT INTO scope_heads VALUES (?,?,?,?,0) ON "
+                    "CONFLICT(profile_id,scope) DO UPDATE SET "
+                    "observed=excluded.observed,snapshot_id=excluded.snapshot_id,conflicted=0",
+                    (profile, result.scope.key, result.observed, reference),
+                )
                 # Only same-scope prior memberships, and only newer observations. Never delete.
                 c.execute(
-                    "UPDATE memberships SET state='not_observed',observed=?,snapshot_id=? "
+                    "UPDATE memberships SET "
+                    "state='not_observed',observed=?,snapshot_id=?,conflicted=0 "
                     "WHERE profile_id=? AND scope=? AND observed<? AND appid NOT IN "
-                    "(SELECT appid FROM memberships WHERE snapshot_id=?)",
+                    "(SELECT appid FROM snapshot_items WHERE snapshot_id=?)",
                     (
                         result.observed,
                         reference,
@@ -138,13 +214,30 @@ class Snapshots:
                         (profile, appid),
                     )
                 ],
+                "public_game": [
+                    dict(row)
+                    for row in c.execute(
+                        "SELECT "
+                        "field,observed,source,scope,reference,uncertain,conflicted "
+                        "FROM game_evidence WHERE appid=?",
+                        (appid,),
+                    )
+                ],
+                "membership": [
+                    dict(row)
+                    for row in c.execute(
+                        "SELECT scope,state,observed,conflicted,snapshot_id FROM "
+                        "memberships WHERE profile_id=? AND appid=?",
+                        (profile, appid),
+                    )
+                ],
                 "game": [
                     dict(row)
                     for row in c.execute(
                         "SELECT "
                         "field,observed,source,scope,reference,uncertain,"
-                        "conflicted FROM game_evidence WHERE appid=?",
-                        (appid,),
+                        "conflicted FROM profile_game_evidence WHERE profile_id=? AND appid=?",
+                        (profile, appid),
                     )
                 ],
             }

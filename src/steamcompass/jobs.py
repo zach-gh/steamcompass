@@ -1,5 +1,6 @@
 """SQLite single-flight jobs with explicit principals, fenced leases and durable retries."""
 
+import json
 import random
 import sqlite3
 import time
@@ -97,21 +98,61 @@ class Jobs:
         except Exception:
             raise GuardDenied(Outcome.UNCONFIGURED) from None
 
+    @staticmethod
+    def _authorization(c: sqlite3.Connection, actor: Actor, profile: int, scope: Scope) -> str:
+        revisions = []
+        for kind, principal, target, key in (
+            ("identity", actor.user_id, 0, ""),
+            ("assignment", actor.user_id, profile, ""),
+            ("consent", 0, profile, scope.consent),
+        ):
+            row = c.execute(
+                "SELECT revision FROM authorization_revisions WHERE kind=? AND "
+                "principal=? AND profile_id=? AND scope=?",
+                (kind, principal, target, key),
+            ).fetchone()
+            revisions.append(row[0] if row else 0)
+        return json.dumps(revisions)
+
+    def _check_authorization(self, c: sqlite3.Connection, row: sqlite3.Row) -> None:
+        if row["authorization"] != self._authorization(
+            c, self._actor(row), row["profile_id"], scope_from_key(row["scope"])
+        ):
+            raise GuardDenied()
+
     def _submit(self, c: sqlite3.Connection, actor: Actor, profile: int, scope: Scope) -> str:
         self._prerequisites(c, actor, profile, scope)
         row = c.execute(
-            "SELECT id FROM sync_jobs WHERE provider='steam' AND profile_id=? AND scope=? "
+            "SELECT * FROM sync_jobs WHERE provider='steam' AND profile_id=? AND scope=? "
             "AND state IN ('pending','running')",
             (profile, scope.key),
         ).fetchone()
         if row:
-            return str(row[0])
+            try:
+                self._check_authorization(c, row)
+                return str(row["id"])
+            except GuardDenied:
+                c.execute(
+                    "UPDATE sync_jobs SET "
+                    "state='cancelled',outcome='cancelled',completed=?,lease=NULL WHERE id=?",
+                    (self.clock(), row["id"]),
+                )
         job = uuid.uuid4().hex
         now = self.clock()
         c.execute(
-            "INSERT INTO sync_jobs(id,principal,profile_id,provider,scope,state,created,eligible) "
-            "VALUES (?,?,?,'steam',?,'pending',?,?)",
-            (job, actor.user_id, profile, scope.key, now, now),
+            "INSERT INTO "
+            "sync_jobs(id,principal,profile_id,provider,scope,state,"
+            "created,eligible,authorization) "
+            "VALUES (?,?,?,'steam',?,'pending',?,?,?)",
+            (
+                job,
+                actor.user_id,
+                profile,
+                scope.key,
+                now,
+                now,
+                self._authorization(c, actor, profile, scope),
+            ),
         )
         return job
 
@@ -139,6 +180,7 @@ class Jobs:
             if row is None or row["state"] != "pending" or row["eligible"] > self.clock():
                 return None
             try:
+                self._check_authorization(c, row)
                 self._prerequisites(
                     c, self._actor(row), row["profile_id"], scope_from_key(row["scope"])
                 )
@@ -166,6 +208,7 @@ class Jobs:
             or row["lease"] <= self.clock()
         ):
             raise GuardDenied(Outcome.INTERRUPTED)
+        self._check_authorization(c, row)
         self._prerequisites(c, self._actor(row), row["profile_id"], scope_from_key(row["scope"]))
         return cast(sqlite3.Row, row)
 
@@ -209,16 +252,30 @@ class Jobs:
             "UPDATE sync_jobs SET state=?,outcome=?,completed=?,lease=NULL WHERE id=?",
             (state, outcome.value, now, job),
         )
+        authoritative = c.execute(
+            "SELECT observed FROM scope_heads WHERE profile_id=? AND scope=? AND conflicted=0",
+            (row["profile_id"], row["scope"]),
+        ).fetchone()
         c.execute(
-            "INSERT INTO sync_health VALUES (?,?,?,?,?) ON "
+            "INSERT INTO "
+            "sync_health(profile_id,scope,last_attempt,last_success,outcome,last_complete) "
+            "VALUES (?,?,?,?,?,?) ON "
             "CONFLICT(profile_id,scope) DO UPDATE SET "
-            "last_attempt=COALESCE(sync_health.last_attempt,excluded.last_attempt),last_success=COALESCE(excluded.last_success,sync_health.last_success),outcome=excluded.outcome",
+            "last_attempt=COALESCE(sync_health.last_attempt,excluded.last_attempt),"
+            "last_success=COALESCE(excluded.last_success,sync_health.last_success),"
+            "last_complete=CASE WHEN excluded.last_complete IS NULL "
+            "THEN sync_health.last_complete WHEN sync_health.last_complete IS NULL "
+            "THEN excluded.last_complete ELSE max(excluded.last_complete,"
+            "sync_health.last_complete) END,outcome=excluded.outcome",
             (
                 row["profile_id"],
                 row["scope"],
                 now,
-                now if outcome in SUCCESS else None,
+                now if outcome in (Outcome.COMPLETE, Outcome.EMPTY) else None,
                 outcome.value,
+                authoritative[0]
+                if authoritative is not None and outcome in (Outcome.COMPLETE, Outcome.EMPTY)
+                else None,
             ),
         )
 
@@ -263,7 +320,9 @@ class Jobs:
                 )
                 c.execute("UPDATE sync_jobs SET attempts=attempts+1 WHERE id=?", (job,))
                 c.execute(
-                    "INSERT INTO sync_health VALUES (?,?,?,NULL,'running') ON "
+                    "INSERT INTO "
+                    "sync_health(profile_id,scope,last_attempt,last_success,outcome) "
+                    "VALUES (?,?,?,NULL,'running') ON "
                     "CONFLICT(profile_id,scope) "
                     "DO UPDATE SET last_attempt=excluded.last_attempt,outcome='running'",
                     (row["profile_id"], row["scope"], self.clock()),
@@ -282,6 +341,19 @@ class Jobs:
                 self.gate.credentials,
                 budget_seconds=min(10.0, ATTEMPT_BUDGET - row["execution_seconds"]),
             )
+            # A validated provider cooldown survives terminal budgets and withdrawn authority.
+            # This provider-only fact contains no profile data and cannot authorize a commit.
+            if result.retry_after is not None and result.outcome in (
+                Outcome.RATE_LIMITED,
+                Outcome.TRANSIENT,
+            ):
+                with self.store.database.transaction(write=True) as c:
+                    c.execute(
+                        "INSERT INTO provider_budget VALUES ('steam',?) ON "
+                        "CONFLICT(provider) DO UPDATE SET "
+                        "next_attempt=max(provider_budget.next_attempt,excluded.next_attempt)",
+                        (self.clock() + result.retry_after,),
+                    )
             with self.store.database.transaction(write=True) as c:
                 self._check(c, job, fence)
                 c.execute(
@@ -346,10 +418,17 @@ class Jobs:
         with self.store.database.transaction(write=True) as c:
             self._prerequisites(c, actor, profile, scope)
             c.execute(
-                "INSERT INTO sync_schedules VALUES (?,?,?,?,?) ON "
+                "INSERT INTO sync_schedules VALUES (?,?,?,?,?,?) ON "
                 "CONFLICT(principal,profile_id,scope) "
-                "DO UPDATE SET cadence=excluded.cadence",
-                (actor.user_id, profile, scope.key, cadence, self.clock() + cadence),
+                "DO UPDATE SET cadence=excluded.cadence,authorization=excluded.authorization",
+                (
+                    actor.user_id,
+                    profile,
+                    scope.key,
+                    cadence,
+                    self.clock() + cadence,
+                    self._authorization(c, actor, profile, scope),
+                ),
             )
 
     def tick(self) -> int:
@@ -360,6 +439,7 @@ class Jobs:
             ).fetchall()
             for row in rows:
                 try:
+                    self._check_authorization(c, row)
                     self._submit(
                         c, self._actor(row), row["profile_id"], scope_from_key(row["scope"])
                     )
@@ -422,5 +502,6 @@ class Jobs:
                 "state": status,
                 "last_attempt": row["last_attempt"] if row else None,
                 "last_success": row["last_success"] if row else None,
+                "last_complete": row["last_complete"] if row else None,
                 "outcome": row["outcome"] if row else "not_attempted",
             }

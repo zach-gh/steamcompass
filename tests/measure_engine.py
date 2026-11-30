@@ -159,8 +159,19 @@ def measure(size):
             steam.normalize = native_normalize
 
 
+def process_rss(field):
+    # Linux VmHWM starts at exec; ru_maxrss may retain the launching tool's peak.
+    try:
+        for line in Path("/proc/self/status").read_text().splitlines():
+            if line.startswith(field + ":"):
+                return int(line.split()[1]) / 1024
+    except OSError:
+        pass
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+
+
 if __name__ == "__main__":
-    baseline = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+    baseline = process_rss("VmRSS")
     report = {
         "environment": {
             "os": "Linux",
@@ -172,9 +183,10 @@ if __name__ == "__main__":
             ),
             "python": platform.python_version(),
             "sqlite": sqlite3.sqlite_version,
+            "rss_method": "Linux /proc/self/status VmRSS baseline and VmHWM peak",
         },
         "baseline_rss_mib": round(baseline, 2),
         "measurements": [measure(5000), measure(10000)],
     }
-    report["peak_rss_mib"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 2)
+    report["peak_rss_mib"] = round(process_rss("VmHWM"), 2)
     print(json.dumps(report, indent=2))

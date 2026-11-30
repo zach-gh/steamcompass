@@ -309,3 +309,16 @@ def test_invalid_identity_unsupported_operation_and_content_length():
     assert adapter.fetch(Scope(), "not-an-identifier", Credentials()).outcome == Outcome.INVALID
     assert adapter.fetch(Scope("manual"), "10001", Credentials()).outcome == Outcome.UNSUPPORTED
     assert adapter.fetch(Scope(), "10001", Credentials()).outcome == Outcome.INVALID
+
+
+def test_cancelled_and_invalid_budget_do_not_escape():
+    async def cancel(request):
+        raise asyncio.CancelledError()
+
+    adapter = SteamAdapter(httpx.MockTransport(cancel))
+    assert adapter.fetch(Scope(), "10001", Credentials()).outcome == Outcome.CANCELLED
+    for budget in (0, -1, float("nan"), float("inf")):
+        assert (
+            adapter.fetch(Scope(), "10001", Credentials(), budget_seconds=budget).outcome
+            == Outcome.INVALID
+        )

@@ -101,7 +101,7 @@ def test_newer_and_inconsistent_history(database):
         database.migrate()
     assert error.value.state == DatabaseState.NEWER
     with sqlite3.connect(database.path) as connection:
-        connection.execute("PRAGMA user_version=1")
+        connection.execute(f"PRAGMA user_version={len(MIGRATIONS)}")
         connection.execute("UPDATE schema_history SET checksum=?", ("0" * 64,))
     assert database.status() == DatabaseState.INVALID
     with pytest.raises(DatabaseError):
@@ -197,7 +197,9 @@ def test_concurrent_migration_serializes(database):
     assert database.status(migrations=sequence) == DatabaseState.INITIALIZED
     with database._transaction() as connection:
         assert (
-            connection.execute("SELECT count(*) FROM schema_history WHERE version=2").fetchone()[0]
+            connection.execute(
+                "SELECT count(*) FROM schema_history WHERE version=?", (len(MIGRATIONS) + 1,)
+            ).fetchone()[0]
             == 1
         )
 

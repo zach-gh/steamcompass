@@ -28,3 +28,32 @@ Command: uv run --no-sync python -m tests.measure_engine. Linux x86_64, shared m
 Synthetic 10k full local import is below 60s and core peak RSS below 512 MiB in this recorded environment. Counts, no duplicate shared games, note/profile isolation, transactional reads and FK integrity asserted. Full dashboard timing and ProtonDB budgets remain later gates. These measurements do not qualify live Steam integration.
 
 Next action: preserve this tested checkpoint, then clean noneditable Python 3.12/3.13/3.14 matrix, package/installed CLI checks, audit/scan/full diff review, final documentation and PR/hosted inspection. HOLD until final required local and hosted checks pass.
+
+## Final local verification checkpoint
+
+Preserved the tested foundation in commit d9c3e567bd923c055909be84d04404cbb69cd5cd through the connected GitHub Git object/ref APIs; published tree 1eeb7349e6cc36518348270a6734a773e711e070 matched the reviewed local index exactly. Same local branch fast-forwarded without rewriting history. This uses the established publishing fallback after direct Git push authentication was unavailable in earlier phases.
+
+Clean noneditable installs succeeded via `UV_PROJECT_ENVIRONMENT=<temporary environment> uv sync --locked --no-editable --python <version>`. Initial full matrix: 217 passed each on CPython 3.12.16/3.13.18/3.14.10, Ruff lint/format and mypy passed each; version and guarded isolated CLI exercise passed each. Final review added cancellation/invalid-budget classification, actual v2-backfill failure rollback and explicit overlapping-profile scale checks. Reinstalled the current project with `--reinstall-package steamcompass` to avoid wheel-cache ambiguity. **Final suite: 218 passed, no skips, on each supported Python version**; Ruff check/format and strict mypy passed on each (17 application source files). Runtime-only clean install with `--no-dev` also passed its guarded CLI exercise.
+
+`uv build` built current sdist/wheel; `uv lock --check` passed. Full-lock export and `pip-audit --disable-pip --no-deps -r <temporary export>` found no known vulnerabilities, no suppressions. `python tools/check_secrets.py` passed across 69 source files; only reviewed exact public-checksum/explicit synthetic-fixture exceptions. No dependency version changes: HTTPX2 promotion changes the project dependency groups only. No runtime/database artifacts tracked. Further local checks will verify installed operation outside the checkout and complete diff/scope review before the final PR.
+
+| Acceptance | Authorized 1C disposition / remaining gate |
+|---|---|
+| LIB-01 | Synthetic owned/recent contracts, validation/classification, versioned CSV/JSON preview/commit, idempotence and conservative reconciliation implemented/tested; real application/provider semantics remain gated. |
+| OPS-01 | Persistent single-flight jobs, fenced claims/expiry recovery, explicit principals, retries/throttle/schedules/health tested; no unattended real-provider service. |
+| OPS-02 | Immutable v1/additive v2, uncertain backfill and atomic snapshot/job writes/rollback tested; production backup/restore/upgrade qualification deferred. |
+| CLI-01 | Genuine import preview/explicit commit and redacted sync status/inspection/recovery/tick/isolated exercise; authentication/recovery/backup commands later. |
+| SEC-04/05 | Persisted scope/role/consent rechecks and synthetic credential gates, no key storage/arguments/discovery; real auth/session/credential lifecycle deferred. |
+| SEC-06 | Fixed HTTPS/methods, deadlines/size/parser bounds, redirects rejected, gated TLS settings checked with fake backend; actual ingress/browser/live transport qualification deferred. |
+| SEC-07 | Locked install, immutable hosted action pins, build/lint/type/tests/scan/audit preserved; container/release qualification later. |
+| SEC-08 | Exact consent before requests/retries/commit and discard on revocation; no raw bodies or profile data in diagnostics. Full notice/retention/export/delete workflows later. |
+| NFR-01 | 5k/10k full processing, overlapping profiles/independent metrics, exact counts/notes/isolation and bounded indexed reads tested. |
+| NFR-02 local import | Recorded full 10k local path 0.6638s <60s; dashboard timing not claimed. |
+| NFR-03 core | Recorded baseline 34.68 MiB/peak 65.84 MiB <512 MiB; ProtonDB memory and production deployment budgets not claimed. |
+| NFR-04 | Synthetic malformed/timeout/rate/auth/partial/transaction/claim/revocation failures and actual worker-kill expiry recovery; power loss/disk full/production restore remain later. |
+| NFR-06 | Fake transports plus parent/subprocess network guards, redaction/secret checks and synthetic public artifacts; full SEC suite remains partial. |
+| Phase 1C exit | Authorized implementation and local synthetic evidence complete; final diff/hosted inspection pending. |
+
+Next action: finish review, commit final regressions/evidence, open reviewable PR and inspect hosted CI at its final head. HOLD until hosted verification completes. No architecture/scope deviation; live provider gates and all Phase 2A/deployment work remain unresolved and unauthorized.
+
+Final diff/scope review completed against 75dbbb6: v1 checksum/frozen fixture matched; historical provider and prior phase evidence, MIT license and branding unchanged. Original regression intent retained with schema-relative test versions. No tracked databases/secrets/logs/runtime artifacts. Installed runtime-only package also completed its synthetic exercise outside the checkout. `git diff --check` passed. No known synthetic-scope blocker remains except pending hosted verification; all live/production gates remain explicit.

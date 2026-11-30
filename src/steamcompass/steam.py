@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import math
 import time
 from collections.abc import Callable
 from email.utils import parsedate_to_datetime
@@ -123,6 +124,12 @@ class SteamAdapter:
         if scope.kind not in ENDPOINTS:
             return Result(Outcome.UNSUPPORTED, scope, now)
         try:
+            if (
+                type(budget_seconds) not in (int, float)
+                or not math.isfinite(budget_seconds)
+                or budget_seconds <= 0
+            ):
+                return Result(Outcome.INVALID, scope, now)
             steamid(steam_id)
             key = credentials.key()
             if not isinstance(key, str) or not key or len(key) > 128 or not key.isascii():
@@ -204,6 +211,8 @@ class SteamAdapter:
                     if self.clock() - start >= budget
                     else result
                 )
+        except asyncio.CancelledError:
+            return Result(Outcome.CANCELLED, scope, self.clock())
         except (TimeoutError, httpx.TimeoutException):
             return Result(Outcome.TIMEOUT, scope, self.clock())
         except httpx.DecodingError:

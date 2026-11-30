@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from steamcompass.database import APPLICATION_ID, Database, DatabaseState
+from steamcompass.database import APPLICATION_ID, Database, DatabaseError, DatabaseState
 from steamcompass.engine_models import Outcome, Scope
 from steamcompass.imports import commit, parse_import, preview
 from steamcompass.migrations import MIGRATIONS
@@ -45,6 +45,19 @@ def test_released_v1_upgrade_uncertainty_and_immutable_checksum(tmp_path):
         c.execute("INSERT INTO annotations VALUES (1,1,'synthetic note')")
     db = Database(path)
     assert db.status() == DatabaseState.OUTDATED
+    broken = replace(
+        MIGRATIONS[1],
+        statements=(*MIGRATIONS[1].statements, "INSERT INTO missing_synthetic_table VALUES (1)"),
+    )
+    with pytest.raises(DatabaseError):
+        db._migrate((MIGRATIONS[0], broken))
+    assert db.status() == DatabaseState.OUTDATED
+    with sqlite3.connect(path) as c:
+        assert (
+            c.execute("SELECT count(*) FROM sqlite_schema WHERE name='game_evidence'").fetchone()[0]
+            == 0
+        )
+        assert c.execute("SELECT note FROM annotations").fetchone()[0] == "synthetic note"
     db.migrate()
     assert db.status() == DatabaseState.INITIALIZED
     with db.transaction() as c:

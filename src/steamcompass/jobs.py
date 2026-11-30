@@ -194,7 +194,11 @@ class Jobs:
     def _finish(self, c: sqlite3.Connection, job: str, fence: int, outcome: Outcome) -> None:
         row = self._check(c, job, fence)
         state = (
-            "successful"
+            "cancelled"
+            if outcome == Outcome.CANCELLED
+            else "interrupted"
+            if outcome == Outcome.INTERRUPTED
+            else "successful"
             if outcome in (Outcome.COMPLETE, Outcome.EMPTY)
             else "partial"
             if outcome == Outcome.PARTIAL

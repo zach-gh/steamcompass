@@ -1,4 +1,4 @@
-# Developer workflow — Phase 1B
+# Developer workflow — Phase 1C
 
 Use the existing local project folder for every phase. Switch focused branches in that checkout; do not create another worktree or relocate it. Linux CPython 3.12–3.14 is supported; 3.15 is intentionally excluded until verified. This is a development foundation, not a deployable personal-library service.
 
@@ -18,7 +18,7 @@ The `steamcompass` executable and `python -m steamcompass` share an entry point.
 
 ## Configuration
 
-`[server] port` is supported (integer 1024–65535, default 8000). The development host is fixed to `127.0.0.1`; changing host is unsupported. Files are at most 64 KiB, UTF-8 TOML; unknown fields, wrong types and malformed documents fail. Do not put provider secrets in TOML. Phase 1B also accepts optional `[database] path` as an absolute local file path; see [database design](DATABASE.md). This phase cannot configure or contact providers.
+`[server] port` is supported (integer 1024–65535, default 8000). The development host is fixed to `127.0.0.1`; changing host is unsupported. Files are at most 64 KiB, UTF-8 TOML; unknown fields, wrong types and malformed documents fail. Do not put provider secrets in TOML. Phase 1B also accepts optional `[database] path` as an absolute local file path; see [database design](DATABASE.md). Live provider contact remains disabled; non-secret synthetic cadence configuration is documented below.
 
 Select the first source below, without merging:
 

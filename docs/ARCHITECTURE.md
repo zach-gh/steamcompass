@@ -1,5 +1,7 @@
 # Architecture — approved stack and operating direction; detailed design draft
 
+See [v1.0 acceptance specification](V1-ACCEPTANCE-SPEC.md) for proposed consolidated data contracts, performance budgets, phase boundaries and verification requirements.
+
 ## Design
 
 A single self-hosted application with a responsive browser UI, local SQLite and bounded background synchronization. Approved components: Python, FastAPI, Jinja2/HTMX, SQLite, TOML and Docker Compose. Proposed supporting tools: Python 3.12+ baseline, HTTPX, Typer, pytest and Ruff; choose exact versions and locking strategy after feasibility review. No mandatory Node build pipeline, Redis, PostgreSQL or AI runtime.
@@ -18,7 +20,7 @@ Maintain migrations, data constraints and backup/restore verification. Reconcile
 
 ## Providers and scheduling
 
-Official Steam API for accessible owned-games data. Investigate wishlist, store metadata and Deck compatibility endpoints; evaluate ProtonDB reports/exports and access terms. Evaluate Steam and authorized Steam-key retailers; obtain necessary provider approvals before distribution. No required paid API or subscription. Never assume undocumented endpoints are stable. Use synthetic fixtures, schema validation, throttling, bounded retries and stale-data indicators.
+Official Steam API for accessible owned-games data; limited live ownership, recent activity and replacement reviews checks passed. Use IUserReviewsService/GetAppReviews, not deprecated appreviews. Wishlist, store metadata and Deck compatibility remain conditional; ProtonDB archive/prefix passed, full characterization pending. ITAD selected under D-010; limited authenticated mapping, price and low checks passed. Obtain necessary provider permissions before activation or distribution. No required paid API or subscription. Never assume undocumented endpoints are stable. Use synthetic fixtures, schema validation, throttling, bounded retries and stale-data indicators.
 
 Proposed starting cadences: owned games 12h, wishlist/prices 4h, compatibility 24h, metadata 7 days; adapt to provider terms and user settings. Refresh independently and retain last-known-good records. Support configurable unattended scheduling, persistent in-app notifications, and optional ntfy delivery; local notification functionality must not depend on ntfy.
 
@@ -26,7 +28,7 @@ Proposed starting cadences: owned games 12h, wishlist/prices 4h, compatibility 2
 
 Docker Compose on an always-on Linux host with persistent local data, portable to Unraid; optional native Linux service later. Personal deployment details belong in private configuration, not public documentation. Run non-root, minimize mounts and permissions, bind to loopback by default; explicit authenticated LAN access with TLS or a trusted reverse proxy. No public exposure by default. Use protected secret files or environment injection; never log or return secrets. Provide local consistent backup and documented restore. Standard GitHub-hosted CI only.
 
-The proposed [security and privacy specification](SECURITY-PRIVACY.md) details bootstrap, local accounts, profile authorization, secrets, network boundaries, backups and retention; implementation and exact defaults await maintainer approval.
+The accepted [security and privacy specification](SECURITY-PRIVACY.md) governs bootstrap, local accounts, profile authorization, secrets, network boundaries, backups and retention; implementation still requires authorization. Exact operational tunings remain subject to review.
 
 ## Proposed source layout
 

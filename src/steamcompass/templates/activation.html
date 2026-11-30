@@ -1,0 +1,10 @@
+{% extends 'shell.html' %}
+{% block content %}<div class="narrow">
+<h1>Local invitation created</h1>
+<p>Copy this single-use token through a protected local interaction. It expires in 24 hours. The recipient pastes it into the activation form. Do not include it in a URL.</p>
+<label for="activation">Activation token (shown once)</label>
+<input id="activation" readonly type="password" value="{{ activation }}" autocomplete="off">
+<button type="button" class="secondary" id="reveal-token">Show token</button>
+<a class="text-link" href="/admin">Return to administration</a>
+</div>
+{% endblock %}

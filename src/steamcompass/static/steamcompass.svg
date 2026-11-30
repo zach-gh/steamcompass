@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-labelledby="title desc">
+  <title id="title">SteamCompass emblem</title>
+  <desc id="desc">A navy compass dial with a blue and silver needle pointing northeast.</desc>
+  <circle cx="50" cy="50" r="44" fill="#162332" stroke="#54778e" stroke-width="2"/>
+  <circle cx="50" cy="50" r="35" fill="none" stroke="#8ba5b9" stroke-width="1" stroke-dasharray="2 4"/>
+  <g stroke="#d3e0e8" stroke-width="2">
+    <path d="M50 9 V15"/>
+    <path d="M50 9 V15" transform="rotate(90 50 50)"/>
+    <path d="M50 9 V15" transform="rotate(180 50 50)"/>
+    <path d="M50 9 V15" transform="rotate(270 50 50)"/>
+  </g>
+  <path d="M68 25 L56 56 L32 75 L44 44 Z" fill="#e6eef5"/>
+  <path d="M68 25 L56 56 L44 44 Z" fill="#5db4e3"/>
+  <path d="M32 75 L56 56 L44 44 Z" fill="#7690a3"/>
+  <circle cx="50" cy="50" r="4" fill="#162332"/>
+</svg>

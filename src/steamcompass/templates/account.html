@@ -1,0 +1,75 @@
+{% extends 'shell.html' %}
+{% block content %}<div class="narrow">
+<p class="eyebrow">LOCAL ACCOUNT & ACCESS</p>
+<h1>{{ 'Administration' if admin else 'Your account' }}</h1>
+<p class="muted">Sensitive changes require password confirmation within ten minutes.</p>
+<form class="notice" hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" method="post">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="action" value="reauth">
+<label for="confirm-password">Confirm current password</label>
+<input id="confirm-password" name="password" type="password" autocomplete="current-password" required>
+<button class="secondary">Reauthenticate</button>
+</form>
+{% if not admin %}<form class="notice" hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" method="post">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="action" value="password">
+<label for="new-password">New password</label>
+<input id="new-password" name="password" type="password" autocomplete="new-password" minlength="15" required>
+<p class="help">15–256 characters. This signs out all your sessions.</p>
+<button class="primary">Change password</button>
+</form>
+<form hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" method="post">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="action" value="revoke">
+<button class="secondary">Revoke all my sessions</button>
+</form>{% else %}
+<form class="notice" hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" method="post">
+<h2>Invite a local account</h2>
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="action" value="invite">
+<label for="new-user">Username</label>
+<input id="new-user" name="username" autocomplete="off" maxlength="64" required>
+<label for="new-role">Role</label>
+<select id="new-role" name="role">
+<option value="standard">Standard user</option>
+<option value="admin">Administrator</option>
+</select>
+<button class="primary">Create single-use activation token</button>
+</form>
+<form class="notice" hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" method="post">
+<h2>Account authority</h2>
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="action" value="manage">
+<label for="user">Account</label>
+<select id="user" name="user">{% for u in users %}<option value="{{ u.id }}">{{ u.username }} · {{ u.role }} · {{ 'enabled' if u.enabled else 'disabled' }}</option>{% endfor %}</select>
+<label for="role">Set role</label>
+<select id="role" name="role">
+<option value="standard">Standard user</option>
+<option value="admin">Administrator</option>
+</select>
+<label class="check">
+<input type="checkbox" name="enabled" value="yes"> Enabled</label>
+<p class="help">Changing authority revokes sessions. The last enabled authenticated administrator is protected.</p>
+<button class="secondary">Apply authority change</button>
+</form>
+<form class="notice" hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" method="post">
+<h2>Explicit profile assignment</h2>
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="action" value="assign">
+<label for="assigned-user">Account</label>
+<select id="assigned-user" name="user">{% for u in users %}<option value="{{ u.id }}">{{ u.username }}</option>{% endfor %}</select>
+<label for="assigned-profile">Profile</label>
+<select id="assigned-profile" name="profile">{% for p in profiles %}<option value="{{ p }}">Local profile {{ p }}</option>{% endfor %}</select>
+<label class="check">
+<input type="checkbox" name="grant" value="yes"> Grant access (uncheck to revoke)</label>
+<button class="secondary">Apply assignment</button>
+</form>
+<form class="notice" hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" method="post">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<input type="hidden" name="action" value="revoke">
+<label for="revoke-user">Revoke sessions for</label>
+<select id="revoke-user" name="user">{% for u in users %}<option value="{{ u.id }}">{{ u.username }}</option>{% endfor %}</select>
+<button class="secondary">Revoke sessions</button>
+</form>
+<p class="help">Account deletion and profile purge are unavailable pending the later privacy gate. Provider credentials remain unconfigured and disabled; secret storage, rotation, key loss and backup recovery remain unqualified.</p>{% endif %}</div>
+{% endblock %}

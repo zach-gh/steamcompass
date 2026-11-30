@@ -51,3 +51,7 @@ Use a collapsible sidebar on desktop and compact navigation on small screens. De
 - Test responsive widths (including 1280x800 handheld landscape and narrow phone widths), keyboard interaction and representative loading/error states with synthetic data.
 
 Validate the visual concept with the maintainer before extensive UI implementation. The approved Python/FastAPI/Jinja2/HTMX stack is compatible with a polished design; choose detailed frontend tooling within that architecture. Include a profile selector and clear active-profile context; never treat UI profile selection as authorization.
+
+## Phase 2A limited working review
+
+The [intermediate visual sample](visual-review/REVIEW.md) uses the approved emblem and palette, local original geometric artwork and synthetic records. Actual browser screenshots cover desktop 1440×900, handheld landscape 1280×800 and mobile 390×844 plus login/setup/error states. This is proposed design awaiting explicit maintainer approval, not final dashboard acceptance or authorization for extensive frontend work.

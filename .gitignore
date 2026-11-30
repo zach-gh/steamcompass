@@ -243,3 +243,8 @@ __marimo__/
 *.db-wal
 *.db-shm
 *.db-journal
+*.sqlite-journal
+*.sqlite3-journal
+*.pem
+*.key
+/diagnostics/

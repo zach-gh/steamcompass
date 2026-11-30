@@ -1,6 +1,6 @@
 # Security, Authentication and Privacy Specification
 
-Status: Phase 0 specification accepted by maintainer (PR #6, 2026-11-29). Controls and defaults are approved design requirements. Phase 1A is accepted and Phase 1B database foundation is separately authorized after merged PR #12; see [implementation evidence](PHASE-1B-IMPLEMENTATION.md) for partial controls actually tested. Full security acceptance and deployment remain outstanding. Exact operational tuning remains subject to documented review.
+Status: Phase 0 specification accepted by maintainer (PR #6, 2026-11-29). Controls and defaults are approved design requirements. Phase 1B is accepted and Phase 1C implementation/synthetic verification is authorized after merged PR #13; see [implementation evidence](PHASE-1C-IMPLEMENTATION.md) for partial controls actually tested. Full security acceptance and deployment remain outstanding. Exact operational tuning remains subject to documented review.
 
 ## 1. Scope and threat model
 

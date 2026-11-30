@@ -1,0 +1,3 @@
+schema_version,appid,name,total_minutes,recent_minutes,linux_minutes
+1,1,Synthetic One,0,,0
+1,2,Synthetic Two,120,0,

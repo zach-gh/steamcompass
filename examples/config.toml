@@ -5,3 +5,8 @@ port = 8000
 
 # [database] path is optional and must be an absolute local file path.
 # Omit it to use the XDG data directory. See docs/DATABASE.md.
+
+[steam]
+enabled = false # Cannot fulfill the separate live-enablement gate.
+owned_hours = 12
+recent_hours = 12

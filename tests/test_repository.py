@@ -71,7 +71,14 @@ def test_idempotence_unknown_zero_and_preserved_notes(setup):
     assert second.library(p2)[0].observation.total_minutes == 2
     assert one.note == hostile
     assert second.library(p2)[0].note is None
-    first.put_library(p1, [LibraryObservation(1, "synthetic", OBSERVED, "second", total_minutes=0)])
+    first.put_library(
+        p1,
+        [
+            LibraryObservation(
+                1, "synthetic", "2026-01-02T00:00:00+00:00", "second", total_minutes=0
+            )
+        ],
+    )
     entry = first.library(p1)[0]
     assert entry.observation.total_minutes == 0
     assert entry.observation.linux_minutes == 1  # missing update does not erase prior evidence

@@ -23,7 +23,7 @@ HISTORY_SQL = """CREATE TABLE schema_history (
     applied_at TEXT NOT NULL
 ) STRICT"""
 
-MIGRATIONS = (
+MIGRATIONS: tuple[Migration, ...] = (
     Migration(
         1,
         (
@@ -86,6 +86,205 @@ MIGRATIONS = (
             PRIMARY KEY(profile_id, appid),
             FOREIGN KEY(profile_id, appid) REFERENCES library(profile_id, appid)
         ) STRICT""",
+        ),
+    ),
+)
+
+# v1 above is immutable. v2 backfills uncertain legacy provenance without inventing dates.
+_METRICS = (
+    "total_minutes",
+    "recent_minutes",
+    "windows_minutes",
+    "linux_minutes",
+    "macos_minutes",
+    "deck_minutes",
+    "disconnected_minutes",
+    "last_played_raw",
+)
+MIGRATIONS = (
+    *MIGRATIONS,
+    Migration(
+        2,
+        (
+            """CREATE TABLE game_evidence (
+        appid INTEGER NOT NULL REFERENCES games(appid), field TEXT NOT NULL,
+        observed REAL, source TEXT NOT NULL, scope TEXT NOT NULL, reference TEXT NOT NULL,
+        uncertain INTEGER NOT NULL CHECK(uncertain IN (0,1)),
+        conflicted INTEGER NOT NULL DEFAULT 0 CHECK(conflicted IN (0,1)),
+        PRIMARY KEY(appid,field)
+    ) STRICT""",
+            """CREATE TABLE library_evidence (
+        profile_id INTEGER NOT NULL, appid INTEGER NOT NULL, field TEXT NOT NULL,
+        observed REAL, source TEXT NOT NULL, scope TEXT NOT NULL, reference TEXT NOT NULL,
+        uncertain INTEGER NOT NULL CHECK(uncertain IN (0,1)),
+        conflicted INTEGER NOT NULL DEFAULT 0 CHECK(conflicted IN (0,1)),
+        PRIMARY KEY(profile_id,appid,field),
+        FOREIGN KEY(profile_id,appid) REFERENCES library(profile_id,appid)
+    ) STRICT""",
+            """CREATE TABLE snapshots (
+        id TEXT PRIMARY KEY, profile_id INTEGER NOT NULL REFERENCES steam_profiles(id),
+        scope TEXT NOT NULL, source TEXT NOT NULL, observed REAL NOT NULL,
+        outcome TEXT NOT NULL, digest TEXT NOT NULL, record_count INTEGER NOT NULL,
+        UNIQUE(profile_id,digest)
+    ) STRICT""",
+            """CREATE TABLE memberships (
+        profile_id INTEGER NOT NULL, appid INTEGER NOT NULL, scope TEXT NOT NULL,
+        state TEXT NOT NULL CHECK(state IN ('present','not_observed','local')),
+        observed REAL NOT NULL, snapshot_id TEXT NOT NULL REFERENCES snapshots(id),
+        PRIMARY KEY(profile_id,appid,scope),
+        FOREIGN KEY(profile_id,appid) REFERENCES library(profile_id,appid)
+    ) STRICT""",
+            """CREATE TABLE sync_jobs (
+        id TEXT PRIMARY KEY, principal INTEGER NOT NULL REFERENCES app_users(id),
+        profile_id INTEGER NOT NULL REFERENCES steam_profiles(id),
+        provider TEXT NOT NULL CHECK(provider='steam'),
+        scope TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN
+          ('pending','running','successful','partial','failed','cancelled','interrupted')),
+        created REAL NOT NULL, started REAL, completed REAL, eligible REAL NOT NULL,
+        attempts INTEGER NOT NULL DEFAULT 0 CHECK(attempts BETWEEN 0 AND 3),
+        fence INTEGER NOT NULL DEFAULT 0, lease REAL, outcome TEXT NOT NULL DEFAULT 'pending',
+        execution_seconds REAL NOT NULL DEFAULT 0 CHECK(execution_seconds>=0)
+    ) STRICT""",
+            "CREATE UNIQUE INDEX active_sync_scope ON sync_jobs(provider,profile_id,scope) "
+            "WHERE state IN ('pending','running')",
+            """CREATE TABLE sync_health (
+        profile_id INTEGER NOT NULL REFERENCES steam_profiles(id), scope TEXT NOT NULL,
+        last_attempt REAL, last_success REAL, outcome TEXT NOT NULL,
+        PRIMARY KEY(profile_id,scope)
+    ) STRICT""",
+            """CREATE TABLE sync_schedules (
+        principal INTEGER NOT NULL REFERENCES app_users(id),
+        profile_id INTEGER NOT NULL REFERENCES steam_profiles(id), scope TEXT NOT NULL,
+        cadence REAL NOT NULL CHECK(cadence BETWEEN 3600 AND 604800), due REAL NOT NULL,
+        PRIMARY KEY(principal,profile_id,scope)
+    ) STRICT""",
+            "CREATE TABLE provider_budget (provider TEXT PRIMARY KEY, "
+            "next_attempt REAL NOT NULL) STRICT",
+            *(
+                f"INSERT INTO game_evidence(appid,field,observed,source,scope,reference,uncertain) "
+                f"SELECT appid,'{field}',NULL,source,'legacy','legacy',1 "
+                f"FROM games WHERE {field} IS NOT NULL"
+                for field in ("name", "icon_reference")
+            ),
+            *(
+                f"INSERT INTO library_evidence(profile_id,appid,field,observed,"
+                "source,scope,reference,uncertain) "
+                f"SELECT profile_id,appid,'{field}',NULL,source,'legacy',snapshot_reference,1 "
+                f"FROM library WHERE {field} IS NOT NULL"
+                for field in _METRICS
+            ),
+        ),
+    ),
+)
+
+# v3 preserves both published migrations. Authorization tombstones survive revocation.
+MIGRATIONS = (
+    *MIGRATIONS,
+    Migration(
+        3,
+        (
+            """CREATE TABLE authorization_revisions (
+        kind TEXT NOT NULL, principal INTEGER NOT NULL, profile_id INTEGER NOT NULL,
+        scope TEXT NOT NULL, revision INTEGER NOT NULL,
+        PRIMARY KEY(kind,principal,profile_id,scope)
+    ) STRICT""",
+            *(
+                f"""CREATE TRIGGER revision_{table}_{event.lower()} AFTER {event} ON {table}
+        BEGIN INSERT INTO authorization_revisions VALUES
+        ('{kind}',{principal},{profile},{scope},1)
+        ON CONFLICT(kind,principal,profile_id,scope)
+        DO UPDATE SET revision=revision+1; END"""
+                for table, kind, principal_column, profile_column, scope_column in (
+                    ("app_users", "identity", "id", None, None),
+                    ("profile_assignments", "assignment", "user_id", "profile_id", None),
+                    ("profile_consent", "consent", None, "profile_id", "scope"),
+                )
+                for event in ("INSERT", "UPDATE", "DELETE")
+                for prefix in ("OLD" if event == "DELETE" else "NEW",)
+                for principal in (f"{prefix}.{principal_column}" if principal_column else "0",)
+                for profile in (f"{prefix}.{profile_column}" if profile_column else "0",)
+                for scope in (f"{prefix}.{scope_column}" if scope_column else "''",)
+            ),
+            "ALTER TABLE sync_jobs ADD COLUMN authorization TEXT",
+            "ALTER TABLE sync_schedules ADD COLUMN authorization TEXT",
+            "UPDATE sync_jobs SET state='cancelled',outcome='cancelled',lease=NULL "
+            "WHERE state IN ('pending','running')",
+            # Old schedules have no reconstructable authorization history. Explicitly recreate.
+            "DELETE FROM sync_schedules",
+            "ALTER TABLE sync_health ADD COLUMN last_complete REAL",
+            "ALTER TABLE memberships ADD COLUMN conflicted INTEGER NOT NULL "
+            "DEFAULT 0 CHECK(conflicted IN (0,1))",
+            """CREATE TABLE snapshot_items (
+        snapshot_id TEXT NOT NULL REFERENCES snapshots(id),
+        appid INTEGER NOT NULL REFERENCES games(appid),
+        PRIMARY KEY(snapshot_id,appid)
+    ) STRICT""",
+            """CREATE TABLE scope_heads (
+        profile_id INTEGER NOT NULL REFERENCES steam_profiles(id), scope TEXT NOT NULL,
+        observed REAL NOT NULL, snapshot_id TEXT NOT NULL REFERENCES snapshots(id),
+        conflicted INTEGER NOT NULL CHECK(conflicted IN (0,1)),
+        PRIMARY KEY(profile_id,scope)
+    ) STRICT""",
+            "INSERT INTO snapshot_items SELECT snapshot_id,appid FROM "
+            "memberships WHERE state='present'",
+            # v2 did not retain complete item sets: preserve the time barrier, label uncertainty.
+            "INSERT INTO scope_heads SELECT profile_id,scope,observed,id,1 FROM snapshots s "
+            "WHERE scope LIKE 'owned:%' AND outcome IN ('complete','valid_empty') AND id="
+            "(SELECT id FROM snapshots s2 WHERE s2.profile_id=s.profile_id AND s2.scope=s.scope "
+            "AND s2.outcome IN ('complete','valid_empty') ORDER BY observed DESC,id LIMIT 1)",
+            "UPDATE memberships SET conflicted=1 WHERE scope LIKE 'owned:%'",
+            """CREATE TABLE profile_games (
+        profile_id INTEGER NOT NULL REFERENCES steam_profiles(id),
+        appid INTEGER NOT NULL REFERENCES games(appid),
+        name TEXT, icon_reference TEXT, source TEXT NOT NULL, observed_at TEXT NOT NULL,
+        PRIMARY KEY(profile_id,appid)
+    ) STRICT""",
+            """CREATE TABLE profile_game_evidence (
+        profile_id INTEGER NOT NULL, appid INTEGER NOT NULL, field TEXT NOT NULL,
+        observed REAL, source TEXT NOT NULL, scope TEXT NOT NULL, reference TEXT NOT NULL,
+        uncertain INTEGER NOT NULL CHECK(uncertain IN (0,1)),
+        conflicted INTEGER NOT NULL CHECK(conflicted IN (0,1)), PRIMARY KEY(profile_id,appid,field),
+        FOREIGN KEY(profile_id,appid) REFERENCES profile_games(profile_id,appid)
+    ) STRICT""",
+            "INSERT INTO profile_games(profile_id,appid,source,observed_at) "
+            "SELECT DISTINCT s.profile_id,g.appid,'legacy-private',g.observed_at "
+            "FROM game_evidence e "
+            "JOIN games g USING(appid) JOIN snapshots s ON s.id=e.reference "
+            "WHERE e.scope NOT IN ('local-api','legacy')",
+            *(
+                f"UPDATE profile_games SET {field}=(SELECT g.{field} FROM games g "
+                "JOIN game_evidence e USING(appid) "
+                "JOIN snapshots s ON s.id=e.reference WHERE g.appid=profile_games.appid "
+                f"AND s.profile_id=profile_games.profile_id AND e.field='{field}')"
+                for field in ("name", "icon_reference")
+            ),
+            "INSERT INTO profile_game_evidence SELECT s.profile_id,e.* FROM game_evidence e "
+            "JOIN snapshots s ON s.id=e.reference WHERE e.scope NOT IN ('local-api','legacy')",
+            # Retain legacy private observations for trusted local recovery, with no reader API.
+            """CREATE TABLE private_metadata_quarantine (
+        appid INTEGER NOT NULL REFERENCES games(appid), field TEXT NOT NULL, value TEXT,
+        observed REAL, source TEXT NOT NULL, scope TEXT NOT NULL, reference TEXT NOT NULL,
+        uncertain INTEGER NOT NULL, conflicted INTEGER NOT NULL, PRIMARY KEY(appid,field)
+    ) STRICT""",
+            *(
+                f"INSERT INTO private_metadata_quarantine SELECT e.appid,e.field,g.{field},"
+                "e.observed,e.source,e.scope,e.reference,e.uncertain,e.conflicted "
+                "FROM game_evidence e JOIN games g USING(appid) "
+                f"WHERE e.field='{field}' AND (e.scope NOT IN ('local-api','legacy') "
+                "OR e.source IN ('manual','steam'))"
+                for field in ("name", "icon_reference")
+            ),
+            # Unattributable private legacy values cannot safely be assigned to another profile.
+            *(
+                f"UPDATE games SET {field}=NULL WHERE appid IN (SELECT appid FROM game_evidence "
+                f"WHERE field='{field}' AND (scope NOT IN ('local-api','legacy') "
+                "OR source IN ('manual','steam')))"
+                for field in ("name", "icon_reference")
+            ),
+            "DELETE FROM game_evidence WHERE scope NOT IN ('local-api','legacy') "
+            "OR source IN ('manual','steam')",
+            "UPDATE games SET source='identity',observed_at='1970-01-01T00:00:00+00:00' "
+            "WHERE source IN ('manual','steam')",
         ),
     ),
 )

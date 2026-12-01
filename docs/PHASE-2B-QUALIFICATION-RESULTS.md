@@ -1,5 +1,7 @@
 # Phase 2B bounded A+B qualification — 2026-12-01
 
+Current bounded oversized-record qualification: see [quarantine authorization, preflight and results](PHASE-2B-B-QUARANTINE.md). This separate qualification-only policy preserves prior ledgers and every ceiling; it does not authorize the application importer, activation or final Phase 2B acceptance. Two new requests completed both streams: October395,467/November400,906 total, three oversized exclusions each (0.000759%/0.000748%), no structural failures. Both policies passed; all ordinary reports remain semantically unqualified. Eligible canonical overlap395,297 shared/5,439 November-only. 491 cases pass on all three supported Python versions; cleanup and prior-ledger equality verified. Final HOLD remains.
+
 Diagnostic continuation update: one explicitly authorized October reacquisition stopped at the unchanged128KiB encoded-record guard after at least69,041 emitted records. No November/retry/A call; original ledgers are unchanged. See [precise continuation diagnostics and next policy gate](PHASE-2B-B-CONTINUATION.md). The original failed guard remains unknown. This update supersedes the next-acquisition proposal below; do not reuse exhausted authority.
 
 **Outcome: A completed; B stopped; final Phase 2B HOLD.** No C/D, application activation, personal Steam access, actual application-cache import, deployment or Phase 3. No PR or merge. Continue in the same checkout/branch from reviewed checkpoint a08962b1ba4579e6c2bc41be892107fbdc3b4c9a.

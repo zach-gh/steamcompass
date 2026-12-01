@@ -74,8 +74,26 @@ continuation_public = {
     # pragma: allowlist nextline secret
     "b140123a669a9e029a32c08a18649b9fbd1297ac1b04fa593544837271fb96c1",
 }
+quarantine_public = (
+    continuation_public
+    | public_archive_identities
+    | {
+        # Reviewed public checkpoint and unchanged diagnostic ledger hash.
+        # pragma: allowlist nextline secret
+        "ccf60011fc63f7e1b52a378d302322cd1a91a3e3",
+        # pragma: allowlist nextline secret
+        "d6936a239ea84ed7346d77e5fa614b6b37a4dc77c9bd366cfbae7e057de27424",
+        # Established public November blob and digest.
+        # pragma: allowlist nextline secret
+        "f7cc83789b70458f5bae84fbce59fa14099db918",
+        # pragma: allowlist nextline secret
+        "1b32ce9a5a2a6568549109b11625fa27bab840060b1623a68c3ee6ab593f4101",
+    }
+)
 for archive_evidence, identities in (
     ("docs/phase-2b-qualification/protondb.json", public_archive_identities),
+    ("docs/phase-2b-qualification/quarantine-preflight.json", quarantine_public),
+    ("docs/phase-2b-qualification/quarantine.json", quarantine_public),
     ("docs/phase-2b-qualification/continuation-preflight.json", continuation_public),
     (
         "docs/phase-2b-qualification/continuation.json",

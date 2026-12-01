@@ -1,5 +1,7 @@
 # Phase 2B provider qualification proposal — historical bounds and current HOLD
 
+Current bounded oversized-record qualification: see [quarantine authorization, preflight and results](PHASE-2B-B-QUARANTINE.md). This separate qualification-only policy preserves prior ledgers and every ceiling; it does not authorize the application importer, activation or final Phase 2B acceptance. Two new requests completed both streams: October395,467/November400,906 total, three oversized exclusions each (0.000759%/0.000748%), no structural failures. Both policies passed; all ordinary reports remain semantically unqualified. Eligible canonical overlap395,297 shared/5,439 November-only. 491 cases pass on all three supported Python versions; cleanup and prior-ledger equality verified. Final HOLD remains.
+
 Current continuation outcome: [one authorized October diagnostic request identified the128KiB encoded-record limit](PHASE-2B-B-CONTINUATION.md). It stopped and cleaned up; no November. Current limits/stop policy remain binding. Further data acquisition needs a fresh explicit policy/budget decision.
 
 **2026-12-01 update:** Maintainer authorized A+B. A completed8/8; B stopped during October parsing, cleaned all temporary data, and did not acquire November. See [measured results/failure and exact next authorization](PHASE-2B-QUALIFICATION-RESULTS.md). No further live/data work is authorized after the stop; C/D remain closed.

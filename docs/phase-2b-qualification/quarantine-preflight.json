@@ -1,0 +1,165 @@
+{
+  "baseline": "ccf60011fc63f7e1b52a378d302322cd1a91a3e3",
+  "pre_acquisition": true,
+  "actual_archive_requests": 0,
+  "original_ledger_sha256": {
+    "docs/phase-2b-qualification/reviews.json": "b140123a669a9e029a32c08a18649b9fbd1297ac1b04fa593544837271fb96c1",
+    "docs/phase-2b-qualification/protondb.json": "2cb627a1447df92d25711b403c04aa2bf39cf4cf35d4248817788840a3f9a292",
+    "docs/phase-2b-qualification/continuation.json": "d6936a239ea84ed7346d77e5fa614b6b37a4dc77c9bd366cfbae7e057de27424"
+  },
+  "generated_token_measurements": [
+    {
+      "generated_value_bytes": 2097152,
+      "python_allocation_peak_bytes": 157892,
+      "seconds": 0.0033,
+      "record_bytes": 2097160
+    },
+    {
+      "generated_value_bytes": 33554432,
+      "python_allocation_peak_bytes": 157852,
+      "seconds": 0.0456,
+      "record_bytes": 33554440
+    }
+  ],
+  "sustained_generated_archive": {
+    "exports": 2,
+    "member_bytes_each": 4797154,
+    "records_each": 12001,
+    "fully_materialized_each": 12000,
+    "oversized_each": 1,
+    "seconds": 2.121,
+    "staging_bytes": 1081344,
+    "overlap": {
+      "exact_content": {
+        "both_exports": 12000,
+        "only_october": 0,
+        "only_november": 0
+      },
+      "coarse_equivalent": {
+        "both_exports": 12000,
+        "only_october": 0,
+        "only_november": 0
+      },
+      "eligible_exact_content": {
+        "both_exports": 12000,
+        "only_october": 0,
+        "only_november": 0
+      }
+    },
+    "memory": {
+      "VmRSS": 52121600,
+      "VmHWM": 54968320
+    }
+  },
+  "synthetic_directory_removed": true,
+  "resource_limits_unchanged": true,
+  "quality_matrix": {
+    "3.12": {
+      "python": "3.12.16",
+      "package_source_files_match": 48,
+      "checks": {
+        "ruff": {
+          "pass": true,
+          "seconds": 0.01
+        },
+        "format": {
+          "pass": true,
+          "seconds": 0.01
+        },
+        "mypy": {
+          "pass": true,
+          "seconds": 0.39
+        },
+        "pytest": {
+          "pass": true,
+          "seconds": 17.89
+        },
+        "installed_cli": {
+          "pass": true,
+          "seconds": 0.23
+        },
+        "config": {
+          "pass": true,
+          "seconds": 0.23
+        },
+        "guarded_sync": {
+          "pass": true,
+          "seconds": 0.25
+        }
+      },
+      "tests": "491 passed in 17.64s"
+    },
+    "3.13": {
+      "python": "3.13.18",
+      "package_source_files_match": 48,
+      "checks": {
+        "ruff": {
+          "pass": true,
+          "seconds": 0.01
+        },
+        "format": {
+          "pass": true,
+          "seconds": 0.01
+        },
+        "mypy": {
+          "pass": true,
+          "seconds": 0.79
+        },
+        "pytest": {
+          "pass": true,
+          "seconds": 18.39
+        },
+        "installed_cli": {
+          "pass": true,
+          "seconds": 0.23
+        },
+        "config": {
+          "pass": true,
+          "seconds": 0.24
+        },
+        "guarded_sync": {
+          "pass": true,
+          "seconds": 0.23
+        }
+      },
+      "tests": "491 passed in 18.14s"
+    },
+    "3.14": {
+      "python": "3.14.10",
+      "package_source_files_match": 48,
+      "checks": {
+        "ruff": {
+          "pass": true,
+          "seconds": 0.01
+        },
+        "format": {
+          "pass": true,
+          "seconds": 0.01
+        },
+        "mypy": {
+          "pass": true,
+          "seconds": 0.48
+        },
+        "pytest": {
+          "pass": true,
+          "seconds": 18.28
+        },
+        "installed_cli": {
+          "pass": true,
+          "seconds": 0.26
+        },
+        "config": {
+          "pass": true,
+          "seconds": 0.24
+        },
+        "guarded_sync": {
+          "pass": true,
+          "seconds": 0.26
+        }
+      },
+      "tests": "491 passed in 17.98s"
+    }
+  },
+  "baseline_clean_verified_before_edits": true,
+  "published_baseline_verified": true
+}

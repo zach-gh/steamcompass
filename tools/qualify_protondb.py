@@ -220,7 +220,19 @@ def hardware(value):
     return next((s for s in ("nvidia", "amd", "intel", "apple", "mesa") if s in value), "other")
 
 
-def analyze(path, pinned, c, key, mask, row, directory, *, digests=None, manage_deadline=True):
+def analyze(
+    path,
+    pinned,
+    c,
+    key,
+    mask,
+    row,
+    directory,
+    *,
+    digests=None,
+    manage_deadline=True,
+    quarantine=False,
+):
     start = time.monotonic()
     counts = Counter(
         total=0, structurally_valid=0, invalid=0, semantic_normalized=0, semantic_unqualified=0
@@ -239,6 +251,7 @@ def analyze(path, pinned, c, key, mask, row, directory, *, digests=None, manage_
     max_db = max_journal = 0
     expanded = sliced = bounded = gz = None
     stage = "header"
+    parser = None
 
     def capture():
         # Positions include compressed/JSON parser read-ahead, never an exact record index.
@@ -262,8 +275,12 @@ def analyze(path, pinned, c, key, mask, row, directory, *, digests=None, manage_
             "compressed_position": compressed,
             "expanded_position": expanded.count if expanded else 0,
             "json_member_position": bounded.count if bounded else 0,
-            "nesting_depth": bounded.depth if bounded else 0,
-            "record_bytes": bounded.record_bytes if bounded else 0,
+            "nesting_depth": parser.depth if parser else bounded.depth if bounded else 0,
+            "record_bytes": parser.record_bytes
+            if parser
+            else bounded.record_bytes
+            if bounded
+            else 0,
             "emitted_record_lower_bound": counts["total"],
             "database_file_bytes": disk,
             "database_logical_bytes": logical,
@@ -281,11 +298,26 @@ def analyze(path, pinned, c, key, mask, row, directory, *, digests=None, manage_
                 if info.name != pinned["name"] or info.size != pinned["bytes"]:
                     raise QualificationStop("member pin changed")
                 sliced = Slice(expanded, info.size)
-                bounded = Bounded(sliced, 550 * 1024**2, record=128 * 1024, depth=16)
+                bounded = Bounded(
+                    sliced, 550 * 1024**2, record=0 if quarantine else 128 * 1024, depth=16
+                )
+                if quarantine:
+                    from tools.quarantine_json import Reports
+
+                    parser = Reports(bounded, monitor=lambda: enforce(directory))
+                    row["quarantine"] = parser.stats
                 stage = "records"
                 c.execute("BEGIN")
-                for record in ijson.items(bounded, "item", use_float=True, map_type=UniqueObject):
+                records = (
+                    parser
+                    if parser is not None
+                    else ijson.items(bounded, "item", use_float=True, map_type=UniqueObject)
+                )
+                for record in records:
                     counts["total"] += 1
+                    if parser is not None and record is None:
+                        enforce(directory)
+                        continue
                     counts["semantic_unqualified"] += 1
                     if counts["total"] > 5_000_000:
                         raise QualificationStop("record count limit exceeded")
@@ -467,6 +499,34 @@ def analyze(path, pinned, c, key, mask, row, directory, *, digests=None, manage_
         journal_observed_bytes=max(max_journal, journal),
         appid_coverage=c.execute("SELECT count(*) FROM apps WHERE mask & ?", (mask,)).fetchone()[0],
     )
+    if parser is not None:
+        row["quarantine_policy_passed"] = parser.accepted()
+        row["quarantine"]["exclusion_percent"] = (
+            100 * parser.stats["oversized"] / counts["total"] if counts["total"] else 0
+        )
+        row["accounting"] = {
+            "total_encountered": parser.stats["encountered"],
+            "fully_materialized": parser.stats["materialized"],
+            "oversized_quarantined": parser.stats["oversized"],
+            "json_syntax_failures": parser.stats["syntax_failures"],
+            "structurally_accepted": counts["structurally_valid"],
+            "structurally_rejected": counts["invalid"],
+            "structurally_unassessed_oversized": parser.stats["oversized"],
+            "semantically_normalized": counts["semantic_normalized"],
+            "semantically_unqualified_materialized": counts["semantic_unqualified"],
+            "semantically_unassessed_oversized": parser.stats["oversized"],
+        }
+        assert (
+            counts["total"]
+            == parser.stats["encountered"]
+            == (parser.stats["materialized"] + parser.stats["oversized"])
+        )
+        assert counts["structurally_valid"] + counts["invalid"] == parser.stats["materialized"]
+        row["analysis_population"] = {
+            "exact_content": parser.stats["materialized"],
+            "coarse_and_eligible_exact_content": counts["structurally_valid"],
+            "excluded_oversized_unknown_attributes": parser.stats["oversized"],
+        }
     col = "oct" if mask == 1 else "nov"
     if digests is not None:
         row["duplicates"] = digests.duplicates(mask)

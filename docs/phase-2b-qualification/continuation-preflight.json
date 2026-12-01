@@ -1,0 +1,17 @@
+{
+  "baseline": "35d6a7bea2da001f6db3af505d55684e1d1cd184",
+  "pre_execution": true,
+  "real_requests_so_far": 0,
+  "pytest": "423 passed in 15.21s",
+  "original_412_retained": true,
+  "ruff": "passed",
+  "format": "passed",
+  "mypy": "passed",
+  "Q01": "established October SHA256/member and November pins verified",
+  "Q02": "durable distinct one-shot ledger; failed attempts/no retry/conditional November tested",
+  "Q03": "fixed guard, stages, cursors, lower-bound records, memory and staging diagnostics tested",
+  "Q04": "shared exact digest plus per-export eligible counters matches legacy statistics including asymmetric eligibility",
+  "Q05": "explicit safe field-name allowlist; synthetic personal-looking keys absent from full public output",
+  "old_failure_ledger_unchanged": true,
+  "A_ledger_unchanged": true
+}

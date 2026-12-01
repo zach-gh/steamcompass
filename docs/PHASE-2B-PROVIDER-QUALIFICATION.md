@@ -1,5 +1,7 @@
 # Phase 2B provider qualification proposal — historical bounds and current HOLD
 
+Current continuation outcome: [one authorized October diagnostic request identified the128KiB encoded-record limit](PHASE-2B-B-CONTINUATION.md). It stopped and cleaned up; no November. Current limits/stop policy remain binding. Further data acquisition needs a fresh explicit policy/budget decision.
+
 **2026-12-01 update:** Maintainer authorized A+B. A completed8/8; B stopped during October parsing, cleaned all temporary data, and did not acquire November. See [measured results/failure and exact next authorization](PHASE-2B-QUALIFICATION-RESULTS.md). No further live/data work is authorized after the stop; C/D remain closed.
 
 Historical proposal prepared 2026-11-30. Public documentation/source/license research is authorized and was performed. **No live provider API probe, real report archive acquisition/import, credential use or personal-account access was performed.** Synthetic behavior is not provider qualification. Approval of one row below does not approve another or activate a provider in the app.

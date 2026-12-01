@@ -64,19 +64,33 @@ public_archive_identities = {
     # pragma: allowlist nextline secret
     "6f08003de88ede39f30c5040849072f59cb723ef9768851645edb34e4e45dbd6",
 }
-archive_evidence = "docs/phase-2b-qualification/protondb.json"
-if archive_evidence in findings:
-    reviewed = {
-        hashlib.sha1(v.encode(), usedforsecurity=False).hexdigest()
-        for v in public_archive_identities
-    }
-    findings[archive_evidence] = [
-        item
-        for item in findings[archive_evidence]
-        if not (item["type"] == "Hex High Entropy String" and item["hashed_secret"] in reviewed)
-    ]
-    if not findings[archive_evidence]:
-        del findings[archive_evidence]
+# New continuation values are exact reviewed public baseline / ledger digests.
+continuation_public = {
+    # Reviewed public baseline and accepted evidence-file hashes.
+    # pragma: allowlist nextline secret
+    "35d6a7bea2da001f6db3af505d55684e1d1cd184",
+    # pragma: allowlist nextline secret
+    "2cb627a1447df92d25711b403c04aa2bf39cf4cf35d4248817788840a3f9a292",
+    # pragma: allowlist nextline secret
+    "b140123a669a9e029a32c08a18649b9fbd1297ac1b04fa593544837271fb96c1",
+}
+for archive_evidence, identities in (
+    ("docs/phase-2b-qualification/protondb.json", public_archive_identities),
+    ("docs/phase-2b-qualification/continuation-preflight.json", continuation_public),
+    (
+        "docs/phase-2b-qualification/continuation.json",
+        public_archive_identities | continuation_public,
+    ),
+):
+    if archive_evidence in findings:
+        reviewed = {hashlib.sha1(v.encode(), usedforsecurity=False).hexdigest() for v in identities}
+        findings[archive_evidence] = [
+            item
+            for item in findings[archive_evidence]
+            if not (item["type"] == "Hex High Entropy String" and item["hashed_secret"] in reviewed)
+        ]
+        if not findings[archive_evidence]:
+            del findings[archive_evidence]
 if findings:
     print("Secret scan requires review in: " + ", ".join(sorted(findings)))
     sys.exit(1)

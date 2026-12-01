@@ -16,6 +16,7 @@ import sqlite3
 import tarfile
 import time
 from collections import Counter
+from contextlib import nullcontext
 from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
@@ -24,6 +25,7 @@ import ijson
 
 from steamcompass.community import Bounded, Slice, UniqueObject, exact
 from steamcompass.records import ValidationError
+from tools.protondb_fields import field_types
 from tools.qualification_io import QualificationStop, deadline, open_response, save, spacing, utc
 
 # Public immutable identity/digest, not a credential.
@@ -38,7 +40,9 @@ ARCHIVES = [
         # Public immutable identity/digest, not a credential.
         # pragma: allowlist nextline secret
         "7464b5d6d382ca525b80bcbd20cefc16bb35f4ba",
-        None,
+        # Established public archive digest from the accepted failed-run evidence.
+        # pragma: allowlist nextline secret
+        "6f08003de88ede39f30c5040849072f59cb723ef9768851645edb34e4e45dbd6",
         1,
     ),
     (
@@ -216,7 +220,7 @@ def hardware(value):
     return next((s for s in ("nvidia", "amd", "intel", "apple", "mesa") if s in value), "other")
 
 
-def analyze(path, pinned, c, key, mask, row, directory):
+def analyze(path, pinned, c, key, mask, row, directory, *, digests=None, manage_deadline=True):
     start = time.monotonic()
     counts = Counter(
         total=0, structurally_valid=0, invalid=0, semantic_normalized=0, semantic_unqualified=0
@@ -233,165 +237,210 @@ def analyze(path, pinned, c, key, mask, row, directory):
     }
     now = time.time()
     max_db = max_journal = 0
-    with deadline(900), gzip.open(path, "rb") as gz:
-        expanded = Bounded(gz, 600 * 1024**2)
-        info = header(expanded)
-        if info.name != pinned["name"] or info.size != pinned["bytes"]:
-            raise QualificationStop("member pin changed")
-        sliced = Slice(expanded, info.size)
-        bounded = Bounded(sliced, 550 * 1024**2, record=128 * 1024, depth=16)
-        c.execute("BEGIN")
-        for record in ijson.items(bounded, "item", use_float=True, map_type=UniqueObject):
-            counts["total"] += 1
-            counts["semantic_unqualified"] += 1
-            if counts["total"] > 5_000_000:
-                raise QualificationStop("record count limit exceeded")
-            canonical = json.dumps(
-                record, sort_keys=True, separators=(",", ":"), ensure_ascii=True
-            ).encode()
-            exact_hash = hmac.digest(key, canonical, "sha256")
-            del canonical
-            add_hash(c, 0, exact_hash, mask)
-            if not isinstance(record, dict):
-                counts["invalid"] += 1
-                continue
-            # Only structural field names/types; no values or individual records.
-            for group, values in [
-                ("root", record),
-                *((k, record.get(k)) for k in ("app", "responses", "systemInfo")),
-            ]:
-                if isinstance(values, dict):
-                    for field, value in values.items():
-                        safe = (
-                            field
-                            if isinstance(field, str)
-                            and re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,39}", field)
-                            else "other_field"
-                        )
-                        if len(fields) < 256 or (group + "." + safe, typename(value)) in fields:
-                            fields[(group + "." + safe, typename(value))] += 1
-                        else:
-                            fields[("other_field", "other")] += 1
-            appid = appid_of(record)
-            stamp = record.get("timestamp")
-            unit = (
-                "seconds"
-                if type(stamp) in (int, float) and 1262304000 <= stamp <= now + 86400
-                else "milliseconds"
-                if type(stamp) in (int, float) and 1262304000000 <= stamp <= (now + 86400) * 1000
-                else "unqualified"
+    expanded = sliced = bounded = gz = None
+    stage = "header"
+
+    def capture():
+        # Positions include compressed/JSON parser read-ahead, never an exact record index.
+        prior = row.get("diagnostics", {})
+        try:
+            disk = sum(p.stat().st_size for p in directory.glob("*.sqlite3"))
+            logical = (
+                c.execute("PRAGMA page_count").fetchone()[0]
+                * c.execute("PRAGMA page_size").fetchone()[0]
             )
-            units[unit] += 1
-            if unit != "unqualified":
-                seconds = stamp / (1000 if unit == "milliseconds" else 1)
-                dates[unit] = (
-                    min(dates.get(unit, (seconds, seconds))[0], seconds),
-                    max(dates.get(unit, (seconds, seconds))[1], seconds),
-                )
-            responses = record.get("responses")
-            system = record.get("systemInfo")
-            if (
-                appid is None
-                or unit == "unqualified"
-                or not isinstance(responses, dict)
-                or not isinstance(system, dict)
-            ):
-                counts["invalid"] += 1
-                generations["unqualified_structure"] += 1
-            else:
-                counts["structurally_valid"] += 1
-                c.execute(
-                    "INSERT INTO apps VALUES(?,?) ON CONFLICT(appid) DO UPDATE SET "
-                    "mask=mask|excluded.mask",
-                    (appid, mask),
-                )
-                variant = bucket(
-                    responses.get("variant"),
-                    ("experimental", "ge", "native", "notListed", "official", "older"),
-                )
-                generation = (
-                    "variant_2022_candidate"
-                    if variant not in ("missing", "other")
-                    else "questionnaire_2019_candidate"
-                    if "type" in responses or "protonVersion" in responses
-                    else "questionnaire_unresolved"
-                )
-                generations[generation] += 1
-                era = (
-                    "pre_2019_change"
-                    if seconds < 1572220800
-                    else "2019_to_2022_change"
-                    if seconds < 1645142400
-                    else "post_2022_change"
-                )
-                shapes[(generation, era)] += 1
-                verdict = bucket(responses.get("verdict"), ("yes", "no", "unspecified"))
-                outcomes[verdict] += 1
-                os_value = system.get("os")
-                os_kind = (
-                    "missing"
-                    if not isinstance(os_value, str) or not os_value
-                    else "linux_family"
-                    if any(
-                        s in os_value.lower()
-                        for s in (
-                            "linux",
-                            "ubuntu",
-                            "arch",
-                            "steamos",
-                            "fedora",
-                            "debian",
-                            "manjaro",
-                            "pop!",
-                            "nixos",
-                            "gentoo",
-                            "suse",
-                        )
-                    )
-                    else "other"
-                )
-                values = {
-                    "os": os_kind,
-                    "gpu": hardware(system.get("gpu")),
-                    "cpu": hardware(system.get("cpu")),
-                    "driver": hardware(system.get("gpuDriver")),
-                    "proton_variant": variant,
-                }
-                version = responses.get("protonVersion")
-                match = re.match(r"^(\d{1,2})[.-]", version) if isinstance(version, str) else None
-                values["proton_major"] = match[1] if match else "unqualified"
-                for k, v in values.items():
-                    context[k][v] += 1
-                coarse = (appid, stamp, unit, generation, verdict, *values.values())
-                add_hash(
-                    c,
-                    1,
-                    hmac.digest(key, json.dumps(coarse, separators=(",", ":")).encode(), "sha256"),
-                    mask,
-                )
-                add_hash(c, 2, exact_hash, mask)
-            if counts["total"] % 1000 == 0:
-                c.execute("COMMIT")
-                db, journal = enforce(directory)
-                row["observed_resources"] = {
-                    "database_bytes": db,
-                    "journal_bytes": journal,
-                    **memory(),
-                }
-                max_db = max(max_db, db)
-                max_journal = max(max_journal, journal)
+        except (OSError, sqlite3.Error):
+            disk = logical = None
+        compressed = (
+            gz.fileobj.tell()
+            if gz is not None and gz.fileobj is not None
+            else prior.get("compressed_position")
+        )
+        row["diagnostics"] = {
+            "stage": stage,
+            "parse_elapsed_seconds": round(time.monotonic() - start, 3),
+            "compressed_position": compressed,
+            "expanded_position": expanded.count if expanded else 0,
+            "json_member_position": bounded.count if bounded else 0,
+            "nesting_depth": bounded.depth if bounded else 0,
+            "record_bytes": bounded.record_bytes if bounded else 0,
+            "emitted_record_lower_bound": counts["total"],
+            "database_file_bytes": disk,
+            "database_logical_bytes": logical,
+            "database_observed_high_water": max(
+                prior.get("database_observed_high_water", 0), disk or 0, logical or 0
+            ),
+            **memory(),
+        }
+
+    try:
+        with deadline(900) if manage_deadline else nullcontext(), gzip.open(path, "rb") as gz:
+            try:
+                expanded = Bounded(gz, 600 * 1024**2)
+                info = header(expanded)
+                if info.name != pinned["name"] or info.size != pinned["bytes"]:
+                    raise QualificationStop("member pin changed")
+                sliced = Slice(expanded, info.size)
+                bounded = Bounded(sliced, 550 * 1024**2, record=128 * 1024, depth=16)
+                stage = "records"
                 c.execute("BEGIN")
-        c.execute("COMMIT")
-        if sliced.remaining or any(exact(expanded, (-info.size) % 512)):
-            raise QualificationStop("truncated member or invalid padding")
-        trailer = 0
-        while chunk := expanded.read(65536):
-            trailer += len(chunk)
-            if any(chunk):
-                raise QualificationStop("unexpected additional TAR content")
-        if trailer < 1024 or trailer % 512:
-            raise QualificationStop("invalid TAR trailer")
-        row["expanded_bytes"] = expanded.count
+                for record in ijson.items(bounded, "item", use_float=True, map_type=UniqueObject):
+                    counts["total"] += 1
+                    counts["semantic_unqualified"] += 1
+                    if counts["total"] > 5_000_000:
+                        raise QualificationStop("record count limit exceeded")
+                    canonical = json.dumps(
+                        record, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+                    ).encode()
+                    exact_hash = hmac.digest(key, canonical, "sha256")
+                    del canonical
+                    (
+                        digests.add(0, exact_hash, mask)
+                        if digests is not None
+                        else add_hash(c, 0, exact_hash, mask)
+                    )
+                    if not isinstance(record, dict):
+                        counts["invalid"] += 1
+                        continue
+                    fields.update(field_types(record))
+                    appid = appid_of(record)
+                    stamp = record.get("timestamp")
+                    unit = (
+                        "seconds"
+                        if type(stamp) in (int, float) and 1262304000 <= stamp <= now + 86400
+                        else "milliseconds"
+                        if type(stamp) in (int, float)
+                        and 1262304000000 <= stamp <= (now + 86400) * 1000
+                        else "unqualified"
+                    )
+                    units[unit] += 1
+                    if unit != "unqualified":
+                        seconds = stamp / (1000 if unit == "milliseconds" else 1)
+                        dates[unit] = (
+                            min(dates.get(unit, (seconds, seconds))[0], seconds),
+                            max(dates.get(unit, (seconds, seconds))[1], seconds),
+                        )
+                    responses = record.get("responses")
+                    system = record.get("systemInfo")
+                    if (
+                        appid is None
+                        or unit == "unqualified"
+                        or not isinstance(responses, dict)
+                        or not isinstance(system, dict)
+                    ):
+                        counts["invalid"] += 1
+                        generations["unqualified_structure"] += 1
+                    else:
+                        counts["structurally_valid"] += 1
+                        c.execute(
+                            "INSERT INTO apps VALUES(?,?) ON CONFLICT(appid) DO UPDATE SET "
+                            "mask=mask|excluded.mask",
+                            (appid, mask),
+                        )
+                        variant = bucket(
+                            responses.get("variant"),
+                            ("experimental", "ge", "native", "notListed", "official", "older"),
+                        )
+                        generation = (
+                            "variant_2022_candidate"
+                            if variant not in ("missing", "other")
+                            else "questionnaire_2019_candidate"
+                            if "type" in responses or "protonVersion" in responses
+                            else "questionnaire_unresolved"
+                        )
+                        generations[generation] += 1
+                        era = (
+                            "pre_2019_change"
+                            if seconds < 1572220800
+                            else "2019_to_2022_change"
+                            if seconds < 1645142400
+                            else "post_2022_change"
+                        )
+                        shapes[(generation, era)] += 1
+                        verdict = bucket(responses.get("verdict"), ("yes", "no", "unspecified"))
+                        outcomes[verdict] += 1
+                        os_value = system.get("os")
+                        os_kind = (
+                            "missing"
+                            if not isinstance(os_value, str) or not os_value
+                            else "linux_family"
+                            if any(
+                                s in os_value.lower()
+                                for s in (
+                                    "linux",
+                                    "ubuntu",
+                                    "arch",
+                                    "steamos",
+                                    "fedora",
+                                    "debian",
+                                    "manjaro",
+                                    "pop!",
+                                    "nixos",
+                                    "gentoo",
+                                    "suse",
+                                )
+                            )
+                            else "other"
+                        )
+                        values = {
+                            "os": os_kind,
+                            "gpu": hardware(system.get("gpu")),
+                            "cpu": hardware(system.get("cpu")),
+                            "driver": hardware(system.get("gpuDriver")),
+                            "proton_variant": variant,
+                        }
+                        version = responses.get("protonVersion")
+                        match = (
+                            re.match(r"^(\d{1,2})[.-]", version)
+                            if isinstance(version, str)
+                            else None
+                        )
+                        values["proton_major"] = match[1] if match else "unqualified"
+                        for k, v in values.items():
+                            context[k][v] += 1
+                        coarse = (appid, stamp, unit, generation, verdict, *values.values())
+                        add_observation(
+                            c,
+                            digests,
+                            1,
+                            hmac.digest(
+                                key, json.dumps(coarse, separators=(",", ":")).encode(), "sha256"
+                            ),
+                            mask,
+                        )
+                        (
+                            digests.add(2, exact_hash, mask)
+                            if digests is not None
+                            else add_hash(c, 2, exact_hash, mask)
+                        )
+                    if counts["total"] % 1000 == 0:
+                        capture()
+                        c.execute("COMMIT")
+                        db, journal = enforce(directory)
+                        row["observed_resources"] = {
+                            "database_bytes": db,
+                            "journal_bytes": journal,
+                            **memory(),
+                        }
+                        max_db = max(max_db, db)
+                        max_journal = max(max_journal, journal)
+                        c.execute("BEGIN")
+                c.execute("COMMIT")
+                stage = "trailer"
+                if sliced.remaining or any(exact(expanded, (-info.size) % 512)):
+                    raise QualificationStop("truncated member or invalid padding")
+                trailer = 0
+                while chunk := expanded.read(65536):
+                    trailer += len(chunk)
+                    if any(chunk):
+                        raise QualificationStop("unexpected additional TAR content")
+                if trailer < 1024 or trailer % 512:
+                    raise QualificationStop("invalid TAR trailer")
+                row["expanded_bytes"] = expanded.count
+            finally:
+                capture()
+    finally:
+        capture()
     db, journal = enforce(directory)
     row.update(
         counts=dict(counts),
@@ -419,6 +468,10 @@ def analyze(path, pinned, c, key, mask, row, directory):
         appid_coverage=c.execute("SELECT count(*) FROM apps WHERE mask & ?", (mask,)).fetchone()[0],
     )
     col = "oct" if mask == 1 else "nov"
+    if digests is not None:
+        row["duplicates"] = digests.duplicates(mask)
+        row["characterization_complete"] = True
+        return
     row["duplicates"] = {
         kind: {
             "distinct": c.execute(
@@ -430,6 +483,13 @@ def analyze(path, pinned, c, key, mask, row, directory):
         }
         for i, kind in enumerate(("exact_content", "coarse_equivalent", "eligible_exact_content"))
     }
+
+
+def add_observation(c, digests, kind, digest, mask):
+    if digests is not None:
+        digests.add(kind, digest, mask)
+    else:
+        add_hash(c, kind, digest, mask)
 
 
 def add_hash(c, kind, digest, mask):

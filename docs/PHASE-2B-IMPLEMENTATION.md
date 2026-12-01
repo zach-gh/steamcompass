@@ -1,5 +1,7 @@
 # Phase 2B implementation and qualification checkpoint
 
+Latest diagnostic continuation: SC-2B-Q01–Q05 were synthetically verified before one additional October request. The fixed record-size guard stopped at131,073 bytes, with at least69,041 emitted records and measured redacted diagnostics; no retry/November/cache activation. Original ledgers/v1–v6/dependencies unchanged. [Continuation handoff and next policy gate](PHASE-2B-B-CONTINUATION.md). FinalPhase2B HOLD.
+
 2026-12-01 update: explicit bounded A+B authorization, review scope corrected to Steam purchases, A completed8/8, B stopped on validation after verified October acquisition and cleaned temporary data. No November request or application activation. See [qualification results and next gate](PHASE-2B-QUALIFICATION-RESULTS.md). The synthetic checkpoint sections below describe a08962b; current final acceptance remains HOLD.
 
 ## Authorization and baseline

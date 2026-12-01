@@ -1,0 +1,12 @@
+# Synthetic Phase 2B evidence
+
+All games, profiles, metrics and community records are independently invented. No real credentials, Steam account/library, provider records, commercial artwork or raw report archive is included.
+
+- `browser-verification.json` and 42 PNGs: actual Chromium, normal and isolated-demo UI, grid/table/details/active filters/unknown/empty and focused compatibility panels at desktop1440×900, handheld1280×800, mobile390×844. Local-only browser routing and server provider guard. Labels/focus/HTMX/notes/context/motion/overflow checks; no browser errors or external requests. No physical Steam Deck OLED or cross-browser claim.
+- `phase2a-browser-regression.json`: retained bootstrap/auth/onboarding/account/session/Overview browser flow, with current regression screenshots kept temporarily and discarded. Historical accepted Phase2A screenshot artifacts were not replaced.
+- `quality-3.12.json`, `quality-3.13.json`, `quality-3.14.json`: clean locked noneditable installs, all48 packaged source/assets compared byte-for-byte before tests; Ruff/format/mypy,397-case suite, installed version/config and guarded synthetic CLI sync.
+- `demo-cli-verification.json`: actual clean installed entry point/hidden PTY prompt, IPv4 loopback8765/login and health200, intentional interrupt exit0 without traceback, temporary directory/cache/socket cleanup. Password, transcript, sessions and DB are not saved.
+- `performance.json`: full authenticated HTTP,36 cases,30 warm requests/case,5k/10k libraries,two users/two overlapping profiles, concurrent separate-cache staging. Worst p95 27.13ms; server peak72.80MiB; driver baseline56.77MiB/peak93.18MiB using Linux `/proc`. Generated200k-report fixture, not actual ProtonDB export. Raw synthetic generation files/SQLite caches deleted with temporary directory.
+- `engine-performance.json`: actual retained fake-provider/core parsing/atomic/manual import/concurrent read exercise;10k initial full path0.7417s, peak65.45MiB. Distinct from the faster direct normalized-SQL insertion in the HTTP fixture setup.
+
+Wheel/sdist build, included assets/licenses, offline source scan and complete dependency audit additionally passed locally. Hosted CI is not claimed: workflow runs on PR/main, and no premature final PR is opened for this qualification checkpoint. Real provider/archive/resource qualification and final Phase2B acceptance remain HOLD. See the implementation record and provider qualification proposal one directory above.

@@ -128,3 +128,7 @@ Proposed next separate authorization:
 - Optional IGDB and ntfy: do not block core Phase 1, separately authorize and validate when scheduled.
 
 No unresolved optional provider should block provider-independent core work after final requirements and explicit Phase 1 authorization. Do not claim live integration complete or enable a conditional provider on basis of this document. Final requirements and exact acceptance criteria remain pending.
+
+## Phase 2B checkpoint, 2026-11-30
+
+New public documentation/source/license research and synthetic implementation are recorded in [qualification proposal](PHASE-2B-PROVIDER-QUALIFICATION.md). Review replacement GetAppReviews v1, achievement v1/schema v2, Valve hardware criteria, pinned ProtonDB transition notes and ODbL/DbCL separately. Repository-tree metadata pins October 2026 predecessor; no archive was acquired. No live probe or personal-account request was made. Required anonymous review/dataset qualification and conditional metadata/artwork/Deck/personal achievement access gates remain HOLD. No source was silently waived or enabled.

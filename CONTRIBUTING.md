@@ -1,8 +1,8 @@
 # Contributing
 
-Phase update: accepted Phase 1C / merged PR #14; Phase 2A authentication and limited synthetic visual review authorized. No production release, live providers, personal records or LAN/public deployment. Visual approval required before 2A.3. See [Phase 2A evidence](docs/PHASE-2A-IMPLEMENTATION.md).
+Phase update: Phase 2A accepted / PR #15 merged. Phase 2B implementation, synthetic verification and public documentation/source/license research are authorized. Actual provider probes/datasets, personal credentials/accounts/imports, activation, deployment and Phase 3 remain gated. See [Phase 2B record](docs/PHASE-2B-IMPLEMENTATION.md) and [qualification proposal](docs/PHASE-2B-PROVIDER-QUALIFICATION.md).
 
-SteamCompass is currently in Phase 1C synthetic engine development. Please discuss proposed features or fixes before submitting substantial implementation.
+SteamCompass is currently in Phase 2B synthetic Library and compatibility development. Please discuss proposed features or fixes before submitting substantial implementation.
 
 - Read AGENTS.md and the planning documents; keep changes focused.
 - Use a feature branch and a pull request with rationale, scope, validation and limitations.

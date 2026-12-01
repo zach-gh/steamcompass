@@ -1,0 +1,44 @@
+{
+  "environment": {
+    "os": "Linux",
+    "architecture": "x86_64",
+    "cpu_class": "shared multicore CPU",
+    "logical_processors": 20,
+    "reported_memory_gib": 31,
+    "python": "3.14.10",
+    "sqlite": "3.54.1",
+    "rss_method": "Linux /proc/self/status VmRSS baseline and VmHWM peak"
+  },
+  "baseline_rss_mib": 31.32,
+  "measurements": [
+    {
+      "games_per_profile": 5000,
+      "ownership_rows": 10000,
+      "initial_full_path_seconds": 0.3958,
+      "atomic_provider_commit_seconds": 0.2974,
+      "initial_json_validation_seconds": 0.0316,
+      "initial_normalization_seconds": 0.0577,
+      "repeated_sync_seconds": 0.3496,
+      "manual_parse_normalize_seconds": 0.0633,
+      "atomic_manual_commit_seconds": 0.1627,
+      "warm_page_p95_ms": 0.749,
+      "concurrent_read_samples": 100,
+      "concurrent_read_p95_ms": 0.973
+    },
+    {
+      "games_per_profile": 10000,
+      "ownership_rows": 20000,
+      "initial_full_path_seconds": 0.7417,
+      "atomic_provider_commit_seconds": 0.5495,
+      "initial_json_validation_seconds": 0.0673,
+      "initial_normalization_seconds": 0.1143,
+      "repeated_sync_seconds": 0.6966,
+      "manual_parse_normalize_seconds": 0.1253,
+      "atomic_manual_commit_seconds": 0.3251,
+      "warm_page_p95_ms": 0.672,
+      "concurrent_read_samples": 100,
+      "concurrent_read_p95_ms": 1.956
+    }
+  ],
+  "peak_rss_mib": 65.45
+}

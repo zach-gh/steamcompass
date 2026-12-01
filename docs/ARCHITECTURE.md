@@ -48,3 +48,9 @@ The accepted [security and privacy specification](SECURITY-PRIVACY.md) governs b
     docs/
 
 Exact structure may evolve through approved decisions. Keep API contracts and external data licenses documented.
+
+## Phase 2B synthetic checkpoint
+
+`library.py` owns bounded authenticated projections/context; `enrichment.py` validates comparable public observations and exact-consent private achievement writes; `enrichment_provider.py` has mock-only documented contracts; `enrichment_jobs.py` handles explicit on-demand requests, fences, cache cadence and the shared Steam cooldown. Separate `community.py` imports approved synthetic archives and reads aggregate evidence without provider traffic. Templates call no adapter. Shared public data never supplies a private profile's notes/activity/name, and no arbitrary catalog/detail endpoint is exposed outside library membership.
+
+Licensed report generations remain separate from the personal database; browser joins are read-only. Normalized data carries source/scope/time/conflict, failed refresh health stays separate from last success. Provider activation and real historical normalization are HOLD; see PHASE-2B-PROVIDER-QUALIFICATION.md. This is not a complete live enrichment scheduler or production licensed-cache service.

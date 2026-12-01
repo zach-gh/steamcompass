@@ -11,7 +11,7 @@ from urllib.parse import urlencode
 
 from steamcompass.auth import Auth
 from steamcompass.community import cache_path, evidence
-from steamcompass.enrichment import BOOLEAN_FIELDS, SCOPE
+from steamcompass.enrichment import BOOLEAN_FIELDS, COLUMNS, REVIEW_SCOPE, SCOPE
 from steamcompass.records import ValidationError, integer, text
 from steamcompass.repository import AccessDenied, Actor, Store
 
@@ -20,8 +20,8 @@ SORTS = {
     "playtime": "l.total_minutes DESC NULLS LAST",
     "recent": "l.recent_minutes DESC NULLS LAST",
     "activity": "l.last_played_raw DESC NULLS LAST",
-    "reviews": "(100.0*e.review_positive/nullif(e.review_total,0)) DESC NULLS LAST",
-    "review_count": "e.review_total DESC NULLS LAST",
+    "reviews": "(100.0*r.review_positive/nullif(r.review_total,0)) DESC NULLS LAST",
+    "review_count": "r.review_total DESC NULLS LAST",
 }
 FILTERS = {
     **{name: ("yes", "no", "unknown") for name in BOOLEAN_FIELDS},
@@ -37,10 +37,16 @@ JOIN = (
     " FROM library l JOIN games g ON g.appid=l.appid "
     "LEFT JOIN profile_games pg ON pg.profile_id=l.profile_id AND pg.appid=l.appid "
     "LEFT JOIN game_enrichment e ON e.appid=l.appid AND e.scope=? "
+    "LEFT JOIN game_enrichment r ON r.appid=l.appid AND r.scope=e.scope AND r.review_scope=? "
 )
 NAME = "coalesce(pg.name,g.name,'Untitled local game')"
 SELECT = (
-    "SELECT l.*, " + NAME + " AS name,e.*,l.appid AS appid,"
+    "SELECT l.*, "
+    + NAME
+    + " AS name,"
+    + ",".join("e." + k for k in COLUMNS if not k.startswith("review_"))
+    + ",r.review_positive,r.review_negative,r.review_total,r.review_scope,"
+    "e.review_scope AS recorded_review_scope,l.appid AS appid,"
     "pc.total AS community_count,pc.latest AS community_latest"
 )
 
@@ -169,18 +175,18 @@ class Browse:
             elif key == "reviews":
                 clauses.append(
                     {
-                        "unknown": "e.review_total IS NULL",
-                        "unrated": "e.review_total=0",
+                        "unknown": "r.review_total IS NULL",
+                        "unrated": "r.review_total=0",
                         "positive": (
-                            "e.review_total>0 AND 100.0*e.review_positive/e.review_total>=80"
+                            "r.review_total>0 AND 100.0*r.review_positive/r.review_total>=80"
                         ),
                         "mixed": (
-                            "e.review_total>0 AND "
-                            "100.0*e.review_positive/e.review_total>=40 AND "
-                            "100.0*e.review_positive/e.review_total<80"
+                            "r.review_total>0 AND "
+                            "100.0*r.review_positive/r.review_total>=40 AND "
+                            "100.0*r.review_positive/r.review_total<80"
                         ),
                         "negative": (
-                            "e.review_total>0 AND 100.0*e.review_positive/e.review_total<40"
+                            "r.review_total>0 AND 100.0*r.review_positive/r.review_total<40"
                         ),
                     }[value]
                 )
@@ -214,6 +220,11 @@ def context(
 def decorate(row: sqlite3.Row) -> dict[str, Any]:
     data = dict(row)
     data["genres"] = json.loads(data["genres"]) if data["genres"] else None
+    data["review_scope_label"] = (
+        "All languages · Steam purchases only · off-topic activity excluded"
+        if data["review_scope"] == REVIEW_SCOPE
+        else "Unavailable or unqualified scope"
+    )
     total = data["review_total"]
     data["review_label"] = (
         "Unavailable"
@@ -242,7 +253,7 @@ def browse_data(
             "SELECT count(*) FROM library WHERE profile_id=?", (pid,)
         ).fetchone()[0]
         data["count"] = c.execute(
-            "SELECT count(*)" + join + "WHERE " + where, [SCOPE, *args]
+            "SELECT count(*)" + join + "WHERE " + where, [SCOPE, REVIEW_SCOPE, *args]
         ).fetchone()[0]
         data["games"] = [
             decorate(r)
@@ -254,7 +265,7 @@ def browse_data(
                 + " ORDER BY "
                 + SORTS[b.sort]
                 + ",l.appid ASC LIMIT ? OFFSET ?",
-                [SCOPE, *args, b.size, (b.page - 1) * b.size],
+                [SCOPE, REVIEW_SCOPE, *args, b.size, (b.page - 1) * b.size],
             )
         ]
         data["genres"] = [
@@ -287,7 +298,7 @@ def detail_data(
         row = c.execute(
             SELECT + ",a.note" + join + "LEFT JOIN annotations a ON a.profile_id=l.profile_id "
             "AND a.appid=l.appid WHERE l.profile_id=? AND l.appid=?",
-            (SCOPE, data["pid"], appid),
+            (SCOPE, REVIEW_SCOPE, data["pid"], appid),
         ).fetchone()
         if row is None:
             raise GameMissing()

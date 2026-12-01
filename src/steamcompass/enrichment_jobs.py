@@ -12,6 +12,7 @@ from collections.abc import Callable
 from typing import cast
 
 from steamcompass.enrichment import (
+    REVIEW_SCOPE,
     SCOPE,
     Enrichment,
     PublicObservation,
@@ -152,12 +153,16 @@ class EnrichmentJobs:
                     c.execute(
                         "SELECT observed FROM public_fields WHERE appid=? AND "
                         "field='review_total' AND scope=? AND source='steam.reviews' "
-                        "AND observed<=? AND observed>?",
+                        "AND observed<=? AND observed>? AND conflicted=0 AND EXISTS(SELECT 1 "
+                        "FROM public_fields f "
+                        "WHERE f.appid=public_fields.appid AND f.scope=public_fields.scope "
+                        "AND f.field='review_scope' AND f.value=? AND f.conflicted=0)",
                         (
                             row["appid"],
                             SCOPE,
                             self.clock(),
                             self.clock() - self.cadences["reviews"],
+                            json.dumps(REVIEW_SCOPE),
                         ),
                     ).fetchone()
                     if row["kind"] == "reviews"

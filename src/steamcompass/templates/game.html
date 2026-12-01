@@ -57,7 +57,7 @@
 <dd>{{ g.controller or 'Unknown' }}</dd>
 </div>
 </dl>
-<p class="muted">Public metadata scope: en-US / US. Review scope: {{ 'All languages · all purchases · off-topic activity excluded' if g.review_scope else 'Unavailable' }}. Missing metadata stays unknown.</p>
+<p class="muted">Public metadata scope: en-US / US. Review scope: {{ g.review_scope_label }}. Missing metadata stays unknown.</p>
 <details>
 <summary>Public field provenance & freshness</summary>
 {% for fact in facts %}

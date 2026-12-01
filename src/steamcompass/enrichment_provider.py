@@ -16,8 +16,8 @@ from steamcompass.steam import RedactedRequest, retry_after
 
 ENDPOINTS = {
     "reviews": "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/",
-    "schema": "https://partner.steam-api.com/ISteamUserStats/GetSchemaForGame/v2/",
-    "achievements": "https://partner.steam-api.com/ISteamUserStats/GetPlayerAchievements/v1/",
+    "schema": "https://api.steampowered.com/ISteamUserStats/GetSchemaForGame/v2/",
+    "achievements": "https://api.steampowered.com/ISteamUserStats/GetPlayerAchievements/v1/",
 }
 MAX_ENRICHMENT_BODY = 1024 * 1024
 

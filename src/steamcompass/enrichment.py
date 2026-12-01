@@ -16,6 +16,7 @@ from steamcompass.records import ValidationError, integer, text
 from steamcompass.repository import Actor, Store
 
 SCOPE = "en-US:US"
+# Official enum 0 is Steam purchases only; this existing numeric identity is unchanged.
 REVIEW_SCOPE = "languages=all:review_type=0:purchase_type=0:offtopic=excluded"
 BOOLEAN_FIELDS = (
     "single_player",

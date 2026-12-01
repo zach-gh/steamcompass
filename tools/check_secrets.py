@@ -35,19 +35,48 @@ if fixture_path in findings:
     ]
     if not findings[fixture_path]:
         del findings[fixture_path]
-# Exact public checksums from accepted Phase 2A, not arbitrary additions to a baseline.
-release_fixture = "tests/fixtures/phase2a-migrations.json"
-if release_fixture in findings:
-    released = {
-        hashlib.sha1(m.checksum.encode(), usedforsecurity=False).hexdigest() for m in MIGRATIONS[:5]
+# Only exact checksums of the immutable accepted releases in their frozen fixtures.
+for release_fixture, count in (
+    ("tests/fixtures/phase2a-migrations.json", 5),
+    ("tests/fixtures/phase2b-migrations.json", 6),
+):
+    if release_fixture in findings:
+        released = {
+            hashlib.sha1(m.checksum.encode(), usedforsecurity=False).hexdigest()
+            for m in MIGRATIONS[:count]
+        }
+        findings[release_fixture] = [
+            item
+            for item in findings[release_fixture]
+            if not (item["type"] == "Hex High Entropy String" and item["hashed_secret"] in released)
+        ]
+        if not findings[release_fixture]:
+            del findings[release_fixture]
+# Individually reviewed public archive identities/digest, never arbitrary JSON hash fields.
+public_archive_identities = {
+    # Public immutable identity/digest, not a credential.
+    # pragma: allowlist nextline secret
+    "beb766004cd58e386e59e85e86f5212728f86a63",
+    # Public immutable identity/digest, not a credential.
+    # pragma: allowlist nextline secret
+    "7464b5d6d382ca525b80bcbd20cefc16bb35f4ba",
+    # Public immutable identity/digest, not a credential.
+    # pragma: allowlist nextline secret
+    "6f08003de88ede39f30c5040849072f59cb723ef9768851645edb34e4e45dbd6",
+}
+archive_evidence = "docs/phase-2b-qualification/protondb.json"
+if archive_evidence in findings:
+    reviewed = {
+        hashlib.sha1(v.encode(), usedforsecurity=False).hexdigest()
+        for v in public_archive_identities
     }
-    findings[release_fixture] = [
+    findings[archive_evidence] = [
         item
-        for item in findings[release_fixture]
-        if not (item["type"] == "Hex High Entropy String" and item["hashed_secret"] in released)
+        for item in findings[archive_evidence]
+        if not (item["type"] == "Hex High Entropy String" and item["hashed_secret"] in reviewed)
     ]
-    if not findings[release_fixture]:
-        del findings[release_fixture]
+    if not findings[archive_evidence]:
+        del findings[archive_evidence]
 if findings:
     print("Secret scan requires review in: " + ", ".join(sorted(findings)))
     sys.exit(1)

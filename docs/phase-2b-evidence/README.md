@@ -1,5 +1,7 @@
 # Synthetic Phase 2B evidence
 
+Historical a08962b checkpoint artifacts. Some screenshots retain the then-incorrect all-purchases review label; the numeric scope0 was Steam purchases. Do not edit historical captures or reinterpret incompatible data. Corrected labels, new synthetic captures and qualification outcomes are in ../phase-2b-qualification and ../PHASE-2B-QUALIFICATION-RESULTS.md.
+
 All games, profiles, metrics and community records are independently invented. No real credentials, Steam account/library, provider records, commercial artwork or raw report archive is included.
 
 - `browser-verification.json` and 42 PNGs: actual Chromium, normal and isolated-demo UI, grid/table/details/active filters/unknown/empty and focused compatibility panels at desktop1440×900, handheld1280×800, mobile390×844. Local-only browser routing and server provider guard. Labels/focus/HTMX/notes/context/motion/overflow checks; no browser errors or external requests. No physical Steam Deck OLED or cross-browser claim.

@@ -1,0 +1,45 @@
+{
+  "archives": [
+    {
+      "acquisition_attempts": [
+        {
+          "started": "2026-12-01T20:38:29.472578+00:00",
+          "state": "verified"
+        }
+      ],
+      "compressed_bytes": 71531147,
+      "download_seconds": 1.31,
+      "git_blob": "7464b5d6d382ca525b80bcbd20cefc16bb35f4ba",
+      "label": "october",
+      "member": {
+        "bytes": 529417993,
+        "name": "reports_piiremoved.json",
+        "type": "regular JSON"
+      },
+      "path": "reports/reports_oct1_2026.tar.gz",
+      "sha256": "6f08003de88ede39f30c5040849072f59cb723ef9768851645edb34e4e45dbd6",
+      "source_url": "https://raw.githubusercontent.com/bdefore/protondb-data/beb766004cd58e386e59e85e86f5212728f86a63/reports/reports_oct1_2026.tar.gz"
+    }
+  ],
+  "authorization": "maintainer A+B, 2026-12-01; private aggregate characterization only",
+  "cache_activated": false,
+  "commit": "beb766004cd58e386e59e85e86f5212728f86a63",
+  "finished": "2026-12-01T20:38:44.619509+00:00",
+  "normalizer_called": false,
+  "reason": "ValidationError (payload omitted)",
+  "resource_enforcement": {
+    "address_space_bytes": 1073741824,
+    "compressed_bytes_per_archive": 100663296,
+    "download_wall_seconds_per_archive": 600,
+    "expanded_bytes_per_archive": 629145600,
+    "journal_allowance_bytes": 16777216,
+    "member_bytes": 576716800,
+    "nesting": 16,
+    "parse_wall_seconds_per_archive": 900,
+    "record_bytes": 131072,
+    "record_count": 5000000,
+    "sqlite_bytes": 268435456
+  },
+  "status": "stopped",
+  "temporary_directory_removed": true
+}

@@ -1,0 +1,637 @@
+{
+  "python": "3.14.10",
+  "sqlite": "3.54.1",
+  "os": "Linux",
+  "architecture": "x86_64",
+  "logical_cpus": 20,
+  "memory_class_gib": 31.0,
+  "driver_baseline_memory_mib": {
+    "VmRSS": 56.56,
+    "VmHWM": 56.56
+  },
+  "rss_method": "Linux /proc VmRSS and VmHWM, avoiding inherited pre-exec ru_maxrss",
+  "driver_peak_rss_mib": 93.03,
+  "method": "Complete authenticated HTTP; fresh TCP, guarded loopback server; 2 users, 2 overlapping profiles; 30 warm requests/case. OS caches warm. Core import is generated normalized SQL insertion, not real provider acquisition.",
+  "imports": [
+    {
+      "games_per_profile": 5000,
+      "core_import_seconds": 0.009,
+      "synthetic_report_records": 200000,
+      "streaming_seconds": 4.661,
+      "compressed_bytes": 1110404,
+      "expanded_bytes": 26664960
+    },
+    {
+      "games_per_profile": 10000,
+      "core_import_seconds": 0.022,
+      "synthetic_report_records": 200000,
+      "streaming_seconds": 4.646,
+      "compressed_bytes": 1110404,
+      "expanded_bytes": 26664960
+    }
+  ],
+  "query_plans": {
+    "detail": [
+      "SEARCH library USING INDEX sqlite_autoindex_library_1 (profile_id=? AND appid=?)"
+    ],
+    "page": [
+      "SEARCH library USING INDEX sqlite_autoindex_library_1 (profile_id=?)"
+    ]
+  },
+  "cases": [
+    {
+      "games_per_profile": 5000,
+      "user": 1,
+      "case": "grid",
+      "requests": 30,
+      "cold_ms": 35.55,
+      "warm_p50_ms": 8.44,
+      "warm_p95_ms": 8.69,
+      "server_memory_mib": {
+        "VmRSS": 64.61,
+        "VmHWM": 72.57
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.38,
+        "VmHWM": 72.57
+      }
+    },
+    {
+      "games_per_profile": 5000,
+      "user": 1,
+      "case": "table",
+      "requests": 30,
+      "cold_ms": 8.21,
+      "warm_p50_ms": 8.33,
+      "warm_p95_ms": 8.76,
+      "server_memory_mib": {
+        "VmRSS": 64.63,
+        "VmHWM": 72.57
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.38,
+        "VmHWM": 72.57
+      }
+    },
+    {
+      "games_per_profile": 5000,
+      "user": 1,
+      "case": "search",
+      "requests": 30,
+      "cold_ms": 6.53,
+      "warm_p50_ms": 6.51,
+      "warm_p95_ms": 6.68,
+      "server_memory_mib": {
+        "VmRSS": 64.63,
+        "VmHWM": 72.57
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.38,
+        "VmHWM": 72.57
+      }
+    },
+    {
+      "games_per_profile": 5000,
+      "user": 1,
+      "case": "combined_filters",
+      "requests": 30,
+      "cold_ms": 7.18,
+      "warm_p50_ms": 6.78,
+      "warm_p95_ms": 7.07,
+      "server_memory_mib": {
+        "VmRSS": 64.71,
+        "VmHWM": 72.57
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.38,
+        "VmHWM": 72.57
+      }
+    },
+    {
+      "games_per_profile": 5000,
+      "user": 1,
+      "case": "sort",
+      "requests": 30,
+      "cold_ms": 8.88,
+      "warm_p50_ms": 8.72,
+      "warm_p95_ms": 9.0,
+      "server_memory_mib": {
+        "VmRSS": 64.96,
+        "VmHWM": 72.57
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.38,
+        "VmHWM": 72.57
+      }
+    },
+    {
+      "games_per_profile": 5000,
+      "user": 1,
+      "case": "detail",
+      "requests": 30,
+      "cold_ms": 8.75,
+      "warm_p50_ms": 2.46,
+      "warm_p95_ms": 2.73,
+      "server_memory_mib": {
+        "VmRSS": 65.02,
+        "VmHWM": 72.57
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.38,
+        "VmHWM": 72.57
+      }
+    },
+    {
+      "games_per_profile": 5000,
+      "user": 1,
+      "case": "overview",
+      "requests": 30,
+      "cold_ms": 17.93,
+      "warm_p50_ms": 13.11,
+      "warm_p95_ms": 13.65,
+      "server_memory_mib": {
+        "VmRSS": 65.22,
+        "VmHWM": 72.57
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.38,
+        "VmHWM": 72.57
+      }
+    },
+    {
+      "games_per_profile": 5000,
+      "user": 1,
+      "case": "profile_switch",
+      "requests": 30,
+      "cold_ms": 8.32,
+      "warm_p50_ms": 8.29,
+      "warm_p95_ms": 8.54,
+      "server_memory_mib": {
+        "VmRSS": 65.22,
+        "VmHWM": 72.57
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.38,
+        "VmHWM": 72.57
+      }
+    },
+    {
+      "games_per_profile": 5000,
+      "user": 1,
+      "case": "concurrent_import",
+      "requests": 30,
+      "warm_p50_ms": 10.89,
+      "warm_p95_ms": 13.04,
+      "server_memory_mib": {
+        "VmRSS": 65.22,
+        "VmHWM": 72.57
+      }
+    },
+    {
+      "games_per_profile": 5000,
+      "user": 2,
+      "case": "grid",
+      "requests": 30,
+      "cold_ms": 9.68,
+      "warm_p50_ms": 8.44,
+      "warm_p95_ms": 8.74,
+      "server_memory_mib": {
+        "VmRSS": 65.22,
+        "VmHWM": 72.57
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.38,
+        "VmHWM": 72.57
+      }
+    },
+    {
+      "games_per_profile": 5000,
+      "user": 2,
+      "case": "table",
+      "requests": 30,
+      "cold_ms": 8.5,
+      "warm_p50_ms": 8.37,
+      "warm_p95_ms": 8.7,
+      "server_memory_mib": {
+        "VmRSS": 65.22,
+        "VmHWM": 72.57
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.38,
+        "VmHWM": 72.57
+      }
+    },
+    {
+      "games_per_profile": 5000,
+      "user": 2,
+      "case": "search",
+      "requests": 30,
+      "cold_ms": 7.1,
+      "warm_p50_ms": 6.59,
+      "warm_p95_ms": 6.95,
+      "server_memory_mib": {
+        "VmRSS": 65.22,
+        "VmHWM": 72.57
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.38,
+        "VmHWM": 72.57
+      }
+    },
+    {
+      "games_per_profile": 5000,
+      "user": 2,
+      "case": "combined_filters",
+      "requests": 30,
+      "cold_ms": 6.87,
+      "warm_p50_ms": 6.81,
+      "warm_p95_ms": 7.12,
+      "server_memory_mib": {
+        "VmRSS": 65.22,
+        "VmHWM": 72.57
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.38,
+        "VmHWM": 72.57
+      }
+    },
+    {
+      "games_per_profile": 5000,
+      "user": 2,
+      "case": "sort",
+      "requests": 30,
+      "cold_ms": 9.01,
+      "warm_p50_ms": 8.91,
+      "warm_p95_ms": 9.17,
+      "server_memory_mib": {
+        "VmRSS": 65.22,
+        "VmHWM": 72.57
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.38,
+        "VmHWM": 72.57
+      }
+    },
+    {
+      "games_per_profile": 5000,
+      "user": 2,
+      "case": "detail",
+      "requests": 30,
+      "cold_ms": 2.69,
+      "warm_p50_ms": 2.57,
+      "warm_p95_ms": 2.74,
+      "server_memory_mib": {
+        "VmRSS": 65.22,
+        "VmHWM": 72.57
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.38,
+        "VmHWM": 72.57
+      }
+    },
+    {
+      "games_per_profile": 5000,
+      "user": 2,
+      "case": "overview",
+      "requests": 30,
+      "cold_ms": 14.39,
+      "warm_p50_ms": 13.37,
+      "warm_p95_ms": 13.65,
+      "server_memory_mib": {
+        "VmRSS": 65.22,
+        "VmHWM": 72.57
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.38,
+        "VmHWM": 72.57
+      }
+    },
+    {
+      "games_per_profile": 5000,
+      "user": 2,
+      "case": "profile_switch",
+      "requests": 30,
+      "cold_ms": 8.39,
+      "warm_p50_ms": 8.37,
+      "warm_p95_ms": 8.54,
+      "server_memory_mib": {
+        "VmRSS": 65.22,
+        "VmHWM": 72.57
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.38,
+        "VmHWM": 72.57
+      }
+    },
+    {
+      "games_per_profile": 5000,
+      "user": 2,
+      "case": "concurrent_import",
+      "requests": 30,
+      "warm_p50_ms": 10.81,
+      "warm_p95_ms": 13.21,
+      "server_memory_mib": {
+        "VmRSS": 65.22,
+        "VmHWM": 72.57
+      }
+    },
+    {
+      "games_per_profile": 10000,
+      "user": 1,
+      "case": "grid",
+      "requests": 30,
+      "cold_ms": 43.71,
+      "warm_p50_ms": 14.09,
+      "warm_p95_ms": 14.55,
+      "server_memory_mib": {
+        "VmRSS": 65.58,
+        "VmHWM": 72.74
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.49,
+        "VmHWM": 72.74
+      }
+    },
+    {
+      "games_per_profile": 10000,
+      "user": 1,
+      "case": "table",
+      "requests": 30,
+      "cold_ms": 13.42,
+      "warm_p50_ms": 13.97,
+      "warm_p95_ms": 14.38,
+      "server_memory_mib": {
+        "VmRSS": 65.59,
+        "VmHWM": 72.74
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.49,
+        "VmHWM": 72.74
+      }
+    },
+    {
+      "games_per_profile": 10000,
+      "user": 1,
+      "case": "search",
+      "requests": 30,
+      "cold_ms": 8.83,
+      "warm_p50_ms": 8.8,
+      "warm_p95_ms": 9.4,
+      "server_memory_mib": {
+        "VmRSS": 65.6,
+        "VmHWM": 72.74
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.49,
+        "VmHWM": 72.74
+      }
+    },
+    {
+      "games_per_profile": 10000,
+      "user": 1,
+      "case": "combined_filters",
+      "requests": 30,
+      "cold_ms": 9.72,
+      "warm_p50_ms": 9.82,
+      "warm_p95_ms": 10.43,
+      "server_memory_mib": {
+        "VmRSS": 65.74,
+        "VmHWM": 72.74
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.49,
+        "VmHWM": 72.74
+      }
+    },
+    {
+      "games_per_profile": 10000,
+      "user": 1,
+      "case": "sort",
+      "requests": 30,
+      "cold_ms": 13.9,
+      "warm_p50_ms": 14.07,
+      "warm_p95_ms": 14.6,
+      "server_memory_mib": {
+        "VmRSS": 65.76,
+        "VmHWM": 72.74
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.49,
+        "VmHWM": 72.74
+      }
+    },
+    {
+      "games_per_profile": 10000,
+      "user": 1,
+      "case": "detail",
+      "requests": 30,
+      "cold_ms": 8.61,
+      "warm_p50_ms": 2.44,
+      "warm_p95_ms": 2.79,
+      "server_memory_mib": {
+        "VmRSS": 65.8,
+        "VmHWM": 72.74
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.49,
+        "VmHWM": 72.74
+      }
+    },
+    {
+      "games_per_profile": 10000,
+      "user": 1,
+      "case": "overview",
+      "requests": 30,
+      "cold_ms": 29.19,
+      "warm_p50_ms": 23.95,
+      "warm_p95_ms": 24.61,
+      "server_memory_mib": {
+        "VmRSS": 65.81,
+        "VmHWM": 72.74
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.49,
+        "VmHWM": 72.74
+      }
+    },
+    {
+      "games_per_profile": 10000,
+      "user": 1,
+      "case": "profile_switch",
+      "requests": 30,
+      "cold_ms": 13.82,
+      "warm_p50_ms": 13.6,
+      "warm_p95_ms": 13.92,
+      "server_memory_mib": {
+        "VmRSS": 65.84,
+        "VmHWM": 72.74
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.49,
+        "VmHWM": 72.74
+      }
+    },
+    {
+      "games_per_profile": 10000,
+      "user": 1,
+      "case": "concurrent_import",
+      "requests": 30,
+      "warm_p50_ms": 21.74,
+      "warm_p95_ms": 22.33,
+      "server_memory_mib": {
+        "VmRSS": 65.84,
+        "VmHWM": 72.74
+      }
+    },
+    {
+      "games_per_profile": 10000,
+      "user": 2,
+      "case": "grid",
+      "requests": 30,
+      "cold_ms": 15.49,
+      "warm_p50_ms": 14.06,
+      "warm_p95_ms": 14.4,
+      "server_memory_mib": {
+        "VmRSS": 65.84,
+        "VmHWM": 72.74
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.49,
+        "VmHWM": 72.74
+      }
+    },
+    {
+      "games_per_profile": 10000,
+      "user": 2,
+      "case": "table",
+      "requests": 30,
+      "cold_ms": 14.07,
+      "warm_p50_ms": 14.16,
+      "warm_p95_ms": 15.16,
+      "server_memory_mib": {
+        "VmRSS": 65.84,
+        "VmHWM": 72.74
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.49,
+        "VmHWM": 72.74
+      }
+    },
+    {
+      "games_per_profile": 10000,
+      "user": 2,
+      "case": "search",
+      "requests": 30,
+      "cold_ms": 10.31,
+      "warm_p50_ms": 9.28,
+      "warm_p95_ms": 10.59,
+      "server_memory_mib": {
+        "VmRSS": 65.84,
+        "VmHWM": 72.74
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.49,
+        "VmHWM": 72.74
+      }
+    },
+    {
+      "games_per_profile": 10000,
+      "user": 2,
+      "case": "combined_filters",
+      "requests": 30,
+      "cold_ms": 11.56,
+      "warm_p50_ms": 10.13,
+      "warm_p95_ms": 10.52,
+      "server_memory_mib": {
+        "VmRSS": 65.94,
+        "VmHWM": 72.74
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.49,
+        "VmHWM": 72.74
+      }
+    },
+    {
+      "games_per_profile": 10000,
+      "user": 2,
+      "case": "sort",
+      "requests": 30,
+      "cold_ms": 13.96,
+      "warm_p50_ms": 14.47,
+      "warm_p95_ms": 14.85,
+      "server_memory_mib": {
+        "VmRSS": 65.95,
+        "VmHWM": 72.74
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.49,
+        "VmHWM": 72.74
+      }
+    },
+    {
+      "games_per_profile": 10000,
+      "user": 2,
+      "case": "detail",
+      "requests": 30,
+      "cold_ms": 2.89,
+      "warm_p50_ms": 2.6,
+      "warm_p95_ms": 2.78,
+      "server_memory_mib": {
+        "VmRSS": 65.95,
+        "VmHWM": 72.74
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.49,
+        "VmHWM": 72.74
+      }
+    },
+    {
+      "games_per_profile": 10000,
+      "user": 2,
+      "case": "overview",
+      "requests": 30,
+      "cold_ms": 25.18,
+      "warm_p50_ms": 24.14,
+      "warm_p95_ms": 24.62,
+      "server_memory_mib": {
+        "VmRSS": 65.95,
+        "VmHWM": 72.74
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.49,
+        "VmHWM": 72.74
+      }
+    },
+    {
+      "games_per_profile": 10000,
+      "user": 2,
+      "case": "profile_switch",
+      "requests": 30,
+      "cold_ms": 14.22,
+      "warm_p50_ms": 13.76,
+      "warm_p95_ms": 14.18,
+      "server_memory_mib": {
+        "VmRSS": 65.95,
+        "VmHWM": 72.74
+      },
+      "baseline_memory_mib": {
+        "VmRSS": 60.49,
+        "VmHWM": 72.74
+      }
+    },
+    {
+      "games_per_profile": 10000,
+      "user": 2,
+      "case": "concurrent_import",
+      "requests": 30,
+      "warm_p50_ms": 21.31,
+      "warm_p95_ms": 22.04,
+      "server_memory_mib": {
+        "VmRSS": 65.95,
+        "VmHWM": 72.74
+      }
+    }
+  ],
+  "performance_assertions_in_ci": false,
+  "actual_archive_qualification": "Not authorized; not performed"
+}

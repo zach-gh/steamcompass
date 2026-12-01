@@ -84,3 +84,80 @@ Exercise creates and removes an isolated synthetic database and fake credential/
 `sync status` and `sync inspect` require explicit --operator-user and --profile and print only safe health/job metadata after persisted access checks. `sync recover` is a trusted host maintenance command marking expired claims only; `sync tick` is a controlled scheduling tick with the default closed execution gate. Neither runs a provider request. Interrupted work requires deliberate resubmission after recovery/consent review. No service is installed or started. No key arguments/discovery or private routes.
 
 Optional `[steam]` settings: enabled=false, owned_hours=12, recent_hours=12; hours must be integers 1–168. Changing enabled cannot satisfy live authorization. Synthetic callers explicitly inject their own configured gate/transport/credential source and pass Settings to Jobs for cadence selection. Normal startup never schedules work. HTTPX2's already locked version is now a direct runtime dependency; other versions/artifacts remain unchanged. CI additionally builds the package and runs the explicit isolated exercise under the subprocess network guard.
+
+## Phase 2A intermediate authentication and isolated design review
+
+Phase 1C is accepted / PR #14 merged. Only 2A.1 and limited 2A.2 are authorized until explicit visual approval. See [implementation record](PHASE-2A-IMPLEMENTATION.md). Normal instances show a minimal protected landing page pending approval. All providers remain disabled; do not use personal data or provider credentials.
+
+Safely inspect the concept from the existing checkout:
+
+```sh
+./.venv/bin/steamcompass design-demo --port 8765
+```
+
+In a trusted interactive terminal, choose a synthetic passphrase of at least 15 characters; it is hidden, never a command argument or saved demo credential. Visit `http://127.0.0.1:8765/login`, username `explorer`, using the chosen passphrase. Profile `Explorer` has 12 invented local records; `Co-pilot` is empty. Use the profile selector, account controls and desktop collapse/mobile account menu. Future navigation labels are unavailable, not links. Ctrl-C stops the foreground process and removes the temporary database. No installed service, existing database or provider key is used. The demo defaults to port 8765 independently of ordinary server configuration; use --port to select another unprivileged port. It reserves the IPv4 loopback socket before prompting, reports conflicts without fallback, and prints the actual login URL. Do not proxy or expose this process.
+
+For an ordinary **synthetic** installation, explicitly select a protected database through non-secret TOML, then:
+
+```sh
+uv run --no-sync steamcompass --config SETTINGS db init
+uv run --no-sync steamcompass --config SETTINGS auth bootstrap
+uv run --no-sync steamcompass --config SETTINGS serve
+```
+
+Use `db migrate` instead of init for an existing supported file; review backup/rollback requirements first. Bootstrap requires a TTY and intentional `DISPLAY` response; it displays a digest-only persisted token once for protected `/setup` submission (15-minute expiry). Never paste it into a URL or shell command. Recovery: `steamcompass --config SETTINGS auth recover`, with prompted username and hidden password confirmation; this explicitly activates the selected enabled legacy identity and revokes sessions. There is no network reset endpoint. Existing users without credentials cannot sign in automatically. Recovery of an enabled administrator also deliberately completes bootstrap. Do not run recovery or initialization against personal/production data during this phase.
+
+Local JavaScript is required for unsafe form submission in this checkpoint: self-hosted HTMX uses same-origin XHR, avoiding Chromium's null Origin on native navigation under no-referrer. Canonical Origin and CSRF remain mandatory; scripting-disabled pages disclose the requirement. HTMX eval/script execution, inline indicator/settling styles and history cache are disabled under the strict CSP. Profile selection remains an ordinary GET form fallback. This is verified loopback HTTP development only; HTTPS Secure/__Host cookies, reverse proxy, HSTS and LAN operation remain unsupported/unqualified.
+
+Actual browser evidence reproduction (development-only download; no host package installation needed on a compatible Linux host):
+
+```sh
+uv run --no-sync playwright install chromium
+uv run --no-sync python tools/check_browser.py
+```
+
+The script binds a short-lived test process exclusively to `127.0.0.1:18181`, uses disposable synthetic databases, retains the server's socket/DNS provider guard and blocks nonlocal browser requests. It shuts the process down on success/failure. It saves only screenshots and aggregate verification JSON, never traces, tokens, cookies, databases or storage-state files. The explicit browser check is separate from pytest; its global no-network fixture is never disabled. Browser dependency installation may need platform-specific system libraries on supported environments; no host infrastructure changes are authorized here. Hosted browser check runs once on GitHub's Python 3.14 job; ordinary tests/quality checks retain all three versions.
+
+To return to the Phase 1C application, use its matching v3 backup/application pair. Never downgrade a migrated v4 file in place. Production backup/restore service remains deferred; SQLite backups containing authentication state are sensitive and restoration/session sanitization is not qualified for release.
+
+
+### Fish and toolchain discovery
+
+`uv` must resolve (or be invoked by absolute path) for dependency-management commands; direct installed demo launch does not require it. Check `type -a uv`, then verify `uv --version` reports the pinned **0.13.10**. An existing executable outside PATH can be invoked by its absolute path; no shell activation, duplicate installation or system-wide change is needed. For this development session the existing pinned executable was verified from both Bash and fish, and the installed `.venv/bin/steamcompass design-demo --help` entry point was verified. Host-specific tool locations belong in the private handoff, not public project documentation. Temporary tool locations may disappear after cleanup/reboot; recheck them before reuse. If no existing executable survives, use the official pinned uv installer linked above and verify its version before syncing.
+
+Commands are fish-compatible as individual complete lines, without trailing backslashes. When the environment needs synchronization, run `uv sync --locked` using the verified absolute uv path if PATH lookup fails. To launch, run either `uv run --no-sync steamcompass design-demo --port 8765` or the already-installed `.venv/bin/steamcompass design-demo --port 8765`. Do not replace the existing port 8000 listener or guess that it is this demo. A conflict returns exit 4 before a password prompt; choose another explicit --port and use the printed URL. Port validation rejects values outside 1024–65535. Invalid passwords/initialization return failure and close the reserved listener; normal Ctrl-C removes the isolated temporary database.
+
+Explicit installed-entry-point smoke: `uv run --no-sync python tools/check_demo_cli.py`. It checks port 8765, launches the installed CLI in an isolated PTY with a synthetic hidden password and retained provider guard, verifies `/login` and `/health` over actual loopback HTTP, sends the foreground interrupt, and checks listener/database cleanup. It saves no password, terminal transcript, cookie or database. This separate smoke permits only its intended loopback test communication; pytest's global provider-network guard remains unchanged.
+
+
+### Direct launch and intentional shutdown
+
+With the existing project virtual environment, uv is **not required to launch** the installed CLI. From the checkout run this single complete fish-compatible line:
+
+```fish
+./.venv/bin/steamcompass design-demo --port 8765
+```
+
+Enter the hidden synthetic password at the prompt, then open the printed `http://127.0.0.1:8765/login` URL and sign in as `explorer`. Do not add a trailing backslash. Keep that terminal open during review. If the selected port is occupied, the command exits clearly before prompting; choose another explicit port. No listener is stopped or changed.
+
+The existing pinned uv **0.13.10** used in this development session is `/tmp/steamcompass-tools/bin/uv`. It is executable from fish by absolute path but is not installed on the interactive PATH. No additional uv installation or PATH modification was performed. For future dependency management while that temporary tool environment exists:
+
+```fish
+/tmp/steamcompass-tools/bin/uv --version
+/tmp/steamcompass-tools/bin/uv sync --locked
+```
+
+This path is temporary, not a portable installation guarantee; verify it exists after cleanup/reboot. The project `.venv/bin/steamcompass` entry point remains independently executable as long as its environment and Python interpreter remain intact. Use the pinned uv tool to recreate/synchronize that environment when dependencies change, not for every demo launch.
+
+A single intentional Ctrl+C stops Uvicorn and returns success (exit 0) with `Demo stopped; reserved socket closed and temporary data removed.` Python 3.14 may otherwise re-raise KeyboardInterrupt after its asyncio shutdown; only that intentional interrupt is handled at the demo-command boundary, after reserved-socket and temporary-directory contexts unwind. No blanket cancellation/error suppression is used. Unexpected exceptions, including standalone asyncio.CancelledError, still propagate after cleanup. Interruption at the hidden prompt, during synthetic initialization and while serving is covered; shutdown removes the entire temporary directory, including SQLite/sidecar artifacts. Forced process killing, host crashes and repeated interrupts during cleanup cannot guarantee orderly removal and are not represented as graceful shutdown.
+
+
+## Phase 2A completion
+
+Visual direction approved and Phase 2A.3 authorized; older intermediate HOLD text above is historical. Ordinary `serve` now exposes the authenticated local Overview, Profiles, Settings / health and Account/Admin foundation after explicit database initialization/bootstrap/onboarding. All providers remain disabled. All data used in verification is synthetic. Existing v4 databases require explicit `db migrate` to v5; review the corrective migration/backup limits in DATABASE.md. Pending invitations are withdrawn on upgrade/identity changes and require explicit recent-authenticated administrator reissue.
+
+The verified direct fish demo command remains `./.venv/bin/steamcompass design-demo --port 8765`. It preserves normal authentication, temporary isolation and clean Ctrl+C. Demo cookies use a port-specific name; **all cookies remain hostname scoped across ports**. Do not use real data on shared loopback HTTP origins; dedicated trusted hostname/origin and qualified HTTPS/ingress isolation remain future real-data prerequisites. No host services or network settings are changed.
+
+Final browser screenshots/aggregate checks: docs/phase-2a-evidence. `uv run --no-sync python tools/check_browser.py` checks normal and demo flows under the provider guard, retaining earlier screenshot artifacts separately. Installed CLI smoke: `uv run --no-sync python tools/check_demo_cli.py`. Optional full HTTP measurement: `uv run --no-sync python tools/measure_overview.py` (short-lived loopback 18182, 5k/10k synthetic libraries, 30 requests/profile/case, no provider calls). It records complete HTTP/render/auth timing and Linux server RSS/high-water memory, not just repository query time; no timing assertion is added to CI. Scripts stop their own foreground test processes on success/failure.
+
+Reproducible tool setup when the temporary development uv path no longer exists: use the official versioned installer for uv **0.13.10** from `https://astral.sh/uv/0.13.10/install.sh`, choose a user-local install location, verify `uv --version`, then `uv sync --locked`. Existing project environments need no duplicate uv merely for runtime. Do not automatically modify system-wide PATH or recreate databases. Dependency additions for the phase remain exactly those in ASSET-PROVENANCE.md; 2A.3 changes no locked versions.

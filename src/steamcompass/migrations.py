@@ -288,3 +288,98 @@ MIGRATIONS = (
         ),
     ),
 )
+
+# v1–v3 are immutable. Credentials are absent for legacy identities: fail closed.
+MIGRATIONS = (
+    *MIGRATIONS,
+    Migration(
+        4,
+        (
+            (
+                "CREATE TABLE auth_state (id INTEGER PRIMARY KEY CHECK(id=1), initialized "
+                "INTEGER NOT NULL CHECK(initialized IN (0,1)), onboarding INTEGER NOT NULL "
+                "CHECK(onboarding IN (0,1))) STRICT"
+            ),
+            "INSERT INTO auth_state VALUES(1,0,0)",
+            (
+                "CREATE TABLE passwords (user_id INTEGER PRIMARY KEY REFERENCES "
+                "app_users(id) ON DELETE CASCADE, encoded TEXT NOT NULL) STRICT"
+            ),
+            (
+                "CREATE TABLE auth_tokens (digest TEXT PRIMARY KEY, purpose TEXT NOT NULL "
+                "CHECK(purpose IN ('bootstrap','activation')), user_id INTEGER REFERENCES "
+                "app_users(id) ON DELETE CASCADE, expires REAL NOT NULL) STRICT"
+            ),
+            (
+                "CREATE TABLE sessions (digest TEXT PRIMARY KEY, user_id INTEGER NOT NULL "
+                "REFERENCES app_users(id) ON DELETE CASCADE, created REAL NOT NULL, "
+                "activity REAL NOT NULL, expires REAL NOT NULL, reauthenticated REAL NOT "
+                "NULL, revoked INTEGER NOT NULL CHECK(revoked IN (0,1)), csrf_digest TEXT "
+                "NOT NULL) STRICT"
+            ),
+            ("CREATE TABLE browser_csrf (digest TEXT PRIMARY KEY, expires REAL NOT NULL) STRICT"),
+            (
+                "CREATE TABLE auth_throttle (bucket TEXT PRIMARY KEY, failures INTEGER NOT "
+                "NULL, window REAL NOT NULL, eligible REAL NOT NULL) STRICT"
+            ),
+            (
+                "CREATE TABLE hash_slots (slot INTEGER PRIMARY KEY CHECK(slot BETWEEN 1 AND "
+                "2), lease TEXT NOT NULL, expires REAL NOT NULL) STRICT"
+            ),
+            (
+                "CREATE TABLE security_events (id INTEGER PRIMARY KEY, occurred REAL NOT "
+                "NULL, event TEXT NOT NULL CHECK(event IN "
+                "('login_ok','login_failed','setup','recovery','account','password','logout'"
+                "))) STRICT"
+            ),
+            (
+                "CREATE TRIGGER session_identity_update AFTER UPDATE ON app_users BEGIN "
+                "UPDATE sessions SET revoked=1 WHERE user_id=NEW.id; END"
+            ),
+            (
+                "CREATE TRIGGER session_assignment_insert AFTER INSERT ON "
+                "profile_assignments BEGIN UPDATE sessions SET revoked=1 WHERE "
+                "user_id=NEW.user_id; END"
+            ),
+            (
+                "CREATE TRIGGER session_assignment_delete AFTER DELETE ON "
+                "profile_assignments BEGIN UPDATE sessions SET revoked=1 WHERE "
+                "user_id=OLD.user_id; END"
+            ),
+            (
+                "CREATE TRIGGER session_assignment_update AFTER UPDATE ON "
+                "profile_assignments BEGIN UPDATE sessions SET revoked=1 WHERE user_id IN "
+                "(NEW.user_id,OLD.user_id); END"
+            ),
+            (
+                "CREATE TRIGGER session_password_update AFTER UPDATE ON passwords BEGIN "
+                "UPDATE sessions SET revoked=1 WHERE user_id=NEW.user_id; END"
+            ),
+            (
+                "CREATE TRIGGER session_password_delete AFTER DELETE ON passwords BEGIN "
+                "UPDATE sessions SET revoked=1 WHERE user_id=OLD.user_id; END"
+            ),
+        ),
+    ),
+)
+
+
+# Published v1–v4 remain immutable. Old pending invitations cannot prove current authority.
+MIGRATIONS = (
+    *MIGRATIONS,
+    Migration(
+        5,
+        (
+            "UPDATE profile_consent SET changed_at=strftime('%Y-%m-%dT%H:%M:%f+00:00',"
+            "CAST(changed_at AS REAL),'unixepoch') WHERE scope='local.profile' "
+            "AND confirmation='owner-confirmed-browser' AND changed_at NOT GLOB '*[^0-9.]*' "
+            "AND length(changed_at)-length(replace(changed_at,'.',''))=1 "
+            "AND substr(changed_at,1,1)!='.' AND substr(changed_at,-1)!='.' "
+            "AND CAST(changed_at AS REAL)>=0 "
+            "AND strftime('%Y',CAST(changed_at AS REAL),'unixepoch') IS NOT NULL",
+            "DELETE FROM auth_tokens WHERE purpose='activation'",
+            "CREATE TRIGGER activation_identity_update AFTER UPDATE ON app_users "
+            "BEGIN DELETE FROM auth_tokens WHERE user_id=NEW.id AND purpose='activation'; END",
+        ),
+    ),
+)

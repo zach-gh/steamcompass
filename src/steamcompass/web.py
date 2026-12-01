@@ -1,19 +1,477 @@
-"""Minimal process health only; no persistence, providers or private routes."""
+"Protected local browser foundation; no provider dispatch or automatic migration."
 
-from fastapi import FastAPI
-from starlette.middleware.trustedhost import TrustedHostMiddleware
+import secrets
+from pathlib import Path
+from typing import Any
 
-from steamcompass.config import Settings
+from fastapi import FastAPI, Request
+from fastapi.responses import PlainTextResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from starlette.concurrency import run_in_threadpool
+from starlette.responses import Response
+
+from steamcompass.auth import (
+    Auth,
+    AuthBusy,
+    AuthError,
+    CSRFRejected,
+    PasswordPolicy,
+    ReauthenticationRequired,
+    Session,
+    SessionRequired,
+    digest,
+)
+from steamcompass.browser_security import protect
+from steamcompass.config import Settings, database_path
+from steamcompass.dashboard import create_local_profile, overview_data
+from steamcompass.database import Database, DatabaseError, DatabaseState
+from steamcompass.repository import AccessDenied, Store
+
+ROOT = Path(__file__).parent
+COOKIE = "sc_session"  # Only verified loopback HTTP is implemented; HTTPS remains gated.
+CSRF = "sc_csrf"
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
-    # Validate direct callers too; settings deliberately do not enable providers.
+def create_app(settings: Settings | None = None, *, _concept: bool = False) -> FastAPI:
     settings = settings or Settings()
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
-    app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost"])
+    database = Database(database_path(settings))
+    auth = Auth(database)
+    store = Store(database)
+    templates = Jinja2Templates(directory=ROOT / "templates")
+    app.state.auth = auth
+    app.state.concept = _concept
+    # Names prevent accidental demo/normal collisions, not malicious same-host services.
+    cookie = f"sc_demo_{settings.port}_session" if _concept else COOKIE
+    csrf_cookie = f"sc_demo_{settings.port}_csrf" if _concept else CSRF
+    app.state.session_cookie = cookie
+    app.state.csrf_cookie = csrf_cookie
+    app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
+
+    @app.middleware("http")
+    async def security(request: Request, call_next: Any) -> Response:
+        return await protect(request, call_next, port=settings.port)
+
+    @app.exception_handler(DatabaseError)
+    async def database_error(request: Request, exc: DatabaseError) -> Response:
+        return PlainTextResponse(
+            "Database " + exc.state.value + "; trusted host action required", 503
+        )
+
+    def problem(request: Request, title: str, detail: str, status: int) -> Response:
+        response = templates.TemplateResponse(
+            request,
+            "problem.html",
+            {"title": title, "detail": detail, "concept": _concept},
+            status_code=status,
+        )
+        if request.headers.get("hx-request") == "true":
+            response.headers.update({"HX-Retarget": "body", "HX-Reswap": "innerHTML"})
+        return response
+
+    @app.exception_handler(AuthError)
+    async def capacity_error(request: Request, exc: AuthError) -> Response:
+        return problem(
+            request,
+            "Please try again shortly",
+            "Authentication capacity or temporary attempt limits are in effect.",
+            429,
+        )
+
+    @app.exception_handler(SessionRequired)
+    async def expired(request: Request, exc: SessionRequired) -> Response:
+        reason = exc.reason if exc.reason in ("revoked", "missing", "expired") else "expired"
+        response = RedirectResponse("/login?state=" + reason, 303)
+        response.delete_cookie(cookie)
+        response.delete_cookie(csrf_cookie)
+        return response
+
+    @app.exception_handler(ReauthenticationRequired)
+    async def recent_required(request: Request, exc: ReauthenticationRequired) -> Response:
+        return RedirectResponse("/reauth", 303)
+
+    @app.exception_handler(CSRFRejected)
+    async def csrf_denied(request: Request, exc: CSRFRejected) -> Response:
+        return problem(
+            request,
+            "Request could not be verified",
+            "Reload the page and submit again. No action was replayed.",
+            403,
+        )
+
+    @app.exception_handler(AccessDenied)
+    async def denied(request: Request, exc: AccessDenied) -> Response:
+        return problem(
+            request, "Access denied", "Your account does not have access to this resource.", 403
+        )
 
     @app.get("/health")
     def health() -> dict[str, str]:
         return {"status": "ok"}
+
+    def session(request: Request) -> Session:
+        return auth.resolve(request.cookies.get(cookie, ""))
+
+    def page(
+        request: Request,
+        view: str,
+        *,
+        s: Session | None = None,
+        error: str = "",
+        status: int = 200,
+        **data: Any,
+    ) -> Response:
+        csrf = request.cookies.get(csrf_cookie, "")
+        issue = False
+        try:
+            auth.check_csrf(csrf, csrf, s)
+        except AccessDenied:
+            if s:
+                raise
+            csrf = auth.csrf()
+            issue = True
+        response = templates.TemplateResponse(
+            request,
+            view + ".html",
+            {"csrf": csrf, "s": s, "error": error, "concept": _concept, **data},
+            status_code=status,
+        )
+        if issue:
+            response.set_cookie(
+                csrf_cookie, csrf, httponly=True, samesite="lax", path="/", max_age=1800
+            )
+        return response
+
+    async def form(
+        request: Request, *, private: bool = False
+    ) -> tuple[dict[str, str], Session | None]:
+        parsed = await request.form(max_fields=20, max_files=0, max_part_size=16384)
+        if len(parsed.multi_items()) != len(parsed) or any(
+            not isinstance(v, str) for v in parsed.values()
+        ):
+            raise CSRFRejected()
+        data = {k: str(v) for k, v in parsed.items()}
+        if private and (
+            not request.cookies.get(csrf_cookie)
+            or not secrets.compare_digest(
+                digest(request.cookies.get(csrf_cookie, "")), digest(data.get("csrf", ""))
+            )
+        ):
+            raise CSRFRejected()
+        s = await run_in_threadpool(session, request) if private else None
+        await run_in_threadpool(
+            auth.check_csrf, request.cookies.get(csrf_cookie, ""), data.get("csrf", ""), s
+        )
+        return data, s
+
+    def source(request: Request) -> str:
+        return request.client.host if request.client else "unknown"
+
+    @app.get("/setup")
+    def setup(request: Request) -> Response:
+        if auth.initialized():
+            return RedirectResponse("/login", 303)
+        return page(request, "auth", mode="setup")
+
+    def already_signed_in(request: Request) -> bool:
+        if request.cookies.get(cookie):
+            try:
+                session(request)
+                return True
+            except AccessDenied:
+                pass
+        return False
+
+    @app.get("/login")
+    def login_page(request: Request) -> Response:
+        if already_signed_in(request):
+            return RedirectResponse("/", 303)
+        if not auth.initialized():
+            return RedirectResponse("/setup", 303)
+        state = request.query_params.get("state", "")
+        messages = {
+            "missing": "Sign in to access your local installation.",
+            "expired": "Your session has expired. Sign in again.",
+            "revoked": "Your session was revoked. Sign in again.",
+            "changed": "Your account changed. Sign in again.",
+        }
+        return page(request, "auth", mode="login", notice=messages.get(state, ""))
+
+    @app.get("/activate")
+    def activation_page(request: Request) -> Response:
+        if already_signed_in(request):
+            return RedirectResponse("/", 303)
+        if not auth.initialized():
+            raise AccessDenied()
+        return page(request, "auth", mode="activate")
+
+    @app.post("/setup")
+    @app.post("/login")
+    @app.post("/activate")
+    async def authentication(request: Request) -> Response:
+        data, _ = await form(request)
+        mode = request.url.path[1:]
+        try:
+            if mode == "setup":
+                await run_in_threadpool(
+                    auth.bootstrap,
+                    data.get("token", ""),
+                    data.get("username", ""),
+                    data.get("password", ""),
+                    source(request),
+                )
+                return RedirectResponse("/login", 303)
+            if mode == "activate":
+                await run_in_threadpool(
+                    auth.activate, data.get("token", ""), data.get("password", ""), source(request)
+                )
+                return RedirectResponse("/login", 303)
+            token, csrf = await run_in_threadpool(
+                auth.login,
+                data.get("username", ""),
+                data.get("password", ""),
+                source(request),
+                request.cookies.get(cookie, ""),
+            )
+            response = RedirectResponse("/", 303)
+            response.set_cookie(
+                cookie, token, httponly=True, samesite="lax", path="/", max_age=604800
+            )
+            response.set_cookie(
+                csrf_cookie, csrf, httponly=True, samesite="lax", path="/", max_age=604800
+            )
+            return response
+        except AuthBusy:
+            raise
+        except (AuthError, PasswordPolicy) as exc:
+            message = (
+                str(exc)
+                if mode != "login"
+                else "Unable to sign in. Check your details or try again later."
+            )
+            return await run_in_threadpool(
+                page, request, "auth", mode=mode, error=message, status=400
+            )
+
+    @app.post("/logout")
+    async def logout(request: Request) -> Response:
+        await form(request, private=True)
+        await run_in_threadpool(auth.logout, request.cookies.get(cookie, ""))
+        response = RedirectResponse("/login", 303)
+        response.delete_cookie(cookie)
+        response.delete_cookie(csrf_cookie)
+        return response
+
+    def overview(request: Request) -> Response:
+        session(request)
+        data = overview_data(
+            store, auth, request.cookies.get(cookie, ""), request.query_params.get("profile")
+        )
+        if not data.pop("onboarding") and data["s"].role == "admin":
+            return RedirectResponse("/onboarding", 303)
+        return page(request, "overview", **data)
+
+    @app.get("/")
+    def index(request: Request) -> Response:
+        # Preserve absent-instance health-only root behavior; no implicit creation/migration.
+        state = database.status()
+        if state == DatabaseState.ABSENT:
+            return PlainTextResponse("Database absent; trusted host initialization required", 404)
+        if state != DatabaseState.INITIALIZED:
+            raise DatabaseError(state)
+        if not auth.initialized():
+            return RedirectResponse("/setup", 303)
+        if not request.cookies.get(cookie):
+            return RedirectResponse("/login", 303)
+        return overview(request)
+
+    @app.get("/onboarding")
+    def onboarding(request: Request) -> Response:
+        s = session(request)
+        if s.role != "admin":
+            raise AccessDenied()
+        return page(request, "onboarding", s=s)
+
+    @app.post("/onboarding")
+    async def finish_onboarding(request: Request) -> Response:
+        data, _ = await form(request, private=True)
+        if data.get("privacy") != "yes":
+            raise AccessDenied()
+
+        def finish() -> None:
+            with database.transaction(write=True) as c:
+                s = auth._session(c, request.cookies.get(cookie, ""), recent=True, admin=True)
+                if c.execute("SELECT onboarding FROM auth_state").fetchone()[0]:
+                    raise AccessDenied()
+                sid = data.get("steamid", "")
+                if sid:
+                    pid = create_local_profile(c, sid, data.get("owner") == "yes", auth.clock())
+                    if data.get("assign") == "yes":
+                        c.execute("INSERT INTO profile_assignments VALUES(?,?)", (s.user_id, pid))
+                c.execute("UPDATE auth_state SET onboarding=1")
+
+        try:
+            await run_in_threadpool(finish)
+        except ValueError:
+            raise AccessDenied() from None
+        return RedirectResponse(
+            "/login" if data.get("steamid") and data.get("assign") == "yes" else "/", 303
+        )
+
+    @app.get("/settings")
+    @app.get("/profiles")
+    def settings_page(request: Request) -> Response:
+        session(request)
+        data = overview_data(
+            store, auth, request.cookies.get(cookie, ""), request.query_params.get("profile")
+        )
+        data.pop("onboarding")
+        return page(request, "settings", **data, profile_page=request.url.path == "/profiles")
+
+    @app.post("/profiles")
+    async def add_profile(request: Request) -> Response:
+        data, _ = await form(request, private=True)
+
+        def add() -> None:
+            with database.transaction(write=True) as c:
+                auth._session(c, request.cookies.get(cookie, ""), recent=True, admin=True)
+                create_local_profile(
+                    c, data.get("steamid", ""), data.get("owner") == "yes", auth.clock()
+                )
+
+        try:
+            await run_in_threadpool(add)
+        except ValueError:
+            raise AccessDenied() from None
+        return RedirectResponse("/profiles", 303)
+
+    @app.get("/reauth")
+    def reauth_page(request: Request) -> Response:
+        return page(request, "reauth", s=session(request))
+
+    @app.post("/reauth")
+    async def reauth_submit(request: Request) -> Response:
+        data, s = await form(request, private=True)
+        try:
+            await run_in_threadpool(
+                auth.reauthenticate,
+                request.cookies.get(cookie, ""),
+                data.get("password", ""),
+                source(request),
+            )
+        except AuthBusy:
+            raise
+        except AuthError:
+            return await run_in_threadpool(
+                page,
+                request,
+                "reauth",
+                s=s,
+                error="Password could not be confirmed. Check it or try again later.",
+                status=400,
+            )
+        return RedirectResponse("/account", 303)
+
+    @app.get("/account")
+    @app.get("/admin")
+    def accounts(request: Request) -> Response:
+        s = session(request)
+        admin = request.url.path == "/admin"
+        if admin and s.role != "admin":
+            raise AccessDenied()
+        with database.transaction() as c:
+            auth._session(c, request.cookies.get(cookie, ""), admin=admin)
+            users = (
+                [
+                    dict(r)
+                    for r in c.execute(
+                        "SELECT id,username,role,enabled FROM app_users ORDER BY id LIMIT 100"
+                    )
+                ]
+                if admin
+                else []
+            )
+            profiles = (
+                [r[0] for r in c.execute("SELECT id FROM steam_profiles ORDER BY id LIMIT 100")]
+                if admin
+                else []
+            )
+        return page(
+            request, "account", s=s, admin=admin, users=users, profiles=profiles, activation=""
+        )
+
+    def target_id(value: str) -> int:
+        if not value.isascii() or not value.isdecimal() or len(value) > 19:
+            raise ValueError()
+        number = int(value)
+        if not 1 <= number < 2**63:
+            raise ValueError()
+        return number
+
+    @app.post("/account")
+    @app.post("/admin")
+    async def account_change(request: Request) -> Response:
+        data, s = await form(request, private=True)
+        assert s is not None
+        if request.url.path == "/admin" and s.role != "admin":
+            raise AccessDenied()
+        token = request.cookies.get(cookie, "")
+        action = data.get("action", "")
+        activation = ""
+        try:
+            if action == "reauth":
+                await run_in_threadpool(
+                    auth.reauthenticate, token, data.get("password", ""), source(request)
+                )
+            elif action == "password":
+                await run_in_threadpool(auth.change_password, token, data.get("password", ""))
+                return RedirectResponse("/login", 303)
+            elif action == "invite":
+                activation = await run_in_threadpool(
+                    auth.invite, token, data.get("username", ""), data.get("role", "standard")
+                )
+            elif action == "reissue":
+                activation = await run_in_threadpool(
+                    auth.reissue, token, target_id(data.get("user", "0"))
+                )
+            elif action == "manage":
+                await run_in_threadpool(
+                    auth.manage,
+                    token,
+                    target_id(data.get("user", "0")),
+                    data.get("role", ""),
+                    data.get("enabled") == "yes",
+                )
+            elif action == "assign":
+                await run_in_threadpool(
+                    auth.assign,
+                    token,
+                    target_id(data.get("user", "0")),
+                    target_id(data.get("profile", "0")),
+                    data.get("grant") == "yes",
+                )
+            elif action == "revoke":
+                await run_in_threadpool(
+                    auth.revoke, token, target_id(data.get("user", str(s.user_id)))
+                )
+            else:
+                raise AuthError()
+        except AuthBusy:
+            raise
+        except (AuthError, PasswordPolicy, ValueError):
+            return problem(
+                request,
+                "Change could not be applied",
+                "Check your inputs or try again later. Your permissions were rechecked.",
+                400,
+            )
+        if activation:
+            return await run_in_threadpool(page, request, "activation", s=s, activation=activation)
+        try:
+            await run_in_threadpool(auth.resolve, token)
+        except SessionRequired:
+            return RedirectResponse("/login?state=changed", 303)
+        return RedirectResponse("/account" if request.url.path == "/account" else "/admin", 303)
 
     return app

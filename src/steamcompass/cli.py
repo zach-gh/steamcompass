@@ -1,6 +1,7 @@
 """Trusted local operator CLI; diagnostics disclose no paths or configuration values."""
 
 import argparse
+import getpass
 import sys
 import time
 from collections.abc import Sequence
@@ -33,7 +34,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("config-check", help="validate non-secret configuration")
     commands.add_parser("status", help="show local foundation status (no server probe)")
-    commands.add_parser("serve", help="run the development health endpoint on loopback only")
+    commands.add_parser("serve", help="run protected development application on loopback only")
+    auth_parser = commands.add_parser("auth", help="trusted terminal bootstrap and recovery")
+    auth_parser.add_argument("operation", choices=["bootstrap", "recover"])
+    demo = commands.add_parser("design-demo", help="foreground isolated synthetic design concept")
+    demo.add_argument(
+        "--port",
+        type=int,
+        default=8765,
+        help="IPv4 loopback port, 1024–65535 (default: 8765; no automatic fallback)",
+    )
     db = commands.add_parser("db", help="trusted local database lifecycle")
     db.add_argument("--path", type=Path, help="explicit absolute local database file")
     db_subparsers = db.add_subparsers(dest="db_command", required=True)
@@ -62,6 +72,60 @@ def main(argv: Sequence[str] | None = None) -> int:
     except ConfigError as exc:
         print(f"Configuration error: {exc}", file=sys.stderr)
         return 2
+    if args.command in ("auth", "design-demo"):
+        if not sys.stdin.isatty() or not sys.stdout.isatty():
+            print("Protected interactive terminal required", file=sys.stderr)
+            return 2
+        from steamcompass.auth import Auth, AuthError, PasswordPolicy
+        from steamcompass.design_demo import DemoStartupError, demo_listener, serve_demo
+
+        try:
+            if args.command == "design-demo":
+                try:
+                    with demo_listener(args.port) as listener:
+                        print(
+                            f"Reserved IPv4 loopback port {args.port}; isolated synthetic demo.",
+                            flush=True,
+                        )
+                        print(
+                            "Choose an uncommon synthetic passphrase; input will be hidden.",
+                            flush=True,
+                        )
+                        secret = getpass.getpass("Synthetic demo password (15+ characters): ")
+                        serve_demo(secret, listener)
+                except KeyboardInterrupt:
+                    # Both context managers have unwound before reporting a clean stop.
+                    # Do not catch CancelledError or unexpected application exceptions.
+                    print("Demo stopped; reserved socket closed and temporary data removed.")
+                return 0
+            auth_service = Auth(Database(database_path(config.settings)))
+            if args.operation == "bootstrap":
+                if (
+                    input(
+                        "Display a one-time bootstrap token in this trusted terminal? "
+                        "Type DISPLAY: "
+                    )
+                    != "DISPLAY"
+                ):
+                    return 2
+                print(auth_service.issue_bootstrap())
+            else:
+                name = input("Local username to explicitly recover/activate: ")
+                secret = getpass.getpass("New password: ")
+                if secret != getpass.getpass("Confirm password: "):
+                    raise AuthError()
+                auth_service.recover(name, secret)
+                print("Password recovered; existing sessions revoked")
+            return 0
+        except DemoStartupError as exc:
+            print(str(exc), file=sys.stderr)
+            return 4
+        except ConfigError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        except (AuthError, PasswordPolicy, DatabaseError) as exc:
+            print(str(exc), file=sys.stderr)
+            return 3
     if args.command in ("import", "sync"):
         try:
             if args.command == "sync" and args.operation == "exercise":

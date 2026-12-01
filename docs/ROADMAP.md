@@ -1,6 +1,6 @@
 # Roadmap
 
-Current authority: PR #13 merged; Phase 1B accepted and Phase 1C explicitly authorized for implementation/synthetic verification. See [implementation record](PHASE-1C-IMPLEMENTATION.md), [engine](STEAM-ENGINE.md) and [database](DATABASE.md). Phase 2A, real credentials/accounts/provider requests and deployment remain separately gated.
+Current authority: Phase 2A.3 explicitly authorized after visual approval and independent review of checkpoint a06fdd63d270d2996ae149e1c7f8790b6ac233b8. Complete protected Overview/account/profile/settings foundation and synthetic verification on the existing branch. Stop after Phase 2A; Phase 2B, live providers/real credentials/personal imports and deployment/LAN/public exposure remain separately gated. See [Phase 2A record](PHASE-2A-IMPLEMENTATION.md).
 
 The architecture, security and operating defaults are approved. See the [v1.0 acceptance specification](V1-ACCEPTANCE-SPEC.md) for accepted detailed phase subdivisions, acceptance IDs and release gates. Phase execution requires explicit authorization; specification approval alone does not start Phase 1. No dates or implementation claims are implied.
 

@@ -132,7 +132,7 @@ def test_usage_exit_codes(arguments):
 
 
 def test_health_only():
-    with TestClient(create_app(), base_url="http://127.0.0.1") as client:
+    with TestClient(create_app(), base_url="http://127.0.0.1:8000") as client:
         response = client.get("/health")
         assert response.status_code == 200
         assert response.json() == {"status": "ok"}

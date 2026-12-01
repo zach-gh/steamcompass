@@ -1,0 +1,36 @@
+{% extends 'shell.html' %}
+{% block content %}
+<div class="page-heading">
+  <div><p class="eyebrow">YOUR COMPASS · LIBRARY OVERVIEW</p><h1>Your library, in sight.</h1>
+  <p class="muted">A quiet place to keep your games in perspective.</p></div>
+  {% include 'profile_picker.html' %}
+</div>
+{% if concept %}<div class="demo-strip"><span class="chip">SYNTHETIC DEMO</span><p>Invented games and local sample records. All external providers are disabled.</p></div>{% endif %}
+<section class="metrics" aria-label="Library summary">
+  <article><p>Games in library</p><strong>{{ count }}</strong><span>Locally recorded ownership</span></article>
+  <article><p>Recent activity recorded</p><strong>{{ recorded if recent_known else 'Unknown' }}</strong><span>{{ recent_known }} games with known recent playtime</span></article>
+  <article><p>Playtime coverage</p><strong>{{ known }}<small> / {{ count }}</small></strong><span>Games with known total playtime</span></article>
+</section>
+<div class="overview-columns">
+  <section class="recent">
+    <div class="section-heading"><div><h2>Back on your radar</h2><p class="muted">Recorded activity · {{ 'Synthetic' if concept else 'Local' }} library</p></div><span class="subtle-label">{{ 'LOCAL SAMPLE' if concept else 'LOCAL RECORDS' }}</span></div>
+    <div class="game-grid">
+    {% for g in games %}
+      <article class="game-card">
+        <div class="art art-{{ loop.index }}" role="img" aria-label="Original abstract artwork placeholder for {{ g.name }}">
+          <span class="art-index">SC / 0{{ loop.index }}</span><div class="art-shape"></div><span class="art-title">{{ g.name }}</span><span class="art-caption">LOCAL PLACEHOLDER</span>
+        </div>
+        <div class="game-info"><h3>{{ g.name }}</h3>
+          <p>{% if g.recent_minutes is not none %}{{ (g.recent_minutes/60)|round(1) }}h recent{% else %}Recent playtime unknown{% endif %} <span>·</span> {% if g.total_minutes is not none %}{{ (g.total_minutes/60)|round(1) }}h recorded{% else %}Total playtime unknown{% endif %}</p>
+          <span class="source-label">{{ g.source_label }} · {{ g.freshness }}</span>
+        </div>
+      </article>
+    {% else %}
+      <div class="empty"><h3>A clear horizon.</h3><p>{{ 'No local games recorded for this profile.' if pid else 'No profiles are available to your account. An administrator can create or assign a consenting profile.' }}</p></div>
+    {% endfor %}
+    </div>
+    <p class="evidence-note">{{ observed }} · Records may retain older field observations. Playtime describes recorded activity, not completion.</p>
+  </section>
+  {% include 'health.html' %}
+</div>
+{% endblock %}

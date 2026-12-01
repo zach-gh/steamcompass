@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Create your compass' if mode=='setup' else 'Welcome back' if mode=='login' else 'Activate account' }} · SteamCompass
+{% endblock %}
+
+
+{% block body %}<div class="auth-layout">
+<aside class="auth-story">
+<a class="brand" href="/">
+<img src="/static/steamcompass.svg" alt="" width="54" height="54">
+<span>SteamCompass</span>
+</a>
+<div class="story-copy">
+<p class="eyebrow">YOUR LIBRARY. YOUR BEARINGS.</p>
+<h1>Find your<br>next heading.</h1>
+<p>Know what you own.<br>Know what runs.<br>Know what to play.</p>
+<div class="orbit" aria-hidden="true">
+<span>NE</span>
+<i>
+</i>
+</div>
+</div>
+<p class="fine">Independent by design. Local by default.</p>
+</aside>
+<main id="main" class="auth-main">
+<div class="auth-form">
+<p class="eyebrow">{{ 'FIRST-RUN SETUP' if mode=='setup' else 'LOCAL ACCOUNT' }}</p>
+<h2>{{ 'Create your compass' if mode=='setup' else 'Welcome back.' if mode=='login' else 'You’re invited.' }}</h2>
+<p class="muted">{{ 'Use the one-time token from your trusted host terminal to create the first administrator.' if mode=='setup' else 'Sign in to your SteamCompass installation.' if mode=='login' else 'Use your single-use activation token to set a password.' }}</p>
+{% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
+{% if error %}<p id="form-error" class="error" role="alert">{{ error }}</p>{% endif %}
+<form hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" method="post" action="/{{ mode }}">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+{% if mode!='login' %}<label for="token">{{ 'Bootstrap' if mode=='setup' else 'Activation' }} token</label>
+<input id="token" name="token" type="password" autocomplete="off" required aria-describedby="token-help">
+<p id="token-help" class="help">Paste the token here. Never put it in a URL.</p>{% endif %}
+{% if mode!='activate' %}<label for="username">Username</label>
+<input id="username" name="username" autocomplete="username" autocapitalize="none" maxlength="64" required{% if error %} aria-invalid="true" aria-describedby="form-error"{% endif %}>{% endif %}
+<label for="password">{{ 'Password' if mode=='login' else 'Create a password' }}</label>
+<input id="password" name="password" type="password" autocomplete="{{ 'current-password' if mode=='login' else 'new-password' }}" required{% if mode!='login' %} minlength="15" aria-describedby="password-help"{% elif error %} aria-invalid="true" aria-describedby="form-error"{% endif %}>
+{% if mode!='login' %}<p id="password-help" class="help">15–256 characters. Use an uncommon passphrase. Spaces and password managers welcome.</p>{% endif %}
+<button class="primary full" type="submit">{{ 'Create administrator' if mode=='setup' else 'Sign in' if mode=='login' else 'Activate account' }} <span aria-hidden="true">↗</span>
+</button>
+</form>
+<p class="local-note">
+<span class="status-dot">
+</span> Local installation · No external sign-in</p>
+<hr>
+<p class="help">{{ 'Administrator and host operators can access all installation data.' if mode=='setup' else 'Need access or a password reset? Contact your installation’s administrator or trusted host operator.' }}</p>
+<a class="text-link" href="/{{ 'login' if mode!='login' else 'activate' }}">{{ 'Back to sign in' if mode!='login' else 'Activate an invited account' }}</a>
+</div>
+</main>
+</div>
+{% endblock %}

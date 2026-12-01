@@ -1,0 +1,9 @@
+<aside class="health" aria-label="Library health">
+  <div class="section-heading"><h2>Library bearings</h2><span aria-hidden="true">⌁</span></div>
+  <div class="health-state"><span class="status-dot"></span><div><b>{{ freshness }} local records</b><p>{{ 'This preview works entirely offline.' if concept else 'No outbound connections are enabled.' }}</p></div></div>
+  <dl><div><dt>Record observation</dt><dd>{{ observed }}</dd></div><div><dt>Provider-confirmed rows</dt><dd>{{ confirmed }}</dd></div><div><dt>Last recorded retrieval</dt><dd>{{ retrieval }}</dd></div><div><dt>Complete inventory</dt><dd>{{ complete_inventory }}</dd></div><div><dt>Artwork</dt><dd>Local placeholders</dd></div></dl>
+  <p class="help">Provider evidence is not a license audit. Unknown freshness and absence observations do not remove ownership.</p>
+  <hr><h3>Providers at rest</h3><p class="help">Connections are unavailable in this phase. Nothing is requested in the background.</p>
+  <ul class="providers">{% for provider in ['Steam','ProtonDB','IsThereAnyDeal','IGDB','ntfy'] %}<li>{{ provider }}<span>Disabled</span></li>{% endfor %}</ul>
+  <div class="quiet-note">Compatibility, prices, Backlog, Alerts and recommendations arrive in later phases.</div>
+</aside>

@@ -1,0 +1,86 @@
+"""Strict loopback origin, bounded requests and browser response protections."""
+
+from collections.abc import Awaitable, Callable
+
+from fastapi import Request, Response
+from starlette.responses import PlainTextResponse
+
+CSP = (
+    "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; "
+    "font-src 'self'; connect-src 'self'; frame-ancestors 'none'; object-src "
+    "'none'; base-uri 'none'; form-action 'self'"
+)
+
+
+async def protect(
+    request: Request, call_next: Callable[[Request], Awaitable[Response]], *, port: int
+) -> Response:
+    authority = request.headers.get("host", "")
+    allowed = {f"127.0.0.1:{port}", f"localhost:{port}"}
+    if port == 80:
+        allowed |= {"127.0.0.1", "localhost"}
+    # Health retains the original minimal host contract; ordinary web uses exact port.
+    valid = authority in allowed or (
+        request.url.path == "/health" and authority in {"127.0.0.1", "localhost"}
+    )
+    response: Response
+    if (
+        not valid
+        or request.url.scheme != "http"
+        or sum(k == b"host" for k, v in request.scope["headers"]) != 1
+        or sum(k == b"origin" for k, v in request.scope["headers"]) > 1
+    ):
+        response = PlainTextResponse("Invalid host or transport", 400)
+    elif any(
+        h in request.headers
+        for h in ("forwarded", "x-forwarded-host", "x-forwarded-proto", "x-forwarded-for")
+    ):
+        response = PlainTextResponse("Forwarded headers are not accepted", 400)
+    elif request.headers.get("sec-fetch-site") in ("cross-site", "same-site"):
+        response = PlainTextResponse("Same-origin access required", 403)
+    elif request.headers.get("origin") and request.headers["origin"] != f"http://{authority}":
+        response = PlainTextResponse("Same-origin access required", 403)
+    elif request.method not in ("GET", "HEAD", "OPTIONS") and request.url.path != "/health":
+        if request.headers.get("origin") != f"http://{authority}":
+            response = PlainTextResponse("Same-origin access required", 403)
+        elif (
+            request.headers.get("content-type", "").split(";")[0]
+            != "application/x-www-form-urlencoded"
+        ):
+            response = PlainTextResponse("Form required", 415)
+        else:
+            try:
+                length = request.headers.get("content-length")
+                if length is not None and (
+                    not length.isascii() or not length.isdecimal() or int(length) > 16384
+                ):
+                    return secured(PlainTextResponse("Request too large", 413))
+                body = bytearray()
+                async for part in request.stream():
+                    body.extend(part)
+                    if len(body) > 16384:
+                        return secured(PlainTextResponse("Request too large", 413))
+                request._body = bytes(body)
+                response = await call_next(request)
+            except (ValueError, UnicodeError):
+                response = PlainTextResponse("Invalid request", 400)
+    else:
+        response = await call_next(request)
+    if response.status_code == 303 and request.headers.get("hx-request") == "true":
+        response.headers["HX-Redirect"] = response.headers["location"]
+        del response.headers["location"]
+        response.status_code = 200
+    return secured(response)
+
+
+def secured(response: Response) -> Response:
+    response.headers.update(
+        {
+            "Content-Security-Policy": CSP,
+            "X-Content-Type-Options": "nosniff",
+            "Referrer-Policy": "no-referrer",
+            "Cache-Control": "no-store",
+            "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+        }
+    )
+    return response

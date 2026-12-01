@@ -1,0 +1,38 @@
+{
+  "screenshots": [
+    "setup-desktop.png",
+    "setup-mobile.png",
+    "login-desktop.png",
+    "login-mobile.png",
+    "login-error-mobile.png",
+    "overview-desktop.png",
+    "overview-handheld.png",
+    "overview-mobile.png",
+    "normal-overview-desktop.png",
+    "normal-overview-handheld.png",
+    "normal-overview-mobile.png",
+    "normal-settings-handheld.png",
+    "normal-empty-mobile.png",
+    "access-denied-mobile.png",
+    "session-expired-mobile.png",
+    "reauthentication-mobile.png",
+    "reauthentication-error-mobile.png"
+  ],
+  "external_requests": 0,
+  "browser_errors": 0,
+  "checks": [
+    "Keyboard order and visible focus on setup",
+    "Protected bootstrap \u2192 login \u2192 provider-free onboarding \u2192 empty state",
+    "Responsive overflow, collapsed navigation, profile switching via HTMX under CSP, empty/disabled states, reduced motion",
+    "Administrator invitation, HTMX token reveal, single-use activation and standard-user sign-in",
+    "Protected logout",
+    "Normal-instance authorized Overview/settings, stale and unknown records, empty profile, expired-session login and reauthentication without sensitive-form replay"
+  ],
+  "argon2_hash_ms": 12.34,
+  "contrast": {
+    "body_on_background": 15.62,
+    "muted_on_panel": 8.1,
+    "button_label": 6.98,
+    "focus_on_panel": 11.09
+  }
+}

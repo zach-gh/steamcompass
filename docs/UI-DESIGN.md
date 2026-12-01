@@ -2,7 +2,7 @@
 
 ## Approved direction
 
-A polished, modern, dark-mode gaming dashboard that feels like a purpose-built gaming product rather than a generic administration interface. The following are proposed design details, not approved final mockups or implementation authorization.
+A polished, modern, dark-mode gaming dashboard that feels like a purpose-built gaming product rather than a generic administration interface. The maintainer explicitly approved the overall visual direction and authenticated working demo at checkpoint a06fdd6, then authorized Phase 2A.3. Later feature screens remain outside this shell scope.
 
 ## Brand emblem
 
@@ -51,3 +51,14 @@ Use a collapsible sidebar on desktop and compact navigation on small screens. De
 - Test responsive widths (including 1280x800 handheld landscape and narrow phone widths), keyboard interaction and representative loading/error states with synthetic data.
 
 Validate the visual concept with the maintainer before extensive UI implementation. The approved Python/FastAPI/Jinja2/HTMX stack is compatible with a polished design; choose detailed frontend tooling within that architecture. Include a profile selector and clear active-profile context; never treat UI profile selection as authorization.
+
+## Phase 2A limited working review
+
+The [intermediate visual sample](visual-review/REVIEW.md) uses the approved emblem and palette, local original geometric artwork and synthetic records. Actual browser screenshots cover desktop 1440×900, handheld landscape 1280×800 and mobile 390×844 plus login/setup/error states. This is proposed design awaiting explicit maintainer approval, not final dashboard acceptance or authorization for extensive frontend work.
+
+
+## Approved Phase 2A.3 refinements
+
+Normal-instance Overview reuses the approved emblem, palette, typography, artwork placeholders and responsive navigation. Reduce vertical spacing modestly; secondary record/health text is 12px at handheld landscape rather than 9–10px. Preserve straightforward Library Overview, Profiles & consent, Settings / health and Account labels with compass branding. Backlog and Alerts remain explicitly forthcoming navigation spans. Mobile's short navigation strip is sticky; account/settings menu remains keyboard accessible. Collapsed desktop links retain explicit accessible names.
+
+[Final actual browser evidence](phase-2a-evidence/REVIEW.md) covers both normal and isolated-demo instances, three required resolutions and authentication/error states. No physical Steam Deck OLED was available for direct comfort testing; the 1280×800 actual-render checks and larger metadata text support review but do not claim hardware qualification or complete WCAG certification.

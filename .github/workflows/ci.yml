@@ -30,6 +30,11 @@ jobs:
       - run: PYTHONPATH=tests/network_guard uv run --no-sync steamcompass sync exercise
       - run: uv run --no-sync steamcompass --version
       - run: uv run --no-sync steamcompass --config examples/config.toml config-check
+      - if: matrix.python == '3.14'
+        run: |
+          uv run --no-sync playwright install --with-deps chromium
+          uv run --no-sync python tools/check_browser.py
+          uv run --no-sync python tools/check_demo_cli.py
       - run: uv run --no-sync python tools/check_secrets.py
       - if: matrix.python == '3.14'
         run: |

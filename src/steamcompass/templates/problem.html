@@ -1,0 +1,3 @@
+{% extends 'base.html' %}
+{% block title %}{{ title }} · SteamCompass{% endblock %}
+{% block body %}<main id="main" class="problem-page"><a class="brand" href="/"><img src="/static/steamcompass.svg" width="54" height="54" alt="">SteamCompass</a><p class="eyebrow">LOCAL ACCOUNT & ACCESS</p><h1>{{ title }}</h1><p class="muted" role="alert">{{ detail }}</p><a class="text-link" href="/">Return to Overview</a> · <a class="text-link" href="/login">Sign in</a></main>{% endblock %}

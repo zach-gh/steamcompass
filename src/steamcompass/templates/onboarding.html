@@ -1,0 +1,33 @@
+{% extends 'shell.html' %}
+{% block content %}<div class="narrow">
+<p class="eyebrow">GET YOUR BEARINGS · INITIAL SETUP</p>
+<h1>Your data. A clear course.</h1>
+<p class="muted">Start locally. Every external connection can wait.</p>
+<section class="notice">
+<h2>Who can see your data?</h2>
+<p>SteamCompass stores records on this installation. Administrators can access all profiles; host operators can access its database and reset local accounts. Standard accounts can access only explicitly assigned profiles.</p>
+<p>No telemetry. No external requests are enabled here. Future Steam requests disclose the selected SteamID and API key to Steam; pricing and other integrations have separate disclosures and consent gates.</p>
+<p>Local records remain until explicitly removed. Scoped export, deletion and automated backup controls are later privacy gates. Do not use personal data in this development preview.</p>
+</section>
+<form hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" method="post" action="/onboarding">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label class="check">
+<input type="checkbox" name="privacy" value="yes" required> I understand administrator and host authority and the local-data notice.</label>
+<details>
+<summary>Optional: create a consenting Steam profile</summary>
+<p class="help">Skip this to finish without any provider. A SteamID identifies a profile; it is not technical proof of ownership. This grants local storage consent only. Provider consent is separate and remains unavailable.</p>
+<label for="steamid">SteamID (optional)</label>
+<input id="steamid" name="steamid" inputmode="numeric" maxlength="20" autocomplete="off">
+<label class="check">
+<input type="checkbox" name="owner" value="yes"> The profile owner explicitly consents to local profile storage.</label>
+<label class="check">
+<input type="checkbox" name="assign" value="yes"> Explicitly assign this profile to my account.</label>
+</details>
+<section class="notice">
+<h3>Review your starting point</h3>
+<p>Steam, ProtonDB, ITAD, IGDB and ntfy: disabled and skippable. Credentials: unconfigured; storage lifecycle unqualified. No credential entry is offered. Device, pricing and notification setup are deferred.</p>
+</section>
+<button class="primary">Finish local setup</button>
+</form>
+</div>
+{% endblock %}

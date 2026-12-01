@@ -1,0 +1,129 @@
+{% extends 'shell.html' %}
+{% block content %}
+<a class="back-link" href="/library?{{ b.query(pid) }}">← Back to Library</a>
+<div class="page-heading">
+<div>
+<p class="eyebrow">YOUR COMPASS · GAME DETAIL · PROFILE {{ pid }}</p>
+<h1>{{ g.name }}</h1>
+<p class="muted">AppID {{ g.appid }} · {{ g.app_type or 'App type unknown' }}</p>
+</div>
+<a class="button secondary" href="https://store.steampowered.com/app/{{ g.appid }}/" rel="noreferrer noopener" target="_blank">View on Steam ↗</a>
+</div>
+{% if concept %}
+<div class="demo-strip">
+<span class="chip">SYNTHETIC DEMO</span>
+<p>All facts shown here are synthetic. Providers are disabled.</p>
+</div>
+{% endif %}
+<div class="detail-columns">
+<div>
+<section class="panel">
+<h2>Recorded activity</h2>
+<dl class="fact-list">
+{% for key,label in [('total_minutes','Total'),('recent_minutes','Recent'),('windows_minutes','Windows'),('linux_minutes','Linux'),('macos_minutes','macOS'),('deck_minutes','Steam Deck'),('disconnected_minutes','Disconnected')] %}
+<div>
+<dt>{{ label }}</dt>
+<dd>{{ ((g[key]/60)|round(1)|string + 'h') if g[key] is not none else 'Unknown' }}</dd>
+</div>
+{% endfor %}
+<div>
+<dt>Last played · raw provider timestamp</dt>
+<dd>{{ g.last_played_raw if g.last_played_raw is not none else 'Unknown' }}</dd>
+</div>
+</dl>
+<p class="muted">Independent counters may overlap. They are never summed. Source: {{ g.source }} · {{ g.observed_at }}. Individual fields can retain older observations.</p>
+<details>
+<summary>Membership observations</summary>
+{% for m in memberships %}
+<p>{{ m.scope }} · {{ m.state }} · observed {{ m.observed }}{{ ' · Conflicting observation' if m.conflicted else '' }}</p>
+{% else %}
+<p>Only a local record is established. Complete provider inventory is unknown.</p>
+{% endfor %}
+</details>
+</section>
+<section class="panel">
+<h2>Metadata & reviews</h2>
+<p>{{ g.review_label }}</p>
+<p>Genres: {{ g.genres|join(', ') if g.genres is not none else 'Unknown' }}</p>
+<dl class="fact-list">
+{% for key,label in [('single_player','Single-player'),('local_multiplayer','Local multiplayer'),('online_multiplayer','Online multiplayer'),('local_coop','Local co-op'),('online_coop','Online co-op'),('native_linux','Native Linux')] %}
+<div>
+<dt>{{ label }}</dt>
+<dd>{{ 'Unknown' if g[key] is none else 'Yes' if g[key] else 'No' }}</dd>
+</div>
+{% endfor %}
+<div>
+<dt>Controller</dt>
+<dd>{{ g.controller or 'Unknown' }}</dd>
+</div>
+</dl>
+<p class="muted">Public metadata scope: en-US / US. Review scope: {{ 'All languages · all purchases · off-topic activity excluded' if g.review_scope else 'Unavailable' }}. Missing metadata stays unknown.</p>
+<details>
+<summary>Public field provenance & freshness</summary>
+{% for fact in facts %}
+<p>{{ fact.field.replace('_',' ') }} · {{ fact.source }} · {{ fact.date }} · {{ fact.freshness }}{{ ' · Conflicting evidence; retained prior value' if fact.conflicted else '' }}</p>
+{% else %}
+<p>No independently established public observations.</p>
+{% endfor %}
+</details>
+</section>
+</div>
+<div>
+<section class="panel">
+<p class="eyebrow">INDEPENDENT COMPATIBILITY SOURCES</p>
+<h2>Know what runs.</h2>
+<dl class="fact-list">
+<div>
+<dt>Valve Steam Deck assessment</dt>
+<dd>{{ g.deck or 'Unavailable' }}</dd>
+</div>
+<div>
+<dt>Native Linux</dt>
+<dd>{{ 'Unknown' if g.native_linux is none else 'Available' if g.native_linux else 'Not recorded as available' }}</dd>
+</div>
+</dl>
+<p class="muted">Valve retrieval is unqualified and disabled. Unknown or failed retrieval never means Unsupported.</p>
+<h3>Community evidence</h3>
+{% if community %}
+<p>{{ community.state }} · {{ community.total }} retained observations</p>
+<p>Works: {{ community.counts.works }} · Problems: {{ community.counts.problems }} · Fails: {{ community.counts.fails }}</p>
+<p class="muted">Latest evidence: {{ community.date }} · {{ community.generation }} · Context: {{ community.versions|join(', ') }}. {{ community.attribution }}. <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noreferrer noopener" target="_blank">Database license</a> · <a href="https://opendatacommons.org/licenses/dbcl/1-0/" rel="noreferrer noopener" target="_blank">Contents license</a>
+</p>
+{% else %}
+<p>No qualified local report generation available.</p>
+{% endif %}
+<p class="muted">SteamCompass local analysis is independent of Valve assessments and official ProtonDB tiers. No performance guarantee.</p>
+<a href="https://www.protondb.com/app/{{ g.appid }}" rel="noreferrer noopener" target="_blank">View ProtonDB source ↗</a>
+</section>
+<section class="panel">
+<h2>Achievements</h2>
+{% if achievement %}
+<p>{{ achievement.unlocked }} / {{ achievement.total }} unlocked{% if achievement.total %} · {{ (100*achievement.unlocked/achievement.total)|round(1) }}%{% else %} · No achievements established{% endif %}
+</p>
+<p class="muted">Profile-specific Steam achievement observation · {{ achievement.observed }}.</p>
+{% else %}
+<p>Unavailable. No supported observation for this profile and game.</p>
+{% endif %}
+<p class="muted">No achievement request occurs when viewing this page. Missing progress is not zero.</p>
+</section>
+<section class="panel">
+<h2>Refresh status</h2>
+{% for h in health %}
+<p>{{ h.kind }} · {{ h.outcome }} · Last attempt: {{ h.last_attempt }} · Last success: {{ h.last_success if h.last_success is not none else 'Never' }}</p>
+{% else %}
+<p>No enrichment refresh recorded.</p>
+{% endfor %}
+<p class="muted">Live refresh is unavailable pending provider qualification and exact profile consent. Viewing this page uses local records.</p>
+</section>
+<section class="panel">
+<h2>Personal notes</h2>
+<form method="post" action="/library/{{ g.appid }}/notes?{{ b.query(pid) }}" hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+<label for="note">Notes for this profile</label>
+<textarea id="note" name="note" maxlength="4096" rows="6">{{ g.note or '' }}</textarea>
+<button class="primary">Save notes</button>
+</form>
+</section>
+</div>
+</div>
+{% endblock %}

@@ -1,9 +1,11 @@
 <aside class="health" aria-label="Library health">
   <div class="section-heading"><h2>Library bearings</h2><span aria-hidden="true">⌁</span></div>
   <div class="health-state"><span class="status-dot"></span><div><b>{{ freshness }} local records</b><p>{{ 'This preview works entirely offline.' if concept else 'No outbound connections are enabled.' }}</p></div></div>
-  <dl><div><dt>Record observation</dt><dd>{{ observed }}</dd></div><div><dt>Provider-confirmed rows</dt><dd>{{ confirmed }}</dd></div><div><dt>Last recorded retrieval</dt><dd>{{ retrieval }}</dd></div><div><dt>Complete inventory</dt><dd>{{ complete_inventory }}</dd></div><div><dt>Artwork</dt><dd>Local placeholders</dd></div></dl>
+  <dl><div><dt>Record observation</dt><dd>{{ observed }}</dd></div><div><dt>Last recorded retrieval</dt><dd>{{ retrieval }}</dd></div><div><dt>Complete inventory</dt><dd>{{ complete_inventory }}</dd></div><div><dt>Artwork</dt><dd>Local placeholders</dd></div></dl>
   <p class="help">Provider evidence is not a license audit. Unknown freshness and absence observations do not remove ownership.</p>
-  <hr><h3>Providers at rest</h3><p class="help">Connections are unavailable in this phase. Nothing is requested in the background.</p>
+  {% for scope in scopes %}<details><summary>{{ scope.scope }} · {{ scope.outcome }}</summary><p>Retained present observations: {{ scope.retained_present }} · Complete scope observation: {{ scope.inventory_observed if scope.inventory_observed is not none else 'Unknown' }} · {{ 'Conflicting/uncertain' if scope.conflicted else 'No recorded head conflict' }}</p><p>Last attempt: {{ scope.last_attempt }} · Successful retrieval: {{ scope.last_success if scope.last_success is not none else 'Never' }} · Complete evidence: {{ scope.last_complete if scope.last_complete is not none else 'Not established' }}</p><p>Retained observations can be stale or superseded. Counts are not current entitlements.</p></details>{% else %}<p class="help">No provider-scope observation available.</p>{% endfor %}
+{% for h in enrichment_health %}<p class="help">{{ h.kind }} · {{ h.outcome }} · {{ h.count }} game observations · Last attempt {{ h.last_attempt }}</p>{% endfor %}
+<hr><h3>Providers at rest</h3><p class="help">Connections are unavailable in this phase. Nothing is requested in the background.</p>
   <ul class="providers">{% for provider in ['Steam','ProtonDB','IsThereAnyDeal','IGDB','ntfy'] %}<li>{{ provider }}<span>Disabled</span></li>{% endfor %}</ul>
-  <div class="quiet-note">Compatibility, prices, Backlog, Alerts and recommendations arrive in later phases.</div>
+  <div class="quiet-note">Library compatibility shows local evidence only. Prices, Backlog, Alerts and recommendations remain future work.</div>
 </aside>

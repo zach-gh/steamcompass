@@ -1,0 +1,9 @@
+# Phase 2B implementation and qualification record
+
+Maintainer accepted Phase 2A, merged PR #15, and explicitly authorized Phase 2B implementation/synthetic verification. Verified fetched origin/main `bb995dc96d08c8083c33ec5a6334588b3305b4d0` contains accepted f913db2. Initially clean checkout; same folder, no clone/worktree. Branch codex/phase-2b-library-compatibility. All 333 prior tests and immutable migrations v1–v5 must remain. Public documentation/source/license research is authorized; live endpoint probes, actual provider dataset acquisition/import, personal accounts/credentials/data and deployment are not.
+
+Work packages: 2B.1 bounded authenticated grid/table/detail/notes; 2B.2 normalized metadata/reviews/achievement contracts and synthetic enrichment; 2B.3 separate licensed community cache and bounded staged streaming import; 2B.4 actual browser/full-HTTP synthetic evidence and provider-qualification package. Stop affected provider/data operations at their explicit authorization gate; do not open a premature final PR or claim final Phase 2B acceptance while mandatory/conditional gates remain unresolved.
+
+Current: 2B.1/2B.2 implementation. Main risks: private-only AppID inference, nullable/comparable evidence, imported text, transactional revocation, unbounded JSON/archive parsing and licensed-data separation. Plan: additive schema and typed evidence; scoped queries/UI; mock-only documented adapters; synthetic archive staging/cache; large-library/browser tests; documentation and recoverable commit; reviewable qualification checkpoint. No live dispatch or actual datasets.
+
+Accepted criteria: LIB-02, META-01 (conditional), REV-01, LIB-03 (conditional), COMP-01/03, OPS-01/02, applicable SEC/UI/CLI/NFR. Qualification, actual resource evidence and completed/remaining mapping will be recorded as executed, never inferred from schema or fixtures.

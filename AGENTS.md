@@ -3,7 +3,7 @@
 ## Authority and scope
 
 - This repository is an independent, from-scratch project. Do not clone, fork, import, copy or adapt Steam Library Matrix code or assets as a foundation.
-- Current stage: Phase 2A implementation and authorized synthetic qualification completed; PR #15 awaits maintainer review and final-head hosted inspection. Stop after Phase 2A. Do not merge, begin Phase 2B, use live providers/real credentials/personal imports, deploy services or expose LAN/public listeners without separate explicit authorization.
+- Current stage: Phase 2B explicitly authorized after accepted Phase 2A / merged PR #15. Synthetic implementation and public documentation/source/license research only. Stop at provider qualification gates; no actual live probes/datasets, real credentials/personal imports, deployment/LAN/public exposure or Phase 3 without separate authorization.
 - Maintain the same local project folder throughout all development phases. Use focused branches in this checkout; do not relocate the project or create separate development worktrees unless the maintainer changes this rule.
 - Read README.md and docs/V1-ACCEPTANCE-SPEC.md, docs/REQUIREMENTS.md, docs/ARCHITECTURE.md, docs/ROADMAP.md and docs/DECISIONS.md before making changes. The accepted v1 specification governs release scope, acceptance and phase gates. The accepted security specification remains normative. Distinguish approved requirements from proposals. Record material decisions; do not silently expand scope.
 - Map each authorized work package to acceptance IDs; report measured evidence, failures, skipped tests and unresolved provider gates. Do not treat conditional integrations as delivered without qualification or explicit release exceptions.

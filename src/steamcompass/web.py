@@ -26,6 +26,8 @@ from steamcompass.browser_security import protect
 from steamcompass.config import Settings, database_path
 from steamcompass.dashboard import create_local_profile, overview_data
 from steamcompass.database import Database, DatabaseError, DatabaseState
+from steamcompass.library import Browse, GameMissing, browse_data, detail_data, save_note
+from steamcompass.records import ValidationError
 from steamcompass.repository import AccessDenied, Store
 
 ROOT = Path(__file__).parent
@@ -104,6 +106,24 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
     async def denied(request: Request, exc: AccessDenied) -> Response:
         return problem(
             request, "Access denied", "Your account does not have access to this resource.", 403
+        )
+
+    @app.exception_handler(ValidationError)
+    async def invalid_library(request: Request, exc: ValidationError) -> Response:
+        return problem(
+            request,
+            "Check the library query",
+            "Choose valid filters and a page size from 1 to 100.",
+            400,
+        )
+
+    @app.exception_handler(GameMissing)
+    async def missing_game(request: Request, exc: GameMissing) -> Response:
+        return problem(
+            request,
+            "Game unavailable",
+            "No game is available in this profile at this address.",
+            404,
         )
 
     @app.get("/health")
@@ -318,6 +338,56 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
         return RedirectResponse(
             "/login" if data.get("steamid") and data.get("assign") == "yes" else "/", 303
         )
+
+    def browse_query(request: Request) -> Browse:
+        if len(request.query_params.multi_items()) != len(request.query_params):
+            raise ValidationError("duplicate library parameters")
+        return Browse.parse(request.query_params)
+
+    @app.get("/library")
+    def library_page(request: Request) -> Response:
+        session(request)
+        data = browse_data(
+            store,
+            auth,
+            request.cookies.get(cookie, ""),
+            request.query_params.get("profile"),
+            browse_query(request),
+        )
+        return page(request, "library", **data)
+
+    @app.get("/library/{appid}")
+    def game_page(request: Request, appid: int) -> Response:
+        session(request)
+        if not 1 <= appid <= 2**32 - 1:
+            raise GameMissing()
+        data = detail_data(
+            store,
+            auth,
+            request.cookies.get(cookie, ""),
+            request.query_params.get("profile"),
+            appid,
+            browse_query(request),
+        )
+        return page(request, "game", **data)
+
+    @app.post("/library/{appid}/notes")
+    async def game_notes(request: Request, appid: int) -> Response:
+        data, _ = await form(request, private=True)
+        b = browse_query(request)
+        selected = request.query_params.get("profile", "")
+        if not selected.isascii() or not selected.isdecimal() or len(selected) > 10:
+            raise AccessDenied()
+        await run_in_threadpool(
+            save_note,
+            store,
+            auth,
+            request.cookies.get(cookie, ""),
+            int(selected),
+            appid,
+            data.get("note", ""),
+        )
+        return RedirectResponse(f"/library/{appid}?" + b.query(int(selected)), 303)
 
     @app.get("/settings")
     @app.get("/profiles")

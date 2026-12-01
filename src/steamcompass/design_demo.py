@@ -11,6 +11,7 @@ import uvicorn
 from steamcompass.auth import Auth
 from steamcompass.config import Settings
 from steamcompass.database import Database
+from steamcompass.demo_facts import seed_facts
 from steamcompass.records import Consent, Game, LibraryObservation
 from steamcompass.repository import Store
 from steamcompass.web import create_app
@@ -91,6 +92,7 @@ def serve_demo(secret: str, listener: socket.socket) -> None:
     with TemporaryDirectory(prefix="steamcompass-design-") as directory:
         database = Database(Path(directory) / "concept.sqlite3")
         seed(database, secret)
+        seed_facts(database)
         print(f"Login URL: http://127.0.0.1:{port}/login", flush=True)
         print("Username: explorer; use the synthetic password you just chose.", flush=True)
         print(

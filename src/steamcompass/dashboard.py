@@ -75,6 +75,8 @@ def overview_data(store: Store, auth: Auth, token: str, selected: str | None) ->
             "retrieval": "Never recorded",
             "complete_inventory": "Not established",
             "provider_outcome": "Unavailable",
+            "scopes": [],
+            "enrichment_health": [],
             "local_consent": "Not recorded",
         }
         data["onboarding"] = bool(c.execute("SELECT onboarding FROM auth_state").fetchone()[0])
@@ -118,20 +120,37 @@ def overview_data(store: Store, auth: Auth, token: str, selected: str | None) ->
                 "synthetic": "Synthetic local record",
             }.get(game["source"], "Local record")
             game["freshness"], game["observed"] = observation(game["observed_at"], auth.clock())
-        health = c.execute(
-            "SELECT max(last_success),max(last_complete) FROM sync_health WHERE profile_id=?",
-            (pid,),
-        ).fetchone()
-
-        def stamp(value: float | None) -> str:
-            return (
-                datetime.fromtimestamp(value, UTC).strftime("%d %b %Y · %H:%M UTC")
-                if value
-                else "Not established"
+        data["scopes"] = [
+            dict(r)
+            for r in c.execute(
+                "SELECT h.scope,h.outcome,h.last_attempt,h.last_success,h.last_complete,"
+                "sh.observed AS inventory_observed,sh.conflicted,"
+                "(SELECT count(*) FROM memberships m WHERE m.profile_id=h.profile_id AND "
+                "m.scope=h.scope AND m.state='present' AND m.conflicted=0) retained_present "
+                "FROM sync_health h LEFT JOIN scope_heads sh ON sh.profile_id=h.profile_id "
+                "AND sh.scope=h.scope WHERE h.profile_id=? ORDER BY h.scope LIMIT 20",
+                (pid,),
             )
-
-        if health[0] is not None:
-            data["retrieval"] = stamp(health[0])
-        if health[1] is not None:
-            data["complete_inventory"] = stamp(health[1])
+        ]
+        # These legacy summary labels must not equate a maximum observation with library currency.
+        data["freshness"] = (
+            "Stale"
+            if row[0] and observation(row[4], auth.clock())[0] == "Stale"
+            else "Mixed observations"
+            if data["count"]
+            else "Empty"
+        )
+        data["observed"] = "Per-record observation times; no whole-library freshness established"
+        data["confirmed"] = 0
+        data["retrieval"] = "See exact provider scope below"
+        data["complete_inventory"] = "See exact owned-game scope below"
+        data["enrichment_health"] = [
+            dict(r)
+            for r in c.execute(
+                "SELECT kind,outcome,count(*) AS count,max(last_attempt) AS last_attempt "
+                "FROM enrichment_health WHERE profile_id=? GROUP BY kind,outcome "
+                "ORDER BY kind,outcome LIMIT 20",
+                (pid,),
+            )
+        ]
         return data

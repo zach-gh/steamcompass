@@ -35,6 +35,19 @@ if fixture_path in findings:
     ]
     if not findings[fixture_path]:
         del findings[fixture_path]
+# Exact public checksums from accepted Phase 2A, not arbitrary additions to a baseline.
+release_fixture = "tests/fixtures/phase2a-migrations.json"
+if release_fixture in findings:
+    released = {
+        hashlib.sha1(m.checksum.encode(), usedforsecurity=False).hexdigest() for m in MIGRATIONS[:5]
+    }
+    findings[release_fixture] = [
+        item
+        for item in findings[release_fixture]
+        if not (item["type"] == "Hex High Entropy String" and item["hashed_secret"] in released)
+    ]
+    if not findings[release_fixture]:
+        del findings[release_fixture]
 if findings:
     print("Secret scan requires review in: " + ", ".join(sorted(findings)))
     sys.exit(1)

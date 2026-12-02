@@ -8,7 +8,9 @@ from pathlib import Path
 from steamcompass.proton_cache import Source
 
 
-def fixture(directory: Path, count: int = 12000) -> tuple[Path, Source]:
+def fixture(
+    directory: Path, count: int = 12000, *, exclusions: bool = False
+) -> tuple[Path, Source]:
     member = directory / "generated.json"
     with member.open("wb") as f:
         f.write(b"[")
@@ -24,6 +26,10 @@ def fixture(directory: Path, count: int = 12000) -> tuple[Path, Source]:
                 "opens": "yes",
                 "startsPlay": "yes",
             }
+            if exclusions and i in (3, 4):
+                response["type"] = "steamPlay"
+            if exclusions and i == 5:
+                response = {}
             if i % 6 == 4:
                 response["protonVersion"] = "9.0-1"
             record = {

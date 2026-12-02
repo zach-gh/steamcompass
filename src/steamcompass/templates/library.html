@@ -48,7 +48,7 @@
 <label>{{ labels[key] }}<select name="{{ key }}">
 <option value="">Any</option>
 {% for value in choices %}
-<option value="{{ value }}"{{ ' selected' if b.filters.get(key)==value else '' }}>{{ value|capitalize }}</option>
+<option value="{{ value }}"{{ ' selected' if b.filters.get(key)==value else '' }}>{{ {'context':'Available community context','outcomes_unknown':'Unknown interpreted outcomes','qualified_outcomes':'Qualified outcome evidence','compatible':'Positive outcome evidence','mixed':'Mixed outcome evidence','insufficient':'Insufficient outcome evidence','obsolete':'Obsolete evidence','unknown':'No community evidence'}.get(value,value|capitalize) if key=='community' else value|capitalize }}</option>
 {% endfor %}
 </select>
 </label>
@@ -87,7 +87,7 @@
 <p>{{ ((g.total_minutes/60)|round(1)|string + 'h recorded') if g.total_minutes is not none else 'Playtime unknown' }}</p>
 <p>{{ g.review_label }}</p>
 <p>{{ g.app_type or 'Type unknown' }} · AppID {{ g.appid }}</p>
-<p>Community: {{ (g.community_count|string + ' local observations') if g.community_count is not none else 'Unknown' }}</p>
+<p>Community: {{ (g.community_count|string + ' local report occurrences') if g.community_count is not none else 'Unknown' }}{% if g.community_count is not none and g.community_outcome is none %} · Outcomes unknown{% endif %}</p>
 <span class="source-label">Deck: {{ g.deck or 'Unknown' }} · Linux: {{ 'Unknown' if g.native_linux is none else 'Yes' if g.native_linux else 'No' }}</span>
 </div>
 </a>
@@ -120,7 +120,7 @@
 <small>AppID {{ g.appid }} · {{ g.app_type or 'Type unknown' }}</small>
 </td>
 <td>{{ ((g.total_minutes/60)|round(1)|string + 'h') if g.total_minutes is not none else 'Unknown' }}</td>
-<td>{{ g.review_label }}<small>Community: {{ (g.community_count|string + ' local observations') if g.community_count is not none else 'Unknown' }}</small>
+<td>{{ g.review_label }}<small>Community: {{ (g.community_count|string + ' local report occurrences') if g.community_count is not none else 'Unknown' }}{% if g.community_count is not none and g.community_outcome is none %} · Outcomes unknown{% endif %}</small>
 </td>
 <td>{{ g.deck or 'Unknown' }} / {{ 'Unknown' if g.native_linux is none else 'Yes' if g.native_linux else 'No' }}</td>
 </tr>

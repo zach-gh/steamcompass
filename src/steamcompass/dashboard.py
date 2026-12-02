@@ -77,12 +77,17 @@ def overview_data(store: Store, auth: Auth, token: str, selected: str | None) ->
             "provider_outcome": "Unavailable",
             "scopes": [],
             "enrichment_health": [],
+            "community_health": None,
             "local_consent": "Not recorded",
         }
         data["onboarding"] = bool(c.execute("SELECT onboarding FROM auth_state").fetchone()[0])
         if pid is None:
             return data
         store._authorize(c, actor, pid)
+        from steamcompass.community import cache_path
+        from steamcompass.proton_cache import dataset_health
+
+        data["community_health"] = dataset_health(cache_path(store.database.path))
         consent = c.execute(
             "SELECT status FROM profile_consent WHERE profile_id=? AND scope='local.profile'",
             (pid,),

@@ -6,7 +6,7 @@ from typing import Any
 
 VARIANTS = frozenset(("experimental", "ge", "native", "notListed", "official", "older"))
 VERSION = re.compile(r"[0-9]{1,2}(?:\.[0-9]{1,2}){1,2}(?:-[0-9]{1,3})?\Z")
-TRANSFORM = "sc-proton-fields-v1"
+TRANSFORM = "sc-proton-context-v2"
 
 
 @dataclass(frozen=True)
@@ -116,11 +116,11 @@ def normalize(record: dict[str, Any], now: float) -> tuple[Observation | None, s
     legacy = response.get("type")
     if variant in VARIANTS if isinstance(variant, str) else False:
         generation = "questionnaire_2022"
-        conflict = legacy is not None or ("flow" in response)
+
         execution = "native" if variant == "native" else "proton"
     elif variant is None and legacy in ("steamPlay", "tinker"):
         generation, variant, execution = "questionnaire_2019", "unknown", "proton"
-        conflict = response.get("flow") not in (None, "proton")
+
     else:
         return None, "generation_unqualified"
     version_value = response.get("protonVersion")
@@ -130,16 +130,9 @@ def normalize(record: dict[str, Any], now: float) -> tuple[Observation | None, s
         if permitted and isinstance(version_value, str) and VERSION.fullmatch(version_value)
         else "unknown"
     )
-    if not permitted and version_value is not None:
-        conflict = True
     verdict, installs, opens, starts = (
         binary(response.get(k)) for k in ("verdict", "installs", "opens", "startsPlay")
     )
-    # Preserve literal answers. No recommendation, severity or gameplay-quality inference.
-    if (installs == "no" and (opens == "yes" or starts == "yes")) or (
-        opens == "no" and starts == "yes"
-    ):
-        conflict = True
     oob = (
         binary(response.get("verdictOob"))
         if binary(response.get("triedOob")) == "yes"
@@ -163,5 +156,37 @@ def normalize(record: dict[str, Any], now: float) -> tuple[Observation | None, s
         opens,
         starts,
         oob,
-        conflict,
+        bool(_conflict_labels(response, generation, str(variant))),
     ), "partial_fields"
+
+
+def _conflict_labels(response: dict[str, Any], generation: str, variant: str) -> tuple[str, ...]:
+    labels = []
+    if generation == "questionnaire_2022":
+        if response.get("type") is not None:
+            labels.append("legacy_type_in_variant_contract")
+        if "flow" in response:
+            labels.append("flow_in_variant_contract")
+    elif response.get("flow") not in (None, "proton"):
+        labels.append("nonproton_legacy_flow")
+    if (
+        generation != "questionnaire_2019"
+        and variant != "older"
+        and response.get("protonVersion") is not None
+    ):
+        labels.append("version_outside_contract")
+    installs, opens, starts = (binary(response.get(k)) for k in ("installs", "opens", "startsPlay"))
+    if installs == "no" and (opens == "yes" or starts == "yes"):
+        labels.append("installation_chain_conflict")
+    if opens == "no" and starts == "yes":
+        labels.append("launch_chain_conflict")
+    return tuple(labels)
+
+
+def conflict_labels(record: dict[str, Any], observation: Observation) -> tuple[str, ...]:
+    response = record.get("responses")
+    return (
+        _conflict_labels(response, observation.generation, observation.variant)
+        if isinstance(response, dict)
+        else ()
+    )

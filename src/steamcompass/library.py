@@ -25,7 +25,16 @@ SORTS = {
 }
 FILTERS = {
     **{name: ("yes", "no", "unknown") for name in BOOLEAN_FIELDS},
-    "community": ("compatible", "mixed", "insufficient", "obsolete", "unknown"),
+    "community": (
+        "context",
+        "outcomes_unknown",
+        "qualified_outcomes",
+        "compatible",
+        "mixed",
+        "insufficient",
+        "obsolete",
+        "unknown",
+    ),
     "controller": ("full", "partial", "none", "unknown"),
     "deck": ("verified", "playable", "unsupported", "unknown", "future"),
     "reviews": ("positive", "mixed", "negative", "unrated", "unknown"),
@@ -47,7 +56,7 @@ SELECT = (
     + ",".join("e." + k for k in COLUMNS if not k.startswith("review_"))
     + ",r.review_positive,r.review_negative,r.review_total,r.review_scope,"
     "e.review_scope AS recorded_review_scope,l.appid AS appid,"
-    "pc.total AS community_count,pc.latest AS community_latest"
+    "pc.total AS community_count,pc.latest AS community_latest,pc.works AS community_outcome"
 )
 
 
@@ -162,6 +171,13 @@ class Browse:
             elif key == "community":
                 if value == "unknown":
                     clauses.append("pc.total IS NULL")
+                elif value == "context":
+                    clauses.append("pc.total>0 AND pc.works IS NULL AND pc.latest>=?")
+                    args.append(now - 365 * 86400)
+                elif value == "outcomes_unknown":
+                    clauses.append("pc.total>0 AND pc.works IS NULL")
+                elif value == "qualified_outcomes":
+                    clauses.append("pc.total>0 AND pc.works IS NOT NULL")
                 elif value == "obsolete":
                     clauses.append("pc.latest<?")
                     args.append(now - 365 * 86400)

@@ -85,15 +85,20 @@
 <p class="muted">Valve retrieval is unqualified and disabled. Unknown or failed retrieval never means Unsupported.</p>
 <h3>Community evidence</h3>
 {% if community %}
-<p>{{ community.state }} · {{ community.total }} {{ "report occurrences" if community.field_only else "retained observations" }}</p>
+<p>{{ community.state }} · {% if community.field_only %}Report occurrences: {{ community.total }}{% else %}{{ community.total }} retained observations{% endif %}</p>
 {% if not community.field_only %}
 <p>Works: {{ community.counts.works }} · Problems: {{ community.counts.problems }} · Fails: {{ community.counts.fails }}</p>
 {% else %}
-<p>{{ community.distinct_content }} distinct canonical contents · occurrences are not independent reporters.</p>
+<p>Distinct canonical contents: {{ community.distinct_content }} · occurrences are not independent reporters.</p>
 <p class="muted">Execution and context fields only. Reported verdicts have no qualified severity or suitability mapping.</p>
-<p class="muted">Dataset: {{ community.dataset_total }} records · {{ community.dataset_oversized }} oversized records excluded globally; game membership unknown · {{ community.dataset_unqualified }} ordinary records outside supported field contracts. Qualitative outcome interpretation remains unavailable. {{ community.transform }}. Imported {{ community.imported }}.</p>
+<p class="muted">Dataset: {{ community.dataset_total }} source records · {{ community.dataset_usable }} usable context occurrences · {{ community.dataset_oversized }} oversized records excluded globally · {{ community.dataset_unqualified }} outside supported contracts ({{ community.dataset_base_rejected }} base rejections) · {{ community.dataset_conflicted }} conflicted records excluded. Global exclusions are not assigned to this game. Outcomes remain unknown.</p>
+<p class="muted">Earliest evidence: {{ community.earliest }}. Imported {{ community.imported }} · {{ community.transform }}.</p>
+<details><summary>Execution and system context · up to 12 groups</summary>
+{% for context in community.contexts %}<p>{{ context.occurrences }} report occurrences · {{ context.execution }} · {{ context.variant }} · version {{ context.version }} · OS {{ context.os }} · GPU {{ context.gpu }}</p>{% endfor %}
+<p class="muted">Execution context describes the reports, not successful operation or suitability for your device.</p>
+</details>
 {% endif %}
-<p class="muted">Latest evidence: {{ community.date }} · {{ community.generation }} · Context (up to 12 groups): {{ community.versions|join(', ') }}. {{ community.attribution }}. <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noreferrer noopener" target="_blank">Database license</a> · <a href="https://github.com/zach-gh/steamcompass/blob/codex/phase-2b-library-compatibility/docs/PROTONDB-LICENSED-CACHE.md" rel="noreferrer noopener" target="_blank">Source and reproduction method</a> · <a href="https://opendatacommons.org/licenses/dbcl/1-0/" rel="noreferrer noopener" target="_blank">Contents license</a>
+<p class="muted">Latest evidence: {{ community.date }} · {{ community.generation }} · Context (up to 12 groups): {{ community.versions|join(', ') }}. {{ community.attribution }}. <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noreferrer noopener" target="_blank">Database license</a> · <a href="{{ community.method_url|default('https://github.com/zach-gh/steamcompass/blob/fe0cb49c521ab2ca3a55c08ccfdd479e6c6ad6f4/docs/PROTONDB-LICENSED-CACHE.md') }}" rel="noreferrer noopener" target="_blank">Source and reproduction method</a> · <a href="https://opendatacommons.org/licenses/dbcl/1-0/" rel="noreferrer noopener" target="_blank">Contents license</a>
 </p>
 {% else %}
 <p>No qualified local report generation available.</p>

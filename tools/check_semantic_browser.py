@@ -16,8 +16,8 @@ from tools.phase2b_support import metadata
 from tools.proton_synthetic import fixture
 
 
-def main():
-    output = PROJECT / "docs/phase-2b-semantic-evidence"
+def main(output=None):
+    output = output or PROJECT / "docs/phase-2b-semantic-evidence"
     output.mkdir(exist_ok=True)
     report = {"screenshots": [], "checks": [], "external_requests": 0, "browser_errors": 0}
     with TemporaryDirectory(prefix="sc-2b-browser-") as temp, sync_playwright() as pw:
@@ -26,7 +26,7 @@ def main():
         password = secrets.token_urlsafe(32) + " synthetic"
         seed(db, password)
         metadata(db)
-        path, source = fixture(directory, 12000)
+        path, source = fixture(directory, 12000, exclusions=True)
         manifest = build_generation(path, cache_path(db.path), source)
         assert manifest["publication_eligible"]
         browser = pw.chromium.launch()
@@ -88,10 +88,24 @@ def main():
                         page.get_by_text("Context evidence · outcome unqualified", exact=False)
                     ).to_be_visible()
                     expect(
-                        page.get_by_text("distinct canonical contents", exact=False)
+                        page.get_by_text("Distinct canonical contents", exact=False)
                     ).to_be_visible()
                     expect(
                         page.get_by_text("oversized records excluded globally", exact=False)
+                    ).to_be_visible()
+                    for filter_name, count in (
+                        ("context", 12),
+                        ("outcomes_unknown", 12),
+                        ("qualified_outcomes", 0),
+                        ("compatible", 0),
+                    ):
+                        page.goto(ORIGIN + "/library?profile=1&community=" + filter_name)
+                        expect(
+                            page.get_by_role("heading", name=f"{count} matching games", exact=True)
+                        ).to_be_visible()
+                    page.goto(ORIGIN + "/settings?profile=1")
+                    expect(
+                        page.get_by_text("Community dataset · context only", exact=True)
                     ).to_be_visible()
                     page.goto(ORIGIN + "/library?profile=1")
                     page.get_by_label("Search games", exact=True).fill("Signal")

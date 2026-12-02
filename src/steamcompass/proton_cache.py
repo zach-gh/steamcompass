@@ -5,6 +5,7 @@ import gzip
 import hmac
 import json
 import os
+import re
 import shutil
 import sqlite3
 import time
@@ -18,7 +19,7 @@ from tempfile import TemporaryDirectory
 from typing import Any
 
 from steamcompass.community import ATTRIBUTION, Bounded, Limits, Slice, exact
-from steamcompass.proton_normalize import TRANSFORM, Observation, normalize
+from steamcompass.proton_normalize import TRANSFORM, Observation, conflict_labels, normalize
 from steamcompass.records import ValidationError
 from steamcompass.report_json import QualificationStop, Reports
 
@@ -29,6 +30,11 @@ COLUMNS = tuple(Observation.__dataclass_fields__)
 GROUP = tuple(k for k in COLUMNS if k != "stamp")
 DEFAULT_LIMITS = Limits()
 _ACTIVE_AREAS: set[Path] = set()
+METHOD_URL = SOURCE  # Pinned to the published implementation revision before qualification.
+
+
+def context_policy(materialized: int, excluded: int) -> bool:
+    return 0 <= excluded <= 1000 and excluded * 1000 <= materialized
 
 
 @dataclass(frozen=True)
@@ -47,13 +53,30 @@ class Source:
 
     def validate(self) -> None:
         if (
-            len(self.identity) > 160
-            or len(self.sha256) != 64
-            or any(c not in "0123456789abcdef" for c in self.sha256)
+            not isinstance(self.identity, str)
+            or not re.fullmatch(r"[A-Za-z0-9:._-]{1,160}", self.identity)
+            or not isinstance(self.sha256, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", self.sha256)
+            or type(self.member_bytes) is not int
+            or not 2 <= self.member_bytes <= 550 * 1024**2
         ):
             raise ValidationError("invalid source manifest")
         if self.member not in ("synthetic.json", "reports_piiremoved.json"):
             raise ValidationError("unexpected report archive member")
+        if self.commit != "synthetic":
+            try:
+                retrieved = datetime.fromisoformat(self.retrieved)
+                if (
+                    not re.fullmatch(r"[0-9a-f]{40}", self.commit)
+                    or not re.fullmatch(
+                        r"reports/reports_[A-Za-z0-9_]{1,80}\.tar\.gz", self.archive
+                    )
+                    or retrieved.tzinfo is None
+                    or retrieved.utcoffset() != UTC.utcoffset(retrieved)
+                ):
+                    raise ValueError
+            except (TypeError, ValueError):
+                raise ValidationError("invalid source manifest") from None
 
 
 @dataclass(frozen=True)
@@ -94,8 +117,8 @@ def build_generation(
 ) -> dict[str, Any]:
     """Whole-generation replacement; real sources can target only a private qualification area.
 
-    Partial field evidence is not suitability evidence. An unresolved generation/conflict
-    prevents publication, regardless of a small oversized exclusion fraction.
+    Partial field evidence is not suitability evidence. Independent bounded context and
+    oversized exclusion policies must both pass before publication.
     """
     import tarfile
 
@@ -119,6 +142,9 @@ def build_generation(
     candidates: Counter[str] = Counter()
     fields: Counter[str] = Counter()
     generations: Counter[str] = Counter()
+    conflicts: Counter[str] = Counter()
+    usable_generations: Counter[str] = Counter()
+    usable_fields: Counter[str] = Counter()
     with (cache / "import.lock").open("a+b") as lock:
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -231,6 +257,8 @@ def build_generation(
                             counts["repeated_content"] += 1 - distinct
                             observation, reason = normalize(record, now)
                             counts[reason] += 1
+                            if observation is None:
+                                counts["context_excluded"] += 1
                             if observation is not None:
                                 generations[observation.generation] += 1
                                 values = asdict(observation)
@@ -238,32 +266,44 @@ def build_generation(
                                     if v == "unknown":
                                         fields[k] += 1
                                 counts["conflicting"] += int(observation.conflict)
+                                if observation.conflict:
+                                    conflicts.update(conflict_labels(record, observation))
+                                    counts["context_excluded"] += 1
+                                else:
+                                    counts["usable_context"] += 1
+                                    usable_generations[observation.generation] += 1
+                                    usable_fields.update(
+                                        k for k, v in values.items() if v == "unknown"
+                                    )
                                 counts["semantically_usable_outcome"] += (
                                     0  # outcome semantics not qualified
                                 )
-                                coarse = json.dumps(
-                                    observation.values(), separators=(",", ":")
-                                ).encode()
-                                counts["coarse_distinct"] += c.execute(
-                                    "INSERT OR IGNORE INTO ephemeral.coarse VALUES(?)",
-                                    (hmac.digest(key, coarse, "sha256"),),
-                                ).rowcount
-                                params = tuple(values[k] for k in GROUP) + (
-                                    observation.stamp,
-                                    observation.stamp,
-                                    1,
-                                    distinct,
-                                )
-                                c.execute(
-                                    "INSERT INTO groups VALUES("
-                                    + ",".join("?" for _ in params)
-                                    + ") ON CONFLICT("
-                                    + ",".join(GROUP)
-                                    + ") DO UPDATE SET first=min(first,excluded.first),"
-                                    "last=max(last,excluded.last),n=n+1,"
-                                    "distinct_n=distinct_n+excluded.distinct_n",
-                                    params,
-                                )
+                                if not observation.conflict:
+                                    coarse = json.dumps(
+                                        observation.values(), separators=(",", ":")
+                                    ).encode()
+                                    counts["coarse_distinct"] += c.execute(
+                                        "INSERT OR IGNORE INTO ephemeral.coarse VALUES(?)",
+                                        (hmac.digest(key, coarse, "sha256"),),
+                                    ).rowcount
+                                    params = tuple(values[k] for k in GROUP) + (
+                                        observation.stamp,
+                                        observation.stamp,
+                                        1,
+                                        distinct,
+                                    )
+                                    c.execute(
+                                        "INSERT INTO groups VALUES("
+                                        + ",".join("?" for _ in params)
+                                        + ") ON CONFLICT("
+                                        + ",".join(GROUP)
+                                        + ") DO UPDATE SET first=min(first,excluded.first),"
+                                        "last=max(last,excluded.last),n=n+1,"
+                                        "distinct_n=distinct_n+excluded.distinct_n",
+                                        params,
+                                    )
+                            if counts["context_excluded"] > 1000:
+                                raise ValidationError("context exclusion count exceeded")
                             if counts["total"] % 1000 == 0:
                                 c.execute("COMMIT")
                                 monitor()
@@ -285,22 +325,41 @@ def build_generation(
                         raise ValidationError("report archive checksum mismatch")
                 monitor()
                 counts["oversized"] = parser.stats["oversized"]
+                counts["base_structure_rejected"] = (
+                    counts["structural_rejection"] + counts["timestamp_unqualified"]
+                )
+                counts["unsupported_contracts"] = counts["generation_unqualified"]
                 counts["semantic_unqualified"] = counts["materialized"] - counts["partial_fields"]
                 assert counts["total"] == counts["materialized"] + counts["oversized"]
                 grouped = c.execute(
                     "SELECT coalesce(sum(n),0),coalesce(sum(distinct_n),0) FROM groups"
                 ).fetchone()
-                assert grouped[0] == counts["partial_fields"]
-                # Provisional strict gate: no arbitrary semantic rejection allowance.
+                assert grouped[0] == counts["usable_context"]
+                assert (
+                    counts["materialized"] == counts["usable_context"] + counts["context_excluded"]
+                )
+                assert (
+                    counts["context_excluded"]
+                    == counts["semantic_unqualified"] + counts["conflicting"]
+                )
+                # Independently approved context-only policy; never an outcome assertion.
                 publication = bool(
                     parser.accepted()
-                    and counts["partial_fields"]
-                    and not counts["semantic_unqualified"]
-                    and not counts["conflicting"]
+                    and counts["usable_context"]
+                    and context_policy(counts["materialized"], counts["context_excluded"])
                 )
                 manifest = {
                     "schema": 2,
                     "transform": TRANSFORM,
+                    "method_url": METHOD_URL,
+                    "context_policy": {
+                        "maximum_excluded": 1000,
+                        "fraction_denominator": 1000,
+                        "passed": context_policy(
+                            counts["materialized"], counts["context_excluded"]
+                        ),
+                    },
+                    "conflict_reasons": dict(conflicts),
                     "source": asdict(source),
                     "synthetic": source.synthetic,
                     "attribution": ATTRIBUTION,
@@ -312,15 +371,20 @@ def build_generation(
                     "quarantine": parser.stats,
                     "candidate_generations": dict(candidates),
                     "supported_generations": dict(generations),
-                    "field_unknown_counts": dict(fields),
+                    "field_unknown_counts": dict(usable_fields),
+                    "partial_field_unknown_counts": dict(fields),
+                    "usable_generations": dict(usable_generations),
+                    "unknown_outcomes": counts["usable_context"],
                     "publication_eligible": publication,
                     "outcome_semantics_qualified": False,
-                    "coarse_repeated": counts["partial_fields"] - counts["coarse_distinct"],
+                    "coarse_repeated": counts["usable_context"] - counts["coarse_distinct"],
                     "group_population": grouped[0],
                     "group_distinct_population": grouped[1],
+                    "distinct_eligible_canonical": grouped[1],
                 }
                 c.execute(
                     "CREATE TABLE app_summary AS SELECT appid,sum(n) total,max(last) latest,"
+                    "min(first) earliest,"
                     "NULL works,NULL problems,NULL fails,sum(distinct_n) distinct_content "
                     "FROM groups GROUP BY appid"
                 )
@@ -337,7 +401,7 @@ def build_generation(
                 assert c.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
                 assert (
                     c.execute("SELECT count(*) FROM app_summary").fetchone()[0] > 0
-                    or not counts["partial_fields"]
+                    or not counts["usable_context"]
                 )
                 manifest["appid_coverage"] = c.execute(
                     "SELECT count(*) FROM app_summary"
@@ -347,7 +411,7 @@ def build_generation(
                 monitor()
                 manifest["readback"] = {
                     "integrity_ok": True,
-                    "group_population_reconciles": grouped[0] == counts["partial_fields"],
+                    "group_population_reconciles": grouped[0] == counts["usable_context"],
                     "app_population_reconciles": c.execute(
                         "SELECT coalesce(sum(total),0) FROM app_summary"
                     ).fetchone()[0]
@@ -375,6 +439,7 @@ def build_generation(
                 manifest["readback"]["representative_app_queries"] = len(samples)
                 manifest["cache_bytes"] = staging.stat().st_size
                 c.execute("UPDATE manifest SET value=?", (json.dumps(manifest, sort_keys=True),))
+                validate_manifest(c, manifest, full=True)
                 monitor()
                 c.close()
                 checkpoint(counts["total"])
@@ -428,12 +493,12 @@ def ordinary_cache_allowed(c: sqlite3.Connection, prefix: str = "") -> bool:
         m = json.loads(c.execute("SELECT value FROM " + prefix + "manifest").fetchone()[0])
         if not isinstance(m, dict):
             return False
+        if m.get("schema") == 2:
+            validate_manifest(c, m, prefix=prefix)
+            return m.get("synthetic") is True
         return bool(
-            m.get("synthetic") is True
-            or (
-                m.get("schema") == "sc-synthetic-v1"
-                and str(m.get("identity", "")).startswith("synthetic:")
-            )
+            m.get("schema") == "sc-synthetic-v1"
+            and str(m.get("identity", "")).startswith("synthetic:")
         )
     except (sqlite3.Error, TypeError, ValueError, IndexError):
         return False
@@ -450,7 +515,7 @@ def evidence(cache: Path, appid: int, now: float) -> dict[str, Any] | None:
             return None
         m = json.loads(c.execute("SELECT value FROM manifest").fetchone()[0])
         r = c.execute(
-            "SELECT total,latest,distinct_content FROM app_summary WHERE appid=?", (appid,)
+            "SELECT total,latest,distinct_content,earliest FROM app_summary WHERE appid=?", (appid,)
         ).fetchone()
         if not r:
             return None
@@ -471,6 +536,26 @@ def evidence(cache: Path, appid: int, now: float) -> dict[str, Any] | None:
             "total": r[0],
             "distinct_content": r[2],
             "versions": variants,
+            "earliest": datetime.fromtimestamp(r[3], UTC).strftime("%d %b %Y · %H:%M UTC"),
+            "contexts": [
+                dict(
+                    zip(
+                        ("execution", "variant", "version", "os", "gpu", "occurrences"),
+                        row,
+                        strict=True,
+                    )
+                )
+                for row in c.execute(
+                    "SELECT execution,variant,version,os,gpu,sum(n) FROM groups WHERE appid=? "
+                    "GROUP BY execution,variant,version,os,gpu "
+                    "ORDER BY sum(n) DESC,execution,variant,version,os,gpu LIMIT 12",
+                    (appid,),
+                )
+            ],
+            "method_url": m["method_url"],
+            "dataset_conflicted": m["counts"]["conflicting"],
+            "dataset_usable": m["counts"]["usable_context"],
+            "dataset_base_rejected": m["counts"]["base_structure_rejected"],
             "attribution": ATTRIBUTION,
             "counts": {"works": None, "problems": None, "fails": None},
             "field_only": True,
@@ -484,6 +569,154 @@ def evidence(cache: Path, appid: int, now: float) -> dict[str, Any] | None:
             "imported": datetime.fromisoformat(m["imported"]).strftime("%d %b %Y · %H:%M UTC"),
         }
     except (sqlite3.Error, KeyError, TypeError, ValueError, OverflowError):
+        return None
+    finally:
+        c.close()
+
+
+def validate_manifest(
+    c: sqlite3.Connection, m: dict[str, Any], *, prefix: str = "", full: bool = False
+) -> None:
+    """Versioned metadata checks on reads; complete table/accounting checks before publication."""
+    if prefix not in ("", "report_cache."):
+        raise ValidationError("invalid cache manifest")
+    try:
+        if type(m["schema"]) is not int or m["schema"] != 2 or m["transform"] != TRANSFORM:
+            raise ValueError
+        source = Source(**m["source"])
+        source.validate()
+        if type(m["synthetic"]) is not bool or m["synthetic"] != source.synthetic:
+            raise ValueError
+        if (
+            m["attribution"] != ATTRIBUTION
+            or m["database_license"] != ODBL
+            or m["contents_license"] != DBCL
+            or m["source_url"] != SOURCE
+            or m["method_url"] != METHOD_URL
+        ):
+            raise ValueError
+        imported = datetime.fromisoformat(m["imported"])
+        if imported.tzinfo is None or imported.utcoffset() != UTC.utcoffset(imported):
+            raise ValueError
+        for name in (
+            "group_population",
+            "group_distinct_population",
+            "distinct_eligible_canonical",
+            "unknown_outcomes",
+            "coarse_repeated",
+        ):
+            if type(m[name]) is not int or m[name] < 0:
+                raise ValueError
+        counts = m["counts"]
+        names = (
+            "total",
+            "materialized",
+            "oversized",
+            "partial_fields",
+            "usable_context",
+            "context_excluded",
+            "semantic_unqualified",
+            "conflicting",
+            "distinct_content",
+            "repeated_content",
+            "coarse_distinct",
+            "base_structure_rejected",
+            "unsupported_contracts",
+        )
+        n = {k: counts.get(k, 0) for k in names}
+        if any(type(v) is not int or v < 0 for v in n.values()):
+            raise ValueError
+        if (
+            n["total"] != n["materialized"] + n["oversized"]
+            or n["materialized"] != n["partial_fields"] + n["semantic_unqualified"]
+            or n["partial_fields"] != n["usable_context"] + n["conflicting"]
+            or n["context_excluded"] != n["semantic_unqualified"] + n["conflicting"]
+            or n["semantic_unqualified"]
+            != n["base_structure_rejected"] + n["unsupported_contracts"]
+            or n["distinct_content"] + n["repeated_content"] != n["materialized"]
+            or n["usable_context"] != m["group_population"]
+            or not 0 <= m["group_distinct_population"] <= n["usable_context"]
+            or m["distinct_eligible_canonical"] != m["group_distinct_population"]
+            or n["coarse_distinct"] + m["coarse_repeated"] != n["usable_context"]
+            or m["unknown_outcomes"] != n["usable_context"]
+            or m["outcome_semantics_qualified"] is not False
+        ):
+            raise ValueError
+        q = m["quarantine"]
+        if (
+            q["encountered"] != n["total"]
+            or q["materialized"] != n["materialized"]
+            or q["oversized"] != n["oversized"]
+            or q["syntax_failures"]
+            or q.get("numeric_failures", 0)
+        ):
+            raise ValueError
+        oversized_pass = n["oversized"] <= 1000 and n["oversized"] * 1000 <= n["total"]
+        context_pass = context_policy(n["materialized"], n["context_excluded"])
+        if m["context_policy"] != {
+            "maximum_excluded": 1000,
+            "fraction_denominator": 1000,
+            "passed": context_pass,
+        }:
+            raise ValueError
+        expected = bool(oversized_pass and context_pass and n["usable_context"])
+        if type(m["publication_eligible"]) is not bool or m["publication_eligible"] != expected:
+            raise ValueError
+        for name, denominator in (
+            ("field_unknown_counts", n["usable_context"]),
+            ("partial_field_unknown_counts", n["partial_fields"]),
+        ):
+            if any(
+                k not in COLUMNS or type(v) is not int or not 0 <= v <= denominator
+                for k, v in m[name].items()
+            ):
+                raise ValueError
+        if full:
+            if c.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                raise ValueError
+            tables = {r[0] for r in c.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+            if tables != {"groups", "app_summary", "manifest"}:
+                raise ValueError
+            population = c.execute(
+                "SELECT coalesce(sum(n),0),coalesce(sum(distinct_n),0) FROM groups"
+            ).fetchone()
+            summary = c.execute(
+                "SELECT coalesce(sum(total),0),coalesce(sum(distinct_content),0) FROM app_summary"
+            ).fetchone()
+            if (
+                population != (n["usable_context"], m["group_distinct_population"])
+                or summary != population
+            ):
+                raise ValueError
+            if c.execute(
+                'SELECT count(*) FROM groups WHERE conflict<>0 OR outcome<>"unknown" '
+                "OR n<1 OR distinct_n<0 OR distinct_n>n"
+            ).fetchone()[0]:
+                raise ValueError
+            saved = json.loads(c.execute("SELECT value FROM manifest").fetchone()[0])
+            if saved != m:
+                raise ValueError
+    except (KeyError, TypeError, ValueError, AttributeError, sqlite3.Error):
+        raise ValidationError("invalid cache manifest") from None
+
+
+def dataset_health(cache: Path) -> dict[str, Any] | None:
+    """Global public-dataset provenance only; never personal membership or game IDs."""
+    try:
+        c = sqlite3.connect((cache / "reports.sqlite3").as_uri() + "?mode=ro", uri=True)
+    except sqlite3.Error:
+        return None
+    try:
+        if not ordinary_cache_allowed(c):
+            return None
+        m = json.loads(c.execute("SELECT value FROM manifest").fetchone()[0])
+        if m.get("schema") != 2:
+            return None
+        return {
+            k: m[k]
+            for k in ("source", "counts", "transform", "method_url", "conflict_reasons", "imported")
+        }
+    except (sqlite3.Error, ValueError, KeyError, TypeError):
         return None
     finally:
         c.close()

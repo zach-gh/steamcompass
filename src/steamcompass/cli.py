@@ -2,6 +2,8 @@
 
 import argparse
 import getpass
+import os
+import stat
 import sys
 import time
 from collections.abc import Sequence
@@ -61,6 +63,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     imports.add_argument("--file", type=Path, required=True)
     imports.add_argument(
         "--commit", action="store_true", help="explicitly apply; default preview only"
+    )
+    wishlist = commands.add_parser("wishlist", help="trusted local versioned Wishlist import")
+    wishlist.add_argument("operation", choices=["import"])
+    wishlist.add_argument("--operator-user", type=int, required=True)
+    wishlist.add_argument("--profile", type=int, required=True)
+    wishlist.add_argument("--file", type=Path, required=True)
+    wishlist.add_argument(
+        "--commit", action="store_true", help="explicitly commit add/update after validation"
     )
     sync = commands.add_parser("sync", help="redacted synchronization foundation")
     sync.add_argument("operation", choices=["status", "inspect", "recover", "tick", "exercise"])
@@ -126,6 +136,35 @@ def main(argv: Sequence[str] | None = None) -> int:
         except (AuthError, PasswordPolicy, DatabaseError) as exc:
             print(str(exc), file=sys.stderr)
             return 3
+    if args.command == "wishlist":
+        from steamcompass.auth import Auth
+        from steamcompass.wishlist import MAX_IMPORT, Wishlist, parse_import
+
+        try:
+            store = Store(Database(database_path(config.settings)))
+            actor = store.trusted_actor(args.operator_user)
+            # Authorize before reading an input file, then again in the commit transaction.
+            with store.database.transaction() as c:
+                store._authorize(c, actor, args.profile)
+            descriptor = os.open(args.file, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            with os.fdopen(descriptor, "rb") as stream:
+                st = os.fstat(stream.fileno())
+                if not stat.S_ISREG(st.st_mode) or st.st_size > MAX_IMPORT:
+                    raise ValidationError("invalid bounded wishlist input file")
+                body = stream.read(MAX_IMPORT + 1)
+            rows = parse_import(body, args.file.suffix.lower().removeprefix("."))
+            if args.commit:
+                Wishlist(store, Auth(store.database)).commit_trusted(actor, args.profile, rows)
+                print(f"Committed {len(rows)} local Wishlist add/update records")
+            else:
+                print(f"Validated {len(rows)} local Wishlist records; no changes committed")
+            return 0
+        except (ValidationError, AccessDenied, OSError):
+            print("Wishlist input or profile access rejected", file=sys.stderr)
+            return 2
+        except DatabaseError as exc:
+            print(str(exc), file=sys.stderr)
+            return 4 if exc.state in (DatabaseState.UNAVAILABLE, DatabaseState.BUSY) else 3
     if args.command in ("import", "sync"):
         try:
             if args.command == "sync" and args.operation == "exercise":

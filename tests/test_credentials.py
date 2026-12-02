@@ -13,7 +13,9 @@ from steamcompass.database import Database
 from steamcompass.design_demo import seed
 from steamcompass.repository import AccessDenied
 
-PASSWORD = "synthetic vault compass voyage"
+PASSWORD = (
+    "synthetic vault compass voyage"  # pragma: allowlist secret — invented authentication fixture
+)
 MARKER = "synthetic-invented-vault-fixture"
 
 
@@ -257,3 +259,49 @@ def test_explicit_lost_key_reentry(ready):
     vault.initialize(token, csrf)
     vault.replace(token, csrf, "itad", "api-key", "synthetic-reentered-value")
     assert vault.dispatch_secret("itad", "api-key", mock=True).value == "synthetic-reentered-value"
+
+
+def test_atomic_explicit_file_replacement_and_stamp_invalidation(ready):
+    db, auth, token, csrf, folder, vault = ready
+    source = folder / "itad.secret"
+    source.write_text("synthetic-original-file-value\n")
+    source.chmod(0o600)
+    supplied = Vault(db, auth, folder, {("itad", "api-key"): source})
+    with db.transaction() as c:
+        before = supplied.stamp(c, "itad", "api-key")
+    supplied.replace_file(token, csrf, "itad", "api-key", "synthetic-replaced-file-value")
+    with db.transaction() as c:
+        assert supplied.stamp(c, "itad", "api-key") != before
+        assert c.execute("SELECT count(*) FROM provider_credentials").fetchone()[0] == 0
+    assert (
+        supplied.dispatch_secret("itad", "api-key", mock=True).value
+        == "synthetic-replaced-file-value"
+    )
+    assert b"synthetic-replaced-file-value" not in db.path.read_bytes()
+    assert source.stat().st_mode & 0o777 == 0o600
+    with pytest.raises(CredentialError):
+        Vault(db, auth, folder, {("itad", "api-key"): folder / "keyring.json"})
+    with pytest.raises(CredentialError):
+        Vault(db, auth, folder, {("itad", "api-key"): db.path})
+
+
+def test_file_dispatch_needs_no_write_to_source_directory(ready, monkeypatch):
+    db, auth, token, csrf, folder, vault = ready
+    source = folder / "itad.secret"
+    source.write_text("synthetic-readonly-source-value")
+    source.chmod(0o600)
+    supplied = Vault(db, auth, folder, {("itad", "api-key"): source})
+    with db.transaction() as c:
+        stamp = supplied.stamp(c, "itad", "api-key")
+    original = os.open
+
+    def readonly(path, flags, *args, **kwargs):
+        if flags & (os.O_CREAT | os.O_WRONLY | os.O_RDWR):
+            raise PermissionError("synthetic readonly source directory")
+        return original(path, flags, *args, **kwargs)
+
+    monkeypatch.setattr(os, "open", readonly)
+    assert (
+        supplied.dispatch_secret("itad", "api-key", mock=True, expected_stamp=stamp).value
+        == "synthetic-readonly-source-value"
+    )

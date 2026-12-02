@@ -19,6 +19,10 @@ class Settings:
     steam_enabled: bool = False
     owned_hours: int = 12
     recent_hours: int = 12
+    credential_directory: Path | None = None
+    steam_key_file: Path | None = None
+    itad_key_file: Path | None = None
+    ntfy_token_file: Path | None = None
 
     def __post_init__(self) -> None:
         if type(self.steam_enabled) is not bool:
@@ -31,6 +35,19 @@ class Settings:
                 raise ConfigError("database.path must be an absolute file path")
             if "\x00" in str(self.database_path):
                 raise ConfigError("database.path must be an absolute file path")
+        for path in (
+            self.credential_directory,
+            self.steam_key_file,
+            self.itad_key_file,
+            self.ntfy_token_file,
+        ):
+            if path is not None and (
+                not isinstance(path, Path)
+                or not path.is_absolute()
+                or ".." in path.parts
+                or "\x00" in str(path)
+            ):
+                raise ConfigError("credential references must be absolute protected paths")
         if type(self.port) is not int or not 1024 <= self.port <= 65535:
             raise ConfigError("server.port must be an integer between 1024 and 65535")
 
@@ -74,7 +91,7 @@ def load_config(path: Path | None = None) -> LoadedConfig:
         data = tomllib.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, tomllib.TOMLDecodeError):
         raise ConfigError("configuration must be valid UTF-8 TOML") from None
-    if set(data) - {"server", "database", "steam"}:
+    if set(data) - {"server", "database", "steam", "credentials"}:
         raise ConfigError("unsupported configuration field; unsupported section")
     server = data.get("server", {})
     if not isinstance(server, dict) or set(server) - {"port"}:
@@ -89,6 +106,19 @@ def load_config(path: Path | None = None) -> LoadedConfig:
     steam = data.get("steam", {})
     if not isinstance(steam, dict) or set(steam) - {"enabled", "owned_hours", "recent_hours"}:
         raise ConfigError("unsupported Steam configuration")
+    credentials = data.get("credentials", {})
+    if not isinstance(credentials, dict) or set(credentials) - {
+        "directory",
+        "steam_key_file",
+        "itad_key_file",
+        "ntfy_token_file",
+    }:
+        raise ConfigError("unsupported credential reference configuration")
+    references = {}
+    for k, v in credentials.items():
+        if not isinstance(v, str) or not v:
+            raise ConfigError("invalid protected credential reference")
+        references["credential_directory" if k == "directory" else k] = Path(v)
     return LoadedConfig(
         Settings(
             port=server.get("port", 8000),
@@ -96,6 +126,7 @@ def load_config(path: Path | None = None) -> LoadedConfig:
             steam_enabled=steam.get("enabled", False),
             owned_hours=steam.get("owned_hours", 12),
             recent_hours=steam.get("recent_hours", 12),
+            **references,
         ),
         source,
     )

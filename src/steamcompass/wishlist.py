@@ -18,7 +18,12 @@ from steamcompass.repository import Actor, Store
 
 MAX_IMPORT = 1024 * 1024
 MAX_ROWS = 10000
-SORTS = {"name": "name COLLATE NOCASE", "appid": "w.appid", "target": "w.target_minor NULLS LAST"}
+SORTS = {
+    "name": "coalesce(w.name,g.name,'Untitled tracked game') COLLATE NOCASE",
+    "appid": "w.appid",
+    "target": "w.target_minor NULLS LAST",
+    "price": "ep.current_minor NULLS LAST",
+}
 MEMBER = (
     "(w.manual=1 OR EXISTS(SELECT 1 FROM wishlist_sources ws WHERE "
     "ws.profile_id=w.profile_id AND ws.appid=w.appid AND ws.present=1))"
@@ -160,6 +165,9 @@ class Query:
     size: int = 50
     tracking: str = ""
     alerts: str = ""
+    offer: str = ""
+    sale: str = ""
+    reached: str = ""
 
     def __post_init__(self) -> None:
         text(self.q, 128, allow_empty=True)
@@ -169,6 +177,9 @@ class Query:
             self.sort not in SORTS
             or self.tracking not in ("", "yes", "no")
             or self.alerts not in ("", "yes", "no")
+            or self.offer not in ("", "comparable", "direct", "third-party", "unavailable")
+            or self.sale not in ("", "yes", "no")
+            or self.reached not in ("", "yes", "no")
         ):
             raise ValidationError("invalid wishlist query")
 
@@ -185,6 +196,9 @@ class Query:
                 int(nums[1]),
                 params.get("tracking", ""),
                 params.get("alerts", ""),
+                params.get("offer", ""),
+                params.get("sale", ""),
+                params.get("reached", ""),
             )
         except ValueError:
             raise ValidationError("invalid wishlist query") from None
@@ -199,6 +213,9 @@ class Query:
                 size=self.size,
                 tracking=self.tracking,
                 alerts=self.alerts,
+                offer=self.offer,
+                sale=self.sale,
+                reached=self.reached,
             )
         )
 
@@ -293,11 +310,30 @@ class Wishlist:
             for aid, v in values:
                 self._put(c, pid, aid, v)
 
+    def commit_trusted(self, actor: Actor, pid: int, rows: tuple[ImportRow, ...]) -> None:
+        """Trusted local CLI primitive, never an HTTP execution-identity interface."""
+        if len(rows) > MAX_ROWS or len({r.appid for r in rows}) != len(rows):
+            raise ValidationError("invalid wishlist import")
+        values = [(r.appid, r.values()) for r in rows]
+        with self.store.database.transaction(write=True) as c:
+            self.store._authorize(c, actor, pid)
+            for aid, v in values:
+                self._put(c, pid, aid, v)
+
     def browse(self, token: str, selected: str | None, q: Query) -> dict[str, Any]:
         with self.store.database.transaction() as c:
             data = context(c, self.store, self.auth, token, selected)
             pid = data["pid"]
-            data.update(wishes=[], count=0, total=0, query=q)
+            data.update(
+                wishes=[],
+                count=0,
+                total=0,
+                query=q,
+                priced_count=0,
+                sales_count=0,
+                targets_count=0,
+                rules_count=0,
+            )
             if pid is None:
                 return data
             clauses, args = ["w.profile_id=?", MEMBER], [pid]
@@ -310,16 +346,79 @@ class Wishlist:
                 if value:
                     clauses.append("w." + k + "=?")
                     args.append(int(value == "yes"))
-            join = " FROM wishlist w LEFT JOIN games g ON g.appid=w.appid WHERE "
+            now = self.auth.clock()
+            prefix = (
+                "WITH eligible_prices AS (SELECT sw.appid,min(o.minor) current_minor,"
+                "min(CASE WHEN o.activation='direct-steam' THEN o.minor END) direct_minor,"
+                "min(CASE WHEN o.activation='steam-key' THEN o.minor END) third_minor,"
+                "min(CASE WHEN o.discount>0 THEN o.minor END) sale_minor "
+                "FROM wishlist sw JOIN price_mappings pm ON pm.appid=sw.appid AND pm.state='found' "
+                "JOIN price_current pc ON pc.appid=pm.appid AND pc.mapping_revision=pm.revision "
+                "JOIN price_observations o ON o.id=pc.observation_id "
+                "JOIN price_health ph ON ph.appid=sw.appid AND ph.state='complete' "
+                "WHERE sw.profile_id=? AND "
+                + MEMBER.replace("w.", "sw.")
+                + " AND o.country='US' AND o.currency='USD' AND o.eligible=1 "
+                "AND o.edition='base-game' AND o.activation IN ('direct-steam','steam-key') "
+                "AND o.evidence IS NOT NULL AND o.voucher IS NULL "
+                "AND o.observed BETWEEN ? AND ? AND pc.retrieved BETWEEN ? AND ? "
+                "AND (o.expiry IS NULL OR o.expiry>?) GROUP BY sw.appid) "
+            )
+            prefix_args = [pid, now - 14400, now, now - 14400, now, now]
+            if q.offer:
+                clauses.append(
+                    {
+                        "comparable": "ep.current_minor IS NOT NULL",
+                        "direct": "ep.direct_minor IS NOT NULL",
+                        "third-party": "ep.third_minor IS NOT NULL",
+                        "unavailable": "ep.current_minor IS NULL",
+                    }[q.offer]
+                )
+            if q.sale:
+                clauses.append(
+                    "ep.sale_minor IS NOT NULL"
+                    if q.sale == "yes"
+                    else "(ep.current_minor IS NOT NULL AND ep.sale_minor IS NULL)"
+                )
+            target_clause = "(w.target_minor IS NOT NULL AND ep.current_minor<=w.target_minor)"
+            if q.reached:
+                clauses.append(
+                    target_clause
+                    if q.reached == "yes"
+                    else "(w.target_minor IS NOT NULL AND ep.current_minor>w.target_minor)"
+                )
+            join = (
+                " FROM wishlist w LEFT JOIN games g ON g.appid=w.appid "
+                "LEFT JOIN eligible_prices ep ON ep.appid=w.appid WHERE "
+            )
             data["total"] = c.execute(
                 "SELECT count(*) FROM wishlist w WHERE w.profile_id=? AND " + MEMBER, (pid,)
             ).fetchone()[0]
+            metrics = c.execute(
+                prefix + "SELECT count(ep.current_minor),count(ep.sale_minor),"
+                "count(CASE WHEN ep.current_minor<=w.target_minor THEN 1 END)"
+                + join
+                + "w.profile_id=? AND "
+                + MEMBER,
+                [*prefix_args, pid],
+            ).fetchone()
+            data.update(priced_count=metrics[0], sales_count=metrics[1], targets_count=metrics[2])
+            data["rules_count"] = c.execute(
+                "SELECT count(*) FROM price_rules r JOIN wishlist w "
+                "ON w.profile_id=r.profile_id AND w.appid=r.appid WHERE w.profile_id=? "
+                "AND r.enabled=1 AND w.tracking=1 AND w.alerts=1 "
+                "AND r.wish_revision=w.revision AND " + MEMBER,
+                (pid,),
+            ).fetchone()[0]
             where = " AND ".join(clauses)
-            data["count"] = c.execute("SELECT count(*)" + join + where, args).fetchone()[0]
+            data["count"] = c.execute(
+                prefix + "SELECT count(*)" + join + where, [*prefix_args, *args]
+            ).fetchone()[0]
             data["wishes"] = [
                 dict(r)
                 for r in c.execute(
-                    "SELECT w.*,"
+                    prefix
+                    + "SELECT w.*,ep.current_minor,ep.direct_minor,ep.third_minor,ep.sale_minor,"
                     + NAME
                     + " AS display_name"
                     + join
@@ -327,7 +426,7 @@ class Wishlist:
                     + " ORDER BY "
                     + SORTS[q.sort]
                     + ",w.appid LIMIT ? OFFSET ?",
-                    [*args, q.size, (q.page - 1) * q.size],
+                    [*prefix_args, *args, q.size, (q.page - 1) * q.size],
                 )
             ]
             return data
@@ -369,8 +468,9 @@ class Snapshot:
         if (
             not isinstance(self.rows, tuple)
             or len(self.rows) > MAX_ROWS
+            or type(self.observed) not in (float, int)
             or not math.isfinite(self.observed)
-            or self.observed < 0
+            or not 0 <= self.observed <= 253402300799
             or self.outcome
             not in ("complete", "partial", "filtered", "private", "unavailable", "valid_empty")
             or self.scope not in ("owner-visible-full", "shared-filtered")
@@ -385,7 +485,11 @@ class Snapshot:
             integer(aid, 2**32 - 1)
             if priority is not None:
                 integer(priority, 2**31 - 1, minimum=0)
-            if added is not None and (not math.isfinite(added) or not 0 <= added <= self.observed):
+            if added is not None and (
+                type(added) not in (float, int)
+                or not math.isfinite(added)
+                or not 0 <= added <= self.observed
+            ):
                 raise ValidationError("invalid wishlist addition time")
             if aid in seen:
                 raise ValidationError("duplicate wishlist snapshot AppID")

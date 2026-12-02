@@ -231,10 +231,22 @@ class Vault:
         self.files = dict(files or {})
         for p, i in self.files:
             identity(p, i)
+            file = self.files[p, i]
+            reserved = {
+                self.db.path,
+                self.path / "keyring.json",
+                self.path / "vault.lock",
+                *(
+                    self.db.path.with_name(self.db.path.name + s)
+                    for s in ("-journal", "-wal", "-shm")
+                ),
+            }
+            if not file.is_absolute() or file in reserved:
+                raise CredentialError("unsafe credential reference")
 
     @contextmanager
-    def _lock(self) -> Iterator[int]:
-        with directory(self.path) as parent:
+    def _lock(self, path: Path | None = None) -> Iterator[int]:
+        with directory(path or self.path) as parent:
             fd = -1
             try:
                 fd = os.open(
@@ -302,6 +314,28 @@ class Vault:
                 "key_id=excluded.key_id,revision=revision+1,changed=excluded.changed",
                 (provider, slot, encrypted, kid, self.auth.clock()),
             )
+            c.execute("UPDATE credential_state SET revision=revision+1")
+
+    def replace_file(self, token: str, csrf: str, provider: str, slot: str, value: str) -> None:
+        """Atomically replace a synthetic file without importing its value into SQLite."""
+        identity(provider, slot)
+        synthetic(value)
+        if (provider, slot) not in self.files:
+            raise CredentialError("protected file source not configured")
+        path = self.files[provider, slot]
+        with self._lock(path.parent) as parent, self.db.transaction(write=True) as c:
+            self._admin(c, token, csrf)
+            fd = -1
+            try:
+                fd = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
+                regular(fd)
+            except OSError:
+                raise CredentialError("file unavailable") from None
+            finally:
+                if fd >= 0:
+                    os.close(fd)
+            # A DB rollback after replacement cannot hide the inode change from job stamps.
+            publish(parent, path.name, (value + "\n").encode("ascii"))
             c.execute("UPDATE credential_state SET revision=revision+1")
 
     def revoke(self, token: str, csrf: str, provider: str, slot: str) -> None:
@@ -380,42 +414,132 @@ class Vault:
         with self.db.transaction() as c:
             self.auth._session(c, token, admin=True)
             result: list[dict[str, object]] = []
+            key_status = "protected storage verified; value unchecked; live dispatch closed"
+            # Retained old/new keys make read-only status safe without a writer lock.
+            if c.execute(
+                "SELECT 1 FROM provider_credentials WHERE ciphertext IS NOT NULL"
+            ).fetchone():
+                try:
+                    with directory(self.path) as parent:
+                        active(
+                            c, keyring(parent)
+                        )  # installation check only, no provider value decrypt
+                except CredentialError as exc:
+                    key_status = exc.classification + "; live dispatch closed"
             for provider, slots in PROVIDERS.items():
                 for slot in slots:
                     row = c.execute(
-                        "SELECT ciphertext,changed,revision FROM provider_credentials "
-                        "WHERE provider=? AND identity=?",
+                        "SELECT ciphertext IS NOT NULL AS configured,changed FROM "
+                        "provider_credentials WHERE provider=? AND identity=?",
                         (provider, slot),
                     ).fetchone()
-                    source = "protected-file" if (provider, slot) in self.files else "encrypted"
-                    configured = (provider, slot) in self.files or bool(row and row["ciphertext"])
+                    supplied = (provider, slot) in self.files
+                    configured = supplied or bool(row and row["configured"])
+                    status = key_status if configured else "not configured; live dispatch closed"
+                    changed = row["changed"] if row else None
+                    if supplied:
+                        path = self.files[provider, slot]
+                        fd = -1
+                        try:
+                            with directory(path.parent) as parent:
+                                fd = os.open(
+                                    path.name,
+                                    os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK,
+                                    dir_fd=parent,
+                                )
+                                regular(fd)
+                                changed = os.fstat(fd).st_mtime
+                                status = (
+                                    "protected file present; value unchecked; live dispatch closed"
+                                )
+                        except (CredentialError, OSError):
+                            status = "protected file unavailable or unsafe; live dispatch closed"
+                        finally:
+                            if fd >= 0:
+                                os.close(fd)
                     result.append(
                         dict(
                             provider=provider,
                             identity=slot,
-                            source=source,
+                            source="protected-file" if supplied else "encrypted",
                             configured=configured,
-                            status="unchecked; live dispatch closed",
-                            changed=row["changed"] if row else None,
+                            status=status,
+                            changed=changed,
+                            checked=self.auth.clock(),
                         )
                     )
             return result
 
-    def dispatch_secret(self, provider: str, slot: str, *, mock: bool = False) -> Secret:
+    def stamp(self, c: sqlite3.Connection, provider: str, slot: str) -> str:
+        """Internal job fence without credential retrieval; file replacement changes inode/time.
+
+        Config references are frozen per service instance and included in the private stamp.
+        No stamp or protected path is returned in browser status or public diagnostics.
+        """
+        identity(provider, slot)
+        state = c.execute("SELECT key_id,revision FROM credential_state").fetchone()
+        row = c.execute(
+            "SELECT revision,ciphertext IS NOT NULL FROM provider_credentials "
+            "WHERE provider=? AND identity=?",
+            (provider, slot),
+        ).fetchone()
+        file_state = None
+        if (provider, slot) in self.files:
+            path = self.files[provider, slot]
+            with directory(path.parent) as parent:
+                fd = -1
+                try:
+                    fd = os.open(
+                        path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent
+                    )
+                    regular(fd)
+                    st = os.fstat(fd)
+                    file_state = [
+                        str(path),
+                        st.st_dev,
+                        st.st_ino,
+                        st.st_mtime_ns,
+                        st.st_ctime_ns,
+                        st.st_size,
+                    ]
+                except OSError:
+                    raise CredentialError("file unavailable") from None
+                finally:
+                    if fd >= 0:
+                        os.close(fd)
+        elif not row or not row[1] or not state:
+            raise CredentialError("not configured")
+        return json.dumps([list(state) if state else None, list(row) if row else None, file_state])
+
+    def dispatch_secret(
+        self, provider: str, slot: str, *, mock: bool = False, expected_stamp: str | None = None
+    ) -> Secret:
         # Final gate before touching either file-sourced or database ciphertext.
         if not mock:
             raise CredentialError("live dispatch disabled")
         identity(provider, slot)
         if (provider, slot) in self.files:
             path = self.files[provider, slot]
-            with directory(path.parent) as parent:
+            with directory(path.parent) as parent, self.db.transaction() as c:
                 try:
+                    if (
+                        expected_stamp is not None
+                        and self.stamp(c, provider, slot) != expected_stamp
+                    ):
+                        raise CredentialError("credential generation changed")
                     value = read_file(parent, path.name).decode("ascii").removesuffix("\n")
                     synthetic(value)
+                    if (
+                        expected_stamp is not None
+                        and self.stamp(c, provider, slot) != expected_stamp
+                    ):
+                        raise CredentialError("credential generation changed")
                     return Secret(value)
                 except UnicodeError:
                     raise CredentialError("secret file invalid") from None
         with self._lock() as parent, self.db.transaction() as c:
+            if expected_stamp is not None and self.stamp(c, provider, slot) != expected_stamp:
+                raise CredentialError("credential generation changed")
             keys = keyring(parent)
             row = c.execute(
                 "SELECT * FROM provider_credentials WHERE provider=? AND identity=? "

@@ -75,3 +75,7 @@ Unknown is distinct from no/zero; aggregate review thresholds are local filter r
 ## Compatibility context refinement
 
 See [normalization checkpoint](PHASE-2B-NORMALIZATION.md) and [licensed-cache contracts/method](PROTONDB-LICENSED-CACHE.md). Personal migrations v1–v6 are unchanged. Shared strict typed streaming validation and context-only questionnaire field evidence are implemented; ordinary real-cache reads and provider transports stay closed. All screenshots/tests use authored synthetic data. Preserve final Phase2B HOLD and require separate schema/outcome/license/activation review.
+
+## Phase 3 partial UI checkpoint
+
+Wishlist and Alerts are real protected destinations using actual authorized local records. Authored disposable demo prices/targets/unknown/voucher/stale observations and alert history extend the approved emblem/palette/local geometric art. Details preserve original safe offer links and distinguish broad provider lows from strict qualifying evidence; discrete chart marks do not interpolate unknown gaps. Administrator credential status returns no values; actual entry remains closed. [Partial normal/demo Chromium evidence](phase-3-evidence/browser-checkpoint.json) covers three sizes; full Phase3 forms/status/accessibility/performance acceptance is still in progress. No physical OLED or formal certification claimed.

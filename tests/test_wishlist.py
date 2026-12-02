@@ -24,7 +24,9 @@ from steamcompass.wishlist import (
     target,
 )
 
-PASSWORD = "synthetic wishlist voyage only"
+PASSWORD = (
+    "synthetic wishlist voyage only"  # pragma: allowlist secret — invented authentication fixture
+)
 
 
 @pytest.fixture
@@ -260,3 +262,35 @@ def test_http_auth_csrf_and_escaped_private_name(ready):
             == 303
         )
         assert client.get("/wishlist/import?profile=1").status_code == 200
+
+
+def test_trusted_cli_import_preview_commit_and_nonregular_rejection(ready, tmp_path, capsys):
+    from steamcompass.cli import main
+
+    db, store, auth, token, csrf, wishes = ready
+    config = tmp_path / "settings.toml"
+    config.write_text("[database]\npath = " + json.dumps(str(db.path)) + "\n")
+    source = tmp_path / "wishlist.json"
+    source.write_text('{"schema_version":1,"wishlist":[{"appid":220,"note":"invented CLI note"}]}')
+    args = [
+        "--config",
+        str(config),
+        "wishlist",
+        "import",
+        "--operator-user",
+        "1",
+        "--profile",
+        "1",
+        "--file",
+        str(source),
+    ]
+    assert main(args) == 0
+    assert wishes.browse(token, "1", Query())["count"] == 0
+    assert main([*args, "--commit"]) == 0
+    assert main([*args, "--commit"]) == 0
+    assert wishes.detail(token, "1", 220)["w"]["note"] == "invented CLI note"
+    source.unlink()
+    source.symlink_to(config)
+    assert main([*args, "--commit"]) == 2
+    captured = capsys.readouterr()
+    assert str(source) not in captured.out and str(config) not in captured.err

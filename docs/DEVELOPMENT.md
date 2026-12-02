@@ -200,3 +200,18 @@ The first B harness omitted the exact guard label/partial count/resource observa
 ## Normalization and licensed-cache development
 
 See [normalization checkpoint](PHASE-2B-NORMALIZATION.md) and [licensed-cache contracts/method](PROTONDB-LICENSED-CACHE.md). Personal migrations v1–v6 are unchanged. Shared strict typed streaming validation and context-only questionnaire field evidence are implemented; ordinary real-cache reads and provider transports stay closed. All screenshots/tests use authored synthetic data. Preserve final Phase2B HOLD and require separate schema/outcome/license/activation review.
+
+## Phase 3 synthetic continuation
+
+Current authority is Phase3 after accepted bounded Phase2B/merged PR#16; older stage limits above are historical. Continue in the same checkout on `codex/phase-3-wishlist-pricing-alerts`; no providers, real credentials, personal imports, delivery or activation follow from this authority. See [implementation/resumption record](PHASE-3-IMPLEMENTATION.md).
+
+TOML optionally accepts `[credentials] directory`, `steam_key_file`, `itad_key_file`, `ntfy_token_file` as absolute protected-file references only; no raw values or environment secret injection. These references do not enable a provider. Administrator status reports configuration/source/check classification and times, never values. Real entry remains closed in ordinary instances. Disposable design-demo offers invented-only initialize/replace/rotate/revoke controls, recent authentication/CSRF and protected temporary storage; Ctrl-C removes its database/keys. Lost-key/file precedence/atomic replacement/rotation protocol and limitations are in the implementation record.
+
+Additional explicit checks (all synthetic):
+
+```sh
+uv run --no-sync python -m tools.check_phase3_browser
+uv run --no-sync python -m tools.measure_phase3
+```
+
+Browser verification uses temporary loopback18181, the existing provider socket/DNS guard, authored data, normal/demo instances and all three viewport sizes. Evidence is PNG/aggregate JSON only, no trace/storage state/credentials/database. Measurement uses loopback18182,100/1,000 Wishlist entries,5k/10k libraries,two users/overlapping profiles,30 warm samples per case and concurrent synthetic health writes; full batch-sync timing is separate. Respect occupied ports and stop only processes started by the checker. Existing temporary tool/browser paths may disappear; rediscover the pinned executables or restore only the approved pinned tool into temporary storage, without changing shell configuration or installing system packages.

@@ -508,3 +508,153 @@ MIGRATIONS = (
         ),
     ),
 )
+
+MIGRATIONS = (
+    *MIGRATIONS,
+    Migration(
+        9,
+        (
+            """CREATE TABLE price_mappings (
+                appid INTEGER PRIMARY KEY CHECK(appid BETWEEN 1 AND 4294967295),
+                uuid TEXT, state TEXT NOT NULL, app_type TEXT, source TEXT NOT NULL,
+                observed REAL NOT NULL, revision INTEGER NOT NULL CHECK(revision>0)
+            ) STRICT""",
+            """CREATE TABLE price_observations (
+                id TEXT PRIMARY KEY, appid INTEGER NOT NULL,
+                mapping_revision INTEGER NOT NULL, uuid TEXT NOT NULL,
+                shop INTEGER NOT NULL, retailer TEXT NOT NULL, country TEXT NOT NULL,
+                currency TEXT NOT NULL, minor INTEGER NOT NULL CHECK(minor>=0),
+                regular INTEGER NOT NULL CHECK(regular>=0), discount INTEGER NOT NULL,
+                observed REAL NOT NULL, retrieved REAL NOT NULL, expiry REAL,
+                url TEXT NOT NULL, drm TEXT NOT NULL, voucher TEXT,
+                edition TEXT NOT NULL, activation TEXT NOT NULL,
+                eligible INTEGER NOT NULL CHECK(eligible IN (0,1)), evidence TEXT,
+                UNIQUE(appid,mapping_revision,shop,observed,url,minor,voucher)
+            ) STRICT""",
+            """CREATE TABLE price_current (
+                appid INTEGER NOT NULL, mapping_revision INTEGER NOT NULL,
+                observation_id TEXT NOT NULL REFERENCES price_observations(id) ON DELETE CASCADE,
+                retrieved REAL NOT NULL, PRIMARY KEY(appid,mapping_revision,observation_id)
+            ) STRICT""",
+            "CREATE INDEX price_history ON price_observations(appid,mapping_revision,observed,id)",
+            """CREATE TABLE price_health (
+                appid INTEGER PRIMARY KEY, state TEXT NOT NULL,
+                last_attempt REAL NOT NULL, last_success REAL,
+                complete_observed REAL
+            ) STRICT""",
+            """CREATE TABLE price_lows (
+                appid INTEGER NOT NULL, mapping_revision INTEGER NOT NULL,
+                scope TEXT NOT NULL, minor INTEGER, currency TEXT NOT NULL,
+                country TEXT NOT NULL, shop INTEGER, observed REAL NOT NULL,
+                PRIMARY KEY(appid,mapping_revision,scope)
+            ) STRICT""",
+            """CREATE TABLE price_rules (
+                profile_id INTEGER NOT NULL, appid INTEGER NOT NULL,
+                kind TEXT NOT NULL CHECK(kind IN ('target','local_low')),
+                enabled INTEGER NOT NULL CHECK(enabled IN (0,1)),
+                revision INTEGER NOT NULL CHECK(revision>0),
+                state TEXT NOT NULL, armed INTEGER NOT NULL CHECK(armed IN (0,1)),
+                baseline INTEGER, last_observed REAL, episode INTEGER NOT NULL DEFAULT 0,
+                mapping_revision INTEGER, wish_revision INTEGER NOT NULL,
+                PRIMARY KEY(profile_id,appid,kind),
+                FOREIGN KEY(profile_id,appid) REFERENCES wishlist(profile_id,appid)
+                    ON DELETE CASCADE
+            ) STRICT""",
+            """CREATE TABLE price_events (
+                id TEXT PRIMARY KEY, profile_id INTEGER NOT NULL, appid INTEGER NOT NULL,
+                kind TEXT NOT NULL, rule_revision INTEGER NOT NULL, episode INTEGER NOT NULL,
+                observation_id TEXT NOT NULL, minor INTEGER NOT NULL, currency TEXT NOT NULL,
+                retailer TEXT NOT NULL, url TEXT NOT NULL,
+                observed REAL NOT NULL, created REAL NOT NULL,
+                UNIQUE(profile_id,appid,kind,rule_revision,episode),
+                FOREIGN KEY(profile_id,appid) REFERENCES wishlist(profile_id,appid)
+                    ON DELETE CASCADE
+            ) STRICT""",
+            "CREATE INDEX price_events_profile ON price_events(profile_id,created DESC,id)",
+            """CREATE TABLE notification_reads (
+                event_id TEXT NOT NULL REFERENCES price_events(id) ON DELETE CASCADE,
+                user_id INTEGER NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+                read_at REAL NOT NULL, PRIMARY KEY(event_id,user_id)
+            ) STRICT""",
+            """CREATE TABLE delivery_outbox (
+                id TEXT PRIMARY KEY, event_id TEXT NOT NULL REFERENCES price_events(id)
+                    ON DELETE CASCADE,
+                configuration_revision INTEGER NOT NULL, credential_revision INTEGER NOT NULL,
+                state TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
+                eligible REAL NOT NULL, fence INTEGER NOT NULL DEFAULT 0,
+                lease REAL, outcome TEXT NOT NULL,
+                UNIQUE(event_id,configuration_revision)
+            ) STRICT""",
+        ),
+    ),
+)
+
+MIGRATIONS = (
+    *MIGRATIONS,
+    Migration(
+        10,
+        (
+            """CREATE TABLE price_jobs (
+                id TEXT PRIMARY KEY, kind TEXT NOT NULL, signature TEXT NOT NULL,
+                payload TEXT NOT NULL, credential_stamp TEXT NOT NULL,
+                state TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
+                eligible REAL NOT NULL, fence INTEGER NOT NULL DEFAULT 0,
+                lease REAL, outcome TEXT NOT NULL, created REAL NOT NULL
+            ) STRICT""",
+            "CREATE UNIQUE INDEX price_job_singleflight ON price_jobs(signature) "
+            "WHERE state IN ('pending','running')",
+            """CREATE TABLE price_job_members (
+                job_id TEXT NOT NULL REFERENCES price_jobs(id) ON DELETE CASCADE,
+                principal INTEGER NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+                profile_id INTEGER NOT NULL, appid INTEGER NOT NULL,
+                authorization TEXT NOT NULL, wish_revision INTEGER NOT NULL,
+                PRIMARY KEY(job_id,principal,profile_id,appid),
+                FOREIGN KEY(profile_id,appid) REFERENCES wishlist(profile_id,appid)
+                    ON DELETE CASCADE
+            ) STRICT""",
+            """CREATE TABLE price_schedules (
+                principal INTEGER NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+                profile_id INTEGER NOT NULL REFERENCES steam_profiles(id) ON DELETE CASCADE,
+                kind TEXT NOT NULL, authorization TEXT NOT NULL,
+                cadence REAL NOT NULL CHECK(cadence BETWEEN 3600 AND 604800),
+                due REAL NOT NULL, PRIMARY KEY(principal,profile_id,kind)
+            ) STRICT""",
+        ),
+    ),
+)
+
+MIGRATIONS = (
+    *MIGRATIONS,
+    Migration(
+        11,
+        (
+            """CREATE TABLE notification_configuration (
+                id INTEGER PRIMARY KEY CHECK(id=1), destination_digest TEXT NOT NULL,
+                principal INTEGER NOT NULL REFERENCES app_users(id),
+                identity_revision INTEGER NOT NULL, revision INTEGER NOT NULL,
+                enabled INTEGER NOT NULL CHECK(enabled IN (0,1))
+            ) STRICT""",
+            "ALTER TABLE delivery_outbox ADD COLUMN authorization TEXT NOT NULL DEFAULT ''",
+            "ALTER TABLE delivery_outbox ADD COLUMN credential_stamp TEXT NOT NULL DEFAULT ''",
+        ),
+    ),
+)
+
+MIGRATIONS = (
+    *MIGRATIONS,
+    Migration(
+        12,
+        (
+            """CREATE TABLE wishlist_local_lows (
+                profile_id INTEGER NOT NULL, appid INTEGER NOT NULL,
+                mapping_revision INTEGER NOT NULL, scope TEXT NOT NULL,
+                minor INTEGER NOT NULL CHECK(minor>=0),
+                currency TEXT NOT NULL CHECK(currency='USD'),
+                first_retrieved REAL NOT NULL, observed REAL NOT NULL,
+                PRIMARY KEY(profile_id,appid,mapping_revision,scope),
+                FOREIGN KEY(profile_id,appid) REFERENCES wishlist(profile_id,appid)
+                    ON DELETE CASCADE
+            ) STRICT""",
+        ),
+    ),
+)

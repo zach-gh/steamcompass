@@ -114,3 +114,7 @@ Library counts/search/filter/detail/notes are profile scoped under persisted ses
 ## Normalization qualification boundary
 
 See [normalization checkpoint](PHASE-2B-NORMALIZATION.md) and [licensed-cache contracts/method](PROTONDB-LICENSED-CACHE.md). Personal migrations v1–v6 are unchanged. Shared strict typed streaming validation and context-only questionnaire field evidence are implemented; ordinary real-cache reads and provider transports stay closed. All screenshots/tests use authored synthetic data. Preserve final Phase2B HOLD and require separate schema/outcome/license/activation review.
+
+## Phase 3 synthetic development (current authorization)
+
+Phase2B bounded engineering was accepted and PR#16 merged; Phase3 synthetic credentials/Wishlist/pricing/alerts implementation is explicitly authorized. Historical status statements above are superseded only within that scope. [Current implementation, executed tests and remaining controls](PHASE-3-IMPLEMENTATION.md) govern actual delivery. Fernet keyring/ciphertext/rotation/loss/precedence foundation, scoped Wishlist/alerts and mock-only fixed dispatch boundaries are implemented; full SEC-05/06/08/09 acceptance remains incomplete. Real credential entry is absent in ordinary instances; synthetic demo accepts invented values only. No actual provider/personal request, message, operational activation, HTTPS/LAN or deployment follows from credential availability or phase approval.

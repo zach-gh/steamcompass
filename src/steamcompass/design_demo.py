@@ -93,6 +93,11 @@ def serve_demo(secret: str, listener: socket.socket) -> None:
         database = Database(Path(directory) / "concept.sqlite3")
         seed(database, secret)
         seed_facts(database)
+        from steamcompass.demo_prices import seed_prices
+
+        seed_prices(database)
+        key_directory = Path(directory) / "synthetic-keys"
+        key_directory.mkdir(mode=0o700)
         print(f"Login URL: http://127.0.0.1:{port}/login", flush=True)
         print("Username: explorer; use the synthetic password you just chose.", flush=True)
         print(
@@ -100,7 +105,12 @@ def serve_demo(secret: str, listener: socket.socket) -> None:
             flush=True,
         )
         configuration = uvicorn.Config(
-            create_app(Settings(port=port, database_path=database.path), _concept=True),
+            create_app(
+                Settings(
+                    port=port, database_path=database.path, credential_directory=key_directory
+                ),
+                _concept=True,
+            ),
             host="127.0.0.1",
             port=port,
             proxy_headers=False,

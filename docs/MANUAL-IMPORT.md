@@ -31,3 +31,16 @@ Snapshots label source=manual and local membership, never provider-confirmed own
 Names/icons and their provenance are profile-local overrides; only independently established public facts are shared. Authorized metadata reads retain useful imported names for later UI work. Imports cannot alter another profile's display metadata or evidence. Equal-time incompatible observations retain the first field value, mark conflict, and commit a partial snapshot; CLI explicitly prints committed with conflicts (partial), asks for evidence review, and returns 5. This means some observations were retained with uncertainty, not a rollback.
 
 Exit codes: 0 validated/committed without conflicts, 5 committed partial/conflicted observations, 2 rejected input/identity/access or usage/config failure, 3 database absent/outdated/newer/invalid/constraint, 4 unavailable/busy database mutation. General diagnostics contain no imported record contents. Safe CLI parser errors also omit unrecognized argument values.
+
+## Phase 3 Wishlist import v1
+
+Wishlist input is independent of ownership. JSON requires exactly integer `schema_version:1` and `wishlist` array. Rows require strict uint32 AppID; optional `name`, `note`, integer `target_minor` (USD cents), `currency` (`USD` only), and boolean `tracking`/`alerts`. JSON omission preserves existing values; explicit empty note/null target can clear those fields. CSV requires schema_version/appid columns, optional same fields; blank optional cells are omitted, booleans are literal true/false. Duplicate identities (including identical rows), conflicts, unknown fields/types and malformed files reject the entire input before writes. Limits:1MiB/10,000 rows and existing bounded JSON complexity limits. No remote URL fetch, ownership dependency, replacement/delete intent or partial destructive import.
+
+Trusted **synthetic** operator workflow, same non-secret configuration/identity conventions as library import:
+
+```sh
+steamcompass --config SETTINGS wishlist import --operator-user USER_ID --profile PROFILE_ID --file INPUT.json
+steamcompass --config SETTINGS wishlist import --operator-user USER_ID --profile PROFILE_ID --file INPUT.json --commit
+```
+
+Preview is read-only and prints validated row count only. Explicit commit rechecks persisted profile authority in the write transaction, preserves omitted notes/targets and unrelated rows, and is idempotent. Source must be a bounded regular nonsymlink local CSV/JSON file; no secret arguments, path/value diagnostics or provider operation. CLI identity selection is trusted host authority, never a network login bypass. Browser preview/commit supports smaller pasted input under the unchanged16KiB protected form perimeter. Actual personal-data import remains separately authorized. Exit0 validated/committed;2 input/access rejection;3 database state failure;4 unavailable/busy database mutation.

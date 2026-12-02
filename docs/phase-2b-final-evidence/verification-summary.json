@@ -1,0 +1,35 @@
+{
+  "retained_cases": 537,
+  "final_cases_per_runtime": 566,
+  "python": [
+    "3.12.16",
+    "3.13.18",
+    "3.14.10"
+  ],
+  "package_source_files_match": 51,
+  "strict_application_modules": 30,
+  "wheel_sdist_builds": true,
+  "audit_dependencies": 65,
+  "audit_vulnerabilities": 0,
+  "audit_skips": 0,
+  "full_http_cases": 36,
+  "worst_p95_ms": 25.39,
+  "actual_new_archive_requests": 1,
+  "retries": 0,
+  "disposable_publication": true,
+  "ordinary_activation": false,
+  "cleanup_independently_verified": true,
+  "five_original_ledgers_unchanged": true,
+  "bounded_local_engineering_scope": "PASS",
+  "hosted_ci": "Inspect actual final-head PR checks; no earlier-head result substituted",
+  "demo_cli": {
+    "installed_entry_point": true,
+    "login_url": "http://127.0.0.1:8765/login",
+    "login_http_status": 200,
+    "health_http_status": 200,
+    "hidden_prompt": true,
+    "ctrl_c_exit": 0,
+    "traceback": false,
+    "temporary_cleanup": true
+  }
+}

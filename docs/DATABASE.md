@@ -1,5 +1,7 @@
 # Database and persistence foundation (Phase 1B)
 
+Current bounded Phase 2B completion: [scope and final evidence](PHASE-2B-FINAL.md), [outstanding mandatory/conditional v1 requirements](OUTSTANDING-REQUIREMENTS.md). Context-only engineering acceptance is distinct from interpreted outcomes, operational activation, public-use licensing and production acceptance. Historical dispositions below remain evidence of their original checkpoints.
+
 This is internal persistence for synthetic development. No provider adapter, real account import, authentication, private web endpoint or deployment is authorized. Host-operator Python provisioning APIs are trusted infrastructure, not login. The process-health endpoint remains independent of the database.
 
 ## Location and lifecycle

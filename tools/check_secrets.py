@@ -97,8 +97,19 @@ semantic_public = quarantine_public | {
     # pragma: allowlist nextline secret
     "932515957067b2f05c7edf56b337576cbbf8a28e9841f3a7271ff02c11cacd8c",
 }
+final_context_public = semantic_public | {
+    # Accepted public baseline, unchanged evidence digest and immutable method revision.
+    # pragma: allowlist nextline secret
+    "fe0cb49c521ab2ca3a55c08ccfdd479e6c6ad6f4",
+    # pragma: allowlist nextline secret
+    "28fd9e0c4cb76740f4e62a2115e44b9658f9bbea138242d3df4805f8d78c325b",
+    # pragma: allowlist nextline secret
+    "da2afc782212e4b908258be20a973aba64085994",
+}
 for archive_evidence, identities in (
     ("docs/phase-2b-qualification/protondb.json", public_archive_identities),
+    ("docs/phase-2b-final-evidence/preflight.json", final_context_public),
+    ("docs/phase-2b-final-evidence/context-final.json", final_context_public),
     ("docs/phase-2b-qualification/quarantine-preflight.json", quarantine_public),
     ("docs/phase-2b-qualification/quarantine.json", quarantine_public),
     ("docs/phase-2b-qualification/semantic-preflight.json", semantic_public),

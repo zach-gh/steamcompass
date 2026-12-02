@@ -1,5 +1,7 @@
 # Security, Authentication and Privacy Specification
 
+Current bounded Phase 2B completion: [scope and final evidence](PHASE-2B-FINAL.md), [outstanding mandatory/conditional v1 requirements](OUTSTANDING-REQUIREMENTS.md). Context-only engineering acceptance is distinct from interpreted outcomes, operational activation, public-use licensing and production acceptance. Historical dispositions below remain evidence of their original checkpoints.
+
 Status: Phase 0 specification accepted by maintainer (PR #6, 2026-11-29). Controls and defaults are approved design requirements. Phase 1B is accepted and Phase 1C implementation/synthetic verification is authorized after merged PR #13; see [implementation evidence](PHASE-1C-IMPLEMENTATION.md) for partial controls actually tested. Full security acceptance and deployment remain outstanding. Exact operational tuning remains subject to documented review.
 
 ## 1. Scope and threat model

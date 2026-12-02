@@ -1,5 +1,7 @@
 # UI design brief
 
+Current bounded Phase 2B completion: [scope and final evidence](PHASE-2B-FINAL.md), [outstanding mandatory/conditional v1 requirements](OUTSTANDING-REQUIREMENTS.md). Context-only engineering acceptance is distinct from interpreted outcomes, operational activation, public-use licensing and production acceptance. Historical dispositions below remain evidence of their original checkpoints.
+
 ## Approved direction
 
 A polished, modern, dark-mode gaming dashboard that feels like a purpose-built gaming product rather than a generic administration interface. The maintainer explicitly approved the overall visual direction and authenticated working demo at checkpoint a06fdd6, then authorized Phase 2A.3. Later feature screens remain outside this shell scope.

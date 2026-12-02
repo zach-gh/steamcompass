@@ -30,7 +30,10 @@ COLUMNS = tuple(Observation.__dataclass_fields__)
 GROUP = tuple(k for k in COLUMNS if k != "stamp")
 DEFAULT_LIMITS = Limits()
 _ACTIVE_AREAS: set[Path] = set()
-METHOD_URL = SOURCE  # Pinned to the published implementation revision before qualification.
+METHOD_URL = (
+    "https://github.com/zach-gh/steamcompass/blob/da2afc782212e4b908258be20a973aba64085994/"
+    "docs/PROTONDB-LICENSED-CACHE.md"
+)
 
 
 def context_policy(materialized: int, excluded: int) -> bool:

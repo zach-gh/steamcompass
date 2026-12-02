@@ -1,5 +1,7 @@
 # Developer workflow — Phase 1C
 
+Current bounded Phase 2B completion: [scope and final evidence](PHASE-2B-FINAL.md), [outstanding mandatory/conditional v1 requirements](OUTSTANDING-REQUIREMENTS.md). Context-only engineering acceptance is distinct from interpreted outcomes, operational activation, public-use licensing and production acceptance. Historical dispositions below remain evidence of their original checkpoints.
+
 Use the existing local project folder for every phase. Switch focused branches in that checkout; do not create another worktree or relocate it. Linux CPython 3.12–3.14 is supported; 3.15 is intentionally excluded until verified. This is a development foundation, not a deployable personal-library service.
 
 Install Python and uv 0.13.10 using the [official uv installation instructions](https://docs.astral.sh/uv/getting-started/installation/). From a clean checkout, no pre-existing virtual environment is needed:

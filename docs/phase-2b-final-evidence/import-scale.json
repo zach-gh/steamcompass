@@ -1,0 +1,55 @@
+{
+  "counts": {
+    "total": 400906,
+    "materialized": 400903,
+    "distinct_content": 400903,
+    "repeated_content": 0,
+    "partial_fields": 400902,
+    "conflicting": 2,
+    "context_excluded": 3,
+    "semantically_usable_outcome": 0,
+    "generation_unqualified": 1,
+    "usable_context": 400900,
+    "coarse_distinct": 400900,
+    "oversized": 3,
+    "base_structure_rejected": 0,
+    "unsupported_contracts": 1,
+    "semantic_unqualified": 1
+  },
+  "quarantine": {
+    "encountered": 400906,
+    "materialized": 400903,
+    "oversized": 3,
+    "syntax_failures": 0,
+    "numeric_failures": 0,
+    "largest_ordinary_bytes": 1134,
+    "oversized_min_bytes": 200291,
+    "oversized_max_bytes": 200298
+  },
+  "group_population": 400900,
+  "group_distinct_population": 400900,
+  "cache_bytes": 8953856,
+  "staging_high_water_bytes": 42258432,
+  "complete_seconds": 53.861,
+  "memory": {
+    "VmRSS": 49598464,
+    "VmHWM": 50180096
+  },
+  "publication_eligible": true,
+  "readback": {
+    "integrity_ok": true,
+    "group_population_reconciles": true,
+    "app_population_reconciles": true,
+    "license_manifest_present": true,
+    "private_tables_absent": true,
+    "representative_app_queries": 3
+  },
+  "generated_records": 400906,
+  "member_bytes": 440735051,
+  "compressed_bytes": 3898733,
+  "generation_seconds": 2.161,
+  "driver_memory": {
+    "VmRSS": 46800896,
+    "VmHWM": 50180096
+  }
+}

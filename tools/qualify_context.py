@@ -22,7 +22,7 @@ from tools.continue_protondb import safe_label as historical_label
 from tools.proton_synthetic import fixture
 from tools.qualification_io import QualificationStop, deadline, open_response, utc
 
-OUTPUT = Path("docs/phase-2b-qualification/context-final.json")
+OUTPUT = Path("docs/phase-2b-final-evidence/context-final.json")
 PIN = tuple(base.ARCHIVES[1])
 OLD = tuple(
     Path("docs/phase-2b-qualification") / (n + ".json")

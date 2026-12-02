@@ -90,10 +90,19 @@ quarantine_public = (
         "1b32ce9a5a2a6568549109b11625fa27bab840060b1623a68c3ee6ab593f4101",
     }
 )
+semantic_public = quarantine_public | {
+    # Reviewed public accepted checkpoint and unchanged quarantine ledger digest.
+    # pragma: allowlist nextline secret
+    "ed3f2e5e3bb1d07936cd16780346489212423c63",
+    # pragma: allowlist nextline secret
+    "932515957067b2f05c7edf56b337576cbbf8a28e9841f3a7271ff02c11cacd8c",
+}
 for archive_evidence, identities in (
     ("docs/phase-2b-qualification/protondb.json", public_archive_identities),
     ("docs/phase-2b-qualification/quarantine-preflight.json", quarantine_public),
     ("docs/phase-2b-qualification/quarantine.json", quarantine_public),
+    ("docs/phase-2b-qualification/semantic-preflight.json", semantic_public),
+    ("docs/phase-2b-qualification/semantic.json", semantic_public),
     ("docs/phase-2b-qualification/continuation-preflight.json", continuation_public),
     (
         "docs/phase-2b-qualification/continuation.json",

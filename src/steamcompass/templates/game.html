@@ -85,9 +85,15 @@
 <p class="muted">Valve retrieval is unqualified and disabled. Unknown or failed retrieval never means Unsupported.</p>
 <h3>Community evidence</h3>
 {% if community %}
-<p>{{ community.state }} · {{ community.total }} retained observations</p>
+<p>{{ community.state }} · {{ community.total }} {{ "report occurrences" if community.field_only else "retained observations" }}</p>
+{% if not community.field_only %}
 <p>Works: {{ community.counts.works }} · Problems: {{ community.counts.problems }} · Fails: {{ community.counts.fails }}</p>
-<p class="muted">Latest evidence: {{ community.date }} · {{ community.generation }} · Context: {{ community.versions|join(', ') }}. {{ community.attribution }}. <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noreferrer noopener" target="_blank">Database license</a> · <a href="https://opendatacommons.org/licenses/dbcl/1-0/" rel="noreferrer noopener" target="_blank">Contents license</a>
+{% else %}
+<p>{{ community.distinct_content }} distinct canonical contents · occurrences are not independent reporters.</p>
+<p class="muted">Execution and context fields only. Reported verdicts have no qualified severity or suitability mapping.</p>
+<p class="muted">Dataset: {{ community.dataset_total }} records · {{ community.dataset_oversized }} oversized records excluded globally; game membership unknown · {{ community.dataset_unqualified }} ordinary records outside supported field contracts. Qualitative outcome interpretation remains unavailable. {{ community.transform }}. Imported {{ community.imported }}.</p>
+{% endif %}
+<p class="muted">Latest evidence: {{ community.date }} · {{ community.generation }} · Context (up to 12 groups): {{ community.versions|join(', ') }}. {{ community.attribution }}. <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noreferrer noopener" target="_blank">Database license</a> · <a href="https://github.com/zach-gh/steamcompass/blob/codex/phase-2b-library-compatibility/docs/PROTONDB-LICENSED-CACHE.md" rel="noreferrer noopener" target="_blank">Source and reproduction method</a> · <a href="https://opendatacommons.org/licenses/dbcl/1-0/" rel="noreferrer noopener" target="_blank">Contents license</a>
 </p>
 {% else %}
 <p>No qualified local report generation available.</p>

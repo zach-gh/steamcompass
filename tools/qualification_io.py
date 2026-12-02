@@ -10,9 +10,7 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, HTTPSHandler, ProxyHandler, Request, build_opener
 
-
-class QualificationStop(Exception):
-    """Fixed safe labels only; never upstream bodies, queries or report content."""
+from steamcompass.report_json import QualificationStop
 
 
 class NoRedirect(HTTPRedirectHandler):

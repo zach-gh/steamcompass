@@ -113,3 +113,8 @@ Licensed report cache is `<database-stem>.licensed-cache/reports.sqlite3` alongs
 ## Qualification scope audit, 2026-12-01
 
 No migration7: the persisted numeric review scope already says purchase_type0, which the verified official contract identifies as Steam purchases only. Human all-purchase descriptions were wrong; the request/identity were not. Preserve all v1–v6 definitions/checksums and source rows. Review read projections/filter/sort/cache now require the exact qualified recorded scope; mismatched aggregates remain stored and unavailable, other metadata unaffected. A live comparison is aggregate qualification evidence, never a default-scope application write. Qualification staging is disposable and separate from the personal DB/licensed app cache; no real import or activation occurred.
+
+
+## Licensed compatibility generation schema2
+
+See [normalization checkpoint](PHASE-2B-NORMALIZATION.md) and [licensed-cache contracts/method](PROTONDB-LICENSED-CACHE.md). Personal migrations v1–v6 are unchanged. Shared strict typed streaming validation and context-only questionnaire field evidence are implemented; ordinary real-cache reads and provider transports stay closed. All screenshots/tests use authored synthetic data. Preserve final Phase2B HOLD and require separate schema/outcome/license/activation review.

@@ -1,0 +1,24 @@
+{
+  "screenshots": [
+    "normal-compatibility-desktop.png",
+    "normal-compatibility-handheld.png",
+    "normal-compatibility-mobile.png",
+    "demo-compatibility-desktop.png",
+    "demo-compatibility-handheld.png",
+    "demo-compatibility-mobile.png"
+  ],
+  "checks": [
+    "normal desktop: search, HTMX, detail, notes, context, focus, motion, overflow",
+    "normal handheld: search, HTMX, detail, notes, context, focus, motion, overflow",
+    "normal mobile: search, HTMX, detail, notes, context, focus, motion, overflow",
+    "demo desktop: search, HTMX, detail, notes, context, focus, motion, overflow",
+    "demo handheld: search, HTMX, detail, notes, context, focus, motion, overflow",
+    "demo mobile: search, HTMX, detail, notes, context, focus, motion, overflow"
+  ],
+  "external_requests": 0,
+  "browser_errors": 0,
+  "contrast": {
+    "muted_on_panel": 8.1,
+    "body_on_background": 15.62
+  }
+}

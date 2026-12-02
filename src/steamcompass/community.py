@@ -23,6 +23,7 @@ import ijson  # type: ignore[import-untyped]
 
 from steamcompass.enrichment import moment
 from steamcompass.records import ValidationError, integer
+from steamcompass.report_json import QualificationStop, Reports
 
 ATTRIBUTION = "ProtonDB reports: bdefore/protondb-data; database ODbL 1.0; contents DbCL 1.0"
 
@@ -253,13 +254,12 @@ def import_archive(
                         if member.size < 2 or member.size > limits.member:
                             raise ValidationError("report member size exceeds budget")
                         extracted = Slice(expanded, member.size)
-                        bounded = Bounded(
-                            extracted, limits.member, record=limits.record, depth=limits.depth
-                        )
+                        bounded = Bounded(extracted, limits.member, record=0, depth=limits.depth)
                         c.execute("BEGIN")
-                        for record in ijson.items(
-                            bounded, "item", use_float=True, map_type=UniqueObject
-                        ):
+                        parser = Reports(
+                            bounded, limit=limits.record, maximum=limits.records, depth=limits.depth
+                        )
+                        for record in parser:
                             stats["records"] += 1
                             if stats["records"] > limits.records:
                                 raise ValidationError("report count exceeds budget")
@@ -363,6 +363,7 @@ def import_archive(
                     raise
                 return manifest
             except (
+                QualificationStop,
                 ijson.JSONError,
                 EOFError,
                 tarfile.TarError,
@@ -387,6 +388,13 @@ def evidence(cache: Path, appid: int, now: float) -> dict[str, Any] | None:
     except sqlite3.Error:
         return None
     try:
+        from steamcompass.proton_cache import evidence as field_evidence
+        from steamcompass.proton_cache import ordinary_cache_allowed
+
+        if not ordinary_cache_allowed(c):
+            return None
+        if c.execute("PRAGMA user_version").fetchone()[0] == 2:
+            return field_evidence(cache, appid, now)
         rows = c.execute(
             "SELECT outcome,sum(n),max(stamp),proton FROM reports WHERE appid=? "
             "GROUP BY outcome,proton ORDER BY outcome,proton LIMIT 15",

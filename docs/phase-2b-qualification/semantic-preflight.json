@@ -1,0 +1,126 @@
+{
+  "baseline": "ed3f2e5e3bb1d07936cd16780346489212423c63",
+  "published_baseline_verified": true,
+  "initial_tree_clean": true,
+  "original_ledger_sha256": {
+    "docs/phase-2b-qualification/reviews.json": "b140123a669a9e029a32c08a18649b9fbd1297ac1b04fa593544837271fb96c1",
+    "docs/phase-2b-qualification/protondb.json": "2cb627a1447df92d25711b403c04aa2bf39cf4cf35d4248817788840a3f9a292",
+    "docs/phase-2b-qualification/continuation.json": "d6936a239ea84ed7346d77e5fa614b6b37a4dc77c9bd366cfbae7e057de27424",
+    "docs/phase-2b-qualification/quarantine.json": "932515957067b2f05c7edf56b337576cbbf8a28e9841f3a7271ff02c11cacd8c"
+  },
+  "quality": {
+    "3.12": {
+      "python": "3.12.16",
+      "package_source_files_match": 51,
+      "checks": {
+        "ruff": {
+          "pass": true,
+          "seconds": 0.01
+        },
+        "format": {
+          "pass": true,
+          "seconds": 0.01
+        },
+        "mypy": {
+          "pass": true,
+          "seconds": 0.12
+        },
+        "pytest": {
+          "pass": true,
+          "seconds": 18.11
+        },
+        "installed_cli": {
+          "pass": true,
+          "seconds": 0.23
+        },
+        "config": {
+          "pass": true,
+          "seconds": 0.23
+        },
+        "guarded_sync": {
+          "pass": true,
+          "seconds": 0.24
+        }
+      },
+      "tests": "535 passed in 17.85s"
+    },
+    "3.13": {
+      "python": "3.13.18",
+      "package_source_files_match": 51,
+      "checks": {
+        "ruff": {
+          "pass": true,
+          "seconds": 0.01
+        },
+        "format": {
+          "pass": true,
+          "seconds": 0.01
+        },
+        "mypy": {
+          "pass": true,
+          "seconds": 0.12
+        },
+        "pytest": {
+          "pass": true,
+          "seconds": 18.78
+        },
+        "installed_cli": {
+          "pass": true,
+          "seconds": 0.21
+        },
+        "config": {
+          "pass": true,
+          "seconds": 0.21
+        },
+        "guarded_sync": {
+          "pass": true,
+          "seconds": 0.23
+        }
+      },
+      "tests": "535 passed in 18.57s"
+    },
+    "3.14": {
+      "python": "3.14.10",
+      "package_source_files_match": 51,
+      "checks": {
+        "ruff": {
+          "pass": true,
+          "seconds": 0.01
+        },
+        "format": {
+          "pass": true,
+          "seconds": 0.01
+        },
+        "mypy": {
+          "pass": true,
+          "seconds": 0.39
+        },
+        "pytest": {
+          "pass": true,
+          "seconds": 18.76
+        },
+        "installed_cli": {
+          "pass": true,
+          "seconds": 0.25
+        },
+        "config": {
+          "pass": true,
+          "seconds": 0.25
+        },
+        "guarded_sync": {
+          "pass": true,
+          "seconds": 0.27
+        }
+      },
+      "tests": "535 passed in 18.45s"
+    }
+  },
+  "wheel_sdist_build": true,
+  "wheel_source_files_match": 51,
+  "locked_dependency_audit": "No known vulnerabilities found",
+  "actual_new_acquisitions": 0,
+  "ordinary_activation": false,
+  "generated_scale": "semantic-preflight-scale.json",
+  "browser": "../phase-2b-semantic-evidence/browser-verification.json",
+  "http": "../phase-2b-semantic-evidence/performance.json"
+}

@@ -60,7 +60,10 @@ def joins(c: sqlite3.Connection, store: Store) -> str:
                 "SELECT appid,total,latest,works,problems,fails FROM report_cache.app_summary "
                 "LIMIT 0"
             )
-            return JOIN + "LEFT JOIN report_cache.app_summary pc ON pc.appid=l.appid "
+            from steamcompass.proton_cache import ordinary_cache_allowed
+
+            if ordinary_cache_allowed(c, "report_cache."):
+                return JOIN + "LEFT JOIN report_cache.app_summary pc ON pc.appid=l.appid "
         except sqlite3.Error:
             pass
     return JOIN + (
@@ -169,7 +172,7 @@ class Browse:
                         {
                             "compatible": "pc.total>=3 AND pc.problems=0 AND pc.fails=0",
                             "mixed": "pc.total>=3 AND (pc.problems>0 OR pc.fails>0)",
-                            "insufficient": "pc.total<3",
+                            "insufficient": "(pc.total<3 OR pc.works IS NULL)",
                         }[value]
                     )
             elif key == "reviews":

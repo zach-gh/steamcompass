@@ -1,0 +1,489 @@
+"""Isolated licensed derivative staging; no network, profile or authentication database I/O."""
+
+import fcntl
+import gzip
+import hmac
+import json
+import os
+import shutil
+import sqlite3
+import time
+from collections import Counter
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from dataclasses import asdict, dataclass
+from datetime import UTC, datetime
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from typing import Any
+
+from steamcompass.community import ATTRIBUTION, Bounded, Limits, Slice, exact
+from steamcompass.proton_normalize import TRANSFORM, Observation, normalize
+from steamcompass.records import ValidationError
+from steamcompass.report_json import QualificationStop, Reports
+
+SOURCE = "https://github.com/bdefore/protondb-data"
+ODBL = "https://opendatacommons.org/licenses/odbl/1-0/"
+DBCL = "https://opendatacommons.org/licenses/dbcl/1-0/"
+COLUMNS = tuple(Observation.__dataclass_fields__)
+GROUP = tuple(k for k in COLUMNS if k != "stamp")
+DEFAULT_LIMITS = Limits()
+_ACTIVE_AREAS: set[Path] = set()
+
+
+@dataclass(frozen=True)
+class Source:
+    identity: str
+    sha256: str
+    member: str
+    member_bytes: int
+    commit: str = "synthetic"
+    archive: str = "synthetic"
+    retrieved: str = "synthetic"
+
+    @property
+    def synthetic(self) -> bool:
+        return self.identity.startswith("synthetic:")
+
+    def validate(self) -> None:
+        if (
+            len(self.identity) > 160
+            or len(self.sha256) != 64
+            or any(c not in "0123456789abcdef" for c in self.sha256)
+        ):
+            raise ValidationError("invalid source manifest")
+        if self.member not in ("synthetic.json", "reports_piiremoved.json"):
+            raise ValidationError("unexpected report archive member")
+
+
+@dataclass(frozen=True)
+class QualificationArea:
+    """Opaque host-owned disposable destination, never a user-selected application cache."""
+
+    path: Path
+
+
+@contextmanager
+def disposable_area() -> Iterator[QualificationArea]:
+    with TemporaryDirectory(prefix="steamcompass-semantic-") as p:
+        path = Path(p)
+        _ACTIVE_AREAS.add(path)
+        try:
+            yield QualificationArea(path)
+        finally:
+            _ACTIVE_AREAS.discard(path)
+
+
+def memory() -> dict[str, int]:
+    rows = Path("/proc/self/status").read_text().splitlines()
+    return {
+        k: int(next(x.split()[1] for x in rows if x.startswith(k + ":"))) * 1024
+        for k in ("VmRSS", "VmHWM")
+    }
+
+
+def build_generation(
+    path: Path,
+    destination: Path | QualificationArea,
+    source: Source,
+    *,
+    now: float | None = None,
+    limits: Limits = DEFAULT_LIMITS,
+    checkpoint: Callable[[int], None] = lambda n: None,
+    diagnostics: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Whole-generation replacement; real sources can target only a private qualification area.
+
+    Partial field evidence is not suitability evidence. An unresolved generation/conflict
+    prevents publication, regardless of a small oversized exclusion fraction.
+    """
+    import tarfile
+
+    source.validate()
+    if isinstance(destination, QualificationArea) and destination.path not in _ACTIVE_AREAS:
+        raise ValidationError("inactive disposable qualification area")
+    if not source.synthetic and not isinstance(destination, QualificationArea):
+        raise ValidationError("operational real-cache activation remains gated")
+    cache = (
+        destination.path / "licensed-cache"
+        if isinstance(destination, QualificationArea)
+        else destination
+    )
+    cache.mkdir(parents=True, exist_ok=True, mode=0o700)
+    start = time.monotonic()
+    now = time.time() if now is None else now
+    key = os.urandom(32)
+    counts: Counter[str] = Counter()
+    diagnostics = {} if diagnostics is None else diagnostics
+    diagnostics["partial_counts"] = counts
+    candidates: Counter[str] = Counter()
+    fields: Counter[str] = Counter()
+    generations: Counter[str] = Counter()
+    with (cache / "import.lock").open("a+b") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise ValidationError("report import already running") from None
+        for abandoned in cache.glob(".stage-*"):
+            if abandoned.is_dir() and not abandoned.is_symlink():
+                shutil.rmtree(abandoned)
+        if shutil.disk_usage(cache).free < 2 * 1024**3:
+            raise ValidationError("insufficient report staging disk space")
+        if path.stat().st_size > limits.compressed:
+            raise ValidationError("compressed archive exceeds budget")
+        with TemporaryDirectory(prefix=".stage-", dir=cache) as temp:
+            staging = Path(temp) / "reports.sqlite3"
+            c = sqlite3.connect(staging, autocommit=True)
+            c.execute("PRAGMA page_size=4096")
+            c.execute(f"PRAGMA max_page_count={max(1, (limits.storage * 3 // 4) // 4096)}")
+            c.execute("PRAGMA journal_mode=MEMORY")
+            c.execute("PRAGMA temp_store=MEMORY")
+            c.execute("PRAGMA cache_size=-8192")
+            high_water = 0
+            c.set_progress_handler(lambda: int(time.monotonic() - start > 900), 10000)
+
+            def monitor() -> None:
+                nonlocal high_water
+                size = c.execute("PRAGMA page_count").fetchone()[0] * 4096
+                if c.execute(
+                    "SELECT 1 FROM pragma_database_list WHERE name='ephemeral'"
+                ).fetchone():
+                    size += c.execute("PRAGMA ephemeral.page_count").fetchone()[0] * 4096
+                high_water = max(high_water, size)
+                if size > limits.storage:
+                    raise ValidationError("report storage exceeds budget")
+                if memory()["VmRSS"] > 1024**3:
+                    raise ValidationError("report RSS ceiling exceeded")
+                diagnostics.update(
+                    elapsed_seconds=round(time.monotonic() - start, 3),
+                    staging_high_water_bytes=high_water,
+                    memory=memory(),
+                )
+                if time.monotonic() - start > 900:
+                    raise ValidationError("report deadline exceeded")
+
+            parser = None
+            compressed = expanded = None
+            try:
+                columns = ",".join(
+                    k + (" INTEGER" if k in ("appid", "conflict") else " TEXT") for k in GROUP
+                )
+                c.execute(
+                    f"CREATE TABLE groups({columns},first INTEGER,last INTEGER,n INTEGER,"
+                    f"distinct_n INTEGER, PRIMARY KEY({','.join(GROUP)})) WITHOUT ROWID"
+                )
+                c.execute("ATTACH DATABASE ? AS ephemeral", (str(Path(temp) / "digests.sqlite3"),))
+                c.execute("PRAGMA ephemeral.journal_mode=MEMORY")
+                c.execute(
+                    f"PRAGMA ephemeral.max_page_count={max(1, (limits.storage // 4) // 4096)}"
+                )
+                c.execute("CREATE TABLE ephemeral.seen(digest BLOB PRIMARY KEY) WITHOUT ROWID")
+                c.execute("CREATE TABLE ephemeral.coarse(digest BLOB PRIMARY KEY) WITHOUT ROWID")
+                c.execute("CREATE TABLE manifest(value TEXT NOT NULL)")
+                with path.open("rb") as raw:
+                    compressed = Bounded(raw, limits.compressed, digest=True)
+                    with gzip.GzipFile(fileobj=compressed) as gz:
+                        expanded = Bounded(gz, limits.expanded)
+                        member = tarfile.TarInfo.frombuf(exact(expanded, 512), "utf-8", "strict")
+                        if (
+                            not member.isreg()
+                            or member.issparse()
+                            or member.name != source.member
+                            or member.size != source.member_bytes
+                            or not 2 <= member.size <= limits.member
+                        ):
+                            raise ValidationError("unexpected report archive member")
+                        sliced = Slice(expanded, member.size)
+                        parser = Reports(
+                            Bounded(sliced, limits.member),
+                            limit=limits.record,
+                            maximum=limits.records,
+                            depth=limits.depth,
+                            monitor=monitor,
+                        )
+                        diagnostics["quarantine"] = parser.stats
+                        c.execute("BEGIN")
+                        for record in parser:
+                            counts["total"] += 1
+                            if record is None:
+                                continue
+                            counts["materialized"] += 1
+                            response = record.get("responses")
+                            candidate = "unresolved"
+                            if isinstance(response, dict):
+                                candidate = (
+                                    "variant_candidate"
+                                    if "variant" in response
+                                    else "legacy_candidate"
+                                    if "type" in response or "protonVersion" in response
+                                    else "unresolved"
+                                )
+                            candidates[candidate] += 1
+                            canonical = json.dumps(
+                                record, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+                            ).encode()
+                            distinct = c.execute(
+                                "INSERT OR IGNORE INTO ephemeral.seen VALUES(?)",
+                                (hmac.digest(key, canonical, "sha256"),),
+                            ).rowcount
+                            del canonical
+                            counts["distinct_content"] += distinct
+                            counts["repeated_content"] += 1 - distinct
+                            observation, reason = normalize(record, now)
+                            counts[reason] += 1
+                            if observation is not None:
+                                generations[observation.generation] += 1
+                                values = asdict(observation)
+                                for k, v in values.items():
+                                    if v == "unknown":
+                                        fields[k] += 1
+                                counts["conflicting"] += int(observation.conflict)
+                                counts["semantically_usable_outcome"] += (
+                                    0  # outcome semantics not qualified
+                                )
+                                coarse = json.dumps(
+                                    observation.values(), separators=(",", ":")
+                                ).encode()
+                                counts["coarse_distinct"] += c.execute(
+                                    "INSERT OR IGNORE INTO ephemeral.coarse VALUES(?)",
+                                    (hmac.digest(key, coarse, "sha256"),),
+                                ).rowcount
+                                params = tuple(values[k] for k in GROUP) + (
+                                    observation.stamp,
+                                    observation.stamp,
+                                    1,
+                                    distinct,
+                                )
+                                c.execute(
+                                    "INSERT INTO groups VALUES("
+                                    + ",".join("?" for _ in params)
+                                    + ") ON CONFLICT("
+                                    + ",".join(GROUP)
+                                    + ") DO UPDATE SET first=min(first,excluded.first),"
+                                    "last=max(last,excluded.last),n=n+1,"
+                                    "distinct_n=distinct_n+excluded.distinct_n",
+                                    params,
+                                )
+                            if counts["total"] % 1000 == 0:
+                                c.execute("COMMIT")
+                                monitor()
+                                checkpoint(counts["total"])
+                                c.execute("BEGIN")
+                        c.execute("COMMIT")
+                        if sliced.remaining or any(exact(expanded, (-member.size) % 512)):
+                            raise ValidationError("invalid report padding")
+                        trailer = 0
+                        while data := expanded.read(65536):
+                            trailer += len(data)
+                            if any(data):
+                                raise ValidationError("unexpected report archive member")
+                        if trailer < 1024 or trailer % 512:
+                            raise ValidationError("truncated report archive trailer")
+                    while compressed.read(65536):
+                        pass
+                    if compressed.digest is None or compressed.digest.hexdigest() != source.sha256:
+                        raise ValidationError("report archive checksum mismatch")
+                monitor()
+                counts["oversized"] = parser.stats["oversized"]
+                counts["semantic_unqualified"] = counts["materialized"] - counts["partial_fields"]
+                assert counts["total"] == counts["materialized"] + counts["oversized"]
+                grouped = c.execute(
+                    "SELECT coalesce(sum(n),0),coalesce(sum(distinct_n),0) FROM groups"
+                ).fetchone()
+                assert grouped[0] == counts["partial_fields"]
+                # Provisional strict gate: no arbitrary semantic rejection allowance.
+                publication = bool(
+                    parser.accepted()
+                    and counts["partial_fields"]
+                    and not counts["semantic_unqualified"]
+                    and not counts["conflicting"]
+                )
+                manifest = {
+                    "schema": 2,
+                    "transform": TRANSFORM,
+                    "source": asdict(source),
+                    "synthetic": source.synthetic,
+                    "attribution": ATTRIBUTION,
+                    "source_url": SOURCE,
+                    "database_license": ODBL,
+                    "contents_license": DBCL,
+                    "imported": datetime.fromtimestamp(now, UTC).isoformat(),
+                    "counts": dict(counts),
+                    "quarantine": parser.stats,
+                    "candidate_generations": dict(candidates),
+                    "supported_generations": dict(generations),
+                    "field_unknown_counts": dict(fields),
+                    "publication_eligible": publication,
+                    "outcome_semantics_qualified": False,
+                    "coarse_repeated": counts["partial_fields"] - counts["coarse_distinct"],
+                    "group_population": grouped[0],
+                    "group_distinct_population": grouped[1],
+                }
+                c.execute(
+                    "CREATE TABLE app_summary AS SELECT appid,sum(n) total,max(last) latest,"
+                    "NULL works,NULL problems,NULL fails,sum(distinct_n) distinct_content "
+                    "FROM groups GROUP BY appid"
+                )
+                c.execute("CREATE UNIQUE INDEX summary_app ON app_summary(appid)")
+                # Digests have never occupied the derivative's pages or freelist.
+                monitor()
+                c.execute("DETACH DATABASE ephemeral")
+                monitor()
+                manifest["cache_bytes"] = staging.stat().st_size
+                manifest["staging_high_water_bytes"] = high_water
+                manifest["memory"] = memory()
+                c.execute("INSERT INTO manifest VALUES(?)", (json.dumps(manifest, sort_keys=True),))
+                c.execute("PRAGMA user_version=2")
+                assert c.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+                assert (
+                    c.execute("SELECT count(*) FROM app_summary").fetchone()[0] > 0
+                    or not counts["partial_fields"]
+                )
+                manifest["appid_coverage"] = c.execute(
+                    "SELECT count(*) FROM app_summary"
+                ).fetchone()[0]
+                manifest["complete_seconds"] = round(time.monotonic() - start, 3)
+                c.execute("UPDATE manifest SET value=?", (json.dumps(manifest, sort_keys=True),))
+                monitor()
+                manifest["readback"] = {
+                    "integrity_ok": True,
+                    "group_population_reconciles": grouped[0] == counts["partial_fields"],
+                    "app_population_reconciles": c.execute(
+                        "SELECT coalesce(sum(total),0) FROM app_summary"
+                    ).fetchone()[0]
+                    == grouped[0],
+                    "license_manifest_present": bool(source.sha256 and ODBL and DBCL),
+                    "private_tables_absent": c.execute(
+                        "SELECT count(*) FROM sqlite_master WHERE type='table'"
+                    ).fetchone()[0]
+                    == 3,
+                }
+                samples = c.execute(
+                    "SELECT appid FROM app_summary ORDER BY appid LIMIT 3"
+                ).fetchall()
+                for (sample_appid,) in samples:
+                    sample = c.execute(
+                        "SELECT sum(n),min(first),max(last) FROM groups WHERE appid=?",
+                        (sample_appid,),
+                    ).fetchone()
+                    if (
+                        not sample
+                        or not sample[0]
+                        or not 1262304000 <= sample[1] <= sample[2] <= now + 86400
+                    ):
+                        raise ValidationError("invalid cache readback")
+                manifest["readback"]["representative_app_queries"] = len(samples)
+                manifest["cache_bytes"] = staging.stat().st_size
+                c.execute("UPDATE manifest SET value=?", (json.dumps(manifest, sort_keys=True),))
+                monitor()
+                c.close()
+                checkpoint(counts["total"])
+                if publication:
+                    _publish(staging, cache)
+                return manifest
+            except (sqlite3.Error, tarfile.TarError, EOFError, gzip.BadGzipFile, QualificationStop):
+                raise ValidationError("invalid or resource-limited report generation") from None
+            finally:
+                diagnostics.update(
+                    processing_stage="records" if parser and parser.depth else "archive_or_summary",
+                    compressed_position=compressed.count if compressed else 0,
+                    expanded_position=expanded.count if expanded else 0,
+                    json_member_position=getattr(parser.source, "count", 0) if parser else 0,
+                    nesting_depth=parser.depth if parser else 0,
+                    record_bytes=parser.record_bytes if parser else 0,
+                    emitted_record_lower_bound=counts["materialized"] + counts["oversized"],
+                    read_ahead="Positions include read-ahead, not exact failure indexes.",
+                )
+                c.close()
+
+
+def _publish(staging: Path, cache: Path) -> None:
+    with staging.open("rb") as saved:
+        os.fsync(saved.fileno())
+    current = cache / "reports.sqlite3"
+    previous = staging.parent / "previous.sqlite3"
+    if current.exists():
+        os.link(current, previous)
+    published = False
+    try:
+        os.replace(staging, current)
+        published = True
+        fd = os.open(cache, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+    except BaseException:
+        if published:
+            if previous.exists():
+                os.replace(previous, current)
+            else:
+                current.unlink(missing_ok=True)
+        raise
+
+
+def ordinary_cache_allowed(c: sqlite3.Connection, prefix: str = "") -> bool:
+    """Fail closed on real qualification generations in ordinary instances."""
+    try:
+        m = json.loads(c.execute("SELECT value FROM " + prefix + "manifest").fetchone()[0])
+        if not isinstance(m, dict):
+            return False
+        return bool(
+            m.get("synthetic") is True
+            or (
+                m.get("schema") == "sc-synthetic-v1"
+                and str(m.get("identity", "")).startswith("synthetic:")
+            )
+        )
+    except (sqlite3.Error, TypeError, ValueError, IndexError):
+        return False
+
+
+def evidence(cache: Path, appid: int, now: float) -> dict[str, Any] | None:
+    path = cache / "reports.sqlite3"
+    try:
+        c = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
+    except sqlite3.Error:
+        return None
+    try:
+        if not ordinary_cache_allowed(c):
+            return None
+        m = json.loads(c.execute("SELECT value FROM manifest").fetchone()[0])
+        r = c.execute(
+            "SELECT total,latest,distinct_content FROM app_summary WHERE appid=?", (appid,)
+        ).fetchone()
+        if not r:
+            return None
+        variants = [
+            v[0]
+            for v in c.execute(
+                'SELECT DISTINCT execution||" / "||variant||" / "||version '
+                "FROM groups WHERE appid=? ORDER BY 1 LIMIT 12",
+                (appid,),
+            )
+        ]
+        return {
+            "generation": m["source"]["identity"],
+            "date": datetime.fromtimestamp(r[1], UTC).strftime("%d %b %Y · %H:%M UTC"),
+            "state": "Obsolete context evidence"
+            if now - r[1] > 365 * 86400
+            else "Context evidence · outcome unqualified",
+            "total": r[0],
+            "distinct_content": r[2],
+            "versions": variants,
+            "attribution": ATTRIBUTION,
+            "counts": {"works": None, "problems": None, "fails": None},
+            "field_only": True,
+            "dataset_total": m["counts"]["total"],
+            "dataset_oversized": m["counts"]["oversized"],
+            "dataset_unqualified": m["counts"]["semantic_unqualified"],
+            "transform": m["transform"],
+            "source_url": SOURCE,
+            "licenses": (ODBL, DBCL),
+            "retrieved": m["source"]["retrieved"],
+            "imported": datetime.fromisoformat(m["imported"]).strftime("%d %b %Y · %H:%M UTC"),
+        }
+    except (sqlite3.Error, KeyError, TypeError, ValueError, OverflowError):
+        return None
+    finally:
+        c.close()

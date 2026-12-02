@@ -29,6 +29,7 @@ from steamcompass.database import Database, DatabaseError, DatabaseState
 from steamcompass.library import Browse, GameMissing, browse_data, detail_data, save_note
 from steamcompass.records import ValidationError
 from steamcompass.repository import AccessDenied, Store
+from steamcompass.wishlist import Query, Wishlist, app_id, parse_import, target
 
 ROOT = Path(__file__).parent
 COOKIE = "sc_session"  # Only verified loopback HTTP is implemented; HTTPS remains gated.
@@ -112,7 +113,7 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
     async def invalid_library(request: Request, exc: ValidationError) -> Response:
         return problem(
             request,
-            "Check the library query",
+            "Check the submitted values",
             "Choose valid filters and a page size from 1 to 100.",
             400,
         )
@@ -388,6 +389,98 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
             data.get("note", ""),
         )
         return RedirectResponse(f"/library/{appid}?" + b.query(int(selected)), 303)
+
+    wishes = Wishlist(store, auth)
+
+    def wish_query(request: Request) -> Query:
+        if len(request.query_params.multi_items()) != len(request.query_params):
+            raise ValidationError("duplicate wishlist parameters")
+        return Query.parse(request.query_params)
+
+    def wish_profile(request: Request) -> int:
+        raw = request.query_params.get("profile", "")
+        if not raw.isascii() or not raw.isdecimal() or len(raw) > 10 or int(raw) < 1:
+            raise AccessDenied()
+        return int(raw)
+
+    @app.get("/wishlist")
+    def wishlist_page(request: Request) -> Response:
+        session(request)
+        return page(
+            request,
+            "wishlist",
+            **wishes.browse(
+                request.cookies.get(cookie, ""),
+                request.query_params.get("profile"),
+                wish_query(request),
+            ),
+        )
+
+    @app.post("/wishlist")
+    async def wishlist_add(request: Request) -> Response:
+        data, _ = await form(request, private=True)
+        pid = wish_profile(request)
+        aid = app_id(data.get("appid", ""))
+        values = {"name": data["name"]} if data.get("name") else {}
+        await run_in_threadpool(wishes.add, request.cookies.get(cookie, ""), pid, aid, values)
+        return RedirectResponse(f"/wishlist/{aid}?profile={pid}", 303)
+
+    @app.get("/wishlist/import")
+    def wishlist_import_page(request: Request) -> Response:
+        session(request)
+        data = wishes.browse(
+            request.cookies.get(cookie, ""), request.query_params.get("profile"), Query(size=1)
+        )
+        return page(request, "wishlist_import", **data, preview=None, body="", format="json")
+
+    @app.post("/wishlist/import")
+    async def wishlist_import(request: Request) -> Response:
+        data, _ = await form(request, private=True)
+        pid = wish_profile(request)
+        body, format = data.get("body", ""), data.get("format", "")
+        rows = parse_import(body.encode("utf-8"), format)
+        if data.get("intent") == "commit":
+            await run_in_threadpool(wishes.commit, request.cookies.get(cookie, ""), pid, rows)
+            return RedirectResponse(f"/wishlist?profile={pid}", 303)
+        result = wishes.browse(request.cookies.get(cookie, ""), str(pid), Query(size=1))
+        return page(
+            request, "wishlist_import", **result, preview=len(rows), body=body, format=format
+        )
+
+    @app.get("/wishlist/{appid}")
+    def wishlist_detail(request: Request, appid: int) -> Response:
+        session(request)
+        return page(
+            request,
+            "wishlist_detail",
+            **wishes.detail(
+                request.cookies.get(cookie, ""), request.query_params.get("profile"), appid
+            ),
+        )
+
+    @app.post("/wishlist/{appid}")
+    async def wishlist_edit(request: Request, appid: int) -> Response:
+        data, _ = await form(request, private=True)
+        pid = wish_profile(request)
+        raw = data.get("revision", "")
+        if not raw.isascii() or not raw.isdecimal() or len(raw) > 10:
+            raise ValidationError("invalid wishlist revision")
+        token = request.cookies.get(cookie, "")
+        if data.get("intent") == "remove":
+            if data.get("confirm") != "yes":
+                raise ValidationError("confirm wishlist removal")
+            await run_in_threadpool(wishes.remove, token, pid, appid, int(raw))
+            return RedirectResponse(f"/wishlist?profile={pid}", 303)
+        values = {
+            "name": data.get("name") or None,
+            "note": data.get("note", ""),
+            "target_minor": target(data.get("target", "")),
+            "currency": data.get("currency", "USD"),
+            "tracking": data.get("tracking") == "on",
+            "alerts": data.get("alerts") == "on",
+        }
+        await run_in_threadpool(wishes.edit, token, pid, appid, int(raw), values)
+        return RedirectResponse(f"/wishlist/{appid}?profile={pid}", 303)
 
     @app.get("/settings")
     @app.get("/profiles")

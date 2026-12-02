@@ -1,6 +1,6 @@
 # Security policy
 
-Phase update: Phase 2A accepted / PR #15 merged. Phase 2B implementation, synthetic verification and public documentation/source/license research are authorized. Actual provider probes/datasets, personal credentials/accounts/imports, activation, deployment and Phase 3 remain gated. See [Phase 2B record](docs/PHASE-2B-IMPLEMENTATION.md) and [qualification proposal](docs/PHASE-2B-PROVIDER-QUALIFICATION.md).
+Current authorization: Phase 2B bounded engineering accepted and PR #16 merged at `907e2a5b5320c62af59854f33ac6d91809655fe3`. Phase 3 synthetic implementation, verification and public documentation/source/terms research are explicitly authorized. See [Phase 3 implementation](docs/PHASE-3-IMPLEMENTATION.md). Actual provider operations, real credentials/personal access, external notification delivery, operational activation, deployment and Phase 4 remain separately gated.
 
 SteamCompass has an authenticated synthetic development foundation and no supported releases or production deployment. The local health endpoint, non-secret CLI/configuration and internal database/scope boundaries are implemented; full security acceptance is outstanding.
 

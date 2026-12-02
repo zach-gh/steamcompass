@@ -1,6 +1,6 @@
 # Roadmap
 
-Current authorization: bounded Phase 2B engineering completion after reviewed `fe0cb49c521ab2ca3a55c08ccfdd479e6c6ad6f4`. Context-only publication, synthetic verification and one separately budgeted final November qualification are authorized; if all nondeferred gates pass, publish the final PR and inspect hosted CI. [Final scope/evidence](PHASE-2B-FINAL.md) and [outstanding v1 register](OUTSTANDING-REQUIREMENTS.md) govern disposition. No merge, operational real-data activation, personal access, deployment, release exception or Phase 3.
+Current authorization: Phase 2B bounded engineering accepted and PR #16 merged at `907e2a5b5320c62af59854f33ac6d91809655fe3`. Phase 3 synthetic implementation, verification and public documentation/source/terms research are explicitly authorized. See [Phase 3 implementation](PHASE-3-IMPLEMENTATION.md). Actual provider operations, real credentials/personal access, external notification delivery, operational activation, deployment and Phase 4 remain separately gated.
 
 The architecture, security and operating defaults are approved. See the [v1.0 acceptance specification](V1-ACCEPTANCE-SPEC.md) for accepted detailed phase subdivisions, acceptance IDs and release gates. Phase execution requires explicit authorization; specification approval alone does not start Phase 1. No dates or implementation claims are implied.
 

@@ -448,3 +448,63 @@ MIGRATIONS = (
         ),
     ),
 )
+
+# Phase 3A. Released v1–v6 statements remain byte-for-byte unchanged.
+MIGRATIONS = (
+    *MIGRATIONS,
+    Migration(
+        7,
+        (
+            """CREATE TABLE wishlist (
+                profile_id INTEGER NOT NULL REFERENCES steam_profiles(id) ON DELETE CASCADE,
+                appid INTEGER NOT NULL CHECK(appid BETWEEN 1 AND 4294967295),
+                name TEXT CHECK(length(name) BETWEEN 1 AND 256),
+                note TEXT NOT NULL DEFAULT '' CHECK(length(note)<=4096),
+                target_minor INTEGER CHECK(target_minor BETWEEN 0 AND 999999999),
+                currency TEXT NOT NULL DEFAULT 'USD' CHECK(currency='USD'),
+                tracking INTEGER NOT NULL DEFAULT 1 CHECK(tracking IN (0,1)),
+                alerts INTEGER NOT NULL DEFAULT 0 CHECK(alerts IN (0,1)),
+                manual INTEGER NOT NULL DEFAULT 1 CHECK(manual IN (0,1)),
+                revision INTEGER NOT NULL DEFAULT 1 CHECK(revision>0),
+                changed REAL NOT NULL, PRIMARY KEY(profile_id,appid)
+            ) STRICT""",
+            "CREATE INDEX wishlist_names ON wishlist(profile_id,name COLLATE NOCASE,appid)",
+            """CREATE TABLE wishlist_sources (
+                profile_id INTEGER NOT NULL, appid INTEGER NOT NULL,
+                source TEXT NOT NULL CHECK(source='steam'), scope TEXT NOT NULL,
+                present INTEGER NOT NULL CHECK(present IN (0,1)),
+                priority INTEGER CHECK(priority>=0), added REAL,
+                observed REAL NOT NULL, PRIMARY KEY(profile_id,appid,source,scope),
+                FOREIGN KEY(profile_id,appid) REFERENCES wishlist(profile_id,appid)
+                    ON DELETE CASCADE
+            ) STRICT""",
+            """CREATE TABLE wishlist_heads (
+                profile_id INTEGER NOT NULL REFERENCES steam_profiles(id) ON DELETE CASCADE,
+                source TEXT NOT NULL CHECK(source='steam'), scope TEXT NOT NULL,
+                observed REAL NOT NULL, digest TEXT NOT NULL,
+                PRIMARY KEY(profile_id,source,scope)
+            ) STRICT""",
+        ),
+    ),
+)
+
+MIGRATIONS = (
+    *MIGRATIONS,
+    Migration(
+        8,
+        (
+            """CREATE TABLE credential_state (
+                id INTEGER PRIMARY KEY CHECK(id=1), key_id TEXT NOT NULL,
+                revision INTEGER NOT NULL CHECK(revision>0), installation TEXT NOT NULL,
+                key_check TEXT NOT NULL
+            ) STRICT""",
+            """CREATE TABLE provider_credentials (
+                provider TEXT NOT NULL CHECK(provider IN ('steam','itad','ntfy')),
+                identity TEXT NOT NULL CHECK(identity IN ('api-key','share-token','bearer')),
+                ciphertext TEXT, key_id TEXT NOT NULL, version INTEGER NOT NULL CHECK(version=1),
+                revision INTEGER NOT NULL CHECK(revision>0), changed REAL NOT NULL,
+                PRIMARY KEY(provider,identity)
+            ) STRICT""",
+        ),
+    ),
+)

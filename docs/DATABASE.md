@@ -120,3 +120,7 @@ No migration7: the persisted numeric review scope already says purchase_type0, w
 ## Licensed compatibility generation schema2
 
 See [normalization checkpoint](PHASE-2B-NORMALIZATION.md) and [licensed-cache contracts/method](PROTONDB-LICENSED-CACHE.md). Personal migrations v1–v6 are unchanged. Shared strict typed streaming validation and context-only questionnaire field evidence are implemented; ordinary real-cache reads and provider transports stay closed. All screenshots/tests use authored synthetic data. Preserve final Phase2B HOLD and require separate schema/outcome/license/activation review.
+
+## Phase 3A additive v7/v8 (synthetic development)
+
+v1–v6 remain immutable. Explicit migration v7 adds profile-local Wishlist records without library/game foreign keys, source membership and authoritative source heads; no private name/AppID is promoted to shared metadata. Personal annotations survive membership withdrawal. v8 adds encrypted provider credentials, slot/provider/version/key identity, revocation revisions and installation-bound key verification. Master keys remain in separately protected files, never SQLite. Normal startup does not migrate. Upgrade from released v6 and failed-v7 rollback are tested. Review a consistent synthetic backup first; rollback requires matching v6 application/database backup, never in-place downgrade. Full production backup/restore remains SEC-09. Rotation/recovery details: [Phase 3 record](PHASE-3-IMPLEMENTATION.md).

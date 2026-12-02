@@ -1,0 +1,22 @@
+{
+  "scope": "Synthetic qualification harness checkpoint; proposed operations remain unauthorized",
+  "date_eastern": "2026-12-02",
+  "new_qualification_tests": 32,
+  "runtime_checks": [
+    {"python": "3.12.16", "noneditable": true, "package_source_assets_equal": 65, "tests_passed": 739, "tests_skipped": 0, "pytest_seconds": 34.53},
+    {"python": "3.13.18", "noneditable": true, "package_source_assets_equal": 65, "tests_passed": 739, "tests_skipped": 0, "pytest_seconds": 35.05},
+    {"python": "3.14.10", "noneditable": true, "package_source_assets_equal": 65, "tests_passed": 739, "tests_skipped": 0, "pytest_seconds": 35.06}
+  ],
+  "ruff_lint": "pass",
+  "ruff_format_files": 148,
+  "strict_mypy_modules": 39,
+  "offline_source_scan": "pass; 368 source files; no findings",
+  "provider_network_guard": "retained in every test and subprocess",
+  "actual_provider_requests": 0,
+  "actual_external_notifications": 0,
+  "real_credentials_acquired": false,
+  "proposed_budgets": {"A_itad": 10, "B_steam_wishlist": 0, "C_ntfy": 1, "D_activation": 0},
+  "actual_prepare_or_run_invoked": false,
+  "hosted_ci": "not run; no final Phase 3 PR",
+  "phase3_acceptance": "HOLD; remaining synthetic engineering and explicit qualification or deferral decisions"
+}

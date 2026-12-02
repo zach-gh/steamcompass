@@ -10,3 +10,5 @@ All displayed games, prices, retailers, events, notes and credentials are invent
 Representative screenshots: [mobile Wishlist](normal-wishlist-mobile.png), [desktop price detail](normal-price-detail-desktop.png), [handheld Alerts](demo-alerts-handheld.png), [administrator credential status](normal-credentials-desktop.png). Actual entry is closed in normal instances; demo lifecycle checks use invented values and capture no secret value.
 
 Scope, corrections, remaining work and resumption: [implementation record](../PHASE-3-IMPLEMENTATION.md). No actual-provider authorization is requested by these files, and no mandatory/conditional requirement is silently waived.
+
+[Qualification preflight](qualification-preflight.json) records the later739-case synthetic harness checkpoint. [The consolidated proposal](../PHASE-3-PROVIDER-QUALIFICATION.md) requests separate A/C authorizations; no actual provider request, real credential input or external notification was used. These newer tests do not relabel the earlier browser/resource artifacts as a final-head or live qualification pass.

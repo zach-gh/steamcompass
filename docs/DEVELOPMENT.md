@@ -1,5 +1,7 @@
 # Developer workflow — Phase 1C
 
+Current bounded Phase 2B completion: [scope and final evidence](PHASE-2B-FINAL.md), [outstanding mandatory/conditional v1 requirements](OUTSTANDING-REQUIREMENTS.md). Context-only engineering acceptance is distinct from interpreted outcomes, operational activation, public-use licensing and production acceptance. Historical dispositions below remain evidence of their original checkpoints.
+
 Use the existing local project folder for every phase. Switch focused branches in that checkout; do not create another worktree or relocate it. Linux CPython 3.12–3.14 is supported; 3.15 is intentionally excluded until verified. This is a development foundation, not a deployable personal-library service.
 
 Install Python and uv 0.13.10 using the [official uv installation instructions](https://docs.astral.sh/uv/getting-started/installation/). From a clean checkout, no pre-existing virtual environment is needed:
@@ -161,3 +163,40 @@ The verified direct fish demo command remains `./.venv/bin/steamcompass design-d
 Final browser screenshots/aggregate checks: docs/phase-2a-evidence. `uv run --no-sync python tools/check_browser.py` checks normal and demo flows under the provider guard, retaining earlier screenshot artifacts separately. Installed CLI smoke: `uv run --no-sync python tools/check_demo_cli.py`. Optional full HTTP measurement: `uv run --no-sync python tools/measure_overview.py` (short-lived loopback 18182, 5k/10k synthetic libraries, 30 requests/profile/case, no provider calls). It records complete HTTP/render/auth timing and Linux server RSS/high-water memory, not just repository query time; no timing assertion is added to CI. Scripts stop their own foreground test processes on success/failure.
 
 Reproducible tool setup when the temporary development uv path no longer exists: use the official versioned installer for uv **0.13.10** from `https://astral.sh/uv/0.13.10/install.sh`, choose a user-local install location, verify `uv --version`, then `uv sync --locked`. Existing project environments need no duplicate uv merely for runtime. Do not automatically modify system-wide PATH or recreate databases. Dependency additions for the phase remain exactly those in ASSET-PROVENANCE.md; 2A.3 changes no locked versions.
+
+## Phase 2B synthetic Library checkpoint
+
+Phase 2A accepted / PR #15 merged. Phase 2B implementation and synthetic verification are authorized; qualification remains HOLD. Normal synthetic instances require explicit v6 migration. Live providers, actual archives, personal data/credentials, activation, deployment and Phase 3 remain excluded. See [implementation](PHASE-2B-IMPLEMENTATION.md) and the separately scoped [qualification proposal](PHASE-2B-PROVIDER-QUALIFICATION.md).
+
+The existing virtual environment still launches without uv on PATH:
+
+```fish
+./.venv/bin/steamcompass design-demo --port 8765
+```
+
+Choose a hidden synthetic password, sign in as `explorer` at the printed `http://127.0.0.1:8765/login`, then select Library. The isolated demo now adds invented public metadata and a tiny separately staged synthetic report cache; some fields intentionally remain unknown. No actual ProtonDB report or commercial artwork is used. Ctrl+C returns success and removes the entire directory, including cache/lock/staging and SQLite artifacts. Port conflicts fail clearly; no existing listener is changed. If dependencies need syncing, use the existing pinned uv 0.13.10 by its verified absolute path, as described above; do not install another copy or alter the system PATH just to launch.
+
+Additional synthetic checks (individual complete fish-compatible commands):
+
+```fish
+uv run --no-sync python -m tools.check_phase2b_browser
+uv run --no-sync python -m tools.measure_phase2b
+uv run --no-sync python -m tests.measure_engine
+```
+
+Replace `uv` with the verified existing executable's absolute path if absent from PATH. Browser check reuses the documented Playwright installation (set its process-specific PLAYWRIGHT_BROWSERS_PATH to an existing download when needed), normal/demo server at IPv4 loopback 18181, provider socket/DNS guard retained, external browser routing blocked. HTTP measurements use loopback 18182, two users and overlapping profiles with 5k/10k varied synthetic records, 30 warm requests per case, concurrent separate-cache imports and a generated 200,000-record streaming archive. No brittle performance assertion in CI. Keep these ports free; these scripts terminate only their own processes. Evidence is screenshots and aggregate JSON, never trace/cookies/credentials/database/raw reports. Full archive resource qualification remains separate.
+
+ijson 3.6.0 is the only new dependency; review its BSD-3-Clause AND ISC provenance and the lockfile. The parser accepts only explicitly invented generation identity today. There is no CLI accepting arbitrary real report archives and no provider-enablement browser setting. Future live qualification requires its own approved harness/permission boundaries; do not call synthetic-only code a live integration.
+
+## 2026-12-01 bounded qualification outcome
+
+See [qualification results](PHASE-2B-QUALIFICATION-RESULTS.md). The maintainer's A+B authorization produced eight completed anonymous review probes and one verified October export download, followed by a parse ValidationError and full private temporary cleanup. November was not acquired. **Do not rerun either qualification script or reset/delete its durable evidence ledger to evade the request budget.** Their explicit authorization argument is not future permission; the closed application transport remains unchanged. Qualification scripts are not CI steps and contain no credential discovery.
+
+Subsequent synthetic-only regression: `uv run --no-sync python -m tools.check_qualification_browser` checks Steam-only/incompatible scope labels at the three sizes, retaining normal auth/provider guards. All original397 cases remain. Exact v1–v6 checksum fixtures prevent accidental migration edits. No additional dependency. Current scope id's purchase_type0 already identifies Steam purchases; updated human labels and exact-scope read/cache predicates require no migration or evidence relabeling. Public and partner achievement host rules were researched through documentation only.
+
+The first B harness omitted the exact guard label/partial count/resource observations on failure. The repaired source retains these safely, returns nonzero for stop, disables core dumps, and keeps a memory rollback journal under the existing1GiB address-space/RSS cap; it has not been retried on actual data. Report both original failure and synthetic-only repair. For unavoidable kill/host-loss leftovers, verify no qualifier is running and remove only the specific protected `steamcompass-qualified-private-*` directory owned by that run; never scan/import it into application state or commit its contents. No automatic broad `/tmp` deletion.
+
+
+## Normalization and licensed-cache development
+
+See [normalization checkpoint](PHASE-2B-NORMALIZATION.md) and [licensed-cache contracts/method](PROTONDB-LICENSED-CACHE.md). Personal migrations v1–v6 are unchanged. Shared strict typed streaming validation and context-only questionnaire field evidence are implemented; ordinary real-cache reads and provider transports stay closed. All screenshots/tests use authored synthetic data. Preserve final Phase2B HOLD and require separate schema/outcome/license/activation review.

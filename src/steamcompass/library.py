@@ -1,0 +1,382 @@
+"""Bounded profile-scoped Library projections. Rendering never dispatches providers."""
+
+import json
+import sqlite3
+from collections.abc import Mapping
+from dataclasses import dataclass, field, replace
+from datetime import UTC, datetime
+from types import MappingProxyType
+from typing import Any
+from urllib.parse import urlencode
+
+from steamcompass.auth import Auth
+from steamcompass.community import cache_path, evidence
+from steamcompass.enrichment import BOOLEAN_FIELDS, COLUMNS, REVIEW_SCOPE, SCOPE
+from steamcompass.records import ValidationError, integer, text
+from steamcompass.repository import AccessDenied, Actor, Store
+
+SORTS = {
+    "name": "name COLLATE NOCASE ASC",
+    "playtime": "l.total_minutes DESC NULLS LAST",
+    "recent": "l.recent_minutes DESC NULLS LAST",
+    "activity": "l.last_played_raw DESC NULLS LAST",
+    "reviews": "(100.0*r.review_positive/nullif(r.review_total,0)) DESC NULLS LAST",
+    "review_count": "r.review_total DESC NULLS LAST",
+}
+FILTERS = {
+    **{name: ("yes", "no", "unknown") for name in BOOLEAN_FIELDS},
+    "community": (
+        "context",
+        "outcomes_unknown",
+        "qualified_outcomes",
+        "compatible",
+        "mixed",
+        "insufficient",
+        "obsolete",
+        "unknown",
+    ),
+    "controller": ("full", "partial", "none", "unknown"),
+    "deck": ("verified", "playable", "unsupported", "unknown", "future"),
+    "reviews": ("positive", "mixed", "negative", "unrated", "unknown"),
+    "total": ("played", "zero", "unknown"),
+    "recent": ("played", "zero", "unknown"),
+}
+LABELS = {name: name.replace("_", " ").capitalize() for name in FILTERS}
+JOIN = (
+    " FROM library l JOIN games g ON g.appid=l.appid "
+    "LEFT JOIN profile_games pg ON pg.profile_id=l.profile_id AND pg.appid=l.appid "
+    "LEFT JOIN game_enrichment e ON e.appid=l.appid AND e.scope=? "
+    "LEFT JOIN game_enrichment r ON r.appid=l.appid AND r.scope=e.scope AND r.review_scope=? "
+)
+NAME = "coalesce(pg.name,g.name,'Untitled local game')"
+SELECT = (
+    "SELECT l.*, "
+    + NAME
+    + " AS name,"
+    + ",".join("e." + k for k in COLUMNS if not k.startswith("review_"))
+    + ",r.review_positive,r.review_negative,r.review_total,r.review_scope,"
+    "e.review_scope AS recorded_review_scope,l.appid AS appid,"
+    "pc.total AS community_count,pc.latest AS community_latest,pc.works AS community_outcome"
+)
+
+
+def joins(c: sqlite3.Connection, store: Store) -> str:
+    path = cache_path(store.database.path) / "reports.sqlite3"
+    if path.is_file():
+        try:
+            c.execute("ATTACH DATABASE ? AS report_cache", (path.as_uri() + "?mode=ro",))
+            c.execute(
+                "SELECT appid,total,latest,works,problems,fails FROM report_cache.app_summary "
+                "LIMIT 0"
+            )
+            from steamcompass.proton_cache import ordinary_cache_allowed
+
+            if ordinary_cache_allowed(c, "report_cache."):
+                return JOIN + "LEFT JOIN report_cache.app_summary pc ON pc.appid=l.appid "
+        except sqlite3.Error:
+            pass
+    return JOIN + (
+        "LEFT JOIN (SELECT NULL appid,NULL total,NULL latest,NULL works,NULL problems,NULL "
+        "fails) pc "
+        "ON pc.appid=l.appid "
+    )
+
+
+@dataclass(frozen=True)
+class Browse:
+    q: str = ""
+    view: str = "grid"
+    sort: str = "name"
+    page: int = 1
+    size: int = 50
+    genre: str = ""
+    filters: Mapping[str, str] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, "filters", MappingProxyType(dict(self.filters)))
+        text(self.q, 128, allow_empty=True)
+        text(self.genre, 64, allow_empty=True)
+        integer(self.page, 100000)
+        integer(self.size, 100)
+        if self.view not in ("grid", "table") or self.sort not in SORTS:
+            raise ValidationError("invalid library view or sort")
+        if any(k not in FILTERS or v not in FILTERS[k] for k, v in self.filters.items()):
+            raise ValidationError("invalid library filter")
+
+    @classmethod
+    def parse(cls, params: Mapping[str, str]) -> "Browse":
+        try:
+            numbers = []
+            for name, default in (("page", "1"), ("size", "50")):
+                raw = params.get(name, default)
+                if not raw.isascii() or not raw.isdecimal() or len(raw) > 6:
+                    raise ValueError()
+                numbers.append(int(raw))
+            return cls(
+                q=params.get("q", ""),
+                view=params.get("view", "grid"),
+                sort=params.get("sort", "name"),
+                page=numbers[0],
+                size=numbers[1],
+                genre=params.get("genre", ""),
+                filters={k: params[k] for k in FILTERS if params.get(k)},
+            )
+        except ValueError:
+            raise ValidationError("invalid library query") from None
+
+    def query(self, pid: int, **changes: Any) -> str:
+        b = replace(self, **changes)
+        return urlencode(
+            {
+                **({"profile": pid} if pid else {}),
+                "q": b.q,
+                "view": b.view,
+                "sort": b.sort,
+                "page": b.page,
+                "size": b.size,
+                "genre": b.genre,
+                **b.filters,
+            }
+        )
+
+    def where(self, pid: int, now: float = 0) -> tuple[str, list[Any]]:
+        clauses = ["l.profile_id=?"]
+        args: list[Any] = [pid]
+        if self.q:
+            clauses.append(NAME + " LIKE ? ESCAPE '\\'")
+            escaped = self.q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            args.append("%" + escaped + "%")
+        if self.genre:
+            if self.genre == "unknown":
+                clauses.append("e.genres IS NULL")
+            else:
+                clauses.append("EXISTS(SELECT 1 FROM json_each(e.genres) WHERE value=?)")
+                args.append(self.genre)
+        for key, value in self.filters.items():
+            if key in BOOLEAN_FIELDS:
+                clauses.append(f"e.{key} IS NULL" if value == "unknown" else f"e.{key}=?")
+                if value != "unknown":
+                    args.append(int(value == "yes"))
+            elif key in ("controller", "deck"):
+                if value == "unknown":
+                    clauses.append(f"(e.{key} IS NULL OR e.{key}='unknown')")
+                else:
+                    clauses.append(f"e.{key}=?")
+                    args.append(value)
+            elif key in ("total", "recent"):
+                column = "l." + key + "_minutes"
+                clauses.append(
+                    column + {"unknown": " IS NULL", "zero": "=0", "played": ">0"}[value]
+                )
+            elif key == "community":
+                if value == "unknown":
+                    clauses.append("pc.total IS NULL")
+                elif value == "context":
+                    clauses.append("pc.total>0 AND pc.works IS NULL AND pc.latest>=?")
+                    args.append(now - 365 * 86400)
+                elif value == "outcomes_unknown":
+                    clauses.append("pc.total>0 AND pc.works IS NULL")
+                elif value == "qualified_outcomes":
+                    clauses.append("pc.total>0 AND pc.works IS NOT NULL")
+                elif value == "obsolete":
+                    clauses.append("pc.latest<?")
+                    args.append(now - 365 * 86400)
+                else:
+                    clauses.append("pc.latest>=?")
+                    args.append(now - 365 * 86400)
+                    clauses.append(
+                        {
+                            "compatible": "pc.total>=3 AND pc.problems=0 AND pc.fails=0",
+                            "mixed": "pc.total>=3 AND (pc.problems>0 OR pc.fails>0)",
+                            "insufficient": "(pc.total<3 OR pc.works IS NULL)",
+                        }[value]
+                    )
+            elif key == "reviews":
+                clauses.append(
+                    {
+                        "unknown": "r.review_total IS NULL",
+                        "unrated": "r.review_total=0",
+                        "positive": (
+                            "r.review_total>0 AND 100.0*r.review_positive/r.review_total>=80"
+                        ),
+                        "mixed": (
+                            "r.review_total>0 AND "
+                            "100.0*r.review_positive/r.review_total>=40 AND "
+                            "100.0*r.review_positive/r.review_total<80"
+                        ),
+                        "negative": (
+                            "r.review_total>0 AND 100.0*r.review_positive/r.review_total<40"
+                        ),
+                    }[value]
+                )
+        return " AND ".join("(" + clause + ")" for clause in clauses), args
+
+
+def context(
+    c: sqlite3.Connection, store: Store, auth: Auth, token: str, selected: str | None
+) -> dict[str, Any]:
+    s = auth._session(c, token)
+    actor = Actor(s.user_id, store._authority)
+    profiles = [
+        r[0]
+        for r in c.execute(
+            "SELECT p.id FROM steam_profiles p WHERE ?='admin' OR EXISTS(SELECT 1 FROM "
+            "profile_assignments a WHERE a.profile_id=p.id AND a.user_id=?) "
+            "ORDER BY p.id LIMIT 100",
+            (s.role, s.user_id),
+        )
+    ]
+    if selected is not None and (
+        not selected.isascii() or not selected.isdecimal() or len(selected) > 10
+    ):
+        raise AccessDenied()
+    pid = int(selected) if selected else (profiles[0] if profiles else None)
+    if pid is not None:
+        store._authorize(c, actor, pid)
+    return {"s": s, "profiles": profiles, "pid": pid}
+
+
+def decorate(row: sqlite3.Row) -> dict[str, Any]:
+    data = dict(row)
+    data["genres"] = json.loads(data["genres"]) if data["genres"] else None
+    data["review_scope_label"] = (
+        "All languages · Steam purchases only · off-topic activity excluded"
+        if data["review_scope"] == REVIEW_SCOPE
+        else "Unavailable or unqualified scope"
+    )
+    total = data["review_total"]
+    data["review_label"] = (
+        "Unavailable"
+        if total is None
+        else "Unrated"
+        if total == 0
+        else f"{round(100 * data['review_positive'] / total)}% positive · {total:,} reviews"
+    )
+    return data
+
+
+def browse_data(
+    store: Store, auth: Auth, token: str, selected: str | None, b: Browse
+) -> dict[str, Any]:
+    with store.database.transaction() as c:
+        data = context(c, store, auth, token, selected)
+        pid = data["pid"]
+        data.update(
+            b=b, games=[], count=0, total=0, genres=[], filters=FILTERS, labels=LABELS, sorts=SORTS
+        )
+        if pid is None:
+            return data
+        join = joins(c, store)
+        where, args = b.where(pid, auth.clock())
+        data["total"] = c.execute(
+            "SELECT count(*) FROM library WHERE profile_id=?", (pid,)
+        ).fetchone()[0]
+        data["count"] = c.execute(
+            "SELECT count(*)" + join + "WHERE " + where, [SCOPE, REVIEW_SCOPE, *args]
+        ).fetchone()[0]
+        data["games"] = [
+            decorate(r)
+            for r in c.execute(
+                SELECT
+                + join
+                + " WHERE "
+                + where
+                + " ORDER BY "
+                + SORTS[b.sort]
+                + ",l.appid ASC LIMIT ? OFFSET ?",
+                [SCOPE, REVIEW_SCOPE, *args, b.size, (b.page - 1) * b.size],
+            )
+        ]
+        data["genres"] = [
+            r[0]
+            for r in c.execute(
+                "SELECT DISTINCT j.value FROM library l JOIN game_enrichment e ON e.appid=l.appid "
+                "AND e.scope=? JOIN json_each(e.genres) j WHERE l.profile_id=? "
+                "ORDER BY j.value LIMIT 100",
+                (SCOPE, pid),
+            )
+        ]
+        return data
+
+
+class GameMissing(Exception):
+    """Same response for absent, unowned and private-only game IDs."""
+
+
+def detail_data(
+    store: Store, auth: Auth, token: str, selected: str | None, appid: int, b: Browse
+) -> dict[str, Any]:
+    integer(appid, 2**32 - 1)
+    with store.database.transaction() as c:
+        data = context(c, store, auth, token, selected)
+        if not c.execute(
+            "SELECT 1 FROM library WHERE profile_id=? AND appid=?", (data["pid"], appid)
+        ).fetchone():
+            raise GameMissing()
+        join = joins(c, store)
+        row = c.execute(
+            SELECT + ",a.note" + join + "LEFT JOIN annotations a ON a.profile_id=l.profile_id "
+            "AND a.appid=l.appid WHERE l.profile_id=? AND l.appid=?",
+            (SCOPE, REVIEW_SCOPE, data["pid"], appid),
+        ).fetchone()
+        if row is None:
+            raise GameMissing()
+        data.update(g=decorate(row), b=b)
+        data["community"] = evidence(cache_path(store.database.path), appid, auth.clock())
+        data["health"] = [
+            dict(r)
+            for r in c.execute(
+                "SELECT kind,outcome,last_attempt,last_success FROM enrichment_health WHERE "
+                "profile_id=? AND appid=?",
+                (data["pid"], appid),
+            )
+        ]
+        data["facts"] = [
+            dict(r)
+            for r in c.execute(
+                "SELECT field,source,observed,conflicted FROM public_fields WHERE appid=? AND "
+                "scope=? "
+                "ORDER BY field",
+                (appid, SCOPE),
+            )
+        ]
+        for fact in data["facts"]:
+            fact["date"] = datetime.fromtimestamp(fact["observed"], UTC).strftime(
+                "%d %b %Y · %H:%M UTC"
+            )
+            age = auth.clock() - fact["observed"]
+            freshness = 86400 if fact["field"].startswith("review_") else 7 * 86400
+            fact["freshness"] = (
+                "Uncertain" if age < 0 else "Stale" if age > freshness else "Available"
+            )
+        data["achievement"] = c.execute(
+            "SELECT * FROM achievement_status WHERE profile_id=? AND appid=?",
+            (data["pid"], appid),
+        ).fetchone()
+        data["memberships"] = [
+            dict(r)
+            for r in c.execute(
+                "SELECT scope,state,observed,conflicted FROM memberships WHERE profile_id=? "
+                "AND appid=? "
+                "ORDER BY scope LIMIT 20",
+                (data["pid"], appid),
+            )
+        ]
+        return data
+
+
+def save_note(store: Store, auth: Auth, token: str, pid: int, appid: int, note: str) -> None:
+    text(note, 4096, allow_empty=True)
+    integer(appid, 2**32 - 1)
+    with store.database.transaction(write=True) as c:
+        s = auth._session(c, token)
+        store._authorize(c, Actor(s.user_id, store._authority), pid)
+        if not c.execute(
+            "SELECT 1 FROM library WHERE profile_id=? AND appid=?", (pid, appid)
+        ).fetchone():
+            raise GameMissing()
+        c.execute(
+            "INSERT INTO annotations VALUES(?,?,?) ON CONFLICT(profile_id,appid) "
+            "DO UPDATE SET note=excluded.note",
+            (pid, appid, note),
+        )

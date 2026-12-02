@@ -1,5 +1,7 @@
 # Phase 0A — Public technical validation and integration contracts
 
+Current bounded Phase 2B completion: [scope and final evidence](PHASE-2B-FINAL.md), [outstanding mandatory/conditional v1 requirements](OUTSTANDING-REQUIREMENTS.md). Context-only engineering acceptance is distinct from interpreted outcomes, operational activation, public-use licensing and production acceptance. Historical dispositions below remain evidence of their original checkpoints.
+
 Date: 2026-11-29. Scope authorized: public, read-only research and public technical validation, no personal account access, registration, credential acquisition, application implementation or deployment. Status: public contract review complete with blocked empirical checks; Phase 0B pending separate authorization. This is not live integration qualification.
 
 ## Subsequent public validation — 2026-11-30 UTC (2026-11-29 US Eastern)
@@ -128,3 +130,13 @@ Proposed next separate authorization:
 - Optional IGDB and ntfy: do not block core Phase 1, separately authorize and validate when scheduled.
 
 No unresolved optional provider should block provider-independent core work after final requirements and explicit Phase 1 authorization. Do not claim live integration complete or enable a conditional provider on basis of this document. Final requirements and exact acceptance criteria remain pending.
+
+## Phase 2B checkpoint, 2026-11-30
+
+New public documentation/source/license research and synthetic implementation are recorded in [qualification proposal](PHASE-2B-PROVIDER-QUALIFICATION.md). Review replacement GetAppReviews v1, achievement v1/schema v2, Valve hardware criteria, pinned ProtonDB transition notes and ODbL/DbCL separately. Repository-tree metadata pins October 2026 predecessor; no archive was acquired. No live probe or personal-account request was made. Required anonymous review/dataset qualification and conditional metadata/artwork/Deck/personal achievement access gates remain HOLD. No source was silently waived or enabled.
+
+## Authorized A+B results, 2026-12-01
+
+[Measured results and failure record](PHASE-2B-QUALIFICATION-RESULTS.md) supersede the prior proposed execution state. Purchase enum0 is Steam-only;1 is all purchases. Eight exact anonymous probes completed; all denominators reconciled, page count1 differs from total, observed ratings8/9 had provider labels and responses advertised max-age600. No error/rate-limit/zero qualification claimed. No further A budget.
+
+October immutable export verified (Git-object hash, full SHA256, safe regular member), but characterization stopped with a coarse ValidationError and cleanup; no November acquisition/full semantic or overlap findings. Remains HOLD pending an explicitly bounded diagnostic reacquisition. No undocumented provider probes. Valve overview establishes api.steampowered.com as public host and partner.steam-api.com as publisher-key-only; update synthetic achievement endpoints without a personal request or app activation. Store artwork/metadata, Valve Deck and official ProtonDB tiers remain conditional.

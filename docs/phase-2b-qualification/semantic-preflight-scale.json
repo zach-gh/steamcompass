@@ -1,0 +1,48 @@
+{
+  "counts": {
+    "total": 400906,
+    "materialized": 400903,
+    "distinct_content": 400903,
+    "repeated_content": 0,
+    "partial_fields": 400903,
+    "conflicting": 0,
+    "semantically_usable_outcome": 0,
+    "coarse_distinct": 400903,
+    "oversized": 3,
+    "semantic_unqualified": 0
+  },
+  "quarantine": {
+    "encountered": 400906,
+    "materialized": 400903,
+    "oversized": 3,
+    "syntax_failures": 0,
+    "largest_ordinary_bytes": 1115,
+    "oversized_min_bytes": 200291,
+    "oversized_max_bytes": 200298
+  },
+  "group_population": 400903,
+  "group_distinct_population": 400903,
+  "cache_bytes": 8884224,
+  "staging_high_water_bytes": 42061824,
+  "complete_seconds": 51.555,
+  "memory": {
+    "VmRSS": 49270784,
+    "VmHWM": 50069504
+  },
+  "publication_eligible": true,
+  "readback": {
+    "integrity_ok": true,
+    "group_population_reconciles": true,
+    "app_population_reconciles": true,
+    "license_manifest_present": true,
+    "private_tables_absent": true
+  },
+  "generated_records": 400906,
+  "member_bytes": 440735100,
+  "compressed_bytes": 3898685,
+  "generation_seconds": 2.179,
+  "driver_memory": {
+    "VmRSS": 48312320,
+    "VmHWM": 50069504
+  }
+}

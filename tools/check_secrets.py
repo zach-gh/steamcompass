@@ -35,6 +35,100 @@ if fixture_path in findings:
     ]
     if not findings[fixture_path]:
         del findings[fixture_path]
+# Only exact checksums of the immutable accepted releases in their frozen fixtures.
+for release_fixture, count in (
+    ("tests/fixtures/phase2a-migrations.json", 5),
+    ("tests/fixtures/phase2b-migrations.json", 6),
+):
+    if release_fixture in findings:
+        released = {
+            hashlib.sha1(m.checksum.encode(), usedforsecurity=False).hexdigest()
+            for m in MIGRATIONS[:count]
+        }
+        findings[release_fixture] = [
+            item
+            for item in findings[release_fixture]
+            if not (item["type"] == "Hex High Entropy String" and item["hashed_secret"] in released)
+        ]
+        if not findings[release_fixture]:
+            del findings[release_fixture]
+# Individually reviewed public archive identities/digest, never arbitrary JSON hash fields.
+public_archive_identities = {
+    # Public immutable identity/digest, not a credential.
+    # pragma: allowlist nextline secret
+    "beb766004cd58e386e59e85e86f5212728f86a63",
+    # Public immutable identity/digest, not a credential.
+    # pragma: allowlist nextline secret
+    "7464b5d6d382ca525b80bcbd20cefc16bb35f4ba",
+    # Public immutable identity/digest, not a credential.
+    # pragma: allowlist nextline secret
+    "6f08003de88ede39f30c5040849072f59cb723ef9768851645edb34e4e45dbd6",
+}
+# New continuation values are exact reviewed public baseline / ledger digests.
+continuation_public = {
+    # Reviewed public baseline and accepted evidence-file hashes.
+    # pragma: allowlist nextline secret
+    "35d6a7bea2da001f6db3af505d55684e1d1cd184",
+    # pragma: allowlist nextline secret
+    "2cb627a1447df92d25711b403c04aa2bf39cf4cf35d4248817788840a3f9a292",
+    # pragma: allowlist nextline secret
+    "b140123a669a9e029a32c08a18649b9fbd1297ac1b04fa593544837271fb96c1",
+}
+quarantine_public = (
+    continuation_public
+    | public_archive_identities
+    | {
+        # Reviewed public checkpoint and unchanged diagnostic ledger hash.
+        # pragma: allowlist nextline secret
+        "ccf60011fc63f7e1b52a378d302322cd1a91a3e3",
+        # pragma: allowlist nextline secret
+        "d6936a239ea84ed7346d77e5fa614b6b37a4dc77c9bd366cfbae7e057de27424",
+        # Established public November blob and digest.
+        # pragma: allowlist nextline secret
+        "f7cc83789b70458f5bae84fbce59fa14099db918",
+        # pragma: allowlist nextline secret
+        "1b32ce9a5a2a6568549109b11625fa27bab840060b1623a68c3ee6ab593f4101",
+    }
+)
+semantic_public = quarantine_public | {
+    # Reviewed public accepted checkpoint and unchanged quarantine ledger digest.
+    # pragma: allowlist nextline secret
+    "ed3f2e5e3bb1d07936cd16780346489212423c63",
+    # pragma: allowlist nextline secret
+    "932515957067b2f05c7edf56b337576cbbf8a28e9841f3a7271ff02c11cacd8c",
+}
+final_context_public = semantic_public | {
+    # Accepted public baseline, unchanged evidence digest and immutable method revision.
+    # pragma: allowlist nextline secret
+    "fe0cb49c521ab2ca3a55c08ccfdd479e6c6ad6f4",
+    # pragma: allowlist nextline secret
+    "28fd9e0c4cb76740f4e62a2115e44b9658f9bbea138242d3df4805f8d78c325b",
+    # pragma: allowlist nextline secret
+    "da2afc782212e4b908258be20a973aba64085994",
+}
+for archive_evidence, identities in (
+    ("docs/phase-2b-qualification/protondb.json", public_archive_identities),
+    ("docs/phase-2b-final-evidence/preflight.json", final_context_public),
+    ("docs/phase-2b-final-evidence/context-final.json", final_context_public),
+    ("docs/phase-2b-qualification/quarantine-preflight.json", quarantine_public),
+    ("docs/phase-2b-qualification/quarantine.json", quarantine_public),
+    ("docs/phase-2b-qualification/semantic-preflight.json", semantic_public),
+    ("docs/phase-2b-qualification/semantic.json", semantic_public),
+    ("docs/phase-2b-qualification/continuation-preflight.json", continuation_public),
+    (
+        "docs/phase-2b-qualification/continuation.json",
+        public_archive_identities | continuation_public,
+    ),
+):
+    if archive_evidence in findings:
+        reviewed = {hashlib.sha1(v.encode(), usedforsecurity=False).hexdigest() for v in identities}
+        findings[archive_evidence] = [
+            item
+            for item in findings[archive_evidence]
+            if not (item["type"] == "Hex High Entropy String" and item["hashed_secret"] in reviewed)
+        ]
+        if not findings[archive_evidence]:
+            del findings[archive_evidence]
 if findings:
     print("Secret scan requires review in: " + ", ".join(sorted(findings)))
     sys.exit(1)

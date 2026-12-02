@@ -1,5 +1,7 @@
 # UI design brief
 
+Current bounded Phase 2B completion: [scope and final evidence](PHASE-2B-FINAL.md), [outstanding mandatory/conditional v1 requirements](OUTSTANDING-REQUIREMENTS.md). Context-only engineering acceptance is distinct from interpreted outcomes, operational activation, public-use licensing and production acceptance. Historical dispositions below remain evidence of their original checkpoints.
+
 ## Approved direction
 
 A polished, modern, dark-mode gaming dashboard that feels like a purpose-built gaming product rather than a generic administration interface. The maintainer explicitly approved the overall visual direction and authenticated working demo at checkpoint a06fdd6, then authorized Phase 2A.3. Later feature screens remain outside this shell scope.
@@ -62,3 +64,14 @@ The [intermediate visual sample](visual-review/REVIEW.md) uses the approved embl
 Normal-instance Overview reuses the approved emblem, palette, typography, artwork placeholders and responsive navigation. Reduce vertical spacing modestly; secondary record/health text is 12px at handheld landscape rather than 9–10px. Preserve straightforward Library Overview, Profiles & consent, Settings / health and Account labels with compass branding. Backlog and Alerts remain explicitly forthcoming navigation spans. Mobile's short navigation strip is sticky; account/settings menu remains keyboard accessible. Collapsed desktop links retain explicit accessible names.
 
 [Final actual browser evidence](phase-2a-evidence/REVIEW.md) covers both normal and isolated-demo instances, three required resolutions and authentication/error states. No physical Steam Deck OLED was available for direct comfort testing; the 1280×800 actual-render checks and larger metadata text support review but do not claim hardware qualification or complete WCAG certification.
+
+## Phase 2B Library extension
+
+Preserve the accepted emblem, dark palette, typography, sidebar/mobile navigation, local geometric artwork and CSP. Library is functional; Discover/Wishlist/Backlog/Alerts remain unavailable future labels. Authenticated grid/table share the same bounded query and detail route. GET forms use same-origin HTMX with ordinary GET fallback; visible filters, reset, matching count, deterministic sort, page controls and encoded validated back context. Compact table scrolls within its container on small displays; page itself must not overflow. Local thumbnails/secondary labels remain readable at emulated handheld dimensions; no physical OLED/device verification is claimed.
+
+Unknown is distinct from no/zero; aggregate review thresholds are local filter rules, not provider rating labels. Detail shows independent activity counters, field provenance/date/age/conflicts, separate Valve/Linux/community evidence, achievement availability and CSRF-protected notes. Local report policy and counts remain explicit, never an official tier, benchmark or success probability. Missing/failed providers have source links and honest unavailable states; no deceptive refresh button. Reduced motion, labels, keyboard focus and contrast are checked in actual Chromium for normal and isolated-demo instances at 1440×900, 1280×800 and 390×844. See phase-2b-evidence.
+
+
+## Compatibility context refinement
+
+See [normalization checkpoint](PHASE-2B-NORMALIZATION.md) and [licensed-cache contracts/method](PROTONDB-LICENSED-CACHE.md). Personal migrations v1–v6 are unchanged. Shared strict typed streaming validation and context-only questionnaire field evidence are implemented; ordinary real-cache reads and provider transports stay closed. All screenshots/tests use authored synthetic data. Preserve final Phase2B HOLD and require separate schema/outcome/license/activation review.

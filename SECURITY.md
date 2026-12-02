@@ -1,8 +1,8 @@
 # Security policy
 
-Phase update: accepted Phase 1C / merged PR #14; Phase 2A authentication and limited synthetic visual review authorized. No production release, live providers, personal records or LAN/public deployment. Visual approval required before 2A.3. See [Phase 2A evidence](docs/PHASE-2A-IMPLEMENTATION.md).
+Phase update: Phase 2A accepted / PR #15 merged. Phase 2B implementation, synthetic verification and public documentation/source/license research are authorized. Actual provider probes/datasets, personal credentials/accounts/imports, activation, deployment and Phase 3 remain gated. See [Phase 2B record](docs/PHASE-2B-IMPLEMENTATION.md) and [qualification proposal](docs/PHASE-2B-PROVIDER-QUALIFICATION.md).
 
-SteamCompass has a Phase 1C development foundation and no supported releases or production deployment. The local health endpoint, non-secret CLI/configuration and internal database/scope boundaries are implemented; full security acceptance is outstanding.
+SteamCompass has an authenticated synthetic development foundation and no supported releases or production deployment. The local health endpoint, non-secret CLI/configuration and internal database/scope boundaries are implemented; full security acceptance is outstanding.
 
 ## Reporting
 

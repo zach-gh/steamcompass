@@ -1,5 +1,7 @@
 # Security, Authentication and Privacy Specification
 
+Current bounded Phase 2B completion: [scope and final evidence](PHASE-2B-FINAL.md), [outstanding mandatory/conditional v1 requirements](OUTSTANDING-REQUIREMENTS.md). Context-only engineering acceptance is distinct from interpreted outcomes, operational activation, public-use licensing and production acceptance. Historical dispositions below remain evidence of their original checkpoints.
+
 Status: Phase 0 specification accepted by maintainer (PR #6, 2026-11-29). Controls and defaults are approved design requirements. Phase 1B is accepted and Phase 1C implementation/synthetic verification is authorized after merged PR #13; see [implementation evidence](PHASE-1C-IMPLEMENTATION.md) for partial controls actually tested. Full security acceptance and deployment remain outstanding. Exact operational tuning remains subject to documented review.
 
 ## 1. Scope and threat model
@@ -101,3 +103,14 @@ The visual design is approved and Phase 2A.3 is explicitly authorized after a06f
 **Cookie ports are not isolation.** Browsers send hostname-scoped cookies to other TCP ports on that hostname. An unrelated service on the same loopback hostname can receive session cookies when visited, and may set colliding cookies. Port-specific demo names reduce accidental collisions with normal SteamCompass but provide no confidentiality boundary against a malicious same-host service. SameSite, HttpOnly, CSRF, allowed Host and canonical Origin checks remain valuable but do not change that cookie rule. Current HTTP loopback use is synthetic development on trusted local services only. Dedicated trusted hostname/origin and qualified HTTPS, __Host-/Secure cookie and ingress isolation are explicit prerequisites for real-data/deployment qualification. No DNS, proxy, Docker or network changes were made.
 
 All administrative identity writes now invalidate pending activation tokens through v5; explicit reissue requires persisted administrator authority/recent reauthentication inside the transaction. Login compares captured identity revisions across hashing and retains password-reset protection. Session expiry/revocation and reauth use fixed branded browser/HTMX destinations with no replay or unsafe return URLs. Branded 403 distinguishes authenticated denial/invalid CSRF; hostile Host/Origin still fail at the perimeter without exposing records. No script-eval, remote assets or shared personalized caches introduced. Production HTTPS/LAN, protected secret lifecycle, export/deletion and session-safe restore remain deferred.
+
+## Phase 2B implementation status (2026-11-30)
+
+Phase 2A is accepted / PR #15 merged; Phase 2B synthetic implementation and public documentation/source/license research are explicitly authorized. Older phase-status notes above are historical; normative controls remain applicable. No real keys/accounts/library data, live endpoint probes, real archives, activation or deployment are authorized. The concrete qualification proposal keeps anonymous probes, public datasets, authenticated personal access and app activation separate.
+
+Library counts/search/filter/detail/notes are profile scoped under persisted session/access authorization; detail checks membership before global/cache lookups. Notes recheck inside the write transaction with existing CSRF/Origin and autoescape controls. No arbitrary external URLs/artwork or CSP expansion. Enrichment commits fence exact consent/identity/assignment revisions, with no request inside write locks. Synthetic-only adapters cannot construct a live transport. Archive parsing bounds compressed/expanded/member/record/depth/count/storage, rejects extension headers/paths/types before payload processing, never extracts files and strips identifying/free-text content. Licensed cache contains no personal records. Loopback-only restrictions and same-host cookie/HTTPS/real-data limitations remain unchanged; these additions do not constitute full SEC-01–09 or production acceptance.
+
+
+## Normalization qualification boundary
+
+See [normalization checkpoint](PHASE-2B-NORMALIZATION.md) and [licensed-cache contracts/method](PROTONDB-LICENSED-CACHE.md). Personal migrations v1–v6 are unchanged. Shared strict typed streaming validation and context-only questionnaire field evidence are implemented; ordinary real-cache reads and provider transports stay closed. All screenshots/tests use authored synthetic data. Preserve final Phase2B HOLD and require separate schema/outcome/license/activation review.

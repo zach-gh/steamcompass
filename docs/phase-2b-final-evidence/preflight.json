@@ -1,0 +1,132 @@
+{
+  "reviewed_baseline": "fe0cb49c521ab2ca3a55c08ccfdd479e6c6ad6f4",
+  "baseline_verified_clean_before_edits": true,
+  "method_revision": "da2afc782212e4b908258be20a973aba64085994",
+  "old_ledger_sha256": {
+    "docs/phase-2b-qualification/reviews.json": "b140123a669a9e029a32c08a18649b9fbd1297ac1b04fa593544837271fb96c1",
+    "docs/phase-2b-qualification/protondb.json": "2cb627a1447df92d25711b403c04aa2bf39cf4cf35d4248817788840a3f9a292",
+    "docs/phase-2b-qualification/continuation.json": "d6936a239ea84ed7346d77e5fa614b6b37a4dc77c9bd366cfbae7e057de27424",
+    "docs/phase-2b-qualification/quarantine.json": "932515957067b2f05c7edf56b337576cbbf8a28e9841f3a7271ff02c11cacd8c",
+    "docs/phase-2b-qualification/semantic.json": "28fd9e0c4cb76740f4e62a2115e44b9658f9bbea138242d3df4805f8d78c325b"
+  },
+  "old_ledgers_unchanged": true,
+  "migrations_v1_v6_lock_unchanged": true,
+  "quality": {
+    "3.12": {
+      "python": "3.12.16",
+      "package_source_files_match": 51,
+      "checks": {
+        "ruff": {
+          "pass": true,
+          "seconds": 0.01
+        },
+        "format": {
+          "pass": true,
+          "seconds": 0.01
+        },
+        "mypy": {
+          "pass": true,
+          "seconds": 0.12
+        },
+        "pytest": {
+          "pass": true,
+          "seconds": 19.18
+        },
+        "installed_cli": {
+          "pass": true,
+          "seconds": 0.23
+        },
+        "config": {
+          "pass": true,
+          "seconds": 0.23
+        },
+        "guarded_sync": {
+          "pass": true,
+          "seconds": 0.25
+        }
+      },
+      "tests": "566 passed in 18.93s"
+    },
+    "3.13": {
+      "python": "3.13.18",
+      "package_source_files_match": 51,
+      "checks": {
+        "ruff": {
+          "pass": true,
+          "seconds": 0.01
+        },
+        "format": {
+          "pass": true,
+          "seconds": 0.01
+        },
+        "mypy": {
+          "pass": true,
+          "seconds": 0.12
+        },
+        "pytest": {
+          "pass": true,
+          "seconds": 19.95
+        },
+        "installed_cli": {
+          "pass": true,
+          "seconds": 0.22
+        },
+        "config": {
+          "pass": true,
+          "seconds": 0.22
+        },
+        "guarded_sync": {
+          "pass": true,
+          "seconds": 0.24
+        }
+      },
+      "tests": "566 passed in 19.70s"
+    },
+    "3.14": {
+      "python": "3.14.10",
+      "package_source_files_match": 51,
+      "checks": {
+        "ruff": {
+          "pass": true,
+          "seconds": 0.01
+        },
+        "format": {
+          "pass": true,
+          "seconds": 0.01
+        },
+        "mypy": {
+          "pass": true,
+          "seconds": 0.39
+        },
+        "pytest": {
+          "pass": true,
+          "seconds": 19.83
+        },
+        "installed_cli": {
+          "pass": true,
+          "seconds": 0.25
+        },
+        "config": {
+          "pass": true,
+          "seconds": 0.26
+        },
+        "guarded_sync": {
+          "pass": true,
+          "seconds": 0.27
+        }
+      },
+      "tests": "566 passed in 19.52s"
+    }
+  },
+  "wheel_sdist_passed": true,
+  "packaged_source_files_match": 51,
+  "new_actual_requests_before_preflight": 0,
+  "dependency_audit": {
+    "locked_export": true,
+    "audited_dependencies": 65,
+    "known_vulnerabilities": 0,
+    "skipped_dependencies": 0
+  },
+  "full_diff_review": "PHASE-2B-FINAL.md",
+  "ordinary_activation": false
+}

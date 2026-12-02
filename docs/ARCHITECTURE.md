@@ -1,6 +1,6 @@
 # Architecture — approved stack and operating direction; detailed design draft
 
-Current authority: Phase 2A.3 explicitly authorized after visual approval and independent review of checkpoint a06fdd63d270d2996ae149e1c7f8790b6ac233b8. Complete protected Overview/account/profile/settings foundation and synthetic verification on the existing branch. Stop after Phase 2A; Phase 2B, live providers/real credentials/personal imports and deployment/LAN/public exposure remain separately gated. See [Phase 2A record](PHASE-2A-IMPLEMENTATION.md).
+Current authorization: bounded Phase 2B engineering completion after reviewed `fe0cb49c521ab2ca3a55c08ccfdd479e6c6ad6f4`. Context-only publication, synthetic verification and one separately budgeted final November qualification are authorized; if all nondeferred gates pass, publish the final PR and inspect hosted CI. [Final scope/evidence](PHASE-2B-FINAL.md) and [outstanding v1 register](OUTSTANDING-REQUIREMENTS.md) govern disposition. No merge, operational real-data activation, personal access, deployment, release exception or Phase 3.
 
 See [v1.0 acceptance specification](V1-ACCEPTANCE-SPEC.md) for accepted consolidated data contracts, performance budgets, phase boundaries and verification requirements.
 
@@ -48,3 +48,9 @@ The accepted [security and privacy specification](SECURITY-PRIVACY.md) governs b
     docs/
 
 Exact structure may evolve through approved decisions. Keep API contracts and external data licenses documented.
+
+## Phase 2B synthetic checkpoint
+
+`library.py` owns bounded authenticated projections/context; `enrichment.py` validates comparable public observations and exact-consent private achievement writes; `enrichment_provider.py` has mock-only documented contracts; `enrichment_jobs.py` handles explicit on-demand requests, fences, cache cadence and the shared Steam cooldown. Separate `community.py` imports approved synthetic archives and reads aggregate evidence without provider traffic. Templates call no adapter. Shared public data never supplies a private profile's notes/activity/name, and no arbitrary catalog/detail endpoint is exposed outside library membership.
+
+Licensed report generations remain separate from the personal database; browser joins are read-only. Normalized data carries source/scope/time/conflict, failed refresh health stays separate from last success. Provider activation and real historical normalization are HOLD; see PHASE-2B-PROVIDER-QUALIFICATION.md. This is not a complete live enrichment scheduler or production licensed-cache service.

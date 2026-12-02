@@ -1,0 +1,20 @@
+{
+  "screenshots": [
+    "scope-steam-only-desktop.png",
+    "scope-steam-only-handheld.png",
+    "scope-steam-only-mobile.png",
+    "scope-incompatible-desktop.png",
+    "scope-incompatible-handheld.png",
+    "scope-incompatible-mobile.png"
+  ],
+  "external_requests": 0,
+  "scope_checks": [
+    "steam-only desktop",
+    "steam-only handheld",
+    "steam-only mobile",
+    "incompatible desktop",
+    "incompatible handheld",
+    "incompatible mobile"
+  ],
+  "browser_errors": 0
+}

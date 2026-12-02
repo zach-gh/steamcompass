@@ -1,5 +1,7 @@
 # Database and persistence foundation (Phase 1B)
 
+Current bounded Phase 2B completion: [scope and final evidence](PHASE-2B-FINAL.md), [outstanding mandatory/conditional v1 requirements](OUTSTANDING-REQUIREMENTS.md). Context-only engineering acceptance is distinct from interpreted outcomes, operational activation, public-use licensing and production acceptance. Historical dispositions below remain evidence of their original checkpoints.
+
 This is internal persistence for synthetic development. No provider adapter, real account import, authentication, private web endpoint or deployment is authorized. Host-operator Python provisioning APIs are trusted infrastructure, not login. The process-health endpoint remains independent of the database.
 
 ## Location and lifecycle
@@ -101,3 +103,20 @@ Tests cover fresh initialization, released-v3 upgrade with real legacy data, mig
 Published v1–v4 statements/checksums are preserved exactly. v5 adds the activation-identity-update invalidation trigger and withdraws existing pending activation tokens whose original authority cannot be reconstructed; enabled credentialless accounts require explicit administrator reissue. Bootstrap tokens, identities, passwords, sessions, assignments, consent, inventory and annotations are retained. A bounded repair converts only known browser-written local.profile consent timestamps from numeric epoch text to valid UTC ISO strings (SQLite milliseconds); no provider consent is added or reinterpreted. Other consent timestamps/provenance are untouched. Test coverage includes released-v4 upgrade and mid-v5 failure rollback retaining invitation state.
 
 Login uses existing authorization_revisions rather than adding a speculative session column: capture identity revision before hashing, compare it plus password/enable state under BEGIN IMMEDIATE before issuing a session. Administrative updates before that lock reject the in-flight login; updates after issuance revoke its session. Atomic activation/admin ordering uses the same writer lock. Normal profile creation uses validated Consent/SteamID values and explicit owner confirmation. Backup before explicit migrate; rollback requires a matching v4 application/consistent backup, never an in-place downgrade. Production session-safe restore remains unqualified.
+
+## Phase 2B additive v6 checkpoint
+
+Explicit migration adds public_fields (AppID, locale/region, field, canonical value, source, observed, conflict), game_enrichment nullable query projections/review scope, shared achievement_definitions, private achievement_progress/status/attempts, fenced enrichment_jobs and scoped enrichment_health. Existing ownership, evidence, consent, sessions and annotations remain intact. Tests freeze accepted v1–v5 checksums, migrate a v5 file, preserve notes/nulls and roll back failed v6 DDL atomically. No normal startup migration. v6 is a development checkpoint, not a personal/production data authorization.
+
+For an explicitly selected **synthetic** v5 installation, use the existing installed CLI with its non-secret config: `./.venv/bin/steamcompass --config SETTINGS db migrate`. Review a consistent v5 backup first; rollback uses the matching v5 app/backup pair, never downgrade v6 in place. The isolated demo always initializes/removes its own temporary database.
+
+Licensed report cache is `<database-stem>.licensed-cache/reports.sqlite3` alongside the selected DB; it contains no profile IDs, Steam IDs, notes, accounts or credentials. It is not part of the normative personal DB migration catalog. Browsing attaches only an existing cache in SQLite read-only mode and joins by authorized library AppID. Missing/corrupt cache yields unknown evidence. Staging uses a protected temporary subdirectory, process lock, 8 MiB SQLite page cache, page-count storage cap, 1,000-record transactions and atomic generation swap. Existing readers finish on their old inode. Checksum, invalid input, interrupted staging or failed publication retain the prior generation; directory-fsync failure restores the prior inode. Unexpected I/O errors remain errors. Real data acquisition/normalization remains gated.
+
+## Qualification scope audit, 2026-12-01
+
+No migration7: the persisted numeric review scope already says purchase_type0, which the verified official contract identifies as Steam purchases only. Human all-purchase descriptions were wrong; the request/identity were not. Preserve all v1–v6 definitions/checksums and source rows. Review read projections/filter/sort/cache now require the exact qualified recorded scope; mismatched aggregates remain stored and unavailable, other metadata unaffected. A live comparison is aggregate qualification evidence, never a default-scope application write. Qualification staging is disposable and separate from the personal DB/licensed app cache; no real import or activation occurred.
+
+
+## Licensed compatibility generation schema2
+
+See [normalization checkpoint](PHASE-2B-NORMALIZATION.md) and [licensed-cache contracts/method](PROTONDB-LICENSED-CACHE.md). Personal migrations v1–v6 are unchanged. Shared strict typed streaming validation and context-only questionnaire field evidence are implemented; ordinary real-cache reads and provider transports stay closed. All screenshots/tests use authored synthetic data. Preserve final Phase2B HOLD and require separate schema/outcome/license/activation review.

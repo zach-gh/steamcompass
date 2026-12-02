@@ -1,0 +1,22 @@
+{
+  "result": "HOLD",
+  "a_requests": 8,
+  "a_result": "completed bounded coverage",
+  "b_requests": 1,
+  "b_result": "stopped after verified October download; coarse ValidationError",
+  "november_acquired": false,
+  "application_activated": false,
+  "app_live_gate": false,
+  "v1_to_v6_unchanged": true,
+  "dependencies_changed": false,
+  "wheel_sdist_build": "passed",
+  "dependency_audit": "no known vulnerabilities",
+  "private_raw_and_analysis_cleanup": "verified; no matching private qualification directories",
+  "hosted_ci": "not run; branch checkpoint only; no PR",
+  "tests": {
+    "3.12": "412 passed in 14.86s",
+    "3.13": "412 passed in 15.36s",
+    "3.14": "412 passed in 15.42s"
+  },
+  "offline_source_scan_passed": true
+}

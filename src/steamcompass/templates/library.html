@@ -1,0 +1,148 @@
+{% extends 'shell.html' %}
+{% block content %}
+<div class="page-heading">
+<div>
+<p class="eyebrow">YOUR COMPASS · LIBRARY</p>
+<h1>Find your next horizon.</h1>
+<p class="muted">Your local games, with the evidence in view.</p>
+</div>
+{% include 'profile_picker.html' %}
+</div>
+{% if concept %}
+<div class="demo-strip">
+<span class="chip">SYNTHETIC DEMO</span>
+<p>Invented games. External providers and remote artwork are disabled.</p>
+</div>
+{% endif %}
+<form class="library-filters panel" action="/library" method="get" hx-get="/library" hx-target="#main" hx-select="#main" hx-swap="outerHTML" hx-push-url="true">
+{% if pid %}
+<input type="hidden" name="profile" value="{{ pid }}">
+{% endif %}
+<input type="hidden" name="view" value="{{ b.view }}">
+<input type="hidden" name="size" value="{{ b.size }}">
+<div class="search-row">
+<label>Search games<input type="search" name="q" maxlength="128" value="{{ b.q }}" placeholder="Search your library">
+</label>
+<label>Sort by<select name="sort">
+{% for key in sorts %}
+<option value="{{ key }}"{{ ' selected' if b.sort==key else '' }}>{{ key.replace('_',' ')|capitalize }}</option>
+{% endfor %}
+</select>
+</label>
+<button class="primary">Apply</button>
+<a class="button secondary" href="/library{% if pid %}?profile={{ pid }}{% endif %}">Reset</a>
+</div>
+<details class="filter-details"{{ ' open' if b.filters or b.genre else '' }}>
+<summary>Filter local evidence{% if b.filters or b.genre %} · {{ b.filters|length + (1 if b.genre else 0) }} active{% endif %}
+</summary>
+<div class="filter-grid">
+<label>Genre<select name="genre">
+<option value="">Any genre</option>
+<option value="unknown"{{ ' selected' if b.genre=='unknown' else '' }}>Unknown</option>
+{% for genre in genres %}
+<option value="{{ genre }}"{{ ' selected' if b.genre==genre else '' }}>{{ genre }}</option>
+{% endfor %}
+</select>
+</label>
+{% for key,choices in filters.items() %}
+<label>{{ labels[key] }}<select name="{{ key }}">
+<option value="">Any</option>
+{% for value in choices %}
+<option value="{{ value }}"{{ ' selected' if b.filters.get(key)==value else '' }}>{{ {'context':'Available community context','outcomes_unknown':'Unknown interpreted outcomes','qualified_outcomes':'Qualified outcome evidence','compatible':'Positive outcome evidence','mixed':'Mixed outcome evidence','insufficient':'Insufficient outcome evidence','obsolete':'Obsolete evidence','unknown':'No community evidence'}.get(value,value|capitalize) if key=='community' else value|capitalize }}</option>
+{% endfor %}
+</select>
+</label>
+{% endfor %}
+</div>
+<p class="muted">Unknown is separate from no or zero. Review filters: positive ≥80%, mixed 40–79%, negative &lt;40%. Categories match any recorded genre.</p>
+</details>
+<span class="loading-state" role="status">Loading local records…</span>
+</form>
+<div class="section-heading">
+<div>
+<h2>{{ count }} matching {{ 'game' if count==1 else 'games' }}</h2>
+<p class="muted">{{ total }} local records · Profile {{ pid or 'unavailable' }}</p>
+</div>
+<div class="view-switch" aria-label="Library view">
+{% for view in ['grid','table'] %}
+<a class="button {{ 'secondary' if b.view!=view else 'primary' }}" href="/library?{{ b.query(pid or 0,view=view) }}" aria-current="{{ 'page' if b.view==view else 'false' }}">{{ view|capitalize }}</a>
+{% endfor %}
+</div>
+</div>
+{% if games %}
+{% if b.view=='grid' %}
+<div class="library-grid">
+{% for g in games %}
+<article class="game-card">
+<a class="game-link" href="/library/{{ g.appid }}?{{ b.query(pid) }}">
+<div class="art art-{{ loop.index0 % 4 + 1 }}" role="img" aria-label="Original abstract placeholder for {{ g.name }}">
+<span class="art-index">SC / {{ g.appid }}</span>
+<div class="art-shape">
+</div>
+<span class="art-title">{{ g.name }}</span>
+<span class="art-caption">LOCAL PLACEHOLDER</span>
+</div>
+<div class="game-info">
+<h3>{{ g.name }}</h3>
+<p>{{ ((g.total_minutes/60)|round(1)|string + 'h recorded') if g.total_minutes is not none else 'Playtime unknown' }}</p>
+<p>{{ g.review_label }}</p>
+<p>{{ g.app_type or 'Type unknown' }} · AppID {{ g.appid }}</p>
+<p>Community: {{ (g.community_count|string + ' local report occurrences') if g.community_count is not none else 'Unknown' }}{% if g.community_count is not none and g.community_outcome is none %} · Outcomes unknown{% endif %}</p>
+<span class="source-label">Deck: {{ g.deck or 'Unknown' }} · Linux: {{ 'Unknown' if g.native_linux is none else 'Yes' if g.native_linux else 'No' }}</span>
+</div>
+</a>
+</article>
+{% endfor %}
+</div>
+{% else %}
+<div class="table-scroll">
+<table class="library-table">
+<caption class="sr-only">Profile {{ pid }} library</caption>
+<thead>
+<tr>
+<th scope="col">
+<a href="/library?{{ b.query(pid,sort='name',page=1) }}">Game</a>
+</th>
+<th scope="col">
+<a href="/library?{{ b.query(pid,sort='playtime',page=1) }}">Recorded playtime</a>
+</th>
+<th scope="col">
+<a href="/library?{{ b.query(pid,sort='reviews',page=1) }}">Aggregate reviews</a>
+</th>
+<th scope="col">Deck / Linux</th>
+</tr>
+</thead>
+<tbody>
+{% for g in games %}
+<tr>
+<td>
+<a href="/library/{{ g.appid }}?{{ b.query(pid) }}">{{ g.name }}</a>
+<small>AppID {{ g.appid }} · {{ g.app_type or 'Type unknown' }}</small>
+</td>
+<td>{{ ((g.total_minutes/60)|round(1)|string + 'h') if g.total_minutes is not none else 'Unknown' }}</td>
+<td>{{ g.review_label }}<small>Community: {{ (g.community_count|string + ' local report occurrences') if g.community_count is not none else 'Unknown' }}{% if g.community_count is not none and g.community_outcome is none %} · Outcomes unknown{% endif %}</small>
+</td>
+<td>{{ g.deck or 'Unknown' }} / {{ 'Unknown' if g.native_linux is none else 'Yes' if g.native_linux else 'No' }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+{% endif %}
+{% else %}
+<div class="empty">
+<h2>{{ 'No matching games.' if total else 'A clear horizon.' }}</h2>
+<p>{{ 'Adjust or reset the filters to see more local records.' if total else 'No local games are recorded for this profile. No provider requests were made.' }}</p>
+</div>
+{% endif %}
+<nav class="pagination" aria-label="Library pages">
+{% if b.page>1 %}
+<a class="button secondary" href="/library?{{ b.query(pid or 0,page=b.page-1) }}">Previous</a>
+{% endif %}
+<span>Page {{ b.page }} · Up to {{ b.size }} games per page</span>
+{% if b.page*b.size<count %}
+<a class="button secondary" href="/library?{{ b.query(pid,page=b.page+1) }}">Next</a>
+{% endif %}
+</nav>
+<p class="evidence-note">These are cached local observations. Missing facts are unknown; playtime does not establish completion. Community evidence and Valve assessment are independent.</p>
+{% endblock %}

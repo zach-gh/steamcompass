@@ -1,6 +1,6 @@
 # Roadmap
 
-Current authority: Phase 2A.3 explicitly authorized after visual approval and independent review of checkpoint a06fdd63d270d2996ae149e1c7f8790b6ac233b8. Complete protected Overview/account/profile/settings foundation and synthetic verification on the existing branch. Stop after Phase 2A; Phase 2B, live providers/real credentials/personal imports and deployment/LAN/public exposure remain separately gated. See [Phase 2A record](PHASE-2A-IMPLEMENTATION.md).
+Current authorization: bounded Phase 2B engineering completion after reviewed `fe0cb49c521ab2ca3a55c08ccfdd479e6c6ad6f4`. Context-only publication, synthetic verification and one separately budgeted final November qualification are authorized; if all nondeferred gates pass, publish the final PR and inspect hosted CI. [Final scope/evidence](PHASE-2B-FINAL.md) and [outstanding v1 register](OUTSTANDING-REQUIREMENTS.md) govern disposition. No merge, operational real-data activation, personal access, deployment, release exception or Phase 3.
 
 The architecture, security and operating defaults are approved. See the [v1.0 acceptance specification](V1-ACCEPTANCE-SPEC.md) for accepted detailed phase subdivisions, acceptance IDs and release gates. Phase execution requires explicit authorization; specification approval alone does not start Phase 1. No dates or implementation claims are implied.
 
@@ -15,3 +15,7 @@ The architecture, security and operating defaults are approved. See the [v1.0 ac
 | 6 — optional | Additional stores, Steam Families, AI/MCP, client integration | Separate scope and privacy review. |
 
 For each authorized phase use focused branches, documented acceptance criteria, automated tests and reviewable PRs. Do not deploy automatically. Keep scope manageable; avoid recreating unrelated gaming services.
+
+## Authorized phase status, 2026-11-30
+
+Phase 2A accepted and PR #15 merged at bb995dc. Phase 2B synthetic Library/enrichment/compatibility work is authorized on codex/phase-2b-library-compatibility in the same checkout. The provider qualification checkpoint is HOLD for explicit separate permission; no final Phase 2B acceptance, premature final PR, Phase 3, actual provider activation or deployment. See PHASE-2B-IMPLEMENTATION.md for measured evidence and PHASE-2B-PROVIDER-QUALIFICATION.md for next decisions.

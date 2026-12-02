@@ -383,3 +383,68 @@ MIGRATIONS = (
         ),
     ),
 )
+
+# Released v1–v5 remain immutable. Public enrichment is separate from private progress.
+MIGRATIONS = (
+    *MIGRATIONS,
+    Migration(
+        6,
+        (
+            """CREATE TABLE public_fields (
+        appid INTEGER NOT NULL REFERENCES games(appid), scope TEXT NOT NULL,
+        field TEXT NOT NULL, value TEXT NOT NULL, source TEXT NOT NULL,
+        observed REAL NOT NULL, conflicted INTEGER NOT NULL CHECK(conflicted IN (0,1)),
+        PRIMARY KEY(appid,scope,field)
+    ) STRICT""",
+            """CREATE TABLE game_enrichment (
+        appid INTEGER NOT NULL REFERENCES games(appid), scope TEXT NOT NULL,
+        app_type TEXT, genres TEXT, single_player INTEGER, local_multiplayer INTEGER,
+        online_multiplayer INTEGER, local_coop INTEGER, online_coop INTEGER,
+        controller TEXT, native_linux INTEGER, deck TEXT,
+        review_positive INTEGER, review_negative INTEGER, review_total INTEGER,
+                    review_scope TEXT, artwork TEXT,
+        PRIMARY KEY(appid,scope)
+    ) STRICT""",
+            "CREATE INDEX enrichment_review ON game_enrichment(scope,review_total,appid)",
+            "CREATE INDEX profile_names ON profile_games(profile_id,name COLLATE NOCASE,appid)",
+            """CREATE TABLE achievement_definitions (
+        appid INTEGER NOT NULL REFERENCES games(appid), name TEXT NOT NULL,
+        title TEXT NOT NULL, observed REAL NOT NULL, PRIMARY KEY(appid,name)
+    ) STRICT""",
+            """CREATE TABLE achievement_progress (
+        profile_id INTEGER NOT NULL, appid INTEGER NOT NULL, name TEXT NOT NULL,
+        unlocked INTEGER NOT NULL CHECK(unlocked IN (0,1)), unlocked_at INTEGER,
+        observed REAL NOT NULL, scope TEXT NOT NULL,
+        PRIMARY KEY(profile_id,appid,name),
+        FOREIGN KEY(profile_id,appid) REFERENCES library(profile_id,appid)
+    ) STRICT""",
+            """CREATE TABLE achievement_status (
+        profile_id INTEGER NOT NULL, appid INTEGER NOT NULL, state TEXT NOT NULL,
+        observed REAL NOT NULL, total INTEGER, unlocked INTEGER,
+        PRIMARY KEY(profile_id,appid),
+        FOREIGN KEY(profile_id,appid) REFERENCES library(profile_id,appid)
+    ) STRICT""",
+            """CREATE TABLE achievement_attempts (
+        profile_id INTEGER NOT NULL, appid INTEGER NOT NULL, state TEXT NOT NULL,
+        observed REAL NOT NULL, PRIMARY KEY(profile_id,appid),
+        FOREIGN KEY(profile_id,appid) REFERENCES library(profile_id,appid)
+    ) STRICT""",
+            """CREATE TABLE enrichment_jobs (
+                id TEXT PRIMARY KEY, principal INTEGER NOT NULL REFERENCES app_users(id),
+                profile_id INTEGER NOT NULL, appid INTEGER NOT NULL, kind TEXT NOT NULL,
+                authorization TEXT NOT NULL, state TEXT NOT NULL, observed REAL NOT NULL,
+                eligible REAL NOT NULL, lease REAL, attempts INTEGER NOT NULL DEFAULT 0,
+                outcome TEXT NOT NULL, stage TEXT NOT NULL, payload TEXT,
+                FOREIGN KEY(profile_id,appid) REFERENCES library(profile_id,appid)
+            ) STRICT""",
+            "CREATE UNIQUE INDEX enrichment_active ON enrichment_jobs(profile_id,appid,kind) "
+            "WHERE state IN ('pending','running')",
+            """CREATE TABLE enrichment_health (
+                profile_id INTEGER NOT NULL, appid INTEGER NOT NULL, kind TEXT NOT NULL,
+                outcome TEXT NOT NULL, last_attempt REAL NOT NULL, last_success REAL,
+                PRIMARY KEY(profile_id,appid,kind),
+                FOREIGN KEY(profile_id,appid) REFERENCES library(profile_id,appid)
+            ) STRICT""",
+        ),
+    ),
+)

@@ -1,0 +1,31 @@
+{
+  "pre_acquisition_cases_per_runtime": 535,
+  "final_cases_per_runtime": 537,
+  "runtimes": [
+    "3.12.16",
+    "3.13.18",
+    "3.14.10"
+  ],
+  "strict_mypy_application_modules": 30,
+  "wheel_sdist_build_passed": true,
+  "wheel_source_files_match": 51,
+  "locked_dependency_audit": "No known vulnerabilities found",
+  "secret_scan_source_files": 268,
+  "previous_ledgers_unchanged": true,
+  "independent_cleanup_verified": true,
+  "actual_acquisition_count": 1,
+  "ordinary_cache_activated": false,
+  "disposable_cache_published": false,
+  "staging_readback_checks_passed": true,
+  "demo_cli": {
+    "installed_entry_point": true,
+    "hidden_password_prompt": true,
+    "login_url": "http://127.0.0.1:8765/login",
+    "login_http_status": 200,
+    "health_http_status": 200,
+    "intentional_interrupt_exit_code": 0,
+    "shutdown_traceback": false,
+    "temporary_database_removed": true,
+    "provider_guard": "retained"
+  }
+}

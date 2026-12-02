@@ -1,0 +1,816 @@
+{
+  "appid_overlap": {
+    "1": 0,
+    "2": 476,
+    "3": 34293
+  },
+  "archives": [
+    {
+      "accounting": {
+        "fully_materialized": 395464,
+        "json_syntax_failures": 0,
+        "oversized_quarantined": 3,
+        "semantically_normalized": 0,
+        "semantically_unassessed_oversized": 3,
+        "semantically_unqualified_materialized": 395464,
+        "structurally_accepted": 395464,
+        "structurally_rejected": 0,
+        "structurally_unassessed_oversized": 3,
+        "total_encountered": 395467
+      },
+      "acquisition_attempts": [
+        {
+          "started": "2026-12-01T23:25:16.685837+00:00",
+          "state": "verified"
+        }
+      ],
+      "analysis_population": {
+        "coarse_and_eligible_exact_content": 395464,
+        "exact_content": 395464,
+        "excluded_oversized_unknown_attributes": 3
+      },
+      "appid_coverage": 34293,
+      "characterization_complete": true,
+      "compressed_bytes": 71531147,
+      "context_coverage": {
+        "cpu": {
+          "amd": 260969,
+          "apple": 30,
+          "intel": 133659,
+          "missing": 4,
+          "other": 802
+        },
+        "driver": {
+          "amd": 93,
+          "intel": 51,
+          "mesa": 215780,
+          "missing": 4,
+          "nvidia": 177238,
+          "other": 2298
+        },
+        "gpu": {
+          "amd": 184134,
+          "apple": 31,
+          "intel": 20343,
+          "mesa": 2732,
+          "missing": 4,
+          "nvidia": 178649,
+          "other": 9571
+        },
+        "os": {
+          "linux_family": 341188,
+          "missing": 4,
+          "other": 54272
+        },
+        "proton_major": {
+          "0": 1,
+          "1": 3,
+          "10": 227,
+          "11": 25,
+          "16": 1,
+          "21": 2,
+          "3": 535,
+          "4": 2481,
+          "5": 6580,
+          "6": 5055,
+          "7": 2975,
+          "8": 1954,
+          "9": 2646,
+          "unqualified": 372979
+        },
+        "proton_variant": {
+          "experimental": 44936,
+          "ge": 49500,
+          "missing": 103230,
+          "native": 15645,
+          "notListed": 20070,
+          "official": 150419,
+          "older": 11664
+        }
+      },
+      "counts": {
+        "invalid": 0,
+        "semantic_normalized": 0,
+        "semantic_unqualified": 395464,
+        "structurally_valid": 395464,
+        "total": 395467
+      },
+      "diagnostics": {
+        "VmHWM": 54349824,
+        "VmRSS": 54349824,
+        "compressed_position": 71531147,
+        "database_file_bytes": 35782656,
+        "database_logical_bytes": 35782656,
+        "database_observed_high_water": 35782656,
+        "emitted_record_lower_bound": 395467,
+        "expanded_position": 529428480,
+        "json_member_position": 529417993,
+        "nesting_depth": 0,
+        "parse_elapsed_seconds": 93.24,
+        "record_bytes": 1595,
+        "stage": "trailer"
+      },
+      "download_diagnostics": {
+        "VmHWM": 35045376,
+        "VmRSS": 35045376,
+        "compressed_position": 71531147,
+        "elapsed_seconds": 1.22,
+        "stage": "acquisition"
+      },
+      "download_seconds": 1.22,
+      "duplicates": {
+        "coarse_equivalent": {
+          "distinct": 395295,
+          "duplicate_occurrences": 169
+        },
+        "eligible_exact_content": {
+          "distinct": 395297,
+          "duplicate_occurrences": 167
+        },
+        "exact_content": {
+          "distinct": 395297,
+          "duplicate_occurrences": 167
+        }
+      },
+      "expanded_bytes": 529428480,
+      "expected_compressed_bytes": 71531147,
+      "expected_git_blob": "7464b5d6d382ca525b80bcbd20cefc16bb35f4ba",
+      "expected_sha256": "6f08003de88ede39f30c5040849072f59cb723ef9768851645edb34e4e45dbd6",
+      "field_type_coverage": [
+        {
+          "count": 395464,
+          "field": "app.other_field",
+          "type": "string"
+        },
+        {
+          "count": 395464,
+          "field": "app.steam",
+          "type": "object"
+        },
+        {
+          "count": 140154,
+          "field": "responses.concludingNotes",
+          "type": "string"
+        },
+        {
+          "count": 49544,
+          "field": "responses.customProtonVersion",
+          "type": "string"
+        },
+        {
+          "count": 43179,
+          "field": "responses.customizationsUsed",
+          "type": "object"
+        },
+        {
+          "count": 125960,
+          "field": "responses.followUp",
+          "type": "object"
+        },
+        {
+          "count": 395292,
+          "field": "responses.installs",
+          "type": "string"
+        },
+        {
+          "count": 13103,
+          "field": "responses.launchFlagsUsed",
+          "type": "object"
+        },
+        {
+          "count": 63319,
+          "field": "responses.launchOptions",
+          "type": "string"
+        },
+        {
+          "count": 347030,
+          "field": "responses.notes",
+          "type": "object"
+        },
+        {
+          "count": 394324,
+          "field": "responses.opens",
+          "type": "string"
+        },
+        {
+          "count": 4280362,
+          "field": "responses.other_field",
+          "type": "string"
+        },
+        {
+          "count": 114799,
+          "field": "responses.protonVersion",
+          "type": "string"
+        },
+        {
+          "count": 361854,
+          "field": "responses.startsPlay",
+          "type": "string"
+        },
+        {
+          "count": 133452,
+          "field": "responses.tinkerOverride",
+          "type": "string"
+        },
+        {
+          "count": 123810,
+          "field": "responses.triedOob",
+          "type": "string"
+        },
+        {
+          "count": 103058,
+          "field": "responses.type",
+          "type": "string"
+        },
+        {
+          "count": 292234,
+          "field": "responses.variant",
+          "type": "string"
+        },
+        {
+          "count": 395464,
+          "field": "responses.verdict",
+          "type": "string"
+        },
+        {
+          "count": 83362,
+          "field": "responses.verdictOob",
+          "type": "string"
+        },
+        {
+          "count": 395464,
+          "field": "root.app",
+          "type": "object"
+        },
+        {
+          "count": 395464,
+          "field": "root.responses",
+          "type": "object"
+        },
+        {
+          "count": 395464,
+          "field": "root.systemInfo",
+          "type": "object"
+        },
+        {
+          "count": 395464,
+          "field": "root.timestamp",
+          "type": "integer"
+        },
+        {
+          "count": 395464,
+          "field": "systemInfo.cpu",
+          "type": "string"
+        },
+        {
+          "count": 395464,
+          "field": "systemInfo.gpu",
+          "type": "string"
+        },
+        {
+          "count": 395464,
+          "field": "systemInfo.gpuDriver",
+          "type": "string"
+        },
+        {
+          "count": 395464,
+          "field": "systemInfo.kernel",
+          "type": "string"
+        },
+        {
+          "count": 395464,
+          "field": "systemInfo.os",
+          "type": "string"
+        },
+        {
+          "count": 393594,
+          "field": "systemInfo.other_field",
+          "type": "string"
+        },
+        {
+          "count": 395464,
+          "field": "systemInfo.ram",
+          "type": "string"
+        }
+      ],
+      "git_blob": "7464b5d6d382ca525b80bcbd20cefc16bb35f4ba",
+      "journal_observed_bytes": 0,
+      "label": "october",
+      "member": {
+        "bytes": 529417993,
+        "name": "reports_piiremoved.json",
+        "type": "regular JSON"
+      },
+      "observed_resources": {
+        "VmHWM": 54579200,
+        "VmRSS": 54579200,
+        "database_bytes": 35733504,
+        "journal_bytes": 0
+      },
+      "parse_seconds": 93.24,
+      "partial_counts": {
+        "invalid": 0,
+        "semantic_normalized": 0,
+        "semantic_unqualified": 395464,
+        "structurally_valid": 395464,
+        "total": 395467
+      },
+      "path": "reports/reports_oct1_2026.tar.gz",
+      "peak_rss_bytes": 54349824,
+      "qualitative_verdict_coverage": {
+        "no": 75218,
+        "yes": 320246
+      },
+      "quarantine": {
+        "encountered": 395467,
+        "exclusion_percent": 0.0007585967982157803,
+        "largest_ordinary_bytes": 80962,
+        "materialized": 395464,
+        "oversized": 3,
+        "oversized_max_bytes": 1054087,
+        "oversized_min_bytes": 283423,
+        "syntax_failures": 0
+      },
+      "quarantine_policy_passed": true,
+      "raw_archive_removed": true,
+      "sha256": "6f08003de88ede39f30c5040849072f59cb723ef9768851645edb34e4e45dbd6",
+      "source_commit": "beb766004cd58e386e59e85e86f5212728f86a63",
+      "stage": "complete",
+      "staging_bytes": 35782656,
+      "state": "complete",
+      "structural_generations": {
+        "questionnaire_2019_candidate": 103116,
+        "questionnaire_unresolved": 114,
+        "variant_2022_candidate": 292234
+      },
+      "timestamp_ranges": {
+        "seconds": {
+          "max_utc": "2026-10-01T15:31:17+00:00",
+          "min_utc": "2019-10-28T21:47:07+00:00"
+        }
+      },
+      "timestamp_units": {
+        "seconds": 395464
+      },
+      "transition_cross_tab": [
+        {
+          "count": 102997,
+          "shape": "questionnaire_2019_candidate",
+          "timestamp_era": "2019_to_2022_change"
+        },
+        {
+          "count": 119,
+          "shape": "questionnaire_2019_candidate",
+          "timestamp_era": "post_2022_change"
+        },
+        {
+          "count": 114,
+          "shape": "questionnaire_unresolved",
+          "timestamp_era": "post_2022_change"
+        },
+        {
+          "count": 292234,
+          "shape": "variant_2022_candidate",
+          "timestamp_era": "post_2022_change"
+        }
+      ]
+    },
+    {
+      "accounting": {
+        "fully_materialized": 400903,
+        "json_syntax_failures": 0,
+        "oversized_quarantined": 3,
+        "semantically_normalized": 0,
+        "semantically_unassessed_oversized": 3,
+        "semantically_unqualified_materialized": 400903,
+        "structurally_accepted": 400903,
+        "structurally_rejected": 0,
+        "structurally_unassessed_oversized": 3,
+        "total_encountered": 400906
+      },
+      "acquisition_attempts": [
+        {
+          "started": "2026-12-01T23:26:56.246823+00:00",
+          "state": "verified"
+        }
+      ],
+      "analysis_population": {
+        "coarse_and_eligible_exact_content": 400903,
+        "exact_content": 400903,
+        "excluded_oversized_unknown_attributes": 3
+      },
+      "appid_coverage": 34769,
+      "characterization_complete": true,
+      "compressed_bytes": 72586929,
+      "context_coverage": {
+        "cpu": {
+          "amd": 265024,
+          "apple": 31,
+          "intel": 135011,
+          "missing": 4,
+          "other": 833
+        },
+        "driver": {
+          "amd": 98,
+          "intel": 51,
+          "mesa": 218907,
+          "missing": 4,
+          "nvidia": 179513,
+          "other": 2330
+        },
+        "gpu": {
+          "amd": 186977,
+          "apple": 32,
+          "intel": 20579,
+          "mesa": 2753,
+          "missing": 4,
+          "nvidia": 180953,
+          "other": 9605
+        },
+        "os": {
+          "linux_family": 344407,
+          "missing": 4,
+          "other": 56492
+        },
+        "proton_major": {
+          "0": 1,
+          "1": 3,
+          "10": 248,
+          "11": 31,
+          "16": 1,
+          "21": 2,
+          "3": 537,
+          "4": 2482,
+          "5": 6583,
+          "6": 5058,
+          "7": 2987,
+          "8": 1965,
+          "9": 2711,
+          "unqualified": 378294
+        },
+        "proton_variant": {
+          "experimental": 45523,
+          "ge": 50333,
+          "missing": 103230,
+          "native": 15899,
+          "notListed": 20955,
+          "official": 153172,
+          "older": 11791
+        }
+      },
+      "counts": {
+        "invalid": 0,
+        "semantic_normalized": 0,
+        "semantic_unqualified": 400903,
+        "structurally_valid": 400903,
+        "total": 400906
+      },
+      "diagnostics": {
+        "VmHWM": 55029760,
+        "VmRSS": 55029760,
+        "compressed_position": 72586929,
+        "database_file_bytes": 36360192,
+        "database_logical_bytes": 36360192,
+        "database_observed_high_water": 36360192,
+        "emitted_record_lower_bound": 400906,
+        "expanded_position": 536883200,
+        "json_member_position": 536876505,
+        "nesting_depth": 0,
+        "parse_elapsed_seconds": 94.556,
+        "record_bytes": 1175,
+        "stage": "trailer"
+      },
+      "download_diagnostics": {
+        "VmHWM": 54370304,
+        "VmRSS": 54370304,
+        "compressed_position": 72586929,
+        "elapsed_seconds": 1.545,
+        "stage": "acquisition"
+      },
+      "download_seconds": 1.545,
+      "duplicates": {
+        "coarse_equivalent": {
+          "distinct": 400734,
+          "duplicate_occurrences": 169
+        },
+        "eligible_exact_content": {
+          "distinct": 400736,
+          "duplicate_occurrences": 167
+        },
+        "exact_content": {
+          "distinct": 400736,
+          "duplicate_occurrences": 167
+        }
+      },
+      "expanded_bytes": 536883200,
+      "expected_compressed_bytes": 72586929,
+      "expected_git_blob": "f7cc83789b70458f5bae84fbce59fa14099db918",
+      "expected_sha256": "1b32ce9a5a2a6568549109b11625fa27bab840060b1623a68c3ee6ab593f4101",
+      "field_type_coverage": [
+        {
+          "count": 400903,
+          "field": "app.other_field",
+          "type": "string"
+        },
+        {
+          "count": 400903,
+          "field": "app.steam",
+          "type": "object"
+        },
+        {
+          "count": 142833,
+          "field": "responses.concludingNotes",
+          "type": "string"
+        },
+        {
+          "count": 50377,
+          "field": "responses.customProtonVersion",
+          "type": "string"
+        },
+        {
+          "count": 43747,
+          "field": "responses.customizationsUsed",
+          "type": "object"
+        },
+        {
+          "count": 127630,
+          "field": "responses.followUp",
+          "type": "object"
+        },
+        {
+          "count": 400731,
+          "field": "responses.installs",
+          "type": "string"
+        },
+        {
+          "count": 13231,
+          "field": "responses.launchFlagsUsed",
+          "type": "object"
+        },
+        {
+          "count": 64746,
+          "field": "responses.launchOptions",
+          "type": "string"
+        },
+        {
+          "count": 351548,
+          "field": "responses.notes",
+          "type": "object"
+        },
+        {
+          "count": 399759,
+          "field": "responses.opens",
+          "type": "string"
+        },
+        {
+          "count": 4337265,
+          "field": "responses.other_field",
+          "type": "string"
+        },
+        {
+          "count": 114926,
+          "field": "responses.protonVersion",
+          "type": "string"
+        },
+        {
+          "count": 367075,
+          "field": "responses.startsPlay",
+          "type": "string"
+        },
+        {
+          "count": 135854,
+          "field": "responses.tinkerOverride",
+          "type": "string"
+        },
+        {
+          "count": 126320,
+          "field": "responses.triedOob",
+          "type": "string"
+        },
+        {
+          "count": 103058,
+          "field": "responses.type",
+          "type": "string"
+        },
+        {
+          "count": 297673,
+          "field": "responses.variant",
+          "type": "string"
+        },
+        {
+          "count": 400903,
+          "field": "responses.verdict",
+          "type": "string"
+        },
+        {
+          "count": 85120,
+          "field": "responses.verdictOob",
+          "type": "string"
+        },
+        {
+          "count": 400903,
+          "field": "root.app",
+          "type": "object"
+        },
+        {
+          "count": 400903,
+          "field": "root.responses",
+          "type": "object"
+        },
+        {
+          "count": 400903,
+          "field": "root.systemInfo",
+          "type": "object"
+        },
+        {
+          "count": 400903,
+          "field": "root.timestamp",
+          "type": "integer"
+        },
+        {
+          "count": 400903,
+          "field": "systemInfo.cpu",
+          "type": "string"
+        },
+        {
+          "count": 400903,
+          "field": "systemInfo.gpu",
+          "type": "string"
+        },
+        {
+          "count": 400903,
+          "field": "systemInfo.gpuDriver",
+          "type": "string"
+        },
+        {
+          "count": 400903,
+          "field": "systemInfo.kernel",
+          "type": "string"
+        },
+        {
+          "count": 400903,
+          "field": "systemInfo.os",
+          "type": "string"
+        },
+        {
+          "count": 404274,
+          "field": "systemInfo.other_field",
+          "type": "string"
+        },
+        {
+          "count": 400903,
+          "field": "systemInfo.ram",
+          "type": "string"
+        }
+      ],
+      "git_blob": "f7cc83789b70458f5bae84fbce59fa14099db918",
+      "journal_observed_bytes": 0,
+      "label": "november",
+      "member": {
+        "bytes": 536876505,
+        "name": "reports_piiremoved.json",
+        "type": "regular JSON"
+      },
+      "observed_resources": {
+        "VmHWM": 55144448,
+        "VmRSS": 55144448,
+        "database_bytes": 36290560,
+        "journal_bytes": 0
+      },
+      "parse_seconds": 94.556,
+      "partial_counts": {
+        "invalid": 0,
+        "semantic_normalized": 0,
+        "semantic_unqualified": 400903,
+        "structurally_valid": 400903,
+        "total": 400906
+      },
+      "path": "reports/reports_nov1_2026.tar.gz",
+      "peak_rss_bytes": 55029760,
+      "qualitative_verdict_coverage": {
+        "no": 75877,
+        "yes": 325026
+      },
+      "quarantine": {
+        "encountered": 400906,
+        "exclusion_percent": 0.0007483050889734751,
+        "largest_ordinary_bytes": 80962,
+        "materialized": 400903,
+        "oversized": 3,
+        "oversized_max_bytes": 1054087,
+        "oversized_min_bytes": 283423,
+        "syntax_failures": 0
+      },
+      "quarantine_policy_passed": true,
+      "raw_archive_removed": true,
+      "sha256": "1b32ce9a5a2a6568549109b11625fa27bab840060b1623a68c3ee6ab593f4101",
+      "source_commit": "beb766004cd58e386e59e85e86f5212728f86a63",
+      "stage": "complete",
+      "staging_bytes": 36360192,
+      "state": "complete",
+      "structural_generations": {
+        "questionnaire_2019_candidate": 103116,
+        "questionnaire_unresolved": 114,
+        "variant_2022_candidate": 297673
+      },
+      "timestamp_ranges": {
+        "seconds": {
+          "max_utc": "2026-11-02T03:17:27+00:00",
+          "min_utc": "2019-10-28T21:47:07+00:00"
+        }
+      },
+      "timestamp_units": {
+        "seconds": 400903
+      },
+      "transition_cross_tab": [
+        {
+          "count": 102997,
+          "shape": "questionnaire_2019_candidate",
+          "timestamp_era": "2019_to_2022_change"
+        },
+        {
+          "count": 119,
+          "shape": "questionnaire_2019_candidate",
+          "timestamp_era": "post_2022_change"
+        },
+        {
+          "count": 114,
+          "shape": "questionnaire_unresolved",
+          "timestamp_era": "post_2022_change"
+        },
+        {
+          "count": 297673,
+          "shape": "variant_2022_candidate",
+          "timestamp_era": "post_2022_change"
+        }
+      ]
+    }
+  ],
+  "authorization": "category-b-oversized-quarantine-2026-12-01",
+  "automatic_retries": 0,
+  "baseline": "ccf60011fc63f7e1b52a378d302322cd1a91a3e3",
+  "cache_activated": false,
+  "enforced_process_limits": {
+    "address_space": [
+      1073741824,
+      1073741824
+    ],
+    "core_dump": [
+      0,
+      0
+    ],
+    "file_size": [
+      268435456,
+      268435456
+    ]
+  },
+  "finished": "2026-12-01T23:28:32.536858+00:00",
+  "maximum_additional_requests": 2,
+  "memory": {
+    "VmHWM": 55037952,
+    "VmRSS": 55037952
+  },
+  "normalizer_called": false,
+  "original_ledger_sha256": {
+    "docs/phase-2b-qualification/continuation.json": "d6936a239ea84ed7346d77e5fa614b6b37a4dc77c9bd366cfbae7e057de27424",
+    "docs/phase-2b-qualification/protondb.json": "2cb627a1447df92d25711b403c04aa2bf39cf4cf35d4248817788840a3f9a292",
+    "docs/phase-2b-qualification/reviews.json": "b140123a669a9e029a32c08a18649b9fbd1297ac1b04fa593544837271fb96c1"
+  },
+  "original_ledgers_unchanged": true,
+  "overlap": {
+    "coarse_equivalent": {
+      "both_exports": 395295,
+      "only_november": 5439,
+      "only_october": 0
+    },
+    "eligible_exact_content": {
+      "both_exports": 395297,
+      "only_november": 5439,
+      "only_october": 0
+    },
+    "exact_content": {
+      "both_exports": 395297,
+      "only_november": 5439,
+      "only_october": 0
+    }
+  },
+  "read_ahead": "Compressed/member positions include read-ahead. Emitted count is a lower bound, not exact failing-record index.",
+  "request_count": 2,
+  "resource_enforcement": {
+    "address_space_bytes": 1073741824,
+    "characterization_deadline_seconds": 900,
+    "compressed_bytes": 100663296,
+    "database_bytes": 268435456,
+    "download_deadline_seconds": 600,
+    "expanded_bytes": 629145600,
+    "free_disk_bytes": 2147483648,
+    "journal": "memory within unchanged address-space ceiling",
+    "member_bytes": 576716800,
+    "nesting": 16,
+    "record_bytes": 131072,
+    "records": 5000000,
+    "rss_bytes": 1073741824
+  },
+  "status": "complete",
+  "temporary_directory_removed": true
+}

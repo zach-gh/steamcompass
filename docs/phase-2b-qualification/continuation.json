@@ -1,0 +1,115 @@
+{
+  "archives": [
+    {
+      "acquisition_attempts": [
+        {
+          "started": "2026-12-01T23:05:37.109755+00:00",
+          "state": "verified"
+        }
+      ],
+      "compressed_bytes": 71531147,
+      "diagnostics": {
+        "VmHWM": 48590848,
+        "VmRSS": 48590848,
+        "compressed_position": 11534346,
+        "database_file_bytes": 6275072,
+        "database_logical_bytes": 6275072,
+        "database_observed_high_water": 6275072,
+        "emitted_record_lower_bound": 69041,
+        "expanded_position": 85066240,
+        "json_member_position": 85065728,
+        "nesting_depth": 3,
+        "parse_elapsed_seconds": 13.809,
+        "record_bytes": 131073,
+        "stage": "records"
+      },
+      "download_diagnostics": {
+        "VmHWM": 34938880,
+        "VmRSS": 34938880,
+        "compressed_position": 71531147,
+        "elapsed_seconds": 1.503,
+        "stage": "acquisition"
+      },
+      "download_seconds": 1.503,
+      "expected_compressed_bytes": 71531147,
+      "expected_git_blob": "7464b5d6d382ca525b80bcbd20cefc16bb35f4ba",
+      "expected_sha256": "6f08003de88ede39f30c5040849072f59cb723ef9768851645edb34e4e45dbd6",
+      "failure_label": "report size exceeded",
+      "git_blob": "7464b5d6d382ca525b80bcbd20cefc16bb35f4ba",
+      "label": "october",
+      "member": {
+        "bytes": 529417993,
+        "name": "reports_piiremoved.json",
+        "type": "regular JSON"
+      },
+      "observed_resources": {
+        "VmHWM": 48525312,
+        "VmRSS": 48525312,
+        "database_bytes": 6275072,
+        "journal_bytes": 0
+      },
+      "partial_counts": {
+        "invalid": 0,
+        "semantic_normalized": 0,
+        "semantic_unqualified": 69041,
+        "structurally_valid": 69041,
+        "total": 69041
+      },
+      "path": "reports/reports_oct1_2026.tar.gz",
+      "sha256": "6f08003de88ede39f30c5040849072f59cb723ef9768851645edb34e4e45dbd6",
+      "source_commit": "beb766004cd58e386e59e85e86f5212728f86a63",
+      "stage": "characterization",
+      "state": "stopped"
+    }
+  ],
+  "authorization": "category-b-diagnostic-continuation-2026-12-01",
+  "automatic_retries": 0,
+  "baseline": "35d6a7bea2da001f6db3af505d55684e1d1cd184",
+  "cache_activated": false,
+  "enforced_process_limits": {
+    "address_space": [
+      1073741824,
+      1073741824
+    ],
+    "core_dump": [
+      0,
+      0
+    ],
+    "file_size": [
+      268435456,
+      268435456
+    ]
+  },
+  "failure_label": "report size exceeded",
+  "finished": "2026-12-01T23:05:52.454757+00:00",
+  "maximum_additional_requests": 2,
+  "memory": {
+    "VmHWM": 48390144,
+    "VmRSS": 48390144
+  },
+  "normalizer_called": false,
+  "original_ledger_sha256": {
+    "docs/phase-2b-qualification/protondb.json": "2cb627a1447df92d25711b403c04aa2bf39cf4cf35d4248817788840a3f9a292",
+    "docs/phase-2b-qualification/reviews.json": "b140123a669a9e029a32c08a18649b9fbd1297ac1b04fa593544837271fb96c1"
+  },
+  "original_ledgers_unchanged": true,
+  "read_ahead": "Compressed/member positions include read-ahead. Emitted count is a lower bound, not exact failing-record index.",
+  "request_count": 1,
+  "resource_enforcement": {
+    "address_space_bytes": 1073741824,
+    "characterization_deadline_seconds": 900,
+    "compressed_bytes": 100663296,
+    "database_bytes": 268435456,
+    "download_deadline_seconds": 600,
+    "expanded_bytes": 629145600,
+    "free_disk_bytes": 2147483648,
+    "journal": "memory within unchanged address-space ceiling",
+    "member_bytes": 576716800,
+    "nesting": 16,
+    "record_bytes": 131072,
+    "records": 5000000,
+    "rss_bytes": 1073741824
+  },
+  "status": "stopped",
+  "temporary_directory_removed": true
+}

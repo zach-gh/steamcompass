@@ -1,0 +1,35 @@
+{
+  "python": "3.14.10",
+  "package_source_files_match": 48,
+  "checks": {
+    "ruff": {
+      "pass": true,
+      "seconds": 0.01
+    },
+    "format": {
+      "pass": true,
+      "seconds": 0.01
+    },
+    "mypy": {
+      "pass": true,
+      "seconds": 0.39
+    },
+    "pytest": {
+      "pass": true,
+      "seconds": 15.72
+    },
+    "installed_cli": {
+      "pass": true,
+      "seconds": 0.25
+    },
+    "config": {
+      "pass": true,
+      "seconds": 0.25
+    },
+    "guarded_sync": {
+      "pass": true,
+      "seconds": 0.26
+    }
+  },
+  "tests": "412 passed in 15.42s"
+}

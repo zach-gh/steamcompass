@@ -8,3 +8,9 @@
 - Development-only Playwright 1.58.0 (Apache 2.0), Chromium build v1208 / 145.0.7632.6 for actual browser verification. Download required separately; not shipped in the application wheel. Host system-library installation was not performed. The download selected Playwright's Ubuntu 24.04 fallback on this development host; hosted CI uses ubuntu-24.04. No claim of cross-browser or deployment qualification.
 
 Technical references: [argon2-cffi API and parameters](https://argon2-cffi.readthedocs.io/en/stable/api.html), [HTMX configuration/CSP](https://htmx.org/docs/), [Django common-password validator provenance](https://github.com/django/django/blob/5.2.8/django/contrib/auth/password_validation.py). No third-party application implementation used as a foundation; only dependencies/assets listed here.
+
+## Phase 2B
+
+- Library/detail templates, CSS extension, synthetic fixtures and all screenshots: independently authored project MIT work, same original geometric placeholders; no external artwork or private records. Browser screenshots show invented data, including when normal-instance UI is tested.
+- Runtime `ijson==3.6.0` ([PyPI release/metadata](https://pypi.org/project/ijson/3.6.0/), [primary project](https://github.com/ICRAR/ijson)): maintained iterative JSON parsing, published license expression **BSD-3-Clause AND ISC**, supports Python 3.12–3.14. Its distribution retains component notices; no parser source is copied into SteamCompass. Lockfile pins artifacts. Review chosen backend/dependency security on updates. Other locked package versions remain unchanged.
+- Actual ProtonDB reports are **not included**. If separately qualified, source data and derived cache remain ODbL/DbCL rather than MIT; see PHASE-2B-PROVIDER-QUALIFICATION.md. Tiny `sc-synthetic-v1` records are invented independently and make no claim to be provider examples.

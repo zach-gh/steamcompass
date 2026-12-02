@@ -1,0 +1,185 @@
+{
+  "archives": [
+    {
+      "acquisition_attempts": [
+        {
+          "started": "2026-12-02T00:44:14.105533+00:00",
+          "state": "verified"
+        }
+      ],
+      "compressed_bytes": 72586929,
+      "download_diagnostics": {
+        "VmHWM": 34009088,
+        "VmRSS": 34009088,
+        "compressed_position": 72586929,
+        "elapsed_seconds": 1.285,
+        "stage": "acquisition"
+      },
+      "download_seconds": 1.285,
+      "elapsed_seconds": 99.696,
+      "git_blob": "f7cc83789b70458f5bae84fbce59fa14099db918",
+      "label": "november",
+      "member": {
+        "bytes": 536876505,
+        "name": "reports_piiremoved.json",
+        "type": "regular JSON"
+      },
+      "memory": {
+        "VmHWM": 60612608,
+        "VmRSS": 60555264
+      },
+      "partial_counts": {
+        "coarse_distinct": 400563,
+        "conflicting": 65,
+        "distinct_content": 400736,
+        "generation_unqualified": 172,
+        "materialized": 400903,
+        "oversized": 3,
+        "partial_fields": 400731,
+        "repeated_content": 167,
+        "semantic_unqualified": 172,
+        "semantically_usable_outcome": 0,
+        "total": 400906
+      },
+      "quarantine": {
+        "encountered": 400906,
+        "largest_ordinary_bytes": 80962,
+        "materialized": 400903,
+        "oversized": 3,
+        "oversized_max_bytes": 1054087,
+        "oversized_min_bytes": 283423,
+        "syntax_failures": 0
+      },
+      "result": {
+        "appid_coverage": 34767,
+        "attribution": "ProtonDB reports: bdefore/protondb-data; database ODbL 1.0; contents DbCL 1.0",
+        "cache_bytes": 33210368,
+        "candidate_generations": {
+          "legacy_candidate": 103116,
+          "unresolved": 114,
+          "variant_candidate": 297673
+        },
+        "coarse_repeated": 168,
+        "complete_seconds": 99.695,
+        "contents_license": "https://opendatacommons.org/licenses/dbcl/1-0/",
+        "counts": {
+          "coarse_distinct": 400563,
+          "conflicting": 65,
+          "distinct_content": 400736,
+          "generation_unqualified": 172,
+          "materialized": 400903,
+          "oversized": 3,
+          "partial_fields": 400731,
+          "repeated_content": 167,
+          "semantic_unqualified": 172,
+          "semantically_usable_outcome": 0,
+          "total": 400906
+        },
+        "database_license": "https://opendatacommons.org/licenses/odbl/1-0/",
+        "field_unknown_counts": {
+          "cpu": 853,
+          "driver": 2470,
+          "gpu": 12550,
+          "oob": 316230,
+          "opens": 972,
+          "os": 85886,
+          "outcome": 400731,
+          "setup": 297673,
+          "starts": 33656,
+          "variant": 103058,
+          "version": 381187
+        },
+        "group_distinct_population": 400564,
+        "group_population": 400731,
+        "imported": "2026-12-02T00:44:15.417648+00:00",
+        "memory": {
+          "VmHWM": 60612608,
+          "VmRSS": 60555264
+        },
+        "outcome_semantics_qualified": false,
+        "publication_eligible": false,
+        "quarantine": {
+          "encountered": 400906,
+          "largest_ordinary_bytes": 80962,
+          "materialized": 400903,
+          "oversized": 3,
+          "oversized_max_bytes": 1054087,
+          "oversized_min_bytes": 283423,
+          "syntax_failures": 0
+        },
+        "readback": {
+          "app_population_reconciles": true,
+          "group_population_reconciles": true,
+          "integrity_ok": true,
+          "license_manifest_present": true,
+          "private_tables_absent": true,
+          "representative_app_queries": 3
+        },
+        "schema": 2,
+        "source": {
+          "archive": "reports/reports_nov1_2026.tar.gz",
+          "commit": "beb766004cd58e386e59e85e86f5212728f86a63",
+          "identity": "protondb:2026-11",
+          "member": "reports_piiremoved.json",
+          "member_bytes": 536876505,
+          "retrieved": "2026-12-02T00:44:15.417509+00:00",
+          "sha256": "1b32ce9a5a2a6568549109b11625fa27bab840060b1623a68c3ee6ab593f4101"
+        },
+        "source_url": "https://github.com/bdefore/protondb-data",
+        "staging_high_water_bytes": 66400256,
+        "supported_generations": {
+          "questionnaire_2019": 103058,
+          "questionnaire_2022": 297673
+        },
+        "synthetic": false,
+        "transform": "sc-proton-fields-v1"
+      },
+      "sha256": "1b32ce9a5a2a6568549109b11625fa27bab840060b1623a68c3ee6ab593f4101",
+      "stage": "application normalization and disposable cache",
+      "staging_high_water_bytes": 66400256,
+      "state": "complete"
+    }
+  ],
+  "authorization": "november-semantic-disposable-2026-12-01",
+  "automatic_retries": 0,
+  "disposable_cache_published": false,
+  "enforced_process_limits": {
+    "address_space": [
+      1073741824,
+      1073741824
+    ],
+    "core_dump": [
+      0,
+      0
+    ],
+    "file_size": [
+      268435456,
+      268435456
+    ]
+  },
+  "finished": "2026-12-02T00:45:55.119698+00:00",
+  "maximum_requests": 1,
+  "memory": {
+    "VmHWM": 60612608,
+    "VmRSS": 60555264
+  },
+  "ordinary_cache_activated": false,
+  "original_ledger_sha256": {
+    "docs/phase-2b-qualification/continuation.json": "d6936a239ea84ed7346d77e5fa614b6b37a4dc77c9bd366cfbae7e057de27424",
+    "docs/phase-2b-qualification/protondb.json": "2cb627a1447df92d25711b403c04aa2bf39cf4cf35d4248817788840a3f9a292",
+    "docs/phase-2b-qualification/quarantine.json": "932515957067b2f05c7edf56b337576cbbf8a28e9841f3a7271ff02c11cacd8c",
+    "docs/phase-2b-qualification/reviews.json": "b140123a669a9e029a32c08a18649b9fbd1297ac1b04fa593544837271fb96c1"
+  },
+  "original_ledgers_unchanged": true,
+  "readback": {
+    "app_population_reconciles": true,
+    "group_population_reconciles": true,
+    "integrity_ok": true,
+    "license_manifest_present": true,
+    "private_tables_absent": true,
+    "representative_app_queries": 3
+  },
+  "request_count": 1,
+  "status": "semantic_hold",
+  "temporary_directory_removed": true
+}

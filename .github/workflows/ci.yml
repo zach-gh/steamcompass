@@ -35,6 +35,9 @@ jobs:
           uv run --no-sync playwright install --with-deps chromium
           uv run --no-sync python tools/check_browser.py
           uv run --no-sync python tools/check_demo_cli.py
+          uv run --no-sync python -m tools.check_phase2b_browser
+          uv run --no-sync python -m tools.check_qualification_browser
+          uv run --no-sync python -m tools.check_context_browser
       - run: uv run --no-sync python tools/check_secrets.py
       - if: matrix.python == '3.14'
         run: |

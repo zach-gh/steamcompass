@@ -1,0 +1,288 @@
+{
+  "authorization": "maintainer A+B, 2026-12-01; no C/D",
+  "endpoint": "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/",
+  "limit": 8,
+  "requests": [
+    {
+      "attempt_started": "2026-12-01T20:36:12.245716+00:00",
+      "cache_headers": {
+        "Cache-Control": "public, max-age=600",
+        "Date": "Tue, 01 Dec 2026 20:36:12 GMT",
+        "Expires": "Tue, 01 Dec 2026 20:46:12 GMT",
+        "Vary": "Accept-Encoding"
+      },
+      "elapsed_seconds": 0.31,
+      "response_bytes": 895,
+      "scope": {
+        "appid": 620,
+        "display_language": "english",
+        "filter": 0,
+        "filter_offtopic_activity": true,
+        "languages": [
+          "all"
+        ],
+        "num_per_page": 1,
+        "purchase_type": 0,
+        "review_type": 0
+      },
+      "state": "complete",
+      "status": 200,
+      "summary": {
+        "denominator_reconciles": true,
+        "negative": 5013,
+        "page_count": 1,
+        "page_count_is_denominator": false,
+        "positive": 388429,
+        "rating_code": 9,
+        "rating_description": "Overwhelmingly Positive",
+        "reviews": 393442
+      }
+    },
+    {
+      "attempt_started": "2026-12-01T20:36:17.246008+00:00",
+      "cache_headers": {
+        "Cache-Control": "public, max-age=600",
+        "Date": "Tue, 01 Dec 2026 20:36:17 GMT",
+        "Expires": "Tue, 01 Dec 2026 20:46:17 GMT",
+        "Vary": "Accept-Encoding"
+      },
+      "elapsed_seconds": 0.281,
+      "response_bytes": 1249,
+      "scope": {
+        "appid": 440,
+        "display_language": "english",
+        "filter": 0,
+        "filter_offtopic_activity": true,
+        "languages": [
+          "all"
+        ],
+        "num_per_page": 1,
+        "purchase_type": 0,
+        "review_type": 0
+      },
+      "state": "complete",
+      "status": 200,
+      "summary": {
+        "denominator_reconciles": true,
+        "negative": 8978,
+        "page_count": 1,
+        "page_count_is_denominator": false,
+        "positive": 39901,
+        "rating_code": 8,
+        "rating_description": "Very Positive",
+        "reviews": 48879
+      }
+    },
+    {
+      "attempt_started": "2026-12-01T20:36:22.246494+00:00",
+      "cache_headers": {
+        "Cache-Control": "public, max-age=600",
+        "Date": "Tue, 01 Dec 2026 20:36:22 GMT",
+        "Expires": "Tue, 01 Dec 2026 20:46:22 GMT",
+        "Vary": "Accept-Encoding"
+      },
+      "elapsed_seconds": 0.229,
+      "response_bytes": 1103,
+      "scope": {
+        "appid": 570,
+        "display_language": "english",
+        "filter": 0,
+        "filter_offtopic_activity": true,
+        "languages": [
+          "all"
+        ],
+        "num_per_page": 1,
+        "purchase_type": 0,
+        "review_type": 0
+      },
+      "state": "complete",
+      "status": 200,
+      "summary": {
+        "denominator_reconciles": true,
+        "negative": 2201,
+        "page_count": 1,
+        "page_count_is_denominator": false,
+        "positive": 12192,
+        "rating_code": 8,
+        "rating_description": "Very Positive",
+        "reviews": 14393
+      }
+    },
+    {
+      "attempt_started": "2026-12-01T20:36:27.247044+00:00",
+      "cache_headers": {
+        "Cache-Control": "public, max-age=600",
+        "Date": "Tue, 01 Dec 2026 20:36:27 GMT",
+        "Expires": "Tue, 01 Dec 2026 20:46:27 GMT",
+        "Vary": "Accept-Encoding"
+      },
+      "elapsed_seconds": 0.489,
+      "response_bytes": 898,
+      "scope": {
+        "appid": 730,
+        "display_language": "english",
+        "filter": 0,
+        "filter_offtopic_activity": true,
+        "languages": [
+          "all"
+        ],
+        "num_per_page": 1,
+        "purchase_type": 0,
+        "review_type": 0
+      },
+      "state": "complete",
+      "status": 200,
+      "summary": {
+        "denominator_reconciles": true,
+        "negative": 812661,
+        "page_count": 1,
+        "page_count_is_denominator": false,
+        "positive": 4555927,
+        "rating_code": 8,
+        "rating_description": "Very Positive",
+        "reviews": 5368588
+      }
+    },
+    {
+      "attempt_started": "2026-12-01T20:36:32.247743+00:00",
+      "cache_headers": {
+        "Cache-Control": "public, max-age=600",
+        "Date": "Tue, 01 Dec 2026 20:36:32 GMT",
+        "Expires": "Tue, 01 Dec 2026 20:46:32 GMT",
+        "Vary": "Accept-Encoding"
+      },
+      "elapsed_seconds": 0.269,
+      "response_bytes": 882,
+      "scope": {
+        "appid": 620,
+        "display_language": "english",
+        "filter": 0,
+        "filter_offtopic_activity": true,
+        "languages": [
+          "english"
+        ],
+        "num_per_page": 1,
+        "purchase_type": 0,
+        "review_type": 0
+      },
+      "state": "complete",
+      "status": 200,
+      "summary": {
+        "denominator_reconciles": true,
+        "negative": 1979,
+        "page_count": 1,
+        "page_count_is_denominator": false,
+        "positive": 173198,
+        "rating_code": 9,
+        "rating_description": "Overwhelmingly Positive",
+        "reviews": 175177
+      }
+    },
+    {
+      "attempt_started": "2026-12-01T20:36:37.248729+00:00",
+      "cache_headers": {
+        "Cache-Control": "public, max-age=600",
+        "Date": "Tue, 01 Dec 2026 20:36:37 GMT",
+        "Expires": "Tue, 01 Dec 2026 20:46:37 GMT",
+        "Vary": "Accept-Encoding"
+      },
+      "elapsed_seconds": 0.168,
+      "response_bytes": 895,
+      "scope": {
+        "appid": 620,
+        "display_language": "english",
+        "filter": 0,
+        "filter_offtopic_activity": true,
+        "languages": [
+          "all"
+        ],
+        "num_per_page": 1,
+        "purchase_type": 1,
+        "review_type": 0
+      },
+      "state": "complete",
+      "status": 200,
+      "summary": {
+        "denominator_reconciles": true,
+        "negative": 6081,
+        "page_count": 1,
+        "page_count_is_denominator": false,
+        "positive": 464320,
+        "rating_code": 9,
+        "rating_description": "Overwhelmingly Positive",
+        "reviews": 470401
+      }
+    },
+    {
+      "attempt_started": "2026-12-01T20:36:42.249434+00:00",
+      "cache_headers": {
+        "Cache-Control": "public, max-age=600",
+        "Date": "Tue, 01 Dec 2026 20:36:42 GMT",
+        "Expires": "Tue, 01 Dec 2026 20:46:42 GMT",
+        "Vary": "Accept-Encoding"
+      },
+      "elapsed_seconds": 0.19,
+      "response_bytes": 895,
+      "scope": {
+        "appid": 620,
+        "display_language": "english",
+        "filter": 0,
+        "filter_offtopic_activity": false,
+        "languages": [
+          "all"
+        ],
+        "num_per_page": 1,
+        "purchase_type": 0,
+        "review_type": 0
+      },
+      "state": "complete",
+      "status": 200,
+      "summary": {
+        "denominator_reconciles": true,
+        "negative": 5013,
+        "page_count": 1,
+        "page_count_is_denominator": false,
+        "positive": 388429,
+        "rating_code": 9,
+        "rating_description": "Overwhelmingly Positive",
+        "reviews": 393442
+      }
+    },
+    {
+      "attempt_started": "2026-12-01T20:36:47.250334+00:00",
+      "cache_headers": {
+        "Cache-Control": "public, max-age=600",
+        "Date": "Tue, 01 Dec 2026 20:36:47 GMT",
+        "Expires": "Tue, 01 Dec 2026 20:46:47 GMT",
+        "Vary": "Accept-Encoding"
+      },
+      "elapsed_seconds": 0.182,
+      "response_bytes": 785,
+      "scope": {
+        "appid": 620,
+        "display_language": "english",
+        "filter": 1,
+        "filter_offtopic_activity": true,
+        "languages": [
+          "all"
+        ],
+        "num_per_page": 1,
+        "purchase_type": 0,
+        "review_type": 0
+      },
+      "state": "complete",
+      "status": 200,
+      "summary": {
+        "denominator_reconciles": true,
+        "negative": 5013,
+        "page_count": 1,
+        "page_count_is_denominator": false,
+        "positive": 388429,
+        "rating_code": 9,
+        "rating_description": "Overwhelmingly Positive",
+        "reviews": 393442
+      }
+    }
+  ],
+  "status": "complete"
+}

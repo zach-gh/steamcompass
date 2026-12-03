@@ -11,7 +11,7 @@
 <a href="/{% if pid %}?profile={{ pid }}{% endif %}" aria-label="Overview" class="nav-item {{ 'active' if request.url.path=='/' else '' }}">
 <span aria-hidden="true">◈</span>
 <span class="nav-text">Overview</span>
-</a><a href="/library{% if pid %}?profile={{ pid }}{% endif %}" class="nav-item {{ 'active' if request.url.path.startswith('/library') else '' }}" aria-label="Library"><span aria-hidden="true">▦</span><span class="nav-text">Library</span></a>{% for symbol,label in [('⌁','Discover'),('◇','Wishlist'),('☷','Backlog'),('◷','Alerts')] %}<span class="nav-item unavailable" aria-label="{{ label }}, forthcoming">
+</a><a href="/library{% if pid %}?profile={{ pid }}{% endif %}" class="nav-item {{ 'active' if request.url.path.startswith('/library') else '' }}" aria-label="Library"><span aria-hidden="true">▦</span><span class="nav-text">Library</span></a><a href="/wishlist{% if pid %}?profile={{ pid }}{% endif %}" class="nav-item {{ 'active' if request.url.path.startswith('/wishlist') else '' }}" aria-label="Wishlist"><span aria-hidden="true">◇</span><span class="nav-text">Wishlist</span></a><a href="/alerts{% if pid %}?profile={{ pid }}{% endif %}" class="nav-item {{ 'active' if request.url.path.startswith('/alerts') else '' }}" aria-label="Alerts"><span aria-hidden="true">◷</span><span class="nav-text">Alerts</span></a>{% for symbol,label in [('⌁','Discover'),('☷','Backlog')] %}<span class="nav-item unavailable" aria-label="{{ label }}, forthcoming">
 <span aria-hidden="true">{{ symbol }}</span>
 <span class="nav-text">{{ label }}<small>Forthcoming</small>
 </span>
@@ -41,7 +41,7 @@
 <a class="mobile-brand" href="/">
 <img src="/static/steamcompass.svg" width="32" height="32" alt="SteamCompass">
 </a>
-<span class="breadcrumb">Your compass <span>/</span> <strong>{{ 'Overview' if request.url.path=='/' else 'Library' if request.url.path.startswith('/library') else 'Setup' if request.url.path=='/onboarding' else 'Settings / health' if request.url.path=='/settings' else 'Profiles & consent' if request.url.path=='/profiles' else 'Account & access' }}</strong>
+<span class="breadcrumb">Your compass <span>/</span> <strong>{{ 'Overview' if request.url.path=='/' else 'Library' if request.url.path.startswith('/library') else 'Wishlist' if request.url.path.startswith('/wishlist') else 'Alerts' if request.url.path.startswith('/alerts') else 'Credentials' if request.url.path=='/credentials' else 'Setup' if request.url.path=='/onboarding' else 'Settings / health' if request.url.path=='/settings' else 'Profiles & consent' if request.url.path=='/profiles' else 'Account & access' }}</strong>
 </span>
 <span class="environment">
 <span class="status-dot">
@@ -50,7 +50,7 @@
 <summary aria-label="Account menu">•••</summary>
 <div>
 <a href="/profiles{% if pid %}?profile={{ pid }}{% endif %}">Profiles</a><a href="/settings{% if pid %}?profile={{ pid }}{% endif %}">Settings / health</a>
-<a href="/library{% if pid %}?profile={{ pid }}{% endif %}">Library</a><a href="/account">Account</a>{% if s.role=='admin' %}<a href="/admin">Administration</a>{% endif %}<form hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" method="post" action="/logout">
+<a href="/library{% if pid %}?profile={{ pid }}{% endif %}">Library</a><a href="/wishlist{% if pid %}?profile={{ pid }}{% endif %}">Wishlist</a><a href="/alerts{% if pid %}?profile={{ pid }}{% endif %}">Alerts</a><a href="/account">Account</a>{% if s.role=='admin' %}<a href="/admin">Administration</a>{% endif %}<form hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" method="post" action="/logout">
 <input type="hidden" name="csrf" value="{{ csrf }}">
 <button class="secondary">Sign out</button>
 </form>

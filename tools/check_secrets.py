@@ -39,6 +39,8 @@ if fixture_path in findings:
 for release_fixture, count in (
     ("tests/fixtures/phase2a-migrations.json", 5),
     ("tests/fixtures/phase2b-migrations.json", 6),
+    ("tests/fixtures/phase3-reviewed-migrations.json", 12),
+    ("tests/fixtures/phase3-bounded-migrations.json", 15),
 ):
     if release_fixture in findings:
         released = {

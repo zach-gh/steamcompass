@@ -1425,3 +1425,6 @@ textarea:focus-visible {
 .detail-columns {
   overflow-wrap:anywhere
 }
+
+/* Local price observations remain readable without remote chart dependencies. */
+.price-chart { display: block; width: 100%; max-height: 240px; color: var(--accent, #5db4e3); }

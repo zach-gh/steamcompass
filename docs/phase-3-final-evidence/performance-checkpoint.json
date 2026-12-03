@@ -1,0 +1,788 @@
+{
+  "scope": "Partial Phase3 HTTP checkpoint; actual provider and full synchronization timing excluded",
+  "python": "3.14.10",
+  "sqlite": "3.54.1",
+  "os": "Linux",
+  "architecture": "x86_64",
+  "logical_cpus": 20,
+  "cases": [
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 1,
+      "case": "wishlist",
+      "cold_ms": 28.72,
+      "requests": 30,
+      "warm_p50_ms": 4.05,
+      "warm_p95_ms": 5.05,
+      "server_memory_mib": {
+        "VmRSS": 73.36,
+        "VmHWM": 73.36
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 1,
+      "case": "search",
+      "cold_ms": 3.93,
+      "requests": 30,
+      "warm_p50_ms": 3.58,
+      "warm_p95_ms": 3.74,
+      "server_memory_mib": {
+        "VmRSS": 73.36,
+        "VmHWM": 73.36
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 1,
+      "case": "combined",
+      "cold_ms": 3.83,
+      "requests": 30,
+      "warm_p50_ms": 3.97,
+      "warm_p95_ms": 4.07,
+      "server_memory_mib": {
+        "VmRSS": 73.37,
+        "VmHWM": 73.37
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 1,
+      "case": "price_sort",
+      "cold_ms": 3.96,
+      "requests": 30,
+      "warm_p50_ms": 3.91,
+      "warm_p95_ms": 4.0,
+      "server_memory_mib": {
+        "VmRSS": 73.37,
+        "VmHWM": 73.37
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 1,
+      "case": "detail",
+      "cold_ms": 14.41,
+      "requests": 30,
+      "warm_p50_ms": 4.36,
+      "warm_p95_ms": 4.83,
+      "server_memory_mib": {
+        "VmRSS": 73.67,
+        "VmHWM": 73.67
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 1,
+      "case": "alerts",
+      "cold_ms": 8.39,
+      "requests": 30,
+      "warm_p50_ms": 4.74,
+      "warm_p95_ms": 4.96,
+      "server_memory_mib": {
+        "VmRSS": 73.68,
+        "VmHWM": 73.68
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 1,
+      "case": "library",
+      "cold_ms": 13.94,
+      "requests": 30,
+      "warm_p50_ms": 5.01,
+      "warm_p95_ms": 5.22,
+      "server_memory_mib": {
+        "VmRSS": 73.72,
+        "VmHWM": 73.72
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 1,
+      "case": "overview",
+      "cold_ms": 13.02,
+      "requests": 30,
+      "warm_p50_ms": 6.54,
+      "warm_p95_ms": 6.93,
+      "server_memory_mib": {
+        "VmRSS": 74.54,
+        "VmHWM": 74.54
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 1,
+      "case": "settings",
+      "cold_ms": 6.52,
+      "requests": 30,
+      "warm_p50_ms": 4.05,
+      "warm_p95_ms": 4.62,
+      "server_memory_mib": {
+        "VmRSS": 74.54,
+        "VmHWM": 74.54
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 1,
+      "case": "overlapping_profile",
+      "cold_ms": 3.66,
+      "requests": 30,
+      "warm_p50_ms": 3.75,
+      "warm_p95_ms": 4.18,
+      "server_memory_mib": {
+        "VmRSS": 74.58,
+        "VmHWM": 74.58
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 1,
+      "case": "credentials",
+      "cold_ms": 3.75,
+      "requests": 30,
+      "warm_p50_ms": 2.2,
+      "warm_p95_ms": 2.49,
+      "server_memory_mib": {
+        "VmRSS": 74.58,
+        "VmHWM": 74.58
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 1,
+      "case": "delivery_settings",
+      "cold_ms": 3.81,
+      "requests": 30,
+      "warm_p50_ms": 2.32,
+      "warm_p95_ms": 2.92,
+      "server_memory_mib": {
+        "VmRSS": 74.58,
+        "VmHWM": 74.58
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 1,
+      "case": "target_update",
+      "requests": 30,
+      "warm_p50_ms": 7.69,
+      "warm_p95_ms": 8.67,
+      "server_memory_mib": {
+        "VmRSS": 74.65,
+        "VmHWM": 74.65
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 1,
+      "case": "browse_during_price_health_commits",
+      "requests": 30,
+      "warm_p50_ms": 4.9,
+      "warm_p95_ms": 7.86,
+      "server_memory_mib": {
+        "VmRSS": 74.67,
+        "VmHWM": 74.67
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 2,
+      "case": "wishlist",
+      "cold_ms": 4.22,
+      "requests": 30,
+      "warm_p50_ms": 4.21,
+      "warm_p95_ms": 4.72,
+      "server_memory_mib": {
+        "VmRSS": 74.67,
+        "VmHWM": 74.67
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 2,
+      "case": "search",
+      "cold_ms": 3.9,
+      "requests": 30,
+      "warm_p50_ms": 3.78,
+      "warm_p95_ms": 4.58,
+      "server_memory_mib": {
+        "VmRSS": 74.67,
+        "VmHWM": 74.67
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 2,
+      "case": "combined",
+      "cold_ms": 4.24,
+      "requests": 30,
+      "warm_p50_ms": 4.42,
+      "warm_p95_ms": 5.13,
+      "server_memory_mib": {
+        "VmRSS": 74.67,
+        "VmHWM": 74.67
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 2,
+      "case": "price_sort",
+      "cold_ms": 4.62,
+      "requests": 30,
+      "warm_p50_ms": 4.3,
+      "warm_p95_ms": 4.74,
+      "server_memory_mib": {
+        "VmRSS": 74.67,
+        "VmHWM": 74.67
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 2,
+      "case": "detail",
+      "cold_ms": 5.17,
+      "requests": 30,
+      "warm_p50_ms": 4.85,
+      "warm_p95_ms": 5.4,
+      "server_memory_mib": {
+        "VmRSS": 74.67,
+        "VmHWM": 74.67
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 2,
+      "case": "alerts",
+      "cold_ms": 5.7,
+      "requests": 30,
+      "warm_p50_ms": 5.49,
+      "warm_p95_ms": 6.11,
+      "server_memory_mib": {
+        "VmRSS": 74.71,
+        "VmHWM": 74.71
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 2,
+      "case": "library",
+      "cold_ms": 5.57,
+      "requests": 30,
+      "warm_p50_ms": 5.74,
+      "warm_p95_ms": 6.26,
+      "server_memory_mib": {
+        "VmRSS": 74.71,
+        "VmHWM": 74.71
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 2,
+      "case": "overview",
+      "cold_ms": 8.55,
+      "requests": 30,
+      "warm_p50_ms": 7.81,
+      "warm_p95_ms": 8.69,
+      "server_memory_mib": {
+        "VmRSS": 74.73,
+        "VmHWM": 74.73
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 2,
+      "case": "settings",
+      "cold_ms": 5.58,
+      "requests": 30,
+      "warm_p50_ms": 4.61,
+      "warm_p95_ms": 5.36,
+      "server_memory_mib": {
+        "VmRSS": 74.73,
+        "VmHWM": 74.73
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 2,
+      "case": "overlapping_profile",
+      "cold_ms": 4.23,
+      "requests": 30,
+      "warm_p50_ms": 4.2,
+      "warm_p95_ms": 4.67,
+      "server_memory_mib": {
+        "VmRSS": 74.73,
+        "VmHWM": 74.73
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 2,
+      "case": "target_update",
+      "requests": 30,
+      "warm_p50_ms": 8.95,
+      "warm_p95_ms": 10.0,
+      "server_memory_mib": {
+        "VmRSS": 74.79,
+        "VmHWM": 74.79
+      }
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "user": 2,
+      "case": "browse_during_price_health_commits",
+      "requests": 30,
+      "warm_p50_ms": 4.98,
+      "warm_p95_ms": 7.18,
+      "server_memory_mib": {
+        "VmRSS": 74.8,
+        "VmHWM": 74.8
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 1,
+      "case": "wishlist",
+      "cold_ms": 36.52,
+      "requests": 30,
+      "warm_p50_ms": 7.73,
+      "warm_p95_ms": 9.17,
+      "server_memory_mib": {
+        "VmRSS": 73.3,
+        "VmHWM": 73.3
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 1,
+      "case": "search",
+      "cold_ms": 7.08,
+      "requests": 30,
+      "warm_p50_ms": 6.94,
+      "warm_p95_ms": 7.36,
+      "server_memory_mib": {
+        "VmRSS": 73.3,
+        "VmHWM": 73.3
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 1,
+      "case": "combined",
+      "cold_ms": 7.36,
+      "requests": 30,
+      "warm_p50_ms": 7.34,
+      "warm_p95_ms": 7.8,
+      "server_memory_mib": {
+        "VmRSS": 73.3,
+        "VmHWM": 73.3
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 1,
+      "case": "price_sort",
+      "cold_ms": 8.09,
+      "requests": 30,
+      "warm_p50_ms": 7.22,
+      "warm_p95_ms": 7.89,
+      "server_memory_mib": {
+        "VmRSS": 73.3,
+        "VmHWM": 73.3
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 1,
+      "case": "detail",
+      "cold_ms": 15.63,
+      "requests": 30,
+      "warm_p50_ms": 4.6,
+      "warm_p95_ms": 5.33,
+      "server_memory_mib": {
+        "VmRSS": 73.58,
+        "VmHWM": 73.58
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 1,
+      "case": "alerts",
+      "cold_ms": 11.22,
+      "requests": 30,
+      "warm_p50_ms": 8.51,
+      "warm_p95_ms": 9.35,
+      "server_memory_mib": {
+        "VmRSS": 73.58,
+        "VmHWM": 73.58
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 1,
+      "case": "library",
+      "cold_ms": 16.61,
+      "requests": 30,
+      "warm_p50_ms": 6.89,
+      "warm_p95_ms": 7.9,
+      "server_memory_mib": {
+        "VmRSS": 73.63,
+        "VmHWM": 73.63
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 1,
+      "case": "overview",
+      "cold_ms": 20.75,
+      "requests": 30,
+      "warm_p50_ms": 13.56,
+      "warm_p95_ms": 14.28,
+      "server_memory_mib": {
+        "VmRSS": 74.47,
+        "VmHWM": 74.47
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 1,
+      "case": "settings",
+      "cold_ms": 7.55,
+      "requests": 30,
+      "warm_p50_ms": 5.15,
+      "warm_p95_ms": 5.82,
+      "server_memory_mib": {
+        "VmRSS": 74.47,
+        "VmHWM": 74.47
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 1,
+      "case": "overlapping_profile",
+      "cold_ms": 7.39,
+      "requests": 30,
+      "warm_p50_ms": 7.07,
+      "warm_p95_ms": 7.57,
+      "server_memory_mib": {
+        "VmRSS": 74.5,
+        "VmHWM": 74.5
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 1,
+      "case": "credentials",
+      "cold_ms": 4.35,
+      "requests": 30,
+      "warm_p50_ms": 2.33,
+      "warm_p95_ms": 2.66,
+      "server_memory_mib": {
+        "VmRSS": 74.5,
+        "VmHWM": 74.5
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 1,
+      "case": "delivery_settings",
+      "cold_ms": 4.23,
+      "requests": 30,
+      "warm_p50_ms": 2.29,
+      "warm_p95_ms": 2.5,
+      "server_memory_mib": {
+        "VmRSS": 74.5,
+        "VmHWM": 74.5
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 1,
+      "case": "target_update",
+      "requests": 30,
+      "warm_p50_ms": 7.32,
+      "warm_p95_ms": 7.85,
+      "server_memory_mib": {
+        "VmRSS": 74.57,
+        "VmHWM": 74.57
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 1,
+      "case": "browse_during_price_health_commits",
+      "requests": 30,
+      "warm_p50_ms": 7.54,
+      "warm_p95_ms": 14.12,
+      "server_memory_mib": {
+        "VmRSS": 74.59,
+        "VmHWM": 74.59
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 2,
+      "case": "wishlist",
+      "cold_ms": 6.93,
+      "requests": 30,
+      "warm_p50_ms": 6.85,
+      "warm_p95_ms": 7.11,
+      "server_memory_mib": {
+        "VmRSS": 74.6,
+        "VmHWM": 74.6
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 2,
+      "case": "search",
+      "cold_ms": 6.49,
+      "requests": 30,
+      "warm_p50_ms": 6.27,
+      "warm_p95_ms": 6.44,
+      "server_memory_mib": {
+        "VmRSS": 74.6,
+        "VmHWM": 74.6
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 2,
+      "case": "combined",
+      "cold_ms": 6.75,
+      "requests": 30,
+      "warm_p50_ms": 6.85,
+      "warm_p95_ms": 7.04,
+      "server_memory_mib": {
+        "VmRSS": 74.6,
+        "VmHWM": 74.6
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 2,
+      "case": "price_sort",
+      "cold_ms": 7.11,
+      "requests": 30,
+      "warm_p50_ms": 6.79,
+      "warm_p95_ms": 7.01,
+      "server_memory_mib": {
+        "VmRSS": 74.6,
+        "VmHWM": 74.6
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 2,
+      "case": "detail",
+      "cold_ms": 4.64,
+      "requests": 30,
+      "warm_p50_ms": 4.44,
+      "warm_p95_ms": 4.64,
+      "server_memory_mib": {
+        "VmRSS": 74.6,
+        "VmHWM": 74.6
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 2,
+      "case": "alerts",
+      "cold_ms": 7.8,
+      "requests": 30,
+      "warm_p50_ms": 7.83,
+      "warm_p95_ms": 8.12,
+      "server_memory_mib": {
+        "VmRSS": 74.64,
+        "VmHWM": 74.64
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 2,
+      "case": "library",
+      "cold_ms": 6.64,
+      "requests": 30,
+      "warm_p50_ms": 6.44,
+      "warm_p95_ms": 6.79,
+      "server_memory_mib": {
+        "VmRSS": 74.64,
+        "VmHWM": 74.64
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 2,
+      "case": "overview",
+      "cold_ms": 13.0,
+      "requests": 30,
+      "warm_p50_ms": 12.37,
+      "warm_p95_ms": 12.67,
+      "server_memory_mib": {
+        "VmRSS": 74.67,
+        "VmHWM": 74.67
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 2,
+      "case": "settings",
+      "cold_ms": 4.95,
+      "requests": 30,
+      "warm_p50_ms": 4.96,
+      "warm_p95_ms": 5.45,
+      "server_memory_mib": {
+        "VmRSS": 74.67,
+        "VmHWM": 74.67
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 2,
+      "case": "overlapping_profile",
+      "cold_ms": 6.92,
+      "requests": 30,
+      "warm_p50_ms": 6.75,
+      "warm_p95_ms": 7.21,
+      "server_memory_mib": {
+        "VmRSS": 74.67,
+        "VmHWM": 74.67
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 2,
+      "case": "target_update",
+      "requests": 30,
+      "warm_p50_ms": 7.6,
+      "warm_p95_ms": 8.12,
+      "server_memory_mib": {
+        "VmRSS": 74.72,
+        "VmHWM": 74.72
+      }
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "user": 2,
+      "case": "browse_during_price_health_commits",
+      "requests": 30,
+      "warm_p50_ms": 6.86,
+      "warm_p95_ms": 13.31,
+      "server_memory_mib": {
+        "VmRSS": 74.73,
+        "VmHWM": 74.73
+      }
+    }
+  ],
+  "writes": [
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "fixture_seconds": 0.051,
+      "commits": 30,
+      "commit_seconds": 0.055
+    },
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "fixture_seconds": 0.051,
+      "commits": 30,
+      "commit_seconds": 0.066
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "fixture_seconds": 0.514,
+      "commits": 30,
+      "commit_seconds": 0.106
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "fixture_seconds": 0.514,
+      "commits": 30,
+      "commit_seconds": 0.085
+    }
+  ],
+  "query_plans": [
+    {
+      "library": 5000,
+      "wishlist": 100,
+      "detail": [
+        "SEARCH wishlist USING INDEX sqlite_autoindex_wishlist_1 (profile_id=? AND appid=?)"
+      ],
+      "price_current": [
+        "SEARCH price_current USING INDEX sqlite_autoindex_price_current_1 (appid=? AND mapping_revision=?)"
+      ]
+    },
+    {
+      "library": 10000,
+      "wishlist": 1000,
+      "detail": [
+        "SEARCH wishlist USING INDEX sqlite_autoindex_wishlist_1 (profile_id=? AND appid=?)"
+      ],
+      "price_current": [
+        "SEARCH price_current USING INDEX sqlite_autoindex_price_current_1 (appid=? AND mapping_revision=?)"
+      ]
+    }
+  ],
+  "driver_memory_mib": {
+    "VmRSS": 91.52,
+    "VmHWM": 91.52
+  },
+  "performance_assertions_in_ci": false,
+  "percentile_method": "nearest rank ceil(0.95*n)"
+}

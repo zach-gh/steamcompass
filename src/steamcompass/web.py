@@ -1,6 +1,7 @@
 "Protected local browser foundation; no provider dispatch or automatic migration."
 
 import secrets
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +12,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import Response
 
+from steamcompass.alerts import Alerts
 from steamcompass.auth import (
     Auth,
     AuthBusy,
@@ -24,11 +26,17 @@ from steamcompass.auth import (
 )
 from steamcompass.browser_security import protect
 from steamcompass.config import Settings, database_path
+from steamcompass.credentials import CredentialError, Vault
 from steamcompass.dashboard import create_local_profile, overview_data
 from steamcompass.database import Database, DatabaseError, DatabaseState
 from steamcompass.library import Browse, GameMissing, browse_data, detail_data, save_note
+from steamcompass.notification_settings import NotificationSettings
+from steamcompass.ntfy import Destination
+from steamcompass.price_jobs import PriceJobs
+from steamcompass.price_store import detail as price_detail
 from steamcompass.records import ValidationError
-from steamcompass.repository import AccessDenied, Store
+from steamcompass.repository import AccessDenied, Actor, Store
+from steamcompass.wishlist import Query, Wishlist, app_id, parse_import, target
 
 ROOT = Path(__file__).parent
 COOKIE = "sc_session"  # Only verified loopback HTTP is implemented; HTTPS remains gated.
@@ -42,6 +50,16 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
     auth = Auth(database)
     store = Store(database)
     templates = Jinja2Templates(directory=ROOT / "templates")
+
+    def utc_date(value: Any) -> str:
+        if value is None:
+            return "Unknown"
+        try:
+            return datetime.fromtimestamp(float(value), UTC).strftime("%d %b %Y · %H:%M UTC")
+        except (ValueError, TypeError, OverflowError):
+            return "Unknown"
+
+    templates.env.filters["utc_date"] = utc_date
     app.state.auth = auth
     app.state.concept = _concept
     # Names prevent accidental demo/normal collisions, not malicious same-host services.
@@ -112,8 +130,18 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
     async def invalid_library(request: Request, exc: ValidationError) -> Response:
         return problem(
             request,
-            "Check the library query",
-            "Choose valid filters and a page size from 1 to 100.",
+            "Check the submitted values",
+            (
+                "Review the AppID, import schema or USD target (at most two decimal places). "
+                "Reload the record if its revision changed."
+                if request.url.path.startswith("/wishlist")
+                else (
+                    "Use an invented HTTPS .example destination, approved connect addresses "
+                    "and confirmed restricted-topic scope. Reload if its revision changed."
+                    if request.url.path == "/notifications"
+                    else "Choose valid filters and a page size from 1 to 100."
+                )
+            ),
             400,
         )
 
@@ -124,6 +152,15 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
             "Game unavailable",
             "No game is available in this profile at this address.",
             404,
+        )
+
+    @app.exception_handler(CredentialError)
+    async def credential_failure(request: Request, exc: CredentialError) -> Response:
+        return problem(
+            request,
+            "Protected credential operation unavailable",
+            "Check protected storage, recent authentication and synthetic-only restrictions.",
+            400,
         )
 
     @app.get("/health")
@@ -389,6 +426,266 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
         )
         return RedirectResponse(f"/library/{appid}?" + b.query(int(selected)), 303)
 
+    wishes = Wishlist(store, auth)
+
+    def wish_query(request: Request) -> Query:
+        if len(request.query_params.multi_items()) != len(request.query_params):
+            raise ValidationError("duplicate wishlist parameters")
+        return Query.parse(request.query_params)
+
+    def wish_profile(request: Request) -> int:
+        raw = request.query_params.get("profile", "")
+        if not raw.isascii() or not raw.isdecimal() or len(raw) > 10 or int(raw) < 1:
+            raise AccessDenied()
+        return int(raw)
+
+    @app.get("/wishlist")
+    def wishlist_page(request: Request) -> Response:
+        session(request)
+        return page(
+            request,
+            "wishlist",
+            **wishes.browse(
+                request.cookies.get(cookie, ""),
+                request.query_params.get("profile"),
+                wish_query(request),
+            ),
+        )
+
+    @app.post("/wishlist")
+    async def wishlist_add(request: Request) -> Response:
+        data, _ = await form(request, private=True)
+        pid = wish_profile(request)
+        aid = app_id(data.get("appid", ""))
+        values = {"name": data["name"]} if data.get("name") else {}
+        await run_in_threadpool(wishes.add, request.cookies.get(cookie, ""), pid, aid, values)
+        return RedirectResponse(f"/wishlist/{aid}?profile={pid}", 303)
+
+    @app.get("/wishlist/import")
+    def wishlist_import_page(request: Request) -> Response:
+        session(request)
+        data = wishes.browse(
+            request.cookies.get(cookie, ""), request.query_params.get("profile"), Query(size=1)
+        )
+        return page(request, "wishlist_import", **data, preview=None, body="", format="json")
+
+    @app.post("/wishlist/import")
+    async def wishlist_import(request: Request) -> Response:
+        data, _ = await form(request, private=True)
+        pid = wish_profile(request)
+        body, format = data.get("body", ""), data.get("format", "")
+        rows = parse_import(body.encode("utf-8"), format)
+        if data.get("intent") == "commit":
+            await run_in_threadpool(wishes.commit, request.cookies.get(cookie, ""), pid, rows)
+            return RedirectResponse(f"/wishlist?profile={pid}", 303)
+        result = wishes.browse(request.cookies.get(cookie, ""), str(pid), Query(size=1))
+        return page(
+            request, "wishlist_import", **result, preview=len(rows), body=body, format=format
+        )
+
+    @app.get("/wishlist/{appid}")
+    def wishlist_detail(request: Request, appid: int) -> Response:
+        session(request)
+        data = wishes.detail(
+            request.cookies.get(cookie, ""), request.query_params.get("profile"), appid
+        )
+        data["pricing"] = price_detail(
+            store, auth, request.cookies.get(cookie, ""), data["pid"], appid
+        )
+        data["pricing"]["now"] = auth.clock()
+        chart = [
+            dict(minor=r["offer"].price.minor, observed=r["offer"].observed)
+            for r in reversed(data["pricing"]["observations"])
+            if r["offer"].qualifies(r["offer"].retrieved)
+        ][-30:]
+        first = min([p["observed"] for p in chart] + [auth.clock()])
+        last = max([p["observed"] for p in chart] + [first])
+        data["pricing"].update(
+            chart=chart,
+            chart_first=first,
+            chart_last=last,
+            chart_span=max(1, last - first),
+            chart_max=max([p["minor"] for p in chart] + [data["w"]["target_minor"] or 0, 1]),
+        )
+        with database.transaction() as c:
+            current = auth._session(c, request.cookies.get(cookie, ""))
+            store._authorize(c, Actor(current.user_id, store._authority), data["pid"])
+            data["rules"] = [
+                dict(r)
+                for r in c.execute(
+                    "SELECT * FROM price_rules WHERE profile_id=? AND appid=?", (data["pid"], appid)
+                )
+            ]
+        return page(request, "wishlist_detail", **data)
+
+    @app.post("/wishlist/{appid}")
+    async def wishlist_edit(request: Request, appid: int) -> Response:
+        data, _ = await form(request, private=True)
+        pid = wish_profile(request)
+        raw = data.get("revision", "")
+        if not raw.isascii() or not raw.isdecimal() or len(raw) > 10:
+            raise ValidationError("invalid wishlist revision")
+        token = request.cookies.get(cookie, "")
+        if data.get("intent") == "remove":
+            if data.get("confirm") != "yes":
+                raise ValidationError("confirm wishlist removal")
+            await run_in_threadpool(wishes.remove, token, pid, appid, int(raw))
+            return RedirectResponse(f"/wishlist?profile={pid}", 303)
+        values = {
+            "name": data.get("name") or None,
+            "note": data.get("note", ""),
+            "target_minor": target(data.get("target", "")),
+            "currency": data.get("currency", "USD"),
+            "tracking": data.get("tracking") == "on",
+            "alerts": data.get("alerts") == "on",
+        }
+        await run_in_threadpool(wishes.edit, token, pid, appid, int(raw), values)
+        return RedirectResponse(f"/wishlist/{appid}?profile={pid}", 303)
+
+    alerts = Alerts(store, auth)
+    credential_files = {}
+    for provider, slot, path in [
+        ("steam", "api-key", settings.steam_key_file),
+        ("itad", "api-key", settings.itad_key_file),
+        ("ntfy", "bearer", settings.ntfy_token_file),
+    ]:
+        if path is not None:
+            credential_files[provider, slot] = path
+    vault = Vault(
+        database,
+        auth,
+        settings.credential_directory or database.path.with_suffix(".synthetic-keys"),
+        credential_files,
+    )
+
+    @app.post("/wishlist/{appid}/rules")
+    async def price_rule(request: Request, appid: int) -> Response:
+        data, _ = await form(request, private=True)
+        pid = wish_profile(request)
+        raw = data.get("revision", "")
+        if not raw.isascii() or not raw.isdecimal() or len(raw) > 10:
+            raise ValidationError("invalid wishlist revision")
+        rule_raw = data.get("rule_revision", "0")
+        if not rule_raw.isascii() or not rule_raw.isdecimal() or len(rule_raw) > 10:
+            raise ValidationError("invalid rule revision")
+        await run_in_threadpool(
+            alerts.configure,
+            request.cookies.get(cookie, ""),
+            pid,
+            appid,
+            data.get("kind", ""),
+            data.get("enabled") == "on",
+            int(raw),
+            int(rule_raw),
+        )
+        return RedirectResponse(f"/wishlist/{appid}?profile={pid}", 303)
+
+    @app.get("/alerts")
+    def alerts_page(request: Request) -> Response:
+        session(request)
+        q = wish_query(request)
+        data = wishes.browse(
+            request.cookies.get(cookie, ""), request.query_params.get("profile"), Query(size=1)
+        )
+        result = (
+            alerts.page(
+                request.cookies.get(cookie, ""),
+                data["pid"],
+                q.page,
+                request.query_params.get("unread") == "yes",
+            )
+            if data["pid"]
+            else dict(events=[], count=0, unread_count=0, page_number=1, unread_only=False)
+        )
+        data.update(result)
+        return page(request, "alerts", **data)
+
+    @app.post("/alerts/read")
+    async def alert_read(request: Request) -> Response:
+        data, _ = await form(request, private=True)
+        pid = wish_profile(request)
+        await run_in_threadpool(
+            alerts.mark,
+            request.cookies.get(cookie, ""),
+            pid,
+            data.get("event") or None,
+            data.get("read") == "yes",
+        )
+        return RedirectResponse(f"/alerts?profile={pid}", 303)
+
+    notification_settings = NotificationSettings(store, auth, vault)
+
+    @app.get("/notifications")
+    def notification_settings_page(request: Request) -> Response:
+        token = request.cookies.get(cookie, "")
+        status = notification_settings.status(token)
+        return page(
+            request,
+            "notification_settings",
+            s=auth.resolve(token),
+            pid=None,
+            delivery_status=status,
+        )
+
+    @app.post("/notifications")
+    async def notification_settings_change(request: Request) -> Response:
+        data, _ = await form(request, private=True)
+        if not _concept:
+            raise CredentialError("destination entry disabled outside synthetic demo")
+        revision = data.get("revision", "")
+        if not revision.isascii() or not revision.isdecimal() or len(revision) > 10:
+            raise ValidationError("invalid destination revision")
+        addresses = tuple(a.strip() for a in data.get("addresses", "").split(","))
+        destination = Destination(
+            data.get("destination", ""), addresses, restricted=data.get("restricted") == "yes"
+        )
+        await run_in_threadpool(
+            notification_settings.stage,
+            request.cookies.get(cookie, ""),
+            data.get("csrf", ""),
+            destination,
+            int(revision),
+        )
+        return RedirectResponse("/notifications", 303)
+
+    @app.get("/credentials")
+    def credentials_page(request: Request) -> Response:
+        token = request.cookies.get(cookie, "")
+        rows = vault.status(token)
+        return page(request, "credentials", s=auth.resolve(token), pid=None, statuses=rows)
+
+    @app.post("/credentials")
+    async def credentials_change(request: Request) -> Response:
+        data, _ = await form(request, private=True)
+        # Only the isolated synthetic demo offers entry. Ordinary loopback remains closed.
+        if not _concept:
+            raise CredentialError("entry disabled outside synthetic demo")
+        token = request.cookies.get(cookie, "")
+        if data.get("intent") == "initialize":
+            await run_in_threadpool(vault.initialize, token, data.get("csrf", ""))
+        elif data.get("intent") == "rotate":
+            await run_in_threadpool(vault.rotate, token, data.get("csrf", ""))
+        elif data.get("intent") == "revoke":
+            await run_in_threadpool(
+                vault.revoke,
+                token,
+                data.get("csrf", ""),
+                data.get("provider", ""),
+                data.get("identity", ""),
+            )
+        elif data.get("intent") == "replace":
+            await run_in_threadpool(
+                vault.replace,
+                token,
+                data.get("csrf", ""),
+                data.get("provider", ""),
+                data.get("identity", ""),
+                data.get("secret", ""),
+            )
+        else:
+            raise CredentialError("unsupported operation")
+        return RedirectResponse("/credentials", 303)
+
     @app.get("/settings")
     @app.get("/profiles")
     def settings_page(request: Request) -> Response:
@@ -397,6 +694,11 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
             store, auth, request.cookies.get(cookie, ""), request.query_params.get("profile")
         )
         data.pop("onboarding")
+        data["pricing_jobs"] = (
+            PriceJobs(store, vault).status(Actor(data["s"].user_id, store._authority), data["pid"])
+            if data["pid"]
+            else []
+        )
         return page(request, "settings", **data, profile_page=request.url.path == "/profiles")
 
     @app.post("/profiles")

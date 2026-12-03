@@ -200,3 +200,22 @@ The first B harness omitted the exact guard label/partial count/resource observa
 ## Normalization and licensed-cache development
 
 See [normalization checkpoint](PHASE-2B-NORMALIZATION.md) and [licensed-cache contracts/method](PROTONDB-LICENSED-CACHE.md). Personal migrations v1–v6 are unchanged. Shared strict typed streaming validation and context-only questionnaire field evidence are implemented; ordinary real-cache reads and provider transports stay closed. All screenshots/tests use authored synthetic data. Preserve final Phase2B HOLD and require separate schema/outcome/license/activation review.
+
+## Phase 3 synthetic continuation
+
+Current authority is Phase3 after accepted bounded Phase2B/merged PR#16; older stage limits above are historical. Continue in the same checkout on `codex/phase-3-wishlist-pricing-alerts`; no providers, real credentials, personal imports, delivery or activation follow from this authority. See [implementation/resumption record](PHASE-3-IMPLEMENTATION.md).
+
+TOML optionally accepts `[credentials] directory`, `steam_key_file`, `itad_key_file`, `ntfy_token_file` as absolute protected-file references only; no raw values or environment secret injection. These references do not enable a provider. Administrator status reports configuration/source/check classification and times, never values. Real entry remains closed in ordinary instances. Disposable design-demo offers invented-only initialize/replace/rotate/revoke controls, recent authentication/CSRF and protected temporary storage; Ctrl-C removes its database/keys. Lost-key/file precedence/atomic replacement/rotation protocol and limitations are in the implementation record.
+
+Additional explicit checks (all synthetic):
+
+```sh
+uv run --no-sync python -m tools.check_phase3_browser
+uv run --no-sync python -m tools.measure_phase3
+```
+
+Browser verification uses temporary loopback18181, the existing provider socket/DNS guard, authored data, normal/demo instances and all three viewport sizes. Evidence is PNG/aggregate JSON only, no trace/storage state/credentials/database. Measurement uses loopback18182,100/1,000 Wishlist entries,5k/10k libraries,two users/overlapping profiles,30 warm samples per case and concurrent synthetic health writes; full batch-sync timing is separate. Respect occupied ports and stop only processes started by the checker. Existing temporary tool/browser paths may disappear; rediscover the pinned executables or restore only the approved pinned tool into temporary storage, without changing shell configuration or installing system packages.
+
+Phase3 post-qualification source changes require explicitly rebuilding the local project in noneditable matrix environments: a plain locked sync may retain an earlier same-version wheel. Run locked `uv sync --no-editable --reinstall-package steamcompass`, then compare every installed source/asset byte before attributing tests/browser results to the current code. Do not infer freshness from an unchanged version string. Current browser/HTTP/full mocked-sync artifacts go to `docs/phase-3-completion-evidence`; preserve the earlier `docs/phase-3-evidence` checkpoint artifacts. `python -m tools.measure_price_sync` measures full protected synthetic job submission, mock dispatch, normalization, commits and evaluation with concurrent local reads; it constructs no actual transport. Neither qualification harness's actual prepare/run may be repeated: the sole approved Category A run is consumed, C deferred, D closed.
+
+Final Phase3 SC-3-01/02 artifacts go to `docs/phase-3-final-evidence`, preserving both earlier Phase3 evidence directories. The two HTTP/full-sync benchmark drivers share fixed port18182 and must run sequentially; Chromium uses its separate guarded loopback server. Warm HTTP p95 is nearest-rank `ceil(0.95*n)`. Benchmark fixtures explicitly start tracking before their authored price observations, preserving representative persistent alerts under the corrected interval model. Current-head noneditable installs must explicitly rebuild the project and compare all70 source/assets before attributing results. Hosted final-head checks are inspected on the final PR/handoff, not inferred from local or prior-head passes.

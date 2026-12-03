@@ -1,0 +1,66 @@
+{
+  "scope": "Post-qualification bounded synthetic engineering checkpoint; independent acceptance pending",
+  "date_eastern": "2026-12-02",
+  "runtime_checks": [
+    {
+      "python": "3.12.16",
+      "noneditable": true,
+      "package_source_assets_equal": 68,
+      "tests_passed": 766,
+      "tests_skipped": 0,
+      "pytest_seconds": 38.19
+    },
+    {
+      "python": "3.13.18",
+      "noneditable": true,
+      "package_source_assets_equal": 68,
+      "tests_passed": 766,
+      "tests_skipped": 0,
+      "pytest_seconds": 38.84
+    },
+    {
+      "python": "3.14.10",
+      "noneditable": true,
+      "package_source_assets_equal": 68,
+      "tests_passed": 766,
+      "tests_skipped": 0,
+      "pytest_seconds": 38.6
+    }
+  ],
+  "ruff_lint": "pass on each runtime",
+  "ruff_formatted_files": 156,
+  "strict_mypy_modules": 41,
+  "installed_cli_config_guarded_sync": "pass on each runtime",
+  "wheel_sdist": "built; not distributed",
+  "installed_demo": {
+    "hidden_input": true,
+    "login_health_http": 200,
+    "intentional_interrupt_exit": 0,
+    "traceback": false,
+    "temporary_directory_removed": true,
+    "provider_guard": "retained"
+  },
+  "locked_dependencies_audited": 66,
+  "known_vulnerabilities": 0,
+  "audit_suppressions": 0,
+  "offline_source_scan": {
+    "result": "pass",
+    "files": 438
+  },
+  "historical_json_files_byte_identical": 55,
+  "reviewed_migrations_v1_v12": "byte-identical; frozen fixture and upgrade/rollback verified; additive v13-v15 only",
+  "prior_regression_cases_retained": 739,
+  "original_phase2b_cases_retained": 566,
+  "actual_provider_requests": 10,
+  "actual_provider_scope": "Consumed Category A at approved c1d1666 only; ten HTTP200; PASS_LIMITED_SHAPE",
+  "qualification_temporary_input_removed": true,
+  "qualification_consumed_ledger_retained": true,
+  "further_live_budget": 0,
+  "category_b": "deferred",
+  "category_c": "deferred; no DNS/probe/send",
+  "category_d": "closed",
+  "application_live_gates": "closed",
+  "hosted_ci": "not run for this checkpoint; no final PR",
+  "phase3_acceptance": "HOLD for independent bounded-scope review; mandatory comparable-offer/strict-history, permission, quota and operational recovery gates remain",
+  "wheel_source_assets_equal": 68
+}

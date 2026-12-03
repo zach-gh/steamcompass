@@ -1,6 +1,6 @@
 # Roadmap
 
-Current authorization: Phase 2B bounded engineering accepted and PR #16 merged at `907e2a5b5320c62af59854f33ac6d91809655fe3`. Phase 3 synthetic implementation, verification and public documentation/source/terms research are explicitly authorized. See [Phase 3 implementation](PHASE-3-IMPLEMENTATION.md). Actual provider operations, real credentials/personal access, external notification delivery, operational activation, deployment and Phase 4 remain separately gated.
+Current authorization: bounded Phase 3 engineering accepted and PR #17 merged at `fb07de249ce33aa04a713d767cff254e54f1a781` (reviewed head `18695af51eed26a8f87e6f8a5a7ed9d43bd7866a`). Phase 4 implementation, synthetic verification and public documentation/source/terms research are explicitly authorized. See [Phase 4 implementation](PHASE-4-IMPLEMENTATION.md). Actual provider requests/archive acquisitions, real credentials/personal access, correspondence/delivery, operational activation and deployment remain separately gated. No merge or Phase 5. Historical evidence and all outstanding v1 requirements remain in force.
 
 The architecture, security and operating defaults are approved. See the [v1.0 acceptance specification](V1-ACCEPTANCE-SPEC.md) for accepted detailed phase subdivisions, acceptance IDs and release gates. Phase execution requires explicit authorization; specification approval alone does not start Phase 1. No dates or implementation claims are implied.
 
@@ -27,3 +27,7 @@ Phase2B was accepted/PR#16 merged; Phase3 synthetic implementation is authorized
 ## Final bounded Phase3 completion authorization
 
 Maintainer accepted the checkpoint engineering scope subject to SC-3-01/02 and final checks, and explicitly authorized proceeding directly to the final Phase3 PR. Corrections, v16 scope/state contracts and [final disposition](PHASE-3-FINAL.md) preserve mandatory actual pricing/historical and all operational/provider/production gates. [Direct-Steam-first qualification plan](PRICING-QUALIFICATION-ACTIVATION-PLAN.md) retains authorized retailers as the next qualified extension; the provider inquiry is unsent. No intermediate permission round is required because B/C remain deferred. No merge, new actual provider request, personal access, external message, activation, deployment or Phase4.
+
+## Phase4 current checkpoint — 2026-12-02
+
+Bounded Phase3 accepted/PR#17 merged; Phase4 is explicitly authorized, superseding older current-stage prohibitions above. BACK-01/COMP-02 and synthetic REC-01/LIB-04/compatibility ALERT-01 foundations are implemented in the same checkout. Mandatory qualitative COMP-01/03 remains HOLD; context-only evidence cannot pass REC-01 or Phase4. [Consolidated provider checkpoint](PHASE-4-PROVIDER-QUALIFICATION.md) proposes semantic resolution first and conditional IGDB deferral review. All earlier actual pricing/provider/security/production gates remain; no merge, activation, deployment or Phase5.

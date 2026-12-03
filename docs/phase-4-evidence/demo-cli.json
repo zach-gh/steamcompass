@@ -1,0 +1,11 @@
+{
+  "installed_entry_point": true,
+  "login_http_status": 200,
+  "health_http_status": 200,
+  "hidden_password_prompt": true,
+  "temporary_database_removed": true,
+  "foreground_shutdown": true,
+  "intentional_interrupt_exit_code": 0,
+  "shutdown_traceback": false,
+  "provider_guard": "retained"
+}

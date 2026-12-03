@@ -42,7 +42,7 @@ def populate(db, size, wishes, stamp):
                 "INSERT INTO wishlist(profile_id,appid,name,target_minor,alerts,changed) "
                 "VALUES(?,?,?,?,1,?)",
                 (
-                    (pid, 3300000 + i, f"Invented wishlist {i:04d}", 1000, stamp)
+                    (pid, 3300000 + i, f"Invented wishlist {i:04d}", 1000, stamp - 120)
                     for i in range(wishes)
                 ),
             )
@@ -280,7 +280,7 @@ def main():
         performance_assertions_in_ci=False,
         percentile_method="nearest rank ceil(0.95*n)",
     )
-    output = PROJECT / "docs/phase-3-completion-evidence/performance-checkpoint.json"
+    output = PROJECT / "docs/phase-3-final-evidence/performance-checkpoint.json"
     output.parent.mkdir(exist_ok=True)
     output.write_text(json.dumps(report, indent=2) + "\n")
     print(

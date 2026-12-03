@@ -1,0 +1,62 @@
+{
+  "scope": "Final bounded Phase3 local engineering; actual final-head hosted CI reported in PR/handoff",
+  "runtime_checks": [
+    {
+      "python": "3.12.16",
+      "noneditable": true,
+      "package_source_assets_equal": 70,
+      "tests_passed": 785,
+      "tests_skipped": 0,
+      "pytest_seconds": 40.16
+    },
+    {
+      "python": "3.13.18",
+      "noneditable": true,
+      "package_source_assets_equal": 70,
+      "tests_passed": 785,
+      "tests_skipped": 0,
+      "pytest_seconds": 40.88
+    },
+    {
+      "python": "3.14.10",
+      "noneditable": true,
+      "package_source_assets_equal": 70,
+      "tests_passed": 785,
+      "tests_skipped": 0,
+      "pytest_seconds": 40.69
+    }
+  ],
+  "ruff": "pass",
+  "ruff_formatted_files": 165,
+  "strict_mypy_modules": 43,
+  "wheel_sdist": "built",
+  "wheel_source_assets_equal": 70,
+  "installed_cli_config_guarded_sync": "pass on all three",
+  "installed_demo": {
+    "hidden_input": true,
+    "login_health": 200,
+    "interrupt_exit": 0,
+    "traceback": false,
+    "temporary_directory_removed": true
+  },
+  "locked_audit_dependencies": 66,
+  "known_vulnerabilities": 0,
+  "audit_suppressions": 0,
+  "offline_source_scan": {
+    "result": "pass",
+    "files": 513
+  },
+  "historical_json_unchanged": 61,
+  "immutable_migrations": "v1-v15 exact; additive v16",
+  "sc_3_correction_and_upgrade_cases": 19,
+  "previous_cases_retained": 766,
+  "original_phase2b_cases_retained": 566,
+  "category_a": "accepted PASS_LIMITED_SHAPE;10 requests/HTTP200;spent;input removed;ledger retained",
+  "additional_actual_provider_requests": 0,
+  "category_b": "deferred",
+  "category_c": "deferred;no DNS/probe/send",
+  "category_d": "closed",
+  "actual_strict_offer_and_historical_requirements": "outstanding; not waived",
+  "local_bounded_engineering": "PASS",
+  "final_head_hosted_ci": "required; inspect final PR before final handoff PASS"
+}

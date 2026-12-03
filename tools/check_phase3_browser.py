@@ -14,14 +14,14 @@ from tools.check_browser import ORIGIN, PROJECT, server
 
 
 def main():
-    output = PROJECT / "docs/phase-3-completion-evidence"
+    output = PROJECT / "docs/phase-3-final-evidence"
     output.mkdir(exist_ok=True)
     report = {
         "checks": [],
         "screenshots": [],
         "external_requests": 0,
         "browser_errors": 0,
-        "scope": "Phase3 completion UI checkpoint; independent acceptance still pending",
+        "scope": "Final bounded Phase3 UI; SC-3-01/02 corrected; no live provider traffic",
     }
     with TemporaryDirectory(prefix="sc-phase3-browser-") as temp, sync_playwright() as pw:
         db = Database(Path(temp) / "browser.sqlite3")
@@ -72,6 +72,17 @@ def main():
                         filename = f"{'normal' if normal else 'demo'}-{name}-{label}.png"
                         page.screenshot(path=str(output / filename), animations="disabled")
                         report["screenshots"].append(filename)
+                        if name == "price-detail":
+                            page.get_by_role(
+                                "heading",
+                                name="Comparable history during active tracking",
+                                exact=True,
+                            ).scroll_into_view_if_needed()
+                            history_name = (
+                                f"{'normal' if normal else 'demo'}-tracking-history-{label}.png"
+                            )
+                            page.screenshot(path=str(output / history_name), animations="disabled")
+                            report["screenshots"].append(history_name)
                     page.goto(ORIGIN + "/wishlist?profile=1")
                     page.get_by_label("Search tracked games", exact=True).fill("Starfall")
                     page.get_by_role("button", name="Apply", exact=True).click()
@@ -200,6 +211,36 @@ def main():
                         "import preview/commit, "
                         "rule enable/disable, focus/motion/overflow"
                     )
+                page.goto(ORIGIN + "/wishlist/import?profile=2")
+                page.get_by_label("Wishlist data", exact=True).fill(
+                    json.dumps(
+                        {
+                            "schema_version": 1,
+                            "wishlist": [
+                                {"appid": 3100000, "name": "New profile tracking boundary"}
+                            ],
+                        }
+                    )
+                )
+                page.get_by_role("button", name="Preview", exact=True).click()
+                expect(page.get_by_role("status")).to_have_text(
+                    "1 validated rows. Review the input before committing to profile 2."
+                )
+                page.wait_for_load_state("networkidle")
+                page.get_by_role("button", name="Commit add/update", exact=True).click()
+                page.wait_for_url(ORIGIN + "/wishlist?profile=2")
+                page.goto(ORIGIN + "/wishlist/3100000?profile=2")
+                expect(
+                    page.get_by_text(
+                        "More comparable observations are needed for a chart.", exact=True
+                    )
+                ).to_be_visible()
+                assert "Your recorded combined comparable low:" not in page.content()
+                assert "Invented browser note &lt;safe&gt;" not in page.content()
+                report["checks"].append(
+                    f"{'normal' if normal else 'demo'} SC-3-01: new profile excludes prior "
+                    "installation history/lifetime and private notes"
+                )
                 if not normal:
                     page.goto(ORIGIN + "/credentials")
                     with page.expect_response(
@@ -276,7 +317,7 @@ def main():
         browser.close()
     (output / "browser-checkpoint.json").write_text(json.dumps(report, indent=2) + "\n")
     print(
-        "Phase3 completion browser checkpoint passed:6 layout/flow cases; "
+        f"Phase3 final browser checks passed:{len(report['checks'])} flow groups; "
         "no external requests/errors"
     )
 

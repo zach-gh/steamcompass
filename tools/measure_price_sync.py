@@ -196,7 +196,7 @@ def main():
                         strict_comparable_from_unknown_provider_scope=0,
                     )
                 )
-    output = PROJECT / "docs/phase-3-completion-evidence/synchronization-performance.json"
+    output = PROJECT / "docs/phase-3-final-evidence/synchronization-performance.json"
     output.parent.mkdir(exist_ok=True)
     output.write_text(
         json.dumps(

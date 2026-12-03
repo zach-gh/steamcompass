@@ -11,6 +11,8 @@ from steamcompass.price_evidence import prune_history
 from steamcompass.price_store import projection
 from steamcompass.records import ValidationError, integer
 from steamcompass.repository import Actor, Store
+from steamcompass.target_rules import transition
+from steamcompass.tracking import COMBINED, DIRECT, reconcile
 from steamcompass.wishlist import MEMBER
 
 
@@ -32,30 +34,48 @@ def evaluate(
     ).fetchone()
     if not w:
         return
+    reconcile(c, pid, aid, now)
     rows = c.execute(
         "SELECT * FROM price_rules WHERE profile_id=? AND appid=?", (pid, aid)
     ).fetchall()
     p = projection(c, pid, aid, now)
-    best = p["best"]
+    best = p["tracking_best"]
     health = p["health"]
+    applicable = [
+        r
+        for r in p["offers"]
+        if p["active_start"] is not None and r["offer"].observed >= p["active_start"]
+    ]
     if w["tracking"] and best and health and health["state"] == "complete":
         m = c.execute("SELECT revision FROM price_mappings WHERE appid=?", (aid,)).fetchone()[0]
-        c.execute(
-            "INSERT INTO wishlist_local_lows VALUES(?,?,?,?,?,?,?,?) "
-            "ON CONFLICT(profile_id,appid,mapping_revision,scope) DO UPDATE SET "
-            "minor=min(minor,excluded.minor),observed=CASE WHEN excluded.minor<minor "
-            "THEN excluded.observed ELSE observed END",
+        direct = min(
             (
-                pid,
-                aid,
-                m,
-                "US:USD:Steam:base:unconditional",
-                best["offer"].price.minor,
-                "USD",
-                now,
-                best["offer"].observed,
+                r
+                for r in applicable
+                if r["offer"].qualifies(now) and r["offer"].activation == "direct-steam"
             ),
+            key=lambda r: r["offer"].price.minor,
+            default=None,
         )
+        for scope, candidate in ((COMBINED, best), (DIRECT, direct)):
+            if candidate is None:
+                continue
+            c.execute(
+                "INSERT INTO tracking_lows VALUES(?,?,?,?,?,?,?,?) "
+                "ON CONFLICT(profile_id,appid,mapping_revision,scope) DO UPDATE SET "
+                "minor=min(minor,excluded.minor),observed=CASE WHEN excluded.minor<minor "
+                "THEN excluded.observed ELSE observed END",
+                (
+                    pid,
+                    aid,
+                    m,
+                    scope,
+                    candidate["offer"].price.minor,
+                    "USD",
+                    candidate["offer"].retrieved,
+                    candidate["offer"].observed,
+                ),
+            )
     for r in rows:
         state = "armed"
         if not r["enabled"] or not w["tracking"] or not w["alerts"]:
@@ -63,7 +83,7 @@ def evaluate(
         elif (
             not health
             or health["state"] != "complete"
-            or not best
+            or (not best and r["kind"] != "target")
             or r["wish_revision"] != w["revision"]
         ):
             state = "suppressed"
@@ -73,41 +93,57 @@ def evaluate(
                 (state, pid, aid, r["kind"]),
             )
             continue
-        obs = best["offer"]
-        m = c.execute("SELECT revision FROM price_mappings WHERE appid=?", (aid,)).fetchone()[0]
-        if r["mapping_revision"] is not None and r["mapping_revision"] != m:
+        m = c.execute(
+            "SELECT revision FROM price_mappings WHERE appid=? AND state='found'", (aid,)
+        ).fetchone()
+        if m is None or (r["mapping_revision"] is not None and r["mapping_revision"] != m[0]):
             c.execute(
-                "UPDATE price_rules SET state='suppressed' WHERE profile_id=? AND appid=? "
-                "AND kind=?",
+                "UPDATE price_rules SET state='suppressed' WHERE "
+                "profile_id=? AND appid=? AND kind=?",
                 (pid, aid, r["kind"]),
             )
             continue
-        if r["last_observed"] is not None and obs.observed <= r["last_observed"]:
-            continue
-        value = obs.price.minor
-        baseline = r["baseline"]
-        armed = r["armed"]
+        m = m[0]
+        baseline, armed, episode = r["baseline"], r["armed"], r["episode"]
         triggered = False
-        episode = r["episode"]
+        observed = r["last_observed"]
+        candidate = best
         if r["kind"] == "target":
-            if w["target_minor"] is None or w["currency"] != obs.price.currency:
-                state = "suppressed"
-            elif value <= w["target_minor"]:
-                if armed:
-                    triggered = True
-                    episode += 1
-                armed = 0
-                state = "triggered" if triggered else "continuing"
-            else:
-                state = "rearmed" if not armed else "armed"
-                armed = 1
+            if w["target_minor"] is None or w["currency"] != "USD":
+                c.execute(
+                    "UPDATE price_rules SET state='suppressed' WHERE "
+                    "profile_id=? AND appid=? AND kind=?",
+                    (pid, aid, r["kind"]),
+                )
+                continue
+            if armed and observed is not None:
+                candidate = min(
+                    (
+                        item
+                        for item in applicable
+                        if item["offer"].qualifies(now) and item["offer"].observed > observed
+                    ),
+                    key=lambda item: item["offer"].price.minor,
+                    default=None,
+                )
+            state, armed, observed, triggered = transition(
+                c, pid, aid, r, w["target_minor"], applicable, candidate, p["population"], now
+            )
         else:
+            assert candidate is not None
+            obs = candidate["offer"]
+            if observed is not None and obs.observed <= observed:
+                continue
+            value = obs.price.minor
             if baseline is not None and value < baseline:
-                triggered = True
-                episode += 1
-                state = "triggered"
+                triggered, state = True, "triggered"
             baseline = value if baseline is None else min(baseline, value)
+            observed = obs.observed
         if triggered:
+            episode += 1
+            assert candidate is not None
+            obs = candidate["offer"]
+            value = obs.price.minor
             event = uuid4().hex
             c.execute(
                 "INSERT INTO price_events VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)",
@@ -118,7 +154,7 @@ def evaluate(
                     r["kind"],
                     r["revision"],
                     episode,
-                    best["id"],
+                    candidate["id"],
                     value,
                     obs.price.currency,
                     obs.retailer,
@@ -132,7 +168,7 @@ def evaluate(
         c.execute(
             "UPDATE price_rules SET state=?,armed=?,baseline=?,last_observed=?,episode=?,"
             "mapping_revision=? WHERE profile_id=? AND appid=? AND kind=?",
-            (state, armed, baseline, obs.observed, episode, m, pid, aid, r["kind"]),
+            (state, armed, baseline, observed, episode, m, pid, aid, r["kind"]),
         )
 
 

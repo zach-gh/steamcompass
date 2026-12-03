@@ -305,6 +305,9 @@ class Prices:
     quarter_low: Money | None
     # These provider lows lack edition/activation scope and cannot enable strict historical rules.
     historical_scope: str = "provider-all-covered-retailers; activation/edition unqualified"
+    coverage: str = "observed-series"
+    population: str = "US:USD:observed-qualified-series-v1"
+    as_of: float | None = None
 
 
 def prices(requested: tuple[str, ...], raw: Any, retrieved: float) -> tuple[Prices, ...]:

@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import sqlite3
 from dataclasses import asdict, replace
 from typing import Any
@@ -9,8 +10,9 @@ from typing import Any
 from steamcompass.auth import Auth
 from steamcompass.library import GameMissing
 from steamcompass.pricing import Mapping, Money, Offer, Prices, gid, safe_link
-from steamcompass.records import ValidationError, integer
+from steamcompass.records import ValidationError, integer, text
 from steamcompass.repository import Actor, Store
+from steamcompass.tracking import COMBINED, DIRECT
 from steamcompass.wishlist import MEMBER
 
 
@@ -56,6 +58,27 @@ def observation_id(aid: int, revision: int, o: Offer) -> str:
 
 
 def persist_prices(c: sqlite3.Connection, aid: int, p: Prices, retrieved: float) -> None:
+    text(p.population, 256)
+    if (
+        p.coverage not in ("observed-series", "complete-population")
+        or (
+            p.as_of is not None
+            and (
+                type(p.as_of) not in (float, int)
+                or not math.isfinite(p.as_of)
+                or p.as_of > retrieved
+            )
+        )
+        or (
+            p.coverage == "complete-population"
+            and (
+                p.as_of is None
+                or p.population == "US:USD:observed-qualified-series-v1"
+                or any(o.observed > p.as_of for o in p.offers)
+            )
+        )
+    ):
+        raise ValidationError("invalid or unqualified population contract")
     m = c.execute("SELECT * FROM price_mappings WHERE appid=? AND state='found'", (aid,)).fetchone()
     if not m or m["uuid"] != p.uuid:
         raise ValidationError("pricing identity is not established")
@@ -74,6 +97,11 @@ def persist_prices(c: sqlite3.Connection, aid: int, p: Prices, retrieved: float)
                 )
             }
             incoming = {observation_id(aid, m["revision"], o) for o in p.offers}
+            scope = c.execute(
+                "SELECT coverage,population,as_of FROM price_retrieval_scope WHERE appid=?", (aid,)
+            ).fetchone()
+            if scope and tuple(scope) != (p.coverage, p.population, p.as_of):
+                raise ValidationError("conflicting equal-time population contract")
             if previous != incoming:
                 raise ValidationError("conflicting equal-time price retrieval")
             return
@@ -123,6 +151,12 @@ def persist_prices(c: sqlite3.Connection, aid: int, p: Prices, retrieved: float)
             ),
         )
         c.execute("INSERT INTO price_current VALUES(?,?,?,?)", (aid, m["revision"], oid, retrieved))
+    c.execute(
+        "INSERT INTO price_retrieval_scope VALUES(?,?,?,?,?,?) ON CONFLICT(appid) "
+        "DO UPDATE SET mapping_revision=excluded.mapping_revision,retrieved=excluded.retrieved,"
+        "coverage=excluded.coverage,population=excluded.population,as_of=excluded.as_of",
+        (aid, m["revision"], retrieved, p.coverage, p.population, p.as_of),
+    )
     # Broad lows have explicit scopes and cannot be used by strict rule evaluation.
     for scope, value in [
         ("provider-all", p.all_low),
@@ -174,6 +208,15 @@ def projection(c: sqlite3.Connection, pid: int, aid: int, now: float) -> dict[st
     if not w:
         raise GameMissing()
     m = c.execute("SELECT * FROM price_mappings WHERE appid=? AND state='found'", (aid,)).fetchone()
+    periods = [
+        dict(r)
+        for r in c.execute(
+            "SELECT started,ended,origin FROM tracking_periods WHERE "
+            "profile_id=? AND appid=? ORDER BY started,id",
+            (pid, aid),
+        )
+    ]
+    active_start = next((p["started"] for p in periods if p["ended"] is None), None)
     empty: dict[str, Any] = dict(
         offers=[],
         best=None,
@@ -183,15 +226,23 @@ def projection(c: sqlite3.Connection, pid: int, aid: int, now: float) -> dict[st
         health=None,
         local_low=None,
         lifetime_low=None,
+        direct_lifetime_low=None,
+        tracking_best=None,
+        active_start=active_start,
+        tracking_start=periods[0]["started"] if periods else None,
+        periods=periods,
+        population=None,
         provider_history=[],
         refresh_health=[],
     )
     if not m:
         return empty
     rows = c.execute(
-        "SELECT * FROM price_observations WHERE appid=? AND mapping_revision=? "
+        "SELECT o.* FROM price_observations o WHERE appid=? AND mapping_revision=? "
+        "AND EXISTS(SELECT 1 FROM tracking_periods t WHERE t.profile_id=? AND t.appid=o.appid "
+        "AND t.started<=o.observed AND (t.ended IS NULL OR t.ended>o.observed)) "
         "ORDER BY observed DESC,id LIMIT 500",
-        (aid, m["revision"]),
+        (aid, m["revision"], pid),
     ).fetchall()
     health = c.execute("SELECT * FROM price_health WHERE appid=?", (aid,)).fetchone()
     # Only the latest complete retrieval is current. Older retained observations remain history.
@@ -214,11 +265,34 @@ def projection(c: sqlite3.Connection, pid: int, aid: int, now: float) -> dict[st
         default=None,
     )
     lifetime = c.execute(
-        "SELECT minor,first_retrieved,observed,scope FROM wishlist_local_lows "
-        "WHERE profile_id=? AND appid=? AND mapping_revision=?",
-        (pid, aid, m["revision"]),
+        "SELECT minor,first_retrieved,observed,scope FROM tracking_lows "
+        "WHERE profile_id=? AND appid=? AND mapping_revision=? AND scope=?",
+        (pid, aid, m["revision"], COMBINED),
+    ).fetchone()
+    direct_lifetime = c.execute(
+        "SELECT minor,first_retrieved,observed,scope FROM tracking_lows "
+        "WHERE profile_id=? AND appid=? AND mapping_revision=? AND scope=?",
+        (pid, aid, m["revision"], DIRECT),
+    ).fetchone()
+    population = c.execute(
+        "SELECT * FROM price_retrieval_scope WHERE appid=? AND mapping_revision=?",
+        (aid, m["revision"]),
     ).fetchone()
     return dict(
+        periods=periods,
+        active_start=active_start,
+        tracking_start=periods[0]["started"] if periods else None,
+        population=dict(population) if population else None,
+        direct_lifetime_low=dict(direct_lifetime) if direct_lifetime else None,
+        tracking_best=min(
+            (
+                r
+                for r in eligible
+                if active_start is not None and r["offer"].observed >= active_start
+            ),
+            key=lambda r: (r["offer"].price.minor, r["id"]),
+            default=None,
+        ),
         provider_history=[
             dict(r)
             for r in c.execute(

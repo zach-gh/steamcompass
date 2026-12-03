@@ -726,3 +726,58 @@ MIGRATIONS = (
         ),
     ),
 )
+
+MIGRATIONS = (
+    *MIGRATIONS,
+    Migration(
+        16,
+        (
+            """CREATE TABLE tracking_periods (
+                id INTEGER PRIMARY KEY, profile_id INTEGER NOT NULL, appid INTEGER NOT NULL,
+                started REAL NOT NULL, ended REAL CHECK(ended IS NULL OR ended>=started),
+                origin TEXT NOT NULL CHECK(origin IN ('local','migration-boundary')),
+                FOREIGN KEY(profile_id,appid) REFERENCES wishlist(profile_id,appid)
+                    ON DELETE CASCADE
+            ) STRICT""",
+            "CREATE UNIQUE INDEX tracking_open ON tracking_periods(profile_id,appid) "
+            "WHERE ended IS NULL",
+            "CREATE INDEX tracking_observed ON tracking_periods(profile_id,appid,started,ended)",
+            """INSERT INTO tracking_periods(profile_id,appid,started,origin)
+                SELECT profile_id,appid,CAST(strftime('%s','now') AS REAL),'migration-boundary'
+                FROM wishlist w WHERE tracking=1 AND (manual=1 OR EXISTS(
+                    SELECT 1 FROM wishlist_sources s WHERE s.profile_id=w.profile_id
+                    AND s.appid=w.appid AND s.present=1))""",
+            """CREATE TRIGGER tracking_insert AFTER INSERT ON wishlist
+                WHEN NEW.manual=1 AND NEW.tracking=1 BEGIN
+                INSERT INTO tracking_periods(profile_id,appid,started,origin)
+                VALUES(NEW.profile_id,NEW.appid,NEW.changed,'local'); END""",
+            """CREATE TABLE tracking_lows (
+                profile_id INTEGER NOT NULL, appid INTEGER NOT NULL,
+                mapping_revision INTEGER NOT NULL,
+                scope TEXT NOT NULL, minor INTEGER NOT NULL CHECK(minor>=0),
+                currency TEXT NOT NULL CHECK(currency='USD'), first_retrieved REAL NOT NULL,
+                observed REAL NOT NULL, PRIMARY KEY(profile_id,appid,mapping_revision,scope),
+                FOREIGN KEY(profile_id,appid) REFERENCES wishlist(profile_id,appid)
+                    ON DELETE CASCADE
+            ) STRICT""",
+            """CREATE TABLE price_retrieval_scope (
+                appid INTEGER PRIMARY KEY, mapping_revision INTEGER NOT NULL,
+                retrieved REAL NOT NULL, coverage TEXT NOT NULL,
+                population TEXT NOT NULL, as_of REAL
+            ) STRICT""",
+            """CREATE TABLE target_context (
+                profile_id INTEGER NOT NULL, appid INTEGER NOT NULL, rule_revision INTEGER NOT NULL,
+                population TEXT NOT NULL, PRIMARY KEY(profile_id,appid),
+                FOREIGN KEY(profile_id,appid) REFERENCES wishlist(profile_id,appid)
+                    ON DELETE CASCADE
+            ) STRICT""",
+            """CREATE TABLE target_witnesses (
+                profile_id INTEGER NOT NULL, appid INTEGER NOT NULL, rule_revision INTEGER NOT NULL,
+                identity TEXT NOT NULL, observed REAL NOT NULL, expiry REAL, ended REAL,
+                PRIMARY KEY(profile_id,appid,rule_revision,identity),
+                FOREIGN KEY(profile_id,appid) REFERENCES wishlist(profile_id,appid)
+                    ON DELETE CASCADE
+            ) STRICT""",
+        ),
+    ),
+)

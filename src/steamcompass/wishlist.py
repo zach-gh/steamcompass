@@ -15,6 +15,7 @@ from steamcompass.engine_models import bounded_json
 from steamcompass.library import GameMissing, context
 from steamcompass.records import ValidationError, integer, text
 from steamcompass.repository import Actor, Store
+from steamcompass.tracking import reconcile
 
 MAX_IMPORT = 1024 * 1024
 MAX_ROWS = 10000
@@ -231,10 +232,10 @@ class Wishlist:
     def _put(self, c: sqlite3.Connection, pid: int, aid: int, values: dict[str, Any]) -> None:
         validate(values)
         c.execute(
-            "INSERT INTO wishlist(profile_id,appid,changed) VALUES(?,?,?) "
+            "INSERT INTO wishlist(profile_id,appid,changed,tracking) VALUES(?,?,?,?) "
             "ON CONFLICT(profile_id,appid) DO UPDATE SET manual=1,revision=revision+1 "
             "WHERE wishlist.manual=0",
-            (pid, aid, self.auth.clock()),
+            (pid, aid, self.auth.clock(), int(values.get("tracking", True))),
         )
         if values:
             names = sorted(values)
@@ -252,6 +253,8 @@ class Wishlist:
                     *(values[k] for k in names),
                 ],
             )
+
+        reconcile(c, pid, aid, self.auth.clock())
 
     def add(self, token: str, pid: int, aid: int, values: dict[str, Any]) -> None:
         integer(aid, 2**32 - 1)
@@ -282,6 +285,8 @@ class Wishlist:
                     [*(values[k] for k in names), self.auth.clock(), pid, aid],
                 )
 
+            reconcile(c, pid, aid, self.auth.clock())
+
     def remove(self, token: str, pid: int, aid: int, revision: int) -> None:
         integer(aid, 2**32 - 1)
         integer(revision)
@@ -300,6 +305,8 @@ class Wishlist:
                 "changed=? WHERE profile_id=? AND appid=?",
                 (self.auth.clock(), pid, aid),
             )
+
+            reconcile(c, pid, aid, self.auth.clock())
 
     def commit(self, token: str, pid: int, rows: tuple[ImportRow, ...]) -> None:
         if len(rows) > MAX_ROWS or len({r.appid for r in rows}) != len(rows):
@@ -541,6 +548,13 @@ def apply_snapshot(c: sqlite3.Connection, pid: int, snap: Snapshot) -> None:
         if snap.observed == head[0] and snap.authoritative and digest != head[1]:
             raise ValidationError("conflicting equal-time wishlist snapshot")
         return
+    affected = {
+        r[0]
+        for r in c.execute(
+            "SELECT appid FROM wishlist_sources WHERE profile_id=? AND source='steam' AND scope=?",
+            (pid, snap.scope),
+        )
+    } | {r[0] for r in snap.rows}
     if snap.authoritative:
         # Older partial positives must not overwrite newer source membership either.
         latest = c.execute(
@@ -550,10 +564,11 @@ def apply_snapshot(c: sqlite3.Connection, pid: int, snap: Snapshot) -> None:
         ).fetchone()[0]
         if latest is not None and latest >= snap.observed:
             raise ValidationError("snapshot predates or conflicts with source observations")
-        c.execute(
+        present = {r[0] for r in snap.rows}
+        c.executemany(
             "UPDATE wishlist_sources SET present=0,observed=? WHERE profile_id=? "
-            "AND source='steam' AND scope=?",
-            (snap.observed, pid, snap.scope),
+            "AND source='steam' AND scope=? AND appid=?",
+            [(snap.observed, pid, snap.scope, aid) for aid in affected - present],
         )
     for aid, priority, added in snap.rows:
         c.execute(
@@ -575,3 +590,5 @@ def apply_snapshot(c: sqlite3.Connection, pid: int, snap: Snapshot) -> None:
             "observed=excluded.observed,digest=excluded.digest",
             (pid, snap.scope, snap.observed, digest),
         )
+    for aid in affected:
+        reconcile(c, pid, aid, snap.observed, source=True)

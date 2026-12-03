@@ -58,5 +58,11 @@
   "category_d": "closed",
   "actual_strict_offer_and_historical_requirements": "outstanding; not waived",
   "local_bounded_engineering": "PASS",
-  "final_head_hosted_ci": "required; inspect final PR before final handoff PASS"
+  "final_head_hosted_ci": "required; inspect final PR before final handoff PASS",
+  "hosted_initial_attempt": {
+    "run_url": "https://github.com/zach-gh/steamcompass/actions/runs/47021664481",
+    "python_312_313": "success",
+    "python_314_pytest_package": "success",
+    "python_314_browser": "failed old asynchronous note-save checker; verification-only fix follows"
+  }
 }

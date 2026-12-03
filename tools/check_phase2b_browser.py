@@ -91,7 +91,15 @@ def main():
                     page.get_by_label("Notes for this profile", exact=True).fill(
                         "Synthetic browser note <safe>"
                     )
-                    page.get_by_role("button", name="Save notes", exact=True).click()
+                    # Wait for the persisted POST and its HX-Redirect navigation. The filled
+                    # textarea alone already has this value before the mutation completes.
+                    with page.expect_navigation(wait_until="networkidle"):
+                        with page.expect_response(
+                            lambda r: r.request.method == "POST" and "/notes?" in r.url
+                        ) as saved:
+                            page.get_by_role("button", name="Save notes", exact=True).click()
+                    assert saved.value.status == 200
+                    assert "q=Signal" in page.url
                     expect(page.get_by_label("Notes for this profile", exact=True)).to_have_value(
                         "Synthetic browser note <safe>"
                     )

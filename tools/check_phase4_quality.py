@@ -59,7 +59,11 @@ def main():
             print(result.stdout[-5000:])
             print(result.stderr[-1500:])
             break
-    output = root / f"docs/phase-4-evidence/quality-{version}.json"
+    output = (
+        root
+        / os.environ.get("SC_PHASE4_EVIDENCE_DIR", "docs/phase-4-evidence")
+        / f"quality-{version}.json"
+    )
     output.write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report))
     if not all(c["passed"] for c in report["checks"].values()) or len(report["checks"]) != len(

@@ -19,3 +19,9 @@ Could you point us to immutable source/schema documentation or clarify:
 We intend to display narrowly scoped reported observations and uncertainty, preserving occurrences and supplementary distinct-content counts without claiming independent reporters or performance probabilities. We will keep context-only generations context-only until their outcome contract is established.
 
 Thank you.
+
+## Focused 2022 follow-up — unsent, 2026-12-03
+
+The maintainer accepts upstream question wording as authority for the proposed narrow meanings. The useful supported population may be the February2022 variant generation alone; legacy generations may remain context-only with exact accounting. We do not need all historical questionnaire branches to qualify a useful subset.
+
+Precise remaining questions: within the 2022 variant population, what exact serialized `Binary` values map to explicit yes/no for `installs`, `opens`, `startsPlay`, `verdict`, `verdictOob`? How are skipped, unknown and inapplicable answers represented? Which deployment/schema discriminator establishes this contract without timestamp guessing? Which native/early-failure/tinkering/`triedOob` branches permit each question, and are apparently contradictory progress answers valid on any branch? What revision intervals changed any answer/branch meaning? An immutable producer schema/branch implementation or authoritative public clarification would resolve these points. Configured enjoyment must not imply untinkered enjoyment. No need to ask for flawless/FPS/tier/severity conversions; none is proposed. No message sent.

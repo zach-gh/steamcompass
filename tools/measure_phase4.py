@@ -110,7 +110,7 @@ def personal_fixture(db, size, token):
 
 def main():
     cases, concurrency, evaluation = [], [], []
-    output = PROJECT / "docs/phase-4-evidence"
+    output = PROJECT / os.environ.get("SC_PHASE4_EVIDENCE_DIR", "docs/phase-4-evidence")
     output.mkdir(exist_ok=True)
     with TemporaryDirectory(prefix="sc-phase4-measure-") as tmp:
         directory = Path(tmp)

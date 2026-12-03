@@ -13,6 +13,7 @@ from steamcompass.backlog import Query as BacklogQuery
 from steamcompass.devices import execution, get_device, stamp
 from steamcompass.enrichment import BOOLEAN_FIELDS, SCOPE
 from steamcompass.library import NAME, context, joins
+from steamcompass.outcomes import LABELS, Outcome, classify
 from steamcompass.records import ValidationError, integer, text
 from steamcompass.repository import Store
 
@@ -97,7 +98,7 @@ class Query:
 def community_projection(
     c: sqlite3.Connection, pid: int, host: dict[str, Any] | None, now: float
 ) -> dict[int, dict[str, Any]]:
-    """Authored schema1 only. Context-v2 stays unknown; no real semantic promotion.
+    """Authored synthetic schema1/v3 only; context-v2 never promotes outcomes.
 
     Legacy schema1 has normalized-dedup counts, not occurrence/canonical reporter claims.
     Lack of handheld hardware evidence prevents handheld-specific conclusions.
@@ -112,13 +113,36 @@ def community_projection(
         if spec["execution"] == "native"
         else {"official": "stable", "experimental": "experimental"}.get(spec["variant"])
     )
-    if proton is None:
-        return {}
     try:
         manifest = json.loads(c.execute("SELECT value FROM report_cache.manifest").fetchone()[0])
-        if manifest.get("schema") != "sc-synthetic-v1":
+        if manifest.get("schema") == "sc-proton-outcomes-v3":
+            from steamcompass.proton_outcomes import projection
+
+            return projection(c, pid, host, now)
+        if manifest.get("schema") == 2:
+            return {
+                r[0]: {"context_only": True}
+                for r in c.execute(
+                    "SELECT a.appid FROM report_cache.app_summary a JOIN library l "
+                    "ON l.appid=a.appid WHERE l.profile_id=?",
+                    (pid,),
+                )
+            }
+        if proton is None or manifest.get("schema") != "sc-synthetic-v1":
             return {}
         rows = c.execute(
+            "SELECT r.appid,count(*) distinct_support,sum(r.n) retained_count,"
+            "sum(CASE WHEN outcome='works' THEN r.n ELSE 0 END) favorable,"
+            "sum(CASE WHEN outcome IN ('problems','fails') THEN r.n ELSE 0 END) unfavorable,"
+            "max(stamp) latest FROM report_cache.reports r JOIN library l "
+            "ON l.appid=r.appid AND l.profile_id=? WHERE r.os='linux' AND r.gpu=? "
+            "AND r.proton=? AND r.stamp<=? GROUP BY r.appid",
+            (pid, spec["gpu"], proton, now),
+        )
+        result = {
+            r["appid"]: {**dict(r), "obsolete": r["latest"] < now - 365 * 86400} for r in rows
+        }
+        recent = c.execute(
             "SELECT r.appid,count(*) distinct_support,sum(r.n) retained_count,"
             "sum(CASE WHEN outcome='works' THEN r.n ELSE 0 END) favorable,"
             "sum(CASE WHEN outcome IN ('problems','fails') THEN r.n ELSE 0 END) unfavorable,"
@@ -127,15 +151,16 @@ def community_projection(
             "AND r.proton=? AND r.stamp BETWEEN ? AND ? GROUP BY r.appid",
             (pid, spec["gpu"], proton, now - 365 * 86400, now),
         )
-        return {r["appid"]: dict(r) for r in rows}
-    except (sqlite3.Error, TypeError, ValueError, IndexError):
+        result.update({r["appid"]: dict(r) for r in recent})
+        return result
+    except (sqlite3.Error, TypeError, ValueError, IndexError, KeyError, OverflowError):
         return {}
 
 
 def assess(
     row: dict[str, Any], evidence: dict[str, Any] | None, current_stamp: str | None
 ) -> tuple[str, bool]:
-    fresh = bool(current_stamp and row["context_stamp"] == current_stamp)
+    fresh = bool(current_stamp and row.get("context_stamp") == current_stamp)
     if row["assessment"] in ("avoid", "fails"):
         return "personally excluded on this device" if row[
             "assessment"
@@ -144,11 +169,8 @@ def assess(
         return "personally confirmed on this device", True
     if fresh and row["assessment"] == "issues":
         return "personal issues on this device", False
-    if evidence and evidence["distinct_support"] >= 3:
-        if evidence["unfavorable"]:
-            return "mixed relevant synthetic observations", False
-        return "relevant recent qualified synthetic observations", True
-    return "compatibility remains unknown", False
+    state = classify(evidence)
+    return LABELS[state], state == Outcome.FAVORABLE
 
 
 class Recommendations:
@@ -241,7 +263,10 @@ class Recommendations:
                 + ",x.assessment,x.context_stamp,"
                 "EXISTS(SELECT 1 FROM memberships m WHERE "
                 "m.profile_id=l.profile_id AND m.appid=l.appid AND m.state IN "
-                "('present','local') AND m.conflicted=0) positive_membership"
+                "('present','local') AND m.conflicted=0) positive_membership,"
+                "EXISTS(SELECT 1 FROM memberships m WHERE m.profile_id=l.profile_id "
+                "AND m.appid=l.appid AND (m.conflicted=1 OR m.state='not_observed')) "
+                "ownership_conflict"
                 + JOIN
                 + "LEFT JOIN device_experience x ON x.profile_id=l.profile_id "
                 "AND x.appid=l.appid AND x.device_id=? "
@@ -274,6 +299,7 @@ class Recommendations:
                 if suitability in (
                     "personal issues on this device",
                     "mixed relevant synthetic observations",
+                    "unfavorable relevant synthetic observations",
                 ):
                     continue
                 if not positive and q.uncertainty != "explore":
@@ -302,7 +328,18 @@ class Recommendations:
                         reasons.append("matches selected " + key)
                 if row["app_type"] is None:
                     reasons.append("application type unknown; explicitly included")
-                if not row["positive_membership"]:
+                row["ownership"] = (
+                    "conflict"
+                    if row["ownership_conflict"]
+                    else "current affirmative"
+                    if row["positive_membership"]
+                    else "retained history"
+                )
+                if row["ownership_conflict"]:
+                    reasons.append(
+                        "conflicting ownership evidence; retained inclusion explicitly allowed"
+                    )
+                elif not row["positive_membership"]:
                     reasons.append("retained ownership uncertainty; explicitly included")
                 if row["context_stamp"] and row["context_stamp"] != current_stamp:
                     reasons.append("personal experience needs reassessment")

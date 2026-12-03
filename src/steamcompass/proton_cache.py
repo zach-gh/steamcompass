@@ -496,6 +496,10 @@ def ordinary_cache_allowed(c: sqlite3.Connection, prefix: str = "") -> bool:
         m = json.loads(c.execute("SELECT value FROM " + prefix + "manifest").fetchone()[0])
         if not isinstance(m, dict):
             return False
+        if m.get("schema") == "sc-proton-outcomes-v3":
+            from steamcompass.proton_outcomes import manifest_allowed
+
+            return manifest_allowed(m)
         if m.get("schema") == 2:
             validate_manifest(c, m, prefix=prefix)
             return m.get("synthetic") is True

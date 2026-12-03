@@ -395,6 +395,10 @@ def evidence(cache: Path, appid: int, now: float) -> dict[str, Any] | None:
             return None
         if c.execute("PRAGMA user_version").fetchone()[0] == 2:
             return field_evidence(cache, appid, now)
+        if c.execute("PRAGMA user_version").fetchone()[0] == 3:
+            from steamcompass.proton_outcomes import evidence as outcome_evidence
+
+            return outcome_evidence(c, appid, now)
         rows = c.execute(
             "SELECT outcome,sum(n),max(stamp),proton FROM reports WHERE appid=? "
             "GROUP BY outcome,proton ORDER BY outcome,proton LIMIT 15",
@@ -407,13 +411,33 @@ def evidence(cache: Path, appid: int, now: float) -> dict[str, Any] | None:
         }
         latest = max(r[2] for r in rows)
         total = sum(counts.values())
+        from steamcompass.outcomes import Outcome, classify
+
+        recent = c.execute(
+            "SELECT count(*),coalesce(sum(n),0),"
+            "coalesce(sum(CASE WHEN outcome='works' THEN n ELSE 0 END),0),"
+            "coalesce(sum(CASE WHEN outcome IN ('problems','fails') THEN n ELSE 0 END),0) "
+            "FROM reports WHERE appid=? AND stamp BETWEEN ? AND ?",
+            (appid, now - 365 * 86400, now),
+        ).fetchone()
+        typed = classify(
+            {
+                "distinct_support": recent[0],
+                "retained_count": recent[1],
+                "favorable": recent[2],
+                "unfavorable": recent[3],
+                "obsolete": latest < now - 365 * 86400,
+            }
+        )
         state = (
             "Obsolete evidence"
             if now - latest > 365 * 86400
             else "Insufficient evidence"
-            if total < 3
+            if typed == Outcome.INSUFFICIENT
+            else "Unfavorable local observations"
+            if typed == Outcome.UNFAVORABLE
             else "Mixed local observations"
-            if counts["problems"] or counts["fails"]
+            if typed == Outcome.MIXED
             else "Compatible local observations"
         )
         manifest = json.loads(c.execute("SELECT value FROM manifest").fetchone()[0])
@@ -421,6 +445,7 @@ def evidence(cache: Path, appid: int, now: float) -> dict[str, Any] | None:
             "generation": manifest["identity"],
             "date": datetime.fromtimestamp(latest, UTC).strftime("%d %b %Y · %H:%M UTC"),
             "state": state,
+            "outcome": typed.value,
             "counts": counts,
             "total": total,
             "latest": latest,

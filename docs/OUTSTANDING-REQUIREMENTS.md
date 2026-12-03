@@ -89,3 +89,7 @@ Maintainer accepted bounded Phase3 and merged PR#17 at`fb07de2`, then explicitly
 |OPS/SEC/UI/CLI/NFR|Additive v17–v19, retained auth/CSRF/origin/consent/fences, no-JavaScript forms, synthetic Chromium/resource and installed checks|Final current evidence/independent review; all prior production/rights/export/delete/recovery/container/activation gates remain|
 
 ITAD CategoryA remains consumed; mandatory actual PRICE-01 comparable products/authorized retailers/strict historical evidence remain undelivered. Steam Wishlist and real ntfy remain deferred; operational CategoryD closed. All earlier mandatory/conditional requirements remain; no release exception, actual provider/archive request, real key/account, correspondence, deployment, merge or Phase5.
+
+## Phase4 focused continuation — 2026-12-03
+
+Maintainer approved conditional IGDB deferral for Phase4. LIB-04 integration remains outstanding for v1; manual estimates continue as the private fallback. This is no acceptance of OAuth/terms/UID/edition coverage. Mandatory qualitative COMP-01/03 and final Phase4/REC-01 remain HOLD. Category C deferrals and Category D operational closure remain. See [focused continuation](PHASE-4-SEMANTIC-CONTINUATION.md).

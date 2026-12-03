@@ -10,6 +10,7 @@ from steamcompass.backlog import Backlog, personal
 from steamcompass.devices import execution, get_device, stamp
 from steamcompass.enrichment import authorization_stamp
 from steamcompass.library import GameMissing, joins
+from steamcompass.outcomes import Outcome, classify
 from steamcompass.recommendations import community_projection
 from steamcompass.records import ValidationError, integer
 from steamcompass.repository import AccessDenied, Actor
@@ -19,13 +20,8 @@ CONTRACT = "synthetic-v1:coarse-desktop-os-gpu-execution:365d:three-groups:v1"
 
 
 def observation(ev: dict[str, Any] | None) -> str | None:
-    if not ev or ev["distinct_support"] < 3:
-        return None
-    if ev["unfavorable"] == 0:
-        return "favorable"
-    if ev["favorable"] == 0:
-        return "unfavorable"
-    return "mixed"
+    state = classify(ev)
+    return state.value if state in (Outcome.FAVORABLE, Outcome.UNFAVORABLE, Outcome.MIXED) else None
 
 
 class CompatibilityAlerts(Backlog):
@@ -160,9 +156,10 @@ class CompatibilityAlerts(Backlog):
                 state = observation(ev)
                 if state is None or ev is None:
                     continue  # Missing/stale/context-only never erases a baseline.
+                contract = ev.get("contract", CONTRACT)
                 latest = ev["latest"]
                 if (
-                    rule["contract"] == CONTRACT
+                    rule["contract"] == contract
                     and rule["last_observed"] is not None
                     and latest <= rule["last_observed"]
                 ):
@@ -170,7 +167,7 @@ class CompatibilityAlerts(Backlog):
                 episode = rule["episode"]
                 if (
                     rule["baseline"] is not None
-                    and rule["contract"] == CONTRACT
+                    and rule["contract"] == contract
                     and state != rule["baseline"]
                 ):
                     episode += 1
@@ -191,7 +188,7 @@ class CompatibilityAlerts(Backlog):
                             episode,
                             state,
                             rule["baseline"],
-                            CONTRACT,
+                            contract,
                             latest,
                             now,
                         ),
@@ -204,6 +201,6 @@ class CompatibilityAlerts(Backlog):
                     "UPDATE compatibility_rules SET "
                     "baseline=?,contract=?,last_observed=?,episode=? WHERE "
                     "profile_id=? AND appid=? AND device_id=?",
-                    (state, CONTRACT, latest, episode, pid, rule["appid"], device["id"]),
+                    (state, contract, latest, episode, pid, rule["appid"], device["id"]),
                 )
             return emitted

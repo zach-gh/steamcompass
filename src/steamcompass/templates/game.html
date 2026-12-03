@@ -84,9 +84,20 @@
 </dl>
 <p class="muted">Valve retrieval is unqualified and disabled. Unknown or failed retrieval never means Unsupported.</p>
 <h3>Community evidence</h3>
+{% if selected_suitability %}
+<p>{{ selected_suitability }}</p>
+{% if selected_evidence and selected_evidence.questions %}
+<p class="muted">Provisional synthetic v3 · {{ selected_evidence.relevant_occurrences }} recent relevant occurrences · {{ selected_evidence.relevant_canonical }} canonical contents. No independent contributor or performance claim.</p>
+{% for question, result in selected_evidence.questions.items() %}
+<p>{{ question }}: {{ result.state }} · Yes {{ result.answers.yes }} · No {{ result.answers.no }} · Unknown {{ result.answers.unknown }} · Conflicting {{ result.answers.conflict }} · Inapplicable {{ result.answers.inapplicable }} · Qualified {{ result.qualified }} ({{ result.canonical_qualified }} canonical).</p>
+{% endfor %}
+{% endif %}
+{% endif %}
 {% if community %}
-<p>{{ community.state }} · {% if community.field_only %}Report occurrences: {{ community.total }}{% else %}{{ community.total }} retained observations{% endif %}</p>
-{% if not community.field_only %}
+<p>{% if community.v3 %}All-context summary: {% endif %}{{ community.state }} · {% if community.field_only %}Report occurrences: {{ community.total }}{% else %}{{ community.total }} retained observations{% endif %}</p>
+{% if community.v3 %}
+<p>Provisional authored outcomes. {% if selected_suitability %}The selected device interpretation is shown above.{% else %}Select a matching desktop device to inspect question-level evidence.{% endif %}</p>
+{% elif not community.field_only %}
 <p>Works: {{ community.counts.works }} · Problems: {{ community.counts.problems }} · Fails: {{ community.counts.fails }}</p>
 {% else %}
 <p>Distinct canonical contents: {{ community.distinct_content }} · occurrences are not independent reporters.</p>

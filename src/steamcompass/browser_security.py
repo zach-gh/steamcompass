@@ -34,9 +34,46 @@ async def protect(
         and request.headers.get("sec-fetch-mode") == "navigate"
         and request.headers.get("sec-fetch-dest") == "document"
     )
+    metadata = {
+        "sec-fetch-site": {"same-origin", "same-site", "cross-site", "none"},
+        "sec-fetch-mode": {"navigate", "same-origin", "cors", "no-cors", "websocket"},
+        "sec-fetch-dest": {
+            "document",
+            "empty",
+            "iframe",
+            "frame",
+            "script",
+            "style",
+            "image",
+            "font",
+            "audio",
+            "video",
+            "track",
+            "object",
+            "embed",
+            "manifest",
+            "worker",
+            "sharedworker",
+            "serviceworker",
+            "report",
+            "audioworklet",
+            "paintworklet",
+            "xslt",
+            "fencedframe",
+            "webidentity",
+        },
+    }
+    # Inspect all raw values before using Headers.get: proxies/ASGI must not select
+    # a favorable first value from duplicated or comma-combined browser metadata.
+    ambiguous = any(
+        len(request.headers.getlist(key)) > 1
+        or (key in request.headers and request.headers[key] not in values)
+        for key, values in metadata.items()
+    )
     response: Response
     if (
-        not valid
+        ambiguous
+        or not valid
         or request.url.scheme != "http"
         or sum(k == b"host" for k, v in request.scope["headers"]) != 1
         or sum(k == b"origin" for k, v in request.scope["headers"]) > 1

@@ -453,6 +453,17 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
                         (data["pid"], appid, device["id"]),
                     ).fetchone(),
                 )
+                from steamcompass.library import joins
+                from steamcompass.recommendations import assess, community_projection
+
+                joins(c, store)
+                ev = community_projection(
+                    c, data["pid"], execution(c, data["pid"], device), auth.clock()
+                ).get(appid)
+                data["selected_evidence"] = ev
+                data["selected_suitability"] = assess(
+                    dict(data["experience"]), ev, data["device_stamp"]
+                )[0]
         return page(request, "game", **data)
 
     @app.post("/library/{appid}/notes")

@@ -110,6 +110,14 @@ final_context_public = semantic_public | {
     "da2afc782212e4b908258be20a973aba64085994",
 }
 for archive_evidence, identities in (
+    (
+        "docs/phase-4-semantic-evidence/preservation.json",
+        {
+            # Verified public checkpoint; exception scoped to this exact evidence file/value.
+            # pragma: allowlist nextline secret
+            "55ebd56d8a80d0e6fbea596e4bf2f7c6fe4f48c4",
+        },
+    ),
     ("docs/phase-2b-qualification/protondb.json", public_archive_identities),
     ("docs/phase-2b-final-evidence/preflight.json", final_context_public),
     ("docs/phase-2b-final-evidence/context-final.json", final_context_public),

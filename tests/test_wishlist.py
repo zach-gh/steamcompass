@@ -294,3 +294,19 @@ def test_trusted_cli_import_preview_commit_and_nonregular_rejection(ready, tmp_p
     assert main([*args, "--commit"]) == 2
     captured = capsys.readouterr()
     assert str(source) not in captured.out and str(config) not in captured.err
+
+
+def test_equal_time_partial_source_conflicts_fail_before_mutation(ready):
+    db, store, auth, token, csrf, wishes = ready
+    with db.transaction(write=True) as c:
+        apply_snapshot(c, 1, Snapshot(((220, 1, None),), 100, "partial"))
+        apply_snapshot(c, 1, Snapshot(((220, 1, None),), 100, "partial"))
+    with pytest.raises(ValidationError), db.transaction(write=True) as c:
+        apply_snapshot(c, 1, Snapshot(((620, 1, None), (220, 2, None)), 100, "partial"))
+    with db.transaction() as c:
+        assert c.execute("SELECT count(*) FROM wishlist_sources").fetchone()[0] == 1
+        assert c.execute("SELECT priority FROM wishlist_sources").fetchone()[0] == 1
+    with db.transaction(write=True) as c:
+        apply_snapshot(c, 1, Snapshot(((220, 1, None),), 101, "complete", authoritative=True))
+    with pytest.raises(ValidationError), db.transaction(write=True) as c:
+        apply_snapshot(c, 1, Snapshot(((620, 1, None),), 101, "partial"))

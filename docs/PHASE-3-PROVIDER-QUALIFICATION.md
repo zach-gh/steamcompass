@@ -1,8 +1,8 @@
 # Phase 3 consolidated provider qualification proposal
 
-Status: **HOLD — proposed, no actual operation authorized or executed.** This is a qualification checkpoint, not final Phase 3 acceptance. The reviewed revision is the commit publishing this document and its two harnesses; use its full Git SHA in any protected permit. A changed or dirty checkout invalidates the permit. Do not reuse earlier-phase budgets.
+Status: **Category A approved and consumed — PASS_LIMITED_SHAPE at reviewed c1d1666. B/C deferred; D closed.** See [sanitized actual evidence](phase-3-evidence/category-a-qualification.json). Ten intents and ten HTTP200 responses; temporary input removal verified. The original proposal below is retained for audit and grants no repeat authority. This is a qualification checkpoint, not final Phase 3 acceptance. The sole approved revision was [c1d1666](https://github.com/zach-gh/steamcompass/commit/c1d1666017ab047af50f08c44f11a1e2f98c9628). Its one authorized run is consumed; the procedure below is historical audit material, not permission to prepare another permit or input.
 
-The maintainer must choose each category independently. Approval of A does not approve B, C or D. No registration, browser/session discovery, personal import, purchase, infrastructure change, deployment, automatic scheduling or Phase 4 is included. All existing application live gates remain closed. Remaining synthetic work is tracked in [the implementation record](PHASE-3-IMPLEMENTATION.md).
+The maintainer chose each category independently: A approved and consumed, B/C deferred, D closed. Approval of A does not approve B, C or D. No registration, browser/session discovery, personal import, purchase, infrastructure change, deployment, automatic scheduling or Phase 4 is included. All existing application live gates remain closed. Remaining synthetic work is tracked in [the implementation record](PHASE-3-IMPLEMENTATION.md).
 
 ## Current research and permission limits
 
@@ -73,4 +73,4 @@ The earlier synthetic foundation checkpoint passed 707 tests on each locked none
 
 A supports PRICE-01 / D-010 contract qualification and SEC-05/06/08 preflight only. B preserves conditional WISH-01 as outstanding. C supports optional ALERT-01 delivery qualification and SEC-05/06 preflight only. D remains closed under OPS-01/02 and applicable SEC-01–09. No category independently passes full Phase 3, production security, backup/restore, qualitative compatibility or final v1 acceptance. A final Phase 3 PR/hosted final-head CI follows only after remaining implementation and applicable qualification or explicit deferral decisions.
 
-Requested decisions at the published checkpoint: **approve or defer A; retain B's conditional deferral; approve or defer C with its protected destination prerequisites; keep D closed.** No actual request has been made to obtain this package's evidence.
+Maintainer decisions: **A approved for one run and now consumed; B/C deferred; D closed.** No further provider request, credential acquisition or ntfy operation is authorized. The remaining decision is independent review of the engineering checkpoint and proposed Phase3 acceptance scope; not a renewed live budget.

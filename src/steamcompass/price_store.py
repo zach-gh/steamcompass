@@ -183,6 +183,8 @@ def projection(c: sqlite3.Connection, pid: int, aid: int, now: float) -> dict[st
         health=None,
         local_low=None,
         lifetime_low=None,
+        provider_history=[],
+        refresh_health=[],
     )
     if not m:
         return empty
@@ -217,6 +219,25 @@ def projection(c: sqlite3.Connection, pid: int, aid: int, now: float) -> dict[st
         (pid, aid, m["revision"]),
     ).fetchone()
     return dict(
+        provider_history=[
+            dict(r)
+            for r in c.execute(
+                "SELECT h.kind,h.scope,h.shop,h.observed,h.minor,h.currency,h.country,"
+                "hc.retrieved AS retrieved "
+                "FROM pricing_history_current hc JOIN pricing_history h ON h.id=hc.record_id "
+                "WHERE hc.appid=? AND hc.mapping_revision=? "
+                "ORDER BY hc.retrieved DESC,h.observed DESC,h.id LIMIT 100",
+                (aid, m["revision"]),
+            )
+        ],
+        refresh_health=[
+            dict(r)
+            for r in c.execute(
+                "SELECT kind,state,last_attempt,last_success,records FROM pricing_refresh_health "
+                "WHERE appid=? ORDER BY kind",
+                (aid,),
+            )
+        ],
         lifetime_low=dict(lifetime) if lifetime else None,
         offers=current,
         best=best,

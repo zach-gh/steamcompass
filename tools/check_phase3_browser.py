@@ -14,14 +14,14 @@ from tools.check_browser import ORIGIN, PROJECT, server
 
 
 def main():
-    output = PROJECT / "docs/phase-3-evidence"
+    output = PROJECT / "docs/phase-3-completion-evidence"
     output.mkdir(exist_ok=True)
     report = {
         "checks": [],
         "screenshots": [],
         "external_requests": 0,
         "browser_errors": 0,
-        "scope": "Partial3A/3B UI checkpoint; not full Phase3 acceptance",
+        "scope": "Phase3 completion UI checkpoint; independent acceptance still pending",
     }
     with TemporaryDirectory(prefix="sc-phase3-browser-") as temp, sync_playwright() as pw:
         db = Database(Path(temp) / "browser.sqlite3")
@@ -62,6 +62,8 @@ def main():
                         ("/wishlist/3100002?profile=1", "unknown-offer"),
                         ("/alerts?profile=1", "alerts"),
                         ("/credentials", "credentials"),
+                        ("/settings?profile=1", "settings-health"),
+                        ("/notifications", "notification-settings"),
                         ("/wishlist/import?profile=1", "import"),
                     ):
                         page.goto(ORIGIN + route)
@@ -109,6 +111,82 @@ def main():
                         )
                     ).to_be_visible()
                     page.wait_for_load_state("networkidle")
+                    page.get_by_role("button", name="Mark unread", exact=True).first.click()
+                    expect(
+                        page.get_by_text(
+                            "1 unread · Local history is independent of external delivery.",
+                            exact=True,
+                        )
+                    ).to_be_visible()
+                    page.wait_for_load_state("networkidle")
+                    page.get_by_role("button", name="Mark read", exact=True).first.click()
+                    expect(
+                        page.get_by_text(
+                            "0 unread · Local history is independent of external delivery.",
+                            exact=True,
+                        )
+                    ).to_be_visible()
+                    page.goto(ORIGIN + "/wishlist/import?profile=1")
+                    imported_id = {"desktop": 3999101, "handheld": 3999102, "mobile": 3999103}[
+                        label
+                    ]
+                    page.get_by_label("Wishlist data", exact=True).fill(
+                        json.dumps(
+                            {
+                                "schema_version": 1,
+                                "wishlist": [
+                                    {
+                                        "appid": imported_id,
+                                        "name": "Invented browser import",
+                                        "target_minor": 999,
+                                        "alerts": True,
+                                    }
+                                ],
+                            }
+                        )
+                    )
+                    page.get_by_role("button", name="Preview", exact=True).click()
+                    expect(page.get_by_role("status")).to_have_text(
+                        "1 validated rows. Review the input before committing to profile 1."
+                    )
+                    page.wait_for_load_state("networkidle")
+                    page.get_by_role("button", name="Commit add/update", exact=True).click()
+                    page.wait_for_url(ORIGIN + "/wishlist?profile=1")
+                    page.goto(ORIGIN + f"/wishlist/{imported_id}?profile=1")
+                    expect(page.get_by_label("Target price", exact=True)).to_have_value("9.99")
+                    target_form = page.locator("form").filter(
+                        has=page.locator('input[name="kind"][value="target"]')
+                    )
+                    previous_rule = int(
+                        target_form.locator('input[name="rule_revision"]').input_value()
+                    )
+                    target_form.get_by_role("checkbox").check()
+                    with page.expect_response(
+                        lambda r: r.request.method == "POST" and "/rules?" in r.url
+                    ) as rule_response:
+                        target_form.get_by_role(
+                            "button", name="Create / reset rule", exact=True
+                        ).click()
+                    assert rule_response.value.status == 200
+                    page.wait_for_load_state("networkidle")
+                    expect(
+                        page.get_by_text(
+                            f"target · created · revision {previous_rule + 1}", exact=True
+                        )
+                    ).to_be_visible()
+                    target_form = page.locator("form").filter(
+                        has=page.locator('input[name="kind"][value="target"]')
+                    )
+                    target_form.get_by_role("checkbox").uncheck()
+                    target_form.get_by_role(
+                        "button", name="Create / reset rule", exact=True
+                    ).click()
+                    expect(
+                        page.get_by_text(
+                            f"target · disabled · revision {previous_rule + 2}", exact=True
+                        )
+                    ).to_be_visible()
+                    page.wait_for_load_state("networkidle")
                     page.get_by_role("link", name="Skip to content", exact=True).focus()
                     page.keyboard.press("Tab")
                     assert (
@@ -118,7 +196,9 @@ def main():
                     assert page.evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches')
                     report["checks"].append(
                         f"{'normal' if normal else 'demo'} {label}: "
-                        "search/HTMX, notes, target validation, alerts/read, focus/motion/overflow"
+                        "search/HTMX, notes, target validation, per-event read/unread, "
+                        "import preview/commit, "
+                        "rule enable/disable, focus/motion/overflow"
                     )
                 if not normal:
                     page.goto(ORIGIN + "/credentials")
@@ -167,12 +247,37 @@ def main():
                     report["checks"].append(
                         "demo synthetic credential initialize/replace/rotation; no value reflection"
                     )
+                    page.goto(ORIGIN + "/notifications")
+                    destination = "https://staged-browser.example/invented"
+                    page.get_by_label("Invented HTTPS destination", exact=True).fill(destination)
+                    page.get_by_label("Approved connect addresses", exact=True).fill(
+                        "93.184.216.34"
+                    )
+                    page.get_by_role("checkbox").check()
+                    page.get_by_role(
+                        "button", name="Stage synthetic destination", exact=True
+                    ).click()
+                    expect(
+                        page.get_by_text(
+                            "Configured · staged synthetic destination; live delivery closed",
+                            exact=True,
+                        )
+                    ).to_be_visible()
+                    page.wait_for_load_state("networkidle")
+                    assert destination not in page.content()
+                    expect(
+                        page.get_by_label("Invented HTTPS destination", exact=True)
+                    ).to_have_value("")
+                    report["checks"].append(
+                        "protected invented destination staged; no reflection, DNS or delivery"
+                    )
             assert not blocked and not errors
             context.close()
         browser.close()
     (output / "browser-checkpoint.json").write_text(json.dumps(report, indent=2) + "\n")
     print(
-        "Phase3 partial browser checkpoint passed:6 layout/flow cases; no external requests/errors"
+        "Phase3 completion browser checkpoint passed:6 layout/flow cases; "
+        "no external requests/errors"
     )
 
 

@@ -1,0 +1,163 @@
+{
+  "scope": "Standalone Category A limited-shape qualification; no application activation",
+  "reviewed_commit_url": "https://github.com/zach-gh/steamcompass/commit/c1d1666017ab047af50f08c44f11a1e2f98c9628",
+  "date_eastern": "2026-12-02",
+  "dispatch_intents": [
+    {
+      "request": 1,
+      "kind": "shops",
+      "appid": null
+    },
+    {
+      "request": 2,
+      "kind": "shop_map",
+      "appid": null
+    },
+    {
+      "request": 3,
+      "kind": "lookup",
+      "appid": 220
+    },
+    {
+      "request": 4,
+      "kind": "lookup",
+      "appid": 620
+    },
+    {
+      "request": 5,
+      "kind": "lookup",
+      "appid": 413150
+    },
+    {
+      "request": 6,
+      "kind": "prices",
+      "appid": null
+    },
+    {
+      "request": 7,
+      "kind": "prices",
+      "appid": null
+    },
+    {
+      "request": 8,
+      "kind": "history_low",
+      "appid": null
+    },
+    {
+      "request": 9,
+      "kind": "store_low",
+      "appid": null
+    },
+    {
+      "request": 10,
+      "kind": "history",
+      "appid": null
+    }
+  ],
+  "http_statuses": [
+    {
+      "request": 1,
+      "status": 200
+    },
+    {
+      "request": 2,
+      "status": 200
+    },
+    {
+      "request": 3,
+      "status": 200
+    },
+    {
+      "request": 4,
+      "status": 200
+    },
+    {
+      "request": 5,
+      "status": 200
+    },
+    {
+      "request": 6,
+      "status": 200
+    },
+    {
+      "request": 7,
+      "status": 200
+    },
+    {
+      "request": 8,
+      "status": 200
+    },
+    {
+      "request": 9,
+      "status": 200
+    },
+    {
+      "request": 10,
+      "status": 200
+    }
+  ],
+  "summary": {
+    "active_retailer_count": 35,
+    "currency": "USD",
+    "direct_steam_current": {
+      "drm_present": 0,
+      "expiry_present": 0,
+      "games": 3,
+      "offers": 3,
+      "strict_comparable": 0,
+      "valid_empty_games": 0,
+      "voucher_present": 0
+    },
+    "enabled_distribution": "closed",
+    "general_current": {
+      "drm_present": 2,
+      "expiry_present": 0,
+      "games": 3,
+      "offers": 5,
+      "strict_comparable": 0,
+      "valid_empty_games": 0,
+      "voucher_present": 0
+    },
+    "history": {
+      "no_offer_gaps": 0,
+      "records": 3,
+      "scope": "returned default time window; not all-time completeness"
+    },
+    "history_low": {
+      "null_prices": 0,
+      "records": 3,
+      "scope": "provider-reported; activation/edition unqualified"
+    },
+    "plan": "sc-phase3-itad-a-v1",
+    "public_example_appids": [
+      220,
+      620,
+      413150
+    ],
+    "region": "US",
+    "requests": 10,
+    "result": "PASS_LIMITED_SHAPE",
+    "store_low": {
+      "null_prices": 0,
+      "records": 3,
+      "scope": "provider-reported; activation/edition unqualified"
+    },
+    "strict_offer_comparability": "unqualified"
+  },
+  "temporary_credential_removed": true,
+  "consumed_ledger_preserved": true,
+  "retries": 0,
+  "other_categories_executed": false,
+  "account_quota": "unresolved; not inferred",
+  "voucher_expiry_error_gap_examples": "not observed; not live-qualified",
+  "device_receipt": "not applicable; Category C deferred",
+  "sigkill_host_loss_cleanup": "not guaranteed; operator must remove remaining temporary input without displaying it and preserve consumed ledger",
+  "mapping_verification": {
+    "requested": 3,
+    "found_supported": 3,
+    "distinct_uuids": 3,
+    "basis": "Successful reviewed fixed plan required all three explicit AppID mappings and distinct UUIDs"
+  },
+  "direct_steam_identity_agreement": true,
+  "currency_precision": "All sampled monetary values validated as consistent decimal USD and integer cents; other currencies not qualified"
+}

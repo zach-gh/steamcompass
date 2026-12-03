@@ -519,6 +519,24 @@ def apply_snapshot(c: sqlite3.Connection, pid: int, snap: Snapshot) -> None:
         "AND source='steam' AND scope=?",
         (pid, snap.scope),
     ).fetchone()
+    if head and snap.observed < head[0]:
+        return
+    # Equal-time partial pages may repeat positives, but never silently change their
+    # attributes or add a positive contradicting an authoritative complete head.
+    for aid, priority, added in snap.rows:
+        prior = c.execute(
+            "SELECT present,priority,added,observed FROM wishlist_sources WHERE profile_id=? "
+            "AND appid=? AND source='steam' AND scope=?",
+            (pid, aid, snap.scope),
+        ).fetchone()
+        if (
+            prior
+            and prior["observed"] == snap.observed
+            and tuple(prior)[:3] != (1, priority, added)
+        ):
+            raise ValidationError("conflicting equal-time wishlist source row")
+        if head and head[0] == snap.observed and (not prior or not prior["present"]):
+            raise ValidationError("partial snapshot conflicts with complete head")
     if head and snap.observed <= head[0]:
         if snap.observed == head[0] and snap.authoritative and digest != head[1]:
             raise ValidationError("conflicting equal-time wishlist snapshot")

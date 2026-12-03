@@ -187,3 +187,21 @@ def test_ledger_fsync_failure_closes_descriptor_and_preserves_fail_stop(tmp_path
         with pytest.raises(q.Stop):
             q.Ledger(parent)
     assert closed and (tmp_path / q.LEDGER).exists()
+
+
+def test_synthetic_ordinary_interrupt_removes_input_without_renewing_ledger(tmp_path, monkeypatch):
+    source = tmp_path / q.CREDENTIAL
+    source.write_text(MARKER)
+    source.chmod(0o600)
+    monkeypatch.setattr(q, "permit", lambda parent: None)
+    monkeypatch.setattr(q.httpx, "AsyncHTTPTransport", lambda **kw: httpx.MockTransport(q.fixture))
+
+    async def interrupted(*args, **kwargs):
+        raise KeyboardInterrupt()
+
+    monkeypatch.setattr(q, "plan", interrupted)
+    with directory(tmp_path) as parent, pytest.raises(KeyboardInterrupt):
+        q.run_live(parent)
+    assert not source.exists()
+    with directory(tmp_path) as parent, pytest.raises(q.Stop):
+        q.Ledger(parent)

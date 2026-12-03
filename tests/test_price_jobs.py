@@ -217,3 +217,15 @@ def test_authorized_overlapping_profiles_reuse_completed_batch(ready):
     clock[0] += 2
     assert jobs.run(second) == "available"
     assert calls == [1]
+
+
+def test_progress_is_scoped_to_requesting_principal_and_authorized_profile(ready):
+    db, auth, token, csrf, store, vault, jobs, actor, host, clock = ready
+    jobs.submit(((actor, 1, 220),))
+    reader = host.create_user("synthetic-reader")
+    host.assign(reader.id, 1)
+    assert jobs.status(store.trusted_actor(reader.id), 1) == []
+    status = jobs.status(actor, 1)[0]
+    assert status["requested_games"] == 1
+    assert "attempts" not in status
+    assert not {"payload", "signature", "credential_stamp", "id"} & set(status)

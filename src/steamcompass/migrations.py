@@ -658,3 +658,71 @@ MIGRATIONS = (
         ),
     ),
 )
+
+MIGRATIONS = (
+    *MIGRATIONS,
+    Migration(
+        13,
+        (
+            """CREATE TABLE pricing_retailers (
+                country TEXT NOT NULL CHECK(country='US'), shop INTEGER NOT NULL,
+                name TEXT NOT NULL, active INTEGER NOT NULL CHECK(active IN (0,1)),
+                classification TEXT NOT NULL, observed REAL NOT NULL,
+                PRIMARY KEY(country,shop)
+            ) STRICT""",
+            """CREATE TABLE pricing_retailer_heads (
+                kind TEXT PRIMARY KEY, observed REAL NOT NULL, digest TEXT NOT NULL,
+                state TEXT NOT NULL, last_attempt REAL NOT NULL
+            ) STRICT""",
+            """CREATE TABLE pricing_shop_map (
+                shop INTEGER PRIMARY KEY, name TEXT NOT NULL, observed REAL NOT NULL
+            ) STRICT""",
+            """CREATE TABLE pricing_history (
+                id TEXT PRIMARY KEY, appid INTEGER NOT NULL, mapping_revision INTEGER NOT NULL,
+                kind TEXT NOT NULL, shop INTEGER, observed REAL, minor INTEGER,
+                currency TEXT NOT NULL CHECK(currency='USD'),
+                country TEXT NOT NULL CHECK(country='US'),
+                retrieved REAL NOT NULL, scope TEXT NOT NULL
+            ) STRICT""",
+            "CREATE INDEX pricing_history_scope "
+            "ON pricing_history(appid,mapping_revision,kind,observed)",
+            """CREATE TABLE pricing_history_current (
+                appid INTEGER NOT NULL, mapping_revision INTEGER NOT NULL, kind TEXT NOT NULL,
+                record_id TEXT NOT NULL REFERENCES pricing_history(id) ON DELETE CASCADE,
+                retrieved REAL NOT NULL,
+                PRIMARY KEY(appid,mapping_revision,kind,record_id)
+            ) STRICT""",
+            """CREATE TABLE pricing_refresh_health (
+                appid INTEGER NOT NULL, kind TEXT NOT NULL, state TEXT NOT NULL,
+                last_attempt REAL NOT NULL, last_success REAL, records INTEGER,
+                PRIMARY KEY(appid,kind)
+            ) STRICT""",
+        ),
+    ),
+)
+
+MIGRATIONS = (
+    *MIGRATIONS,
+    Migration(
+        14,
+        (
+            """CREATE TABLE notification_destination (
+                id INTEGER PRIMARY KEY CHECK(id=1), digest TEXT NOT NULL,
+                revision INTEGER NOT NULL CHECK(revision>0), changed REAL NOT NULL
+            ) STRICT""",
+        ),
+    ),
+)
+
+MIGRATIONS = (
+    *MIGRATIONS,
+    Migration(
+        15,
+        (
+            """CREATE TABLE pricing_refresh_generations (
+                identity TEXT PRIMARY KEY, generation INTEGER NOT NULL CHECK(generation>0),
+                completed REAL NOT NULL, credential_stamp TEXT NOT NULL
+            ) STRICT""",
+        ),
+    ),
+)

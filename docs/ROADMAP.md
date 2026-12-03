@@ -19,3 +19,7 @@ For each authorized phase use focused branches, documented acceptance criteria, 
 ## Authorized phase status, 2026-11-30
 
 Phase 2A accepted and PR #15 merged at bb995dc. Phase 2B synthetic Library/enrichment/compatibility work is authorized on codex/phase-2b-library-compatibility in the same checkout. The provider qualification checkpoint is HOLD for explicit separate permission; no final Phase 2B acceptance, premature final PR, Phase 3, actual provider activation or deployment. See PHASE-2B-IMPLEMENTATION.md for measured evidence and PHASE-2B-PROVIDER-QUALIFICATION.md for next decisions.
+
+## Current Phase 3 review checkpoint, 2026-12-02
+
+Phase2B was accepted/PR#16 merged; Phase3 synthetic implementation is authorized in the same checkout. Category A was separately approved at c1d1666, executed once and consumed with PASS_LIMITED_SHAPE. B/C are deferred, D closed. Current local engineering/browser/performance evidence and the [proposed acceptance scope](PHASE-3-ACCEPTANCE-CHECKPOINT.md) are being prepared for independent review. Mandatory actual offer/retailer/edition and strict historical comparability, provider rights/quota/retention, operational/security and production recovery gates are not waived. No premature final PR, merge, activation, deployment or Phase4.

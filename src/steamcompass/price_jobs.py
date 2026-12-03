@@ -16,13 +16,29 @@ from uuid import uuid4
 from steamcompass.alerts import evaluate
 from steamcompass.credentials import CredentialError, Vault
 from steamcompass.enrichment import authorization_stamp
+from steamcompass.price_evidence import (
+    HISTORY_KINDS,
+    persist_history,
+    persist_retailers,
+    refresh_health,
+    steam_shop,
+)
 from steamcompass.price_store import persist_prices, write_mapping
-from steamcompass.pricing import ITAD, batch, mapping, prices
+from steamcompass.pricing import ITAD, batch, historical, mapping, prices
 from steamcompass.records import ValidationError, integer
 from steamcompass.repository import AccessDenied, Actor, Store
 from steamcompass.wishlist import MEMBER
 
 SCOPE = "itad.pricing"
+CADENCES = {
+    "prices": 14400,
+    "lookup": 604800,
+    "shops": 604800,
+    "shop_map": 604800,
+    "history_low": 86400,
+    "store_low": 86400,
+    "history": 86400,
+}
 
 
 class PriceJobs:
@@ -64,7 +80,7 @@ class PriceJobs:
         *,
         schedule_stamp: str | None = None,
     ) -> str:
-        if kind not in ("lookup", "prices") or not 1 <= len(participants) <= 1000:
+        if kind not in CADENCES or not 1 <= len(participants) <= 1000:
             raise ValidationError("invalid bounded pricing job")
         with self.store.database.transaction(write=True) as c:
             payload: dict[str, Any]
@@ -82,6 +98,8 @@ class PriceJobs:
                 if len(appids) != 1:
                     raise ValidationError("lookup job requires one AppID")
                 payload = {"appid": next(iter(appids))}
+            elif kind in ("shops", "shop_map"):
+                payload = {}
             else:
                 pairs = []
                 for aid in sorted(appids):
@@ -101,7 +119,27 @@ class PriceJobs:
                     ).fetchone()
                     baselines[str(aid)] = health[0] if health else None
                 payload = {"ids": ids, "mappings": pairs, "baselines": baselines}
+                if kind == "history" and len(ids) != 1:
+                    raise ValidationError("history job requires one identity")
+                if kind in ("store_low", "history"):
+                    shop = steam_shop(c, self.clock())
+                    if shop is None:
+                        raise ValidationError("fresh direct Steam identity required")
+                    payload["shops"] = [shop]
             credential = self.vault.stamp(c, "itad", "api-key")
+            if kind != "prices":
+                keys = (
+                    [kind]
+                    if kind in ("shops", "shop_map")
+                    else [f"{kind}:{aid}" for aid in sorted(appids)]
+                )
+                payload["refresh_generations"] = {}
+                for key in keys:
+                    prior = c.execute(
+                        "SELECT generation FROM pricing_refresh_generations WHERE identity=?",
+                        (key,),
+                    ).fetchone()
+                    payload["refresh_generations"][key] = prior[0] if prior else 0
             encoded = json.dumps(payload, sort_keys=True)
             signature = hashlib.sha256(
                 json.dumps([kind, payload, members, credential], sort_keys=True).encode()
@@ -145,7 +183,10 @@ class PriceJobs:
             )
             if stamp != row["authorization"] or revision != row["wish_revision"]:
                 raise AccessDenied()
-        if job["kind"] == "prices":
+        captured = json.loads(job["payload"]).get("shops")
+        if captured and captured != [steam_shop(c, self.clock())]:
+            raise AccessDenied()
+        if job["kind"] not in ("lookup", "shops", "shop_map"):
             for aid, uuid, revision in json.loads(job["payload"])["mappings"]:
                 current = c.execute(
                     "SELECT uuid,revision,state FROM price_mappings WHERE appid=?", (aid,)
@@ -175,6 +216,28 @@ class PriceJobs:
             ).fetchone():
                 return "deferred"
             payload = json.loads(job["payload"])
+            if job["kind"] != "prices":
+                reusable = True
+                for key, generation in payload["refresh_generations"].items():
+                    completed = c.execute(
+                        "SELECT generation,completed,credential_stamp "
+                        "FROM pricing_refresh_generations "
+                        "WHERE identity=?",
+                        (key,),
+                    ).fetchone()
+                    if not completed or not (
+                        completed["generation"] > generation
+                        and completed["credential_stamp"] == job["credential_stamp"]
+                        and job["created"] <= completed["completed"] <= now
+                        and now - completed["completed"] <= CADENCES[job["kind"]]
+                    ):
+                        reusable = False
+                if reusable:
+                    c.execute(
+                        "UPDATE price_jobs SET state='complete',outcome='available' WHERE id=?",
+                        (job_id,),
+                    )
+                    return "available"
             if job["kind"] == "prices" and all(
                 c.execute(
                     "SELECT 1 FROM price_health WHERE appid=? AND state='complete' "
@@ -234,6 +297,7 @@ class PriceJobs:
             ),
             ids=tuple(payload.get("ids", ())),
             appid=payload.get("appid"),
+            shops=tuple(payload.get("shops", ())),
         )
         with self.store.database.transaction(write=True) as c:
             now = self.clock()
@@ -269,6 +333,33 @@ class PriceJobs:
                 try:
                     if current["kind"] == "lookup":
                         write_mapping(c, mapping(payload["appid"], reply.data, reply.retrieved))
+                    elif current["kind"] in ("shops", "shop_map"):
+                        persist_retailers(c, current["kind"], reply.data, reply.retrieved)
+                    elif current["kind"] in HISTORY_KINDS:
+                        kind = current["kind"]
+                        records = historical(kind, tuple(payload["ids"]), reply.data)
+                        if payload.get("shops") and any(
+                            r.shop not in payload["shops"] for r in records
+                        ):
+                            raise ValidationError("historical retailer filter mismatch")
+                        present = (
+                            set(payload["ids"])
+                            if kind == "history"
+                            else {r["id"] for r in reply.data}
+                        )
+                        for aid, uuid, _revision in payload["mappings"]:
+                            if uuid in present:
+                                persist_history(
+                                    c,
+                                    aid,
+                                    uuid,
+                                    kind,
+                                    tuple(r for r in records if r.uuid == uuid),
+                                    reply.retrieved,
+                                )
+                                successful_uuids.add(uuid)
+                        if present != set(payload["ids"]):
+                            outcome = "partial"
                     else:
                         normalized = prices(tuple(payload["ids"]), reply.data, reply.retrieved)
                         indexed = {p.uuid: p for p in normalized}
@@ -291,6 +382,26 @@ class PriceJobs:
                                 )
                         if len(indexed) != len(payload["ids"]):
                             outcome = "partial"
+                    if current["kind"] != "prices":
+                        for key in payload["refresh_generations"]:
+                            if current["kind"] == "lookup":
+                                mapping_state = c.execute(
+                                    "SELECT state FROM price_mappings WHERE appid=?",
+                                    (payload["appid"],),
+                                ).fetchone()
+                                if mapping_state[0] == "ambiguous":
+                                    continue
+                            elif current["kind"] in HISTORY_KINDS:
+                                aid = int(key.split(":")[1])
+                                uuid = next(p[1] for p in payload["mappings"] if p[0] == aid)
+                                if uuid not in successful_uuids:
+                                    continue
+                            c.execute(
+                                "INSERT INTO pricing_refresh_generations VALUES(?,1,?,?) "
+                                "ON CONFLICT(identity) DO UPDATE SET generation=generation+1,"
+                                "completed=excluded.completed,credential_stamp=excluded.credential_stamp",
+                                (key, now, current["credential_stamp"]),
+                            )
                     c.execute("RELEASE validated_pricing")
                     state = "complete"
                 except ValidationError:
@@ -325,6 +436,22 @@ class PriceJobs:
                             "excluded.last_attempt>=price_health.last_attempt",
                             (aid, "missing" if outcome == "partial" else outcome, now),
                         )
+            elif current["kind"] in HISTORY_KINDS:
+                for aid, uuid, _revision in payload["mappings"]:
+                    if uuid not in successful_uuids:
+                        refresh_health(
+                            c,
+                            aid,
+                            current["kind"],
+                            "missing" if outcome == "partial" else outcome,
+                            now,
+                        )
+            elif current["kind"] in ("shops", "shop_map") and state != "complete":
+                c.execute(
+                    "UPDATE pricing_retailer_heads SET state=?,last_attempt=? "
+                    "WHERE kind=? AND last_attempt<=?",
+                    (outcome, now, current["kind"], now),
+                )
             c.execute(
                 "UPDATE price_jobs SET state=?,outcome=?,lease=NULL WHERE id=?",
                 (state, outcome, job_id),
@@ -341,9 +468,9 @@ class PriceJobs:
         return "cancelled"
 
     def schedule(self, actor: Actor, pid: int, kind: str, cadence: int | None = None) -> None:
-        if kind not in ("prices", "lookup"):
+        if kind not in CADENCES:
             raise ValidationError("unsupported pricing cadence")
-        seconds = cadence if cadence is not None else (14400 if kind == "prices" else 604800)
+        seconds = cadence if cadence is not None else CADENCES[kind]
         integer(seconds, 604800, minimum=3600)
         with self.store.database.transaction(write=True) as c:
             self.store._authorize(c, actor, pid)
@@ -405,7 +532,9 @@ class PriceJobs:
                     continue
             chunks = (
                 [aids[i : i + 200] for i in range(0, len(aids), 200)]
-                if schedule["kind"] == "prices"
+                if schedule["kind"] in ("prices", "history_low", "store_low")
+                else [aids[:1]]
+                if schedule["kind"] in ("shops", "shop_map") and aids
                 else [[aid] for aid in aids]
             )
             for group in chunks:
@@ -449,10 +578,11 @@ class PriceJobs:
             return [
                 dict(r)
                 for r in c.execute(
-                    "SELECT DISTINCT j.kind,j.state,j.outcome,j.created "
+                    "SELECT j.kind,j.state,j.outcome,j.created,"
+                    "count(DISTINCT m.appid) AS requested_games "
                     "FROM price_jobs j JOIN price_job_members m ON m.job_id=j.id "
-                    "WHERE m.profile_id=? "
-                    "ORDER BY j.created DESC LIMIT 50",
-                    (pid,),
+                    "WHERE m.profile_id=? AND m.principal=? GROUP BY j.id "
+                    "ORDER BY j.created DESC,j.id LIMIT 50",
+                    (pid, actor.user_id),
                 )
             ]

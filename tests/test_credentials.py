@@ -305,3 +305,42 @@ def test_file_dispatch_needs_no_write_to_source_directory(ready, monkeypatch):
         supplied.dispatch_secret("itad", "api-key", mock=True, expected_stamp=stamp).value
         == "synthetic-readonly-source-value"
     )
+
+
+def test_process_exit_after_durable_rotation_generation_preserves_old_database_key(ready):
+    import subprocess
+    import sys
+
+    db, auth, token, csrf, folder, vault = ready
+    vault.replace(token, csrf, "itad", "api-key", MARKER)
+    script = folder / "synthetic-interrupt.py"
+    script.write_text("""import json, os, sys
+from pathlib import Path
+from steamcompass.auth import Auth
+from steamcompass.database import Database
+from steamcompass.credentials import Vault
+import steamcompass.credentials as module
+config = json.load(sys.stdin)
+db = Database(Path(config["database"]))
+vault = Vault(db, Auth(db), Path(config["directory"]))
+original = module.publish
+def interrupted(*args, **kwargs):
+    original(*args, **kwargs)
+    os._exit(73)
+module.publish = interrupted
+vault.rotate(config["token"], config["csrf"])
+""")
+    script.chmod(0o600)
+    result = subprocess.run(
+        [sys.executable, str(script)],
+        input=json.dumps(
+            dict(database=str(db.path), directory=str(folder), token=token, csrf=csrf)
+        ),
+        text=True,
+        capture_output=True,
+        timeout=10,
+    )
+    assert result.returncode == 73 and not result.stdout and not result.stderr
+    assert Vault(db, auth, folder).dispatch_secret("itad", "api-key", mock=True).value == MARKER
+    vault.rotate(token, csrf)
+    assert vault.dispatch_secret("itad", "api-key", mock=True).value == MARKER

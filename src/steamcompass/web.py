@@ -30,6 +30,9 @@ from steamcompass.credentials import CredentialError, Vault
 from steamcompass.dashboard import create_local_profile, overview_data
 from steamcompass.database import Database, DatabaseError, DatabaseState
 from steamcompass.library import Browse, GameMissing, browse_data, detail_data, save_note
+from steamcompass.notification_settings import NotificationSettings
+from steamcompass.ntfy import Destination
+from steamcompass.price_jobs import PriceJobs
 from steamcompass.price_store import detail as price_detail
 from steamcompass.records import ValidationError
 from steamcompass.repository import AccessDenied, Actor, Store
@@ -132,7 +135,12 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
                 "Review the AppID, import schema or USD target (at most two decimal places). "
                 "Reload the record if its revision changed."
                 if request.url.path.startswith("/wishlist")
-                else "Choose valid filters and a page size from 1 to 100."
+                else (
+                    "Use an invented HTTPS .example destination, approved connect addresses "
+                    "and confirmed restricted-topic scope. Reload if its revision changed."
+                    if request.url.path == "/notifications"
+                    else "Choose valid filters and a page size from 1 to 100."
+                )
             ),
             400,
         )
@@ -605,6 +613,41 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
         )
         return RedirectResponse(f"/alerts?profile={pid}", 303)
 
+    notification_settings = NotificationSettings(store, auth, vault)
+
+    @app.get("/notifications")
+    def notification_settings_page(request: Request) -> Response:
+        token = request.cookies.get(cookie, "")
+        status = notification_settings.status(token)
+        return page(
+            request,
+            "notification_settings",
+            s=auth.resolve(token),
+            pid=None,
+            delivery_status=status,
+        )
+
+    @app.post("/notifications")
+    async def notification_settings_change(request: Request) -> Response:
+        data, _ = await form(request, private=True)
+        if not _concept:
+            raise CredentialError("destination entry disabled outside synthetic demo")
+        revision = data.get("revision", "")
+        if not revision.isascii() or not revision.isdecimal() or len(revision) > 10:
+            raise ValidationError("invalid destination revision")
+        addresses = tuple(a.strip() for a in data.get("addresses", "").split(","))
+        destination = Destination(
+            data.get("destination", ""), addresses, restricted=data.get("restricted") == "yes"
+        )
+        await run_in_threadpool(
+            notification_settings.stage,
+            request.cookies.get(cookie, ""),
+            data.get("csrf", ""),
+            destination,
+            int(revision),
+        )
+        return RedirectResponse("/notifications", 303)
+
     @app.get("/credentials")
     def credentials_page(request: Request) -> Response:
         token = request.cookies.get(cookie, "")
@@ -651,6 +694,11 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
             store, auth, request.cookies.get(cookie, ""), request.query_params.get("profile")
         )
         data.pop("onboarding")
+        data["pricing_jobs"] = (
+            PriceJobs(store, vault).status(Actor(data["s"].user_id, store._authority), data["pid"])
+            if data["pid"]
+            else []
+        )
         return page(request, "settings", **data, profile_page=request.url.path == "/profiles")
 
     @app.post("/profiles")

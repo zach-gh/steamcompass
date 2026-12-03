@@ -1,6 +1,7 @@
 """Authenticated synthetic Wishlist HTTP benchmark; no provider traffic or CI timing assertions."""
 
 import json
+import math
 import os
 import platform
 import secrets
@@ -82,7 +83,7 @@ def summary(timings):
     return dict(
         requests=len(timings),
         warm_p50_ms=round(statistics.median(timings), 2),
-        warm_p95_ms=round(sorted(timings)[int(len(timings) * 0.95) - 1], 2),
+        warm_p95_ms=round(sorted(timings)[math.ceil(len(timings) * 0.95) - 1], 2),
     )
 
 
@@ -156,10 +157,12 @@ def main():
                         "alerts": "/alerts?profile=1",
                         "library": "/library?profile=1",
                         "overview": "/?profile=1",
+                        "settings": "/settings?profile=1",
                         "overlapping_profile": "/wishlist?profile=2",
                     }
                     if user == 0:
                         routes["credentials"] = "/credentials"
+                        routes["delivery_settings"] = "/notifications"
 
                     def get(path, headers=headers, opener=opener):
                         request = Request(ORIGIN + path, headers=headers)
@@ -275,8 +278,9 @@ def main():
         query_plans=plans,
         driver_memory_mib=rss(os.getpid()),
         performance_assertions_in_ci=False,
+        percentile_method="nearest rank ceil(0.95*n)",
     )
-    output = PROJECT / "docs/phase-3-evidence/performance-checkpoint.json"
+    output = PROJECT / "docs/phase-3-completion-evidence/performance-checkpoint.json"
     output.parent.mkdir(exist_ok=True)
     output.write_text(json.dumps(report, indent=2) + "\n")
     print(

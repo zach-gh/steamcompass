@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from steamcompass.auth import Auth
 from steamcompass.library import GameMissing
+from steamcompass.price_evidence import prune_history
 from steamcompass.price_store import projection
 from steamcompass.records import ValidationError, integer
 from steamcompass.repository import Actor, Store
@@ -250,6 +251,13 @@ def prune(c: sqlite3.Connection, now: float) -> None:
     c.execute("DELETE FROM price_events WHERE created<?", (now - 90 * 86400,))
     c.execute(
         "DELETE FROM price_observations WHERE retrieved<? AND id NOT IN "
-        "(SELECT observation_id FROM price_events)",
+        "(SELECT observation_id FROM price_events) AND NOT EXISTS("
+        "SELECT 1 FROM price_current pc WHERE pc.observation_id=price_observations.id "
+        "AND pc.retrieved>=?)",
+        (now - 30 * 86400, now - 30 * 86400),
+    )
+    prune_history(c, now)
+    c.execute(
+        "DELETE FROM price_jobs WHERE state NOT IN ('pending','running') AND created<?",
         (now - 30 * 86400,),
     )

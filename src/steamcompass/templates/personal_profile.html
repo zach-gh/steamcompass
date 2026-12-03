@@ -1,0 +1,1 @@
+<form method="get" class="profile-select"><label for="personal-profile">Active Steam profile</label><select id="personal-profile" name="profile">{% for profile in profiles %}<option value="{{ profile }}" {{ 'selected' if profile==pid else '' }}>Profile {{ profile }}</option>{% endfor %}</select><button class="secondary">Switch profile</button></form>

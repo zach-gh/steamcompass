@@ -23,6 +23,17 @@ async def protect(
     valid = authority in allowed or (
         request.url.path == "/health" and authority in {"127.0.0.1", "localhost"}
     )
+    # Chromium suppresses Origin on ordinary POST navigation under no-referrer.
+    # Accept only its explicit opaque-origin, same-origin document-navigation case;
+    # session-bound CSRF remains mandatory in every form handler. Cross-site/same-site,
+    # missing Origin, XHR and opaque embedded/sandboxed contexts cannot use this proof.
+    navigation_origin = (
+        request.method == "POST"
+        and request.headers.get("origin") == "null"
+        and request.headers.get("sec-fetch-site") == "same-origin"
+        and request.headers.get("sec-fetch-mode") == "navigate"
+        and request.headers.get("sec-fetch-dest") == "document"
+    )
     response: Response
     if (
         not valid
@@ -38,10 +49,14 @@ async def protect(
         response = PlainTextResponse("Forwarded headers are not accepted", 400)
     elif request.headers.get("sec-fetch-site") in ("cross-site", "same-site"):
         response = PlainTextResponse("Same-origin access required", 403)
-    elif request.headers.get("origin") and request.headers["origin"] != f"http://{authority}":
+    elif (
+        request.headers.get("origin")
+        and request.headers["origin"] != f"http://{authority}"
+        and not navigation_origin
+    ):
         response = PlainTextResponse("Same-origin access required", 403)
     elif request.method not in ("GET", "HEAD", "OPTIONS") and request.url.path != "/health":
-        if request.headers.get("origin") != f"http://{authority}":
+        if request.headers.get("origin") != f"http://{authority}" and not navigation_origin:
             response = PlainTextResponse("Same-origin access required", 403)
         elif (
             request.headers.get("content-type", "").split(";")[0]

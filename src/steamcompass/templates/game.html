@@ -126,11 +126,12 @@
 {% endfor %}
 <p class="muted">Live refresh is unavailable pending provider qualification and exact profile consent. Viewing this page uses local records.</p>
 </section>
+{% include 'personal_game.html' %}
 <section class="panel">
 <h2>Personal notes</h2>
-<form method="post" action="/library/{{ g.appid }}/notes?{{ b.query(pid) }}" hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML">
+<form method="post" action="/library/{{ g.appid }}/notes?{{ b.query(pid) }}{% if device %}&amp;device={{ device.id }}{% endif %}" hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML">
 <input type="hidden" name="csrf" value="{{ csrf }}">
-<label for="note">Notes for this profile</label>
+<input type="hidden" name="revision" value="{{ personal.revision }}"><label for="note">Notes for this profile</label>
 <textarea id="note" name="note" maxlength="4096" rows="6">{{ g.note or '' }}</textarea>
 <button class="primary">Save notes</button>
 </form>

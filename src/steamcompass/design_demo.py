@@ -96,6 +96,9 @@ def serve_demo(secret: str, listener: socket.socket) -> None:
         from steamcompass.demo_prices import seed_prices
 
         seed_prices(database)
+        from steamcompass.demo_personal import seed_personal
+
+        seed_personal(database, secret)
         key_directory = Path(directory) / "synthetic-keys"
         key_directory.mkdir(mode=0o700)
         print(f"Login URL: http://127.0.0.1:{port}/login", flush=True)

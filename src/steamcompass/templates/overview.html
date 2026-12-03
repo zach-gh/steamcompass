@@ -1,5 +1,6 @@
 {% extends 'shell.html' %}
 {% block content %}
+{% if backlog_stats %}<section class="panel"><p class="eyebrow">YOUR NEXT CHAPTER</p><h2>{{ backlog_stats.explicit_backlog }} applications in your explicit backlog</h2><p>{{ backlog_stats.classified }}/{{ backlog_stats.total }} manually classified · {{ backlog_stats.statuses.unclassified }} unclassified. Playtime never determines completion.</p><a class="button primary" href="/discover?profile={{ pid }}">Find something to play →</a> <a class="button secondary" href="/backlog?profile={{ pid }}">Manage backlog</a></section>{% endif %}
 <div class="page-heading">
   <div><p class="eyebrow">YOUR COMPASS · LIBRARY OVERVIEW</p><h1>Your library, in sight.</h1>
   <p class="muted">A quiet place to keep your games in perspective.</p></div>

@@ -376,6 +376,12 @@ def save_note(store: Store, auth: Auth, token: str, pid: int, appid: int, note: 
         ).fetchone():
             raise GameMissing()
         c.execute(
+            "INSERT INTO backlog(profile_id,appid,revision,changed) VALUES(?,?,1,?) "
+            "ON CONFLICT(profile_id,appid) DO UPDATE SET "
+            "revision=revision+1,changed=excluded.changed",
+            (pid, appid, auth.clock()),
+        )
+        c.execute(
             "INSERT INTO annotations VALUES(?,?,?) ON CONFLICT(profile_id,appid) "
             "DO UPDATE SET note=excluded.note",
             (pid, appid, note),

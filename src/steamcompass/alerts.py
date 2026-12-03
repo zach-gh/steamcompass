@@ -223,7 +223,7 @@ class Alerts:
             self.store._authorize(c, Actor(s.user_id, self.store._authority), pid)
             where = "e.profile_id=?" + (" AND r.event_id IS NULL" if unread else "")
             join = (
-                " FROM price_events e LEFT JOIN notification_reads r ON r.event_id=e.id "
+                " FROM notification_details e LEFT JOIN notification_reads r ON r.event_id=e.id "
                 "AND r.user_id=? "
             )
             count = c.execute(
@@ -263,13 +263,13 @@ class Alerts:
             if (
                 event is not None
                 and not c.execute(
-                    "SELECT 1 FROM price_events WHERE id=? AND profile_id=?", (event, pid)
+                    "SELECT 1 FROM notification_events WHERE id=? AND profile_id=?", (event, pid)
                 ).fetchone()
             ):
                 raise GameMissing()
             if read:
                 c.execute(
-                    "INSERT INTO notification_reads SELECT id,?,? FROM price_events "
+                    "INSERT INTO notification_reads SELECT id,?,? FROM notification_events "
                     "WHERE profile_id=? AND (? IS NULL OR id=?) "
                     "ON CONFLICT(event_id,user_id) DO NOTHING",
                     (s.user_id, self.auth.clock(), pid, event, event),
@@ -277,7 +277,8 @@ class Alerts:
             else:
                 c.execute(
                     "DELETE FROM notification_reads WHERE user_id=? AND event_id IN "
-                    "(SELECT id FROM price_events WHERE profile_id=? AND (? IS NULL OR id=?))",
+                    "(SELECT id FROM notification_events WHERE profile_id=? AND"
+                    " (? IS NULL OR id=?))",
                     (s.user_id, pid, event, event),
                 )
 
@@ -285,6 +286,7 @@ class Alerts:
 def prune(c: sqlite3.Connection, now: float) -> None:
     """Explicit maintenance only.90d events,30d detailed observations; no raw bodies."""
     c.execute("DELETE FROM price_events WHERE created<?", (now - 90 * 86400,))
+    c.execute("DELETE FROM compatibility_events WHERE created<?", (now - 90 * 86400,))
     c.execute(
         "DELETE FROM price_observations WHERE retrieved<? AND id NOT IN "
         "(SELECT observation_id FROM price_events) AND NOT EXISTS("

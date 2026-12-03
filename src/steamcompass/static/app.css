@@ -1428,3 +1428,21 @@ textarea:focus-visible {
 
 /* Local price observations remain readable without remote chart dependencies. */
 .price-chart { display: block; width: 100%; max-height: 240px; color: var(--accent, #5db4e3); }
+
+/* Phase 4 personal workflows, using the accepted palette and system typography. */
+.personal-filters { display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;align-items:end }
+.personal-list article { display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--border,#304151) }
+.personal-list article > div { min-width:0;overflow-wrap:anywhere }
+.recommendation-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:1rem }
+.recommendation h2 { overflow-wrap:anywhere }
+.check-label { display:flex;gap:.65rem;align-items:center;margin:1rem 0 }
+.check-label input { width:auto;flex:0 0 auto }
+.discover-form > button { margin-top:1rem }
+@media(max-width:600px) { .personal-filters { grid-template-columns:minmax(0,1fr) } .personal-list article { align-items:start } }
+.profile-select { display:grid;grid-template-columns:minmax(0,280px) auto;gap:.5rem;max-width:480px;margin:0 0 24px;align-items:end }
+.profile-select label { grid-column:1/-1;margin:0 }
+.metrics.backlog-metrics { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.backlog-metrics article>span { font-size:12px }
+.backlog-metrics small { font-size:13px }
+.discover-form>button { margin-right:.4rem }
+@media(max-width:700px) { .metrics.backlog-metrics { grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem } .backlog-metrics article:nth-child(3) { border-left:0 } }

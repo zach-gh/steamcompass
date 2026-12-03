@@ -1,0 +1,323 @@
+"""Versioned local ranker. One authorized snapshot, bounded whole population, no network."""
+
+import json
+import random
+import sqlite3
+from dataclasses import dataclass
+from typing import Any, Protocol
+from urllib.parse import urlencode
+
+from steamcompass.auth import Auth
+from steamcompass.backlog import JOIN, PERSONAL, STATUSES
+from steamcompass.backlog import Query as BacklogQuery
+from steamcompass.devices import execution, get_device, stamp
+from steamcompass.enrichment import BOOLEAN_FIELDS, SCOPE
+from steamcompass.library import NAME, context, joins
+from steamcompass.records import ValidationError, integer, text
+from steamcompass.repository import Store
+
+POLICY = "sc-rank-v1"
+MAX_CANDIDATES = 20000
+MODES = tuple(k for k in BOOLEAN_FIELDS if k != "native_linux")
+
+
+class RandomSource(Protocol):
+    def randrange(self, stop: int) -> int: ...
+
+
+@dataclass(frozen=True)
+class Query:
+    device: int | None = None
+    status: str = ""
+    tag: str = ""
+    without_tag: str = ""
+    genre: str = ""
+    mode: str = ""
+    controller: bool = False
+    session: int | None = None
+    completion: int | None = None
+    uncertainty: str = "confirmed"
+    retained: bool = False
+    unknown_type: bool = False
+    page: int = 1
+    size: int = 20
+
+    def __post_init__(self) -> None:
+        for key in ("device", "session", "completion"):
+            value = getattr(self, key)
+            if value is not None:
+                integer(value, {"device": 2**63 - 1, "session": 1440, "completion": 600000}[key])
+        for value in (self.controller, self.retained, self.unknown_type):
+            if type(value) is not bool:
+                raise ValidationError("invalid recommendation switch")
+        for value in (self.tag, self.without_tag):
+            text(value, 32, allow_empty=True)
+        text(self.genre, 64, allow_empty=True)
+        integer(self.page, 1000)
+        integer(self.size, 100)
+        if (
+            self.status not in ("", *STATUSES)
+            or self.mode not in ("", *MODES)
+            or self.uncertainty not in ("confirmed", "explore")
+        ):
+            raise ValidationError("invalid discovery filters")
+
+    @classmethod
+    def parse(cls, values: Any) -> "Query":
+        from steamcompass.wishlist import app_id
+
+        for key in ("controller", "retained", "unknown_type"):
+            if values.get(key, "") not in ("", "yes"):
+                raise ValidationError("invalid discovery switch")
+        nums: dict[str, Any] = {
+            k: app_id(values[k]) if values.get(k) else None
+            for k in ("device", "session", "completion")
+        }
+        return cls(
+            **nums,
+            **{k: values.get(k, "") for k in ("status", "tag", "without_tag", "genre", "mode")},
+            controller=values.get("controller") == "yes",
+            retained=values.get("retained") == "yes",
+            unknown_type=values.get("unknown_type") == "yes",
+            uncertainty=values.get("uncertainty", "confirmed"),
+            page=app_id(values.get("page", "1")),
+            size=app_id(values.get("size", "20")),
+        )
+
+    def url(self, pid: int, page: int) -> str:
+        from dataclasses import asdict
+
+        values = {
+            k: ("yes" if v else "") if type(v) is bool else v if v is not None else ""
+            for k, v in asdict(self).items()
+        }
+        return "/discover?" + urlencode({**values, "profile": pid, "page": page})
+
+
+def community_projection(
+    c: sqlite3.Connection, pid: int, host: dict[str, Any] | None, now: float
+) -> dict[int, dict[str, Any]]:
+    """Authored schema1 only. Context-v2 stays unknown; no real semantic promotion.
+
+    Legacy schema1 has normalized-dedup counts, not occurrence/canonical reporter claims.
+    Lack of handheld hardware evidence prevents handheld-specific conclusions.
+    """
+    if host is None or host["kind"] not in ("linux-desktop", "desktop"):
+        return {}
+    spec = host["spec"]
+    if spec["os"] != "linux" or spec["gpu"] == "unknown" or spec["execution"] == "unknown":
+        return {}
+    proton = (
+        "native"
+        if spec["execution"] == "native"
+        else {"official": "stable", "experimental": "experimental"}.get(spec["variant"])
+    )
+    if proton is None:
+        return {}
+    try:
+        manifest = json.loads(c.execute("SELECT value FROM report_cache.manifest").fetchone()[0])
+        if manifest.get("schema") != "sc-synthetic-v1":
+            return {}
+        rows = c.execute(
+            "SELECT r.appid,count(*) distinct_support,sum(r.n) retained_count,"
+            "sum(CASE WHEN outcome='works' THEN r.n ELSE 0 END) favorable,"
+            "sum(CASE WHEN outcome IN ('problems','fails') THEN r.n ELSE 0 END) unfavorable,"
+            "max(stamp) latest FROM report_cache.reports r JOIN library l "
+            "ON l.appid=r.appid AND l.profile_id=? WHERE r.os='linux' AND r.gpu=? "
+            "AND r.proton=? AND r.stamp BETWEEN ? AND ? GROUP BY r.appid",
+            (pid, spec["gpu"], proton, now - 365 * 86400, now),
+        )
+        return {r["appid"]: dict(r) for r in rows}
+    except (sqlite3.Error, TypeError, ValueError, IndexError):
+        return {}
+
+
+def assess(
+    row: dict[str, Any], evidence: dict[str, Any] | None, current_stamp: str | None
+) -> tuple[str, bool]:
+    fresh = bool(current_stamp and row["context_stamp"] == current_stamp)
+    if row["assessment"] in ("avoid", "fails"):
+        return "personally excluded on this device" if row[
+            "assessment"
+        ] == "avoid" else "personal failure on this device", False
+    if fresh and row["assessment"] == "works":
+        return "personally confirmed on this device", True
+    if fresh and row["assessment"] == "issues":
+        return "personal issues on this device", False
+    if evidence and evidence["distinct_support"] >= 3:
+        if evidence["unfavorable"]:
+            return "mixed relevant synthetic observations", False
+        return "relevant recent qualified synthetic observations", True
+    return "compatibility remains unknown", False
+
+
+class Recommendations:
+    def __init__(self, store: Store, auth: Auth) -> None:
+        self.store, self.auth = store, auth
+
+    def browse(
+        self,
+        token: str,
+        selected: str | None,
+        q: Query,
+        *,
+        pick: bool = False,
+        rng: RandomSource | None = None,
+    ) -> dict[str, Any]:
+        with self.store.database.transaction() as c:
+            data = context(c, self.store, self.auth, token, selected)
+            data.update(
+                query=q,
+                games=[],
+                count=0,
+                pool=0,
+                picked=None,
+                devices=[],
+                modes=MODES,
+                statuses=STATUSES,
+                policy=POLICY,
+                device=None,
+                host=None,
+            )
+            pid = data["pid"]
+            if pid is None:
+                return data
+            data["devices"] = [
+                dict(r)
+                for r in c.execute(
+                    "SELECT id,name FROM devices WHERE profile_id=? ORDER BY id LIMIT 32", (pid,)
+                )
+            ]
+            device = get_device(c, pid, q.device) if q.device is not None else None
+            host = execution(c, pid, device) if device else None
+            current_stamp = stamp(device, host) if device else None
+            data.update(device=device, host=host)
+            # Attach immutable completed inode once, under this authorized read snapshot.
+            joins(c, self.store)
+            community = community_projection(c, pid, host, self.auth.clock())
+            where, args = BacklogQuery(status=q.status, tag=q.tag, excluded="no").where(pid)
+            clauses = [
+                where,
+                "(e.app_type='game'" + (" OR e.app_type IS NULL)" if q.unknown_type else ")"),
+            ]
+            if not q.retained:
+                clauses.append(
+                    "EXISTS(SELECT 1 FROM memberships m WHERE "
+                    "m.profile_id=l.profile_id AND m.appid=l.appid AND m.state "
+                    "IN ('present','local') AND m.conflicted=0)"
+                )
+                clauses.append(
+                    "NOT EXISTS(SELECT 1 FROM memberships m WHERE "
+                    "m.profile_id=l.profile_id AND m.appid=l.appid AND "
+                    "(m.conflicted=1 OR m.state='not_observed'))"
+                )
+            if q.without_tag:
+                from steamcompass.backlog import tags
+
+                clauses.append(
+                    "NOT EXISTS(SELECT 1 FROM personal_tags t WHERE "
+                    "t.profile_id=l.profile_id AND t.appid=l.appid AND t.tag=?)"
+                )
+                args.append(tags([q.without_tag])[0])
+            if q.genre:
+                clauses.append("EXISTS(SELECT 1 FROM json_each(e.genres) WHERE value=?)")
+                args.append(q.genre)
+            if q.mode:
+                clauses.append("e." + q.mode + "=1")
+            if q.controller:
+                clauses.append("e.controller='full'")
+            if q.session is not None:
+                clauses.append("(b.session_minutes IS NULL OR b.session_minutes<=?)")
+                args.append(q.session)
+            if q.completion is not None:
+                # Unknown estimates do not satisfy an explicit total-duration constraint.
+                clauses.append("coalesce(b.normal_minutes,ce.normal_seconds/60.0)<=?")
+                args.append(q.completion)
+            sql = (
+                "SELECT l.appid,"
+                + NAME
+                + " name,e.app_type,"
+                + PERSONAL
+                + ",x.assessment,x.context_stamp,"
+                "EXISTS(SELECT 1 FROM memberships m WHERE "
+                "m.profile_id=l.profile_id AND m.appid=l.appid AND m.state IN "
+                "('present','local') AND m.conflicted=0) positive_membership"
+                + JOIN
+                + "LEFT JOIN device_experience x ON x.profile_id=l.profile_id "
+                "AND x.appid=l.appid AND x.device_id=? "
+                "LEFT JOIN completion_estimates ce ON ce.appid=l.appid "
+                "AND ce.retrieved BETWEEN ? AND ? WHERE "
+                + " AND ".join(clauses)
+                + " ORDER BY l.appid LIMIT ?"
+            )
+            rows = c.execute(
+                sql,
+                [
+                    SCOPE,
+                    q.device,
+                    self.auth.clock() - 30 * 86400,
+                    self.auth.clock(),
+                    *args,
+                    MAX_CANDIDATES + 1,
+                ],
+            )
+            ranked = []
+            for index, raw in enumerate(rows):
+                if index == MAX_CANDIDATES:
+                    raise ValidationError("candidate population exceeds bounded ranking limit")
+                row = dict(raw)
+                data["pool"] += 1
+                ev = community.get(row["appid"])
+                suitability, positive = assess(row, ev, current_stamp)
+                if row["assessment"] in ("avoid", "fails"):
+                    continue
+                if suitability in (
+                    "personal issues on this device",
+                    "mixed relevant synthetic observations",
+                ):
+                    continue
+                if not positive and q.uncertainty != "explore":
+                    continue
+                components = {
+                    "personal": 40 if suitability.startswith("personally confirmed") else 0,
+                    "community": 25 if positive and suitability.startswith("relevant") else 0,
+                    "priority": 5 * row["priority"],
+                    "status": {"in-progress": 8, "unstarted": 5}.get(row["status"], 0),
+                    "session": 6 if q.session and row["session_minutes"] is not None else 0,
+                    "mode": 4 if q.mode else 0,
+                    "genre": 3 if q.genre else 0,
+                    "tag": 3 if q.tag else 0,
+                }
+                reasons = [suitability]
+                if row["priority"]:
+                    reasons.append("explicit backlog priority")
+                if components["status"]:
+                    reasons.append("manually classified " + row["status"])
+                if components["session"]:
+                    reasons.append("fits your personal session preference")
+                elif q.session and row["session_minutes"] is None:
+                    reasons.append("session suitability unknown")
+                for key in ("mode", "genre", "tag"):
+                    if components[key]:
+                        reasons.append("matches selected " + key)
+                if row["app_type"] is None:
+                    reasons.append("application type unknown; explicitly included")
+                if not row["positive_membership"]:
+                    reasons.append("retained ownership uncertainty; explicitly included")
+                if row["context_stamp"] and row["context_stamp"] != current_stamp:
+                    reasons.append("personal experience needs reassessment")
+                row.update(
+                    score=sum(components.values()),
+                    components=components,
+                    reasons=reasons,
+                    suitability=suitability,
+                    evidence=ev,
+                )
+                ranked.append(row)
+            ranked.sort(key=lambda r: (-r["score"], r["appid"]))
+            data["count"] = len(ranked)
+            if pick and ranked:
+                data["picked"] = ranked[(rng or random.SystemRandom()).randrange(len(ranked))]
+            start = (q.page - 1) * q.size
+            data["games"] = ranked[start : start + q.size]
+            return data

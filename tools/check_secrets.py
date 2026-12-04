@@ -130,6 +130,20 @@ for archive_evidence, identities in (
         },
     ),
     (
+        "docs/phase-4-renewed-november/qualification.json",
+        {
+            # Exact reviewed public implementing/source commits and actual source integrity.
+            # pragma: allowlist nextline secret
+            "cd17affcfef653595bab42fcfe01ed9b6865b1bb",
+            # pragma: allowlist nextline secret
+            "beb766004cd58e386e59e85e86f5212728f86a63",
+            # pragma: allowlist nextline secret
+            "f7cc83789b70458f5bae84fbce59fa14099db918",
+            # pragma: allowlist nextline secret
+            "1b32ce9a5a2a6568549109b11625fa27bab840060b1623a68c3ee6ab593f4101",
+        },
+    ),
+    (
         "docs/phase-4-dispatch-corrections/full-scale.json",
         {
             # Exact reproducible authored input integrity values, never real credentials.

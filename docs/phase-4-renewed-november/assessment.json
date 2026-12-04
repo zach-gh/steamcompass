@@ -1,0 +1,153 @@
+{
+  "data": "actual pinned November export; no authored frequencies",
+  "contextual_population_definition": "Unique (os,gpu,execution,variant,version,AppID) combinations, grouped after classification by gpu/variant/state. Multiple combinations may share one AppID. Counts cannot be read as unique games or contributors.",
+  "state_counts": {
+    "context-only": 72009,
+    "contradictory": 2,
+    "favorable": 1796,
+    "limited-or-unknown": 17080,
+    "mixed": 1223,
+    "obsolete": 44833,
+    "unfavorable-or-adverse": 55
+  },
+  "all_contextual_combinations": 136998,
+  "combinations_with_any_supported_context": 64989,
+  "by_gpu": {
+    "amd": {
+      "context-only": 24406,
+      "contradictory": 2,
+      "favorable": 1147,
+      "limited-or-unknown": 9510,
+      "mixed": 678,
+      "obsolete": 23301,
+      "unfavorable-or-adverse": 29
+    },
+    "apple": {
+      "context-only": 32
+    },
+    "intel": {
+      "context-only": 6944,
+      "favorable": 32,
+      "limited-or-unknown": 1411,
+      "obsolete": 4891,
+      "mixed": 25,
+      "unfavorable-or-adverse": 2
+    },
+    "nvidia": {
+      "context-only": 33199,
+      "favorable": 617,
+      "limited-or-unknown": 6159,
+      "mixed": 520,
+      "obsolete": 16641,
+      "unfavorable-or-adverse": 24
+    },
+    "unknown": {
+      "context-only": 7428
+    }
+  },
+  "by_variant": {
+    "experimental": {
+      "context-only": 4796,
+      "contradictory": 1,
+      "favorable": 172,
+      "limited-or-unknown": 2484,
+      "mixed": 205,
+      "obsolete": 7836,
+      "unfavorable-or-adverse": 6
+    },
+    "ge": {
+      "context-only": 4955,
+      "favorable": 323,
+      "limited-or-unknown": 3080,
+      "mixed": 292,
+      "obsolete": 7374,
+      "unfavorable-or-adverse": 13
+    },
+    "native": {
+      "context-only": 1589,
+      "favorable": 101,
+      "limited-or-unknown": 1003,
+      "mixed": 43,
+      "obsolete": 2512
+    },
+    "notListed": {
+      "context-only": 9001
+    },
+    "official": {
+      "context-only": 13638,
+      "contradictory": 1,
+      "favorable": 1153,
+      "limited-or-unknown": 9107,
+      "mixed": 657,
+      "obsolete": 21730,
+      "unfavorable-or-adverse": 36
+    },
+    "older": {
+      "context-only": 2369,
+      "favorable": 47,
+      "limited-or-unknown": 1406,
+      "mixed": 26,
+      "obsolete": 5381
+    },
+    "unknown": {
+      "context-only": 35661
+    }
+  },
+  "unique_AppID_populations": {
+    "all": {
+      "adverse_prerequisite": 21634,
+      "appids": 34767,
+      "canonical": 400564,
+      "contradictory": 25,
+      "favorable_subjective": 180216,
+      "occurrences": 400731,
+      "unfavorable_subjective": 14297
+    },
+    "recent_supported": {
+      "adverse_prerequisite": 3204,
+      "appids": 10962,
+      "canonical": 40766,
+      "contradictory": 0,
+      "favorable_subjective": 35223,
+      "occurrences": 40775,
+      "unfavorable_subjective": 2348
+    },
+    "supported": {
+      "adverse_prerequisite": 21634,
+      "appids": 26903,
+      "canonical": 216067,
+      "contradictory": 0,
+      "favorable_subjective": 180216,
+      "occurrences": 216147,
+      "unfavorable_subjective": 14297
+    }
+  },
+  "qualifying_subjective_occurrences": 194513,
+  "qualifying_subjective_canonical": 194442,
+  "recent_qualifying_subjective_occurrences": 37571,
+  "recent_qualifying_subjective_canonical": 37563,
+  "withheld_by_prerequisites_occurrences": 21634,
+  "withheld_by_prerequisites_canonical": 21625,
+  "actual_check_flags": {
+    "identity_verified": true,
+    "independent_population_reconciliation": true,
+    "generation_canonical_report_complete": true,
+    "integrity_readback": true,
+    "atomic_disposable_publication": true,
+    "old_reader_preserved": true,
+    "restarted_reader_verified": true,
+    "ordinary_real_selection_refused": true,
+    "resource_readback_verified": true,
+    "cleanup_verified": true
+  },
+  "cleanup_free_space_recovery_observed": true,
+  "assessment": "A useful narrow Linux desktop/streaming-host subset exists; recommend conditional substantive qualification of the bounded interpretation for independent review, not final Phase4 acceptance or activation.",
+  "reporting_limits": [
+    "limited-or-unknown is one retained class; unknown-only cannot be separated after cleanup",
+    "unfavorable-or-adverse combines unfavorable subjective and prerequisite-adverse combinations; no exact split is retained",
+    "positive contextual counts do not supply unique favorable AppID counts",
+    "context grouping does not retain exact OS/version subgroups in the final grouped table",
+    "coarse GPU matching cannot establish model/driver equivalence, Steam Deck or other handheld suitability",
+    "producer serialization/branch/default-answer behavior remains independently inferred, not upstream-confirmed"
+  ]
+}

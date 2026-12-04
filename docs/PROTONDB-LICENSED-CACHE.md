@@ -53,3 +53,7 @@ Schema4/`sc-proton-restricted-2022-v1` is distinct from context-v2 and authored 
 ## Schema 5 reconciliation revision
 
 [Dispatch corrections](PHASE-4-DISPATCH-CORRECTIONS.md) specifies `sc-source-reconciliation-v1`: independent source N/D partitions, source/context AppID aggregates, structural-conflict separation, bounded generation/question reports and final resource readback. Semantic transform/policy/method remain unchanged. Schema4/missing-contract caches fail closed; every ordinary real selection remains refused. This documentation plus the exact corrected implementing commit defines the additive validation revision; it does not silently reinterpret historical manifests or grant redistribution/activation rights.
+
+## Disposable actual schema5 qualification
+
+The maintainer-authorized exactcd17aff one-shot exercise is [completed](PHASE-4-ACTUAL-NOVEMBER-QUALIFICATION.md). Actual source/derivative were used only in the protected disposable area, every ordinary real selection was refused, and all owned source/staging/digest/derivative files were removed with observed recovery. Only sanitized bounded aggregate measurements and the protected spent ledger remain. This does not activate an ordinary cache or authorize dataset distribution/public use. Immutable source and full alteration/reproduction method links, ODbL database/DbCL contents attribution and recipient rights remain normative.

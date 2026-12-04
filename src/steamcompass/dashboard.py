@@ -84,6 +84,9 @@ def overview_data(store: Store, auth: Auth, token: str, selected: str | None) ->
         if pid is None:
             return data
         store._authorize(c, actor, pid)
+        from steamcompass.backlog import statistics
+
+        data["backlog_stats"] = statistics(c, pid)
         from steamcompass.community import cache_path
         from steamcompass.proton_cache import dataset_health
 

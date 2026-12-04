@@ -1,0 +1,24 @@
+{
+  "generated": 116,
+  "retained": [
+    "demo-detail-handheld.png",
+    "demo-devices-mobile.png",
+    "demo-discover-desktop.png",
+    "normal-detail-handheld.png",
+    "normal-discover-desktop.png",
+    "normal-preferences-mobile.png",
+    "pricing/demo-alerts-mobile.png",
+    "pricing/normal-price-detail-desktop.png",
+    "semantic/v3-questions-desktop.png",
+    "semantic/v3-questions-mobile.png"
+  ],
+  "inspected": [
+    "normal-discover-desktop.png",
+    "demo-detail-handheld.png",
+    "normal-preferences-mobile.png",
+    "pricing/normal-price-detail-desktop.png",
+    "pricing/demo-alerts-mobile.png",
+    "semantic/v3-questions-mobile.png"
+  ],
+  "selection": "Representative normal/demo and all three viewports; every generated screen passed assertions. Other newly generated synthetic screenshots discarded to bound repository size; no historical artifact changed."
+}

@@ -98,6 +98,46 @@ class DeliveryQueue:
             "SELECT status FROM profile_consent WHERE profile_id=? AND scope=?",
             (event["profile_id"], SCOPE),
         ).fetchone()
+        if event["kind"] == "compatibility":
+            from steamcompass.backlog import personal
+            from steamcompass.devices import execution, experience, get_device
+            from steamcompass.devices import stamp as device_stamp
+
+            rule = c.execute(
+                "SELECT * FROM compatibility_rules WHERE profile_id=? AND appid=? AND device_id=?",
+                (event["profile_id"], event["appid"], event["device_id"]),
+            ).fetchone()
+            p = personal(c, event["profile_id"], event["appid"])
+            device = get_device(c, event["profile_id"], event["device_id"])
+            local_consent = c.execute(
+                "SELECT status FROM profile_consent WHERE profile_id=? AND scope='local.profile'",
+                (event["profile_id"],),
+            ).fetchone()
+            if (
+                not consent
+                or consent[0] != "granted"
+                or not local_consent
+                or local_consent[0] != "granted"
+                or not rule
+                or not rule["enabled"]
+                or rule["revision"] != event["rule_revision"]
+                or p["excluded"]
+                or experience(c, event["profile_id"], event["appid"], device)["assessment"]
+                in ("avoid", "fails")
+                or p["revision"] != rule["personal_revision"]
+                or rule["context_stamp"]
+                != device_stamp(device, execution(c, event["profile_id"], device))
+                or rule["authority"]
+                != json.dumps(
+                    authorization_stamp(c, rule["principal"], event["profile_id"], "local.profile")
+                )
+                or event["created"] < self.clock() - 90 * 86400
+            ):
+                raise AccessDenied()
+            self.store._authorize(
+                c, Actor(rule["principal"], self.store._authority), event["profile_id"]
+            )
+            return config, json.dumps(stamp), self.vault.stamp(c, "ntfy", "bearer")
         rule = c.execute(
             "SELECT revision,enabled,wish_revision FROM price_rules WHERE"
             " profile_id=? AND appid=? AND kind=?",
@@ -123,7 +163,7 @@ class DeliveryQueue:
 
     def enqueue_event(self, c: sqlite3.Connection, event_id: str) -> int:
         """Atomic optional intent; disabled delivery leaves in-app history independent."""
-        event = c.execute("SELECT * FROM price_events WHERE id=?", (event_id,)).fetchone()
+        event = c.execute("SELECT * FROM notification_details WHERE id=?", (event_id,)).fetchone()
         if (
             not event
             or c.execute("SELECT 1 FROM delivery_outbox WHERE event_id=?", (event_id,)).fetchone()
@@ -151,21 +191,29 @@ class DeliveryQueue:
         count = 0
         with self.store.database.transaction(write=True) as c:
             rows = c.execute(
-                "SELECT e.id FROM price_events e JOIN profile_consent pc ON "
+                "SELECT e.id FROM notification_details e JOIN profile_consent pc ON "
                 "pc.profile_id=e.profile_id AND pc.scope='ntfy.delivery' AND pc.status='granted' "
-                "JOIN wishlist w ON w.profile_id=e.profile_id AND w.appid=e.appid "
-                "JOIN price_rules r ON r.profile_id=e.profile_id AND r.appid=e.appid "
-                "AND r.kind=e.kind "
-                "WHERE w.tracking=1 AND w.alerts=1 AND r.enabled=1 AND r.revision=e.rule_revision "
-                "AND r.wish_revision=w.revision AND NOT EXISTS(SELECT 1 FROM delivery_outbox o "
-                "WHERE o.event_id=e.id) ORDER BY e.created,e.id LIMIT 100"
+                "WHERE e.created>=? AND NOT EXISTS(SELECT 1 FROM delivery_outbox o "
+                "WHERE o.event_id=e.id) AND ("
+                "(e.kind!='compatibility' AND EXISTS(SELECT 1 FROM wishlist w JOIN price_rules r "
+                "ON r.profile_id=w.profile_id AND r.appid=w.appid AND r.kind=e.kind "
+                "WHERE w.profile_id=e.profile_id AND w.appid=e.appid AND w.tracking=1 "
+                "AND w.alerts=1 AND r.enabled=1 AND r.revision=e.rule_revision "
+                "AND r.wish_revision=w.revision)) OR "
+                "(e.kind='compatibility' AND EXISTS(SELECT 1 FROM compatibility_rules r "
+                "WHERE r.profile_id=e.profile_id AND r.appid=e.appid AND r.device_id=e.device_id "
+                "AND r.enabled=1 AND r.revision=e.rule_revision))) "
+                "ORDER BY e.created,e.id LIMIT 100",
+                (self.clock() - 90 * 86400,),
             ).fetchall()
             for row in rows:
                 count += self.enqueue_event(c, row["id"])
         return count
 
     def _valid(self, c: sqlite3.Connection, row: sqlite3.Row) -> bool:
-        event = c.execute("SELECT * FROM price_events WHERE id=?", (row["event_id"],)).fetchone()
+        event = c.execute(
+            "SELECT * FROM notification_details WHERE id=?", (row["event_id"],)
+        ).fetchone()
         if not event:
             return False
         try:

@@ -22,7 +22,12 @@ from cryptography.fernet import Fernet, InvalidToken
 from steamcompass.auth import Auth
 from steamcompass.database import Database
 
-PROVIDERS = {"steam": ("api-key", "share-token"), "itad": ("api-key",), "ntfy": ("bearer",)}
+PROVIDERS = {
+    "steam": ("api-key", "share-token"),
+    "itad": ("api-key",),
+    "ntfy": ("bearer",),
+    "igdb": ("client-id", "client-secret"),
+}
 MAX_FILE = 16384
 
 
@@ -410,7 +415,7 @@ class Vault:
             )
             c.execute("DELETE FROM credential_state")
 
-    def status(self, token: str) -> list[dict[str, object]]:
+    def status(self, token: str, *, include_conditional: bool = False) -> list[dict[str, object]]:
         with self.db.transaction() as c:
             self.auth._session(c, token, admin=True)
             result: list[dict[str, object]] = []
@@ -435,6 +440,9 @@ class Vault:
                     ).fetchone()
                     supplied = (provider, slot) in self.files
                     configured = supplied or bool(row and row["configured"])
+                    # Preserve the established status contract while exposing configured slots.
+                    if provider == "igdb" and not include_conditional and not configured:
+                        continue
                     status = key_status if configured else "not configured; live dispatch closed"
                     changed = row["changed"] if row else None
                     if supplied:

@@ -1,0 +1,65 @@
+{
+  "synthetic_only": true,
+  "actual_acquisitions": 0,
+  "real_approval_records_created": 0,
+  "real_reservations_created": 0,
+  "prior_cases_preserved": 970,
+  "new_cases": 52,
+  "passed_cases_per_python": 1022,
+  "skipped_cases": 0,
+  "python_versions": [
+    "3.12.16",
+    "3.13.18",
+    "3.14.10"
+  ],
+  "package_source_assets_equal": 86,
+  "strict_mypy_modules": 54,
+  "full_scale_authored_records": 400906,
+  "full_exercise_seconds": 115.296,
+  "process_peak_bytes": 141299712,
+  "finalization_resources": {
+    "combined_derivative_staging_bytes": 95244288,
+    "combined_staging_bytes": 128430080,
+    "context_stage_bytes": 7385088,
+    "derivative_cache_bytes": 87859200,
+    "ephemeral_bytes": 33185792,
+    "process_peak_bytes": 134909952
+  },
+  "http_worst_warm_p95_ms": 84.46,
+  "server_peak_mib": 92.88,
+  "hundred_alert_rules_p95_ms": 47.17,
+  "restarted_reader_verified": true,
+  "cleanup_verified": true,
+  "cleanup_storage": {
+    "free_bytes_after_removal": 14099001344,
+    "free_bytes_before_removal": 13898940416,
+    "free_bytes_recovered": 200060928,
+    "free_space_recovery_observed": true,
+    "owned_allocated_bytes_before": 287920128
+  },
+  "wheel_sdist_build": "passed; offline wheel from sdist",
+  "frozen_lock_check": "passed; offline; lock unchanged",
+  "secret_scan": {
+    "source_files": 652,
+    "findings": 0
+  },
+  "browser": {
+    "workflows": 4,
+    "external_requests": 0,
+    "errors": 0,
+    "screenshots_inspected": 2
+  },
+  "final_accepted_gates": {
+    "COMP-01": "HOLD",
+    "COMP-03": "HOLD",
+    "REC-01": "HOLD",
+    "Phase4": "HOLD"
+  },
+  "validation_contract": "sc-source-reconciliation-v1",
+  "licensed_schema": 5,
+  "remaining_material_blockers": [
+    "Independent exact-code review and renewed explicit commit-bound acquisition approval",
+    "Actual source qualification and substantive usefulness review",
+    "Existing provider, licensing and operational enablement gates"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "data": "authored synthetic only",
+  "actual_acquisitions": 0,
+  "source_records": 1000,
+  "structural_conflicts": 1,
+  "literal_install_answers": {
+    "yes": 1,
+    "no": 3,
+    "unknown": 0,
+    "conflict": 0,
+    "inapplicable": 0
+  },
+  "qualified_install_occurrences": 3,
+  "qualified_install_canonical": 3,
+  "reported_install_classification": "mixed",
+  "qualified_install_yes_occurrences": 0,
+  "qualified_install_no_occurrences": 3,
+  "expected_classification_from_qualified_population": "unfavorable",
+  "configured_positive_contributions": 0,
+  "overall_contradiction_count": 1,
+  "qualification_area_removed": true,
+  "authored_source_area_removed": true
+}

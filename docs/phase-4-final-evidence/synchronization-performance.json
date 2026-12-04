@@ -1,0 +1,109 @@
+{
+  "scope": "Synthetic full submit/dispatch/normalize/commit/evaluate path; mock transport only; no live quota/performance claim",
+  "percentile_method": "nearest rank ceil(0.95*n)",
+  "python": "3.14.10",
+  "cases": [
+    {
+      "library_per_profile": 5000,
+      "tracked_per_profile": 100,
+      "profiles": 2,
+      "users": 2,
+      "participant_records": 200,
+      "unique_requested_uuids": 100,
+      "mock_requests": 1,
+      "batch_sizes": [
+        100
+      ],
+      "naive_per_membership_requests": 200,
+      "avoided_vs_naive_requests": 199,
+      "synchronization_seconds": 0.0641,
+      "job_commit_seconds": [
+        0.0641
+      ],
+      "http": [
+        {
+          "user": 1,
+          "cold_ms": 40.68,
+          "warm_max_ms": 17.94,
+          "requests": 30,
+          "warm_p50_ms": 3.98,
+          "warm_p95_ms": 4.64
+        },
+        {
+          "user": 2,
+          "cold_ms": 4.6,
+          "warm_max_ms": 58.3,
+          "requests": 30,
+          "warm_p50_ms": 4.02,
+          "warm_p95_ms": 4.43
+        }
+      ],
+      "reads_started_while_sync_running": 2,
+      "server_memory_mib": {
+        "VmRSS": 74.41,
+        "VmHWM": 74.41
+      },
+      "driver_memory_mib": {
+        "VmRSS": 94.18,
+        "VmHWM": 94.18
+      },
+      "recovery_expired_jobs": 0,
+      "strict_comparable_from_unknown_provider_scope": 0
+    },
+    {
+      "library_per_profile": 10000,
+      "tracked_per_profile": 1000,
+      "profiles": 2,
+      "users": 2,
+      "participant_records": 2000,
+      "unique_requested_uuids": 1000,
+      "mock_requests": 5,
+      "batch_sizes": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "naive_per_membership_requests": 2000,
+      "avoided_vs_naive_requests": 1995,
+      "synchronization_seconds": 0.5338,
+      "job_commit_seconds": [
+        0.1164,
+        0.1045,
+        0.1068,
+        0.1061,
+        0.0999
+      ],
+      "http": [
+        {
+          "user": 1,
+          "cold_ms": 42.72,
+          "warm_max_ms": 189.79,
+          "requests": 30,
+          "warm_p50_ms": 5.45,
+          "warm_p95_ms": 86.32
+        },
+        {
+          "user": 2,
+          "cold_ms": 7.19,
+          "warm_max_ms": 112.75,
+          "requests": 30,
+          "warm_p50_ms": 5.41,
+          "warm_p95_ms": 20.82
+        }
+      ],
+      "reads_started_while_sync_running": 7,
+      "server_memory_mib": {
+        "VmRSS": 74.41,
+        "VmHWM": 74.41
+      },
+      "driver_memory_mib": {
+        "VmRSS": 95.82,
+        "VmHWM": 95.82
+      },
+      "recovery_expired_jobs": 0,
+      "strict_comparable_from_unknown_provider_scope": 0
+    }
+  ]
+}

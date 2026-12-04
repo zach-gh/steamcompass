@@ -24,16 +24,32 @@ from steamcompass.auth import (
     SessionRequired,
     digest,
 )
+from steamcompass.backlog import STATUSES, Backlog, personal
+from steamcompass.backlog import Query as BacklogQuery
 from steamcompass.browser_security import protect
+from steamcompass.compatibility_alerts import CompatibilityAlerts
 from steamcompass.config import Settings, database_path
 from steamcompass.credentials import CredentialError, Vault
 from steamcompass.dashboard import create_local_profile, overview_data
 from steamcompass.database import Database, DatabaseError, DatabaseState
+from steamcompass.devices import (
+    ASSESSMENTS,
+    ENUMS,
+    NUMBERS,
+    STRINGS,
+    Devices,
+    execution,
+    experience,
+    get_device,
+    stamp,
+)
 from steamcompass.library import Browse, GameMissing, browse_data, detail_data, save_note
 from steamcompass.notification_settings import NotificationSettings
 from steamcompass.ntfy import Destination
 from steamcompass.price_jobs import PriceJobs
 from steamcompass.price_store import detail as price_detail
+from steamcompass.recommendations import Query as DiscoverQuery
+from steamcompass.recommendations import Recommendations
 from steamcompass.records import ValidationError
 from steamcompass.repository import AccessDenied, Actor, Store
 from steamcompass.wishlist import Query, Wishlist, app_id, parse_import, target
@@ -406,25 +422,307 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
             appid,
             browse_query(request),
         )
+        with database.transaction() as c:
+            backlog.authorize(c, request.cookies.get(cookie, ""), data["pid"])
+            data["personal"] = personal(c, data["pid"], appid)
+            data["estimate"] = c.execute(
+                "SELECT * FROM completion_estimates WHERE appid=?", (appid,)
+            ).fetchone()
+            data["estimate_stale"] = bool(
+                data["estimate"] and auth.clock() - data["estimate"]["retrieved"] > 30 * 86400
+            )
+            data["statuses"] = STATUSES
+            data["devices"] = [
+                dict(r)
+                for r in c.execute(
+                    "SELECT id,name FROM devices WHERE profile_id=? ORDER BY id LIMIT 32",
+                    (data["pid"],),
+                )
+            ]
+            data.update(device=None, experience=None, assessments=ASSESSMENTS)
+            did = request.query_params.get("device")
+            if did:
+                device = get_device(c, data["pid"], number(did))
+                data.update(
+                    device=device,
+                    experience=experience(c, data["pid"], appid, device),
+                    device_stamp=stamp(device, execution(c, data["pid"], device)),
+                    compatibility_rule=c.execute(
+                        "SELECT * FROM compatibility_rules WHERE profile_id=? "
+                        "AND appid=? AND device_id=?",
+                        (data["pid"], appid, device["id"]),
+                    ).fetchone(),
+                )
+                from steamcompass.library import joins
+                from steamcompass.recommendations import assess, community_projection
+
+                joins(c, store)
+                ev = community_projection(
+                    c, data["pid"], execution(c, data["pid"], device), auth.clock()
+                ).get(appid)
+                data["selected_evidence"] = ev
+                data["selected_suitability"] = assess(
+                    dict(data["experience"]), ev, data["device_stamp"]
+                )[0]
         return page(request, "game", **data)
 
     @app.post("/library/{appid}/notes")
     async def game_notes(request: Request, appid: int) -> Response:
         data, _ = await form(request, private=True)
-        b = browse_query(request)
+        browse_query(request)
         selected = request.query_params.get("profile", "")
         if not selected.isascii() or not selected.isdecimal() or len(selected) > 10:
             raise AccessDenied()
-        await run_in_threadpool(
-            save_note,
-            store,
-            auth,
-            request.cookies.get(cookie, ""),
-            int(selected),
-            appid,
-            data.get("note", ""),
+        if "revision" in data:
+            await run_in_threadpool(
+                backlog.edit,
+                request.cookies.get(cookie, ""),
+                int(selected),
+                appid,
+                number(data["revision"], zero=True),
+                {"note": data.get("note", "")},
+            )
+        else:
+            # Retained pre-Phase4 client contract; current forms always carry a revision.
+            await run_in_threadpool(
+                save_note,
+                store,
+                auth,
+                request.cookies.get(cookie, ""),
+                int(selected),
+                appid,
+                data.get("note", ""),
+            )
+        return RedirectResponse(game_location(request, appid, int(selected)), 303)
+
+    compatibility_alerts = CompatibilityAlerts(store, auth)
+    backlog = Backlog(store, auth)
+    devices = Devices(store, auth)
+    recommendations = Recommendations(store, auth)
+
+    def personal_profile(request: Request) -> int:
+        # Reject duplicate profile and filter identities before parsing any mutation.
+        if len(request.query_params.multi_items()) != len(request.query_params):
+            raise ValidationError("duplicate personal query parameters")
+        return wish_profile(request)
+
+    def game_location(request: Request, aid: int, pid: int, did: int | None = None) -> str:
+        raw_device = request.query_params.get("device")
+        if did is None and raw_device:
+            did = number(raw_device)
+        return (
+            f"/library/{aid}?"
+            + browse_query(request).query(pid)
+            + (f"&device={did}" if did is not None else "")
         )
-        return RedirectResponse(f"/library/{appid}?" + b.query(int(selected)), 303)
+
+    def number(raw: str, *, zero: bool = False) -> int:
+        from steamcompass.records import integer
+
+        if not raw.isascii() or not raw.isdecimal() or len(raw) > 19:
+            raise ValidationError("invalid personal revision or identity")
+        return integer(int(raw), minimum=0 if zero else 1)
+
+    def personal_query(request: Request) -> BacklogQuery:
+        if len(request.query_params.multi_items()) != len(request.query_params):
+            raise ValidationError("duplicate personal query parameters")
+        return BacklogQuery.parse(request.query_params)
+
+    @app.get("/backlog")
+    def backlog_page(request: Request) -> Response:
+        session(request)
+        q = personal_query(request)
+        sid = request.query_params.get("search")
+        return page(
+            request,
+            "backlog",
+            **backlog.browse(
+                request.cookies.get(cookie, ""),
+                request.query_params.get("profile"),
+                q,
+                number(sid) if sid else None,
+            ),
+        )
+
+    @app.post("/backlog/{appid}")
+    async def backlog_edit(request: Request, appid: int) -> Response:
+        browse_query(request)
+        values, _ = await form(request, private=True)
+        pid = personal_profile(request)
+        annotations = {
+            "status": values.get("status", "unclassified"),
+            "priority": number(values.get("priority", "0"), zero=True),
+            "excluded": values.get("excluded", "") == "yes",
+            "tags": values.get("tags", "").split(",") if values.get("tags") else [],
+        }
+        for field in ("session_minutes", "quick_minutes", "normal_minutes", "full_minutes"):
+            annotations[field] = number(values[field]) if values.get(field) else None
+        await run_in_threadpool(
+            backlog.edit,
+            request.cookies.get(cookie, ""),
+            pid,
+            appid,
+            number(values.get("revision", ""), zero=True),
+            annotations,
+        )
+        return RedirectResponse(game_location(request, appid, pid), 303)
+
+    @app.post("/backlog-bulk")
+    async def backlog_bulk(request: Request) -> Response:
+        values, _ = await form(request, private=True)
+        pid = personal_profile(request)
+        # Explicit AppID:revision pairs; no filter-based whole-library mutation.
+        raw = values.get("selected", "")
+        if len(raw) > 4096:
+            raise ValidationError("selection too large")
+        pairs = raw.split(",")
+        if any(len(p.split(":")) != 2 for p in pairs):
+            raise ValidationError("select explicit AppID:revision pairs")
+        selected = [(number(p.split(":")[0]), number(p.split(":")[1], zero=True)) for p in pairs]
+        await run_in_threadpool(
+            backlog.bulk,
+            request.cookies.get(cookie, ""),
+            pid,
+            selected,
+            {"status": values.get("status", "")},
+        )
+        return RedirectResponse(f"/backlog?profile={pid}", 303)
+
+    @app.post("/saved-searches")
+    async def saved_search(request: Request) -> Response:
+        values, _ = await form(request, private=True)
+        pid = personal_profile(request)
+        sid = number(values["id"]) if values.get("id") else None
+        await run_in_threadpool(
+            backlog.save_search,
+            request.cookies.get(cookie, ""),
+            pid,
+            values.get("name", ""),
+            personal_query(request),
+            sid,
+            number(values.get("revision", "0"), zero=True),
+            values.get("action") == "delete",
+        )
+        return RedirectResponse(f"/backlog?profile={pid}", 303)
+
+    @app.get("/devices")
+    def device_page(request: Request) -> Response:
+        session(request)
+        personal_query(request)
+        return page(
+            request,
+            "devices",
+            **devices.listing(request.cookies.get(cookie, ""), request.query_params.get("profile")),
+        )
+
+    @app.post("/devices")
+    async def device_edit(request: Request) -> Response:
+        # Devices have bounded optional fields beyond the ordinary twenty-field form.
+        values, _ = await device_form(request)
+        pid = personal_profile(request)
+        did = number(values["id"]) if values.get("id") else None
+        revision = number(values.get("revision", "0"), zero=True)
+        context_revision = number(values.get("context_revision", "0"), zero=True)
+        if values.get("action") == "delete":
+            if did is None or values.get("confirm") != "yes":
+                raise ValidationError("confirm explicit device deletion")
+            await run_in_threadpool(
+                devices.delete,
+                request.cookies.get(cookie, ""),
+                pid,
+                did,
+                revision,
+                context_revision,
+            )
+        else:
+            spec: dict[str, Any] = {key: values.get(key, "unknown") for key in ENUMS}
+            spec.update({key: values.get(key, "") for key in STRINGS})
+            spec.update({key: number(values[key]) if values.get(key) else None for key in NUMBERS})
+            await run_in_threadpool(
+                devices.put,
+                request.cookies.get(cookie, ""),
+                pid,
+                values.get("name", ""),
+                values.get("kind", ""),
+                spec,
+                number(values["host_id"]) if values.get("host_id") else None,
+                did,
+                revision,
+                context_revision,
+            )
+        return RedirectResponse(f"/devices?profile={pid}", 303)
+
+    async def device_form(request: Request) -> tuple[dict[str, str], Session | None]:
+        parsed = await request.form(max_fields=40, max_files=0, max_part_size=4096)
+        if len(parsed.multi_items()) != len(parsed) or any(
+            not isinstance(v, str) for v in parsed.values()
+        ):
+            raise CSRFRejected()
+        values = {k: str(v) for k, v in parsed.items()}
+        resolved = await run_in_threadpool(session, request)
+        await run_in_threadpool(
+            auth.check_csrf, request.cookies.get(csrf_cookie, ""), values.get("csrf", ""), resolved
+        )
+        return values, resolved
+
+    @app.post("/library/{appid}/experience")
+    async def device_experience(request: Request, appid: int) -> Response:
+        browse_query(request)
+        values, _ = await form(request, private=True)
+        pid = personal_profile(request)
+        did = number(values.get("device", ""))
+        await run_in_threadpool(
+            devices.observe,
+            request.cookies.get(cookie, ""),
+            pid,
+            appid,
+            did,
+            number(values.get("device_revision", "")),
+            number(values.get("context_revision", "")),
+            number(values.get("revision", ""), zero=True),
+            values.get("assessment", ""),
+            values.get("note", ""),
+            values.get("observed") or None,
+            values.get("stamp", ""),
+        )
+        return RedirectResponse(game_location(request, appid, pid, did), 303)
+
+    @app.post("/library/{appid}/compatibility-rule")
+    async def compatibility_rule(request: Request, appid: int) -> Response:
+        browse_query(request)
+        values, _ = await form(request, private=True)
+        pid = personal_profile(request)
+        did = number(values.get("device", ""))
+        await run_in_threadpool(
+            compatibility_alerts.configure,
+            request.cookies.get(cookie, ""),
+            pid,
+            appid,
+            did,
+            values.get("enabled") == "yes",
+            number(values.get("revision", ""), zero=True),
+            number(values.get("personal_revision", ""), zero=True),
+            values.get("stamp", ""),
+        )
+        return RedirectResponse(game_location(request, appid, pid, did), 303)
+
+    @app.get("/discover")
+    def discover_page(request: Request) -> Response:
+        session(request)
+        if len(request.query_params.multi_items()) != len(request.query_params):
+            raise ValidationError("duplicate discovery query parameters")
+        if request.query_params.get("pick", "") not in ("", "yes"):
+            raise ValidationError("invalid random selection policy")
+        return page(
+            request,
+            "discover",
+            **recommendations.browse(
+                request.cookies.get(cookie, ""),
+                request.query_params.get("profile"),
+                DiscoverQuery.parse(request.query_params),
+                pick=request.query_params.get("pick") == "yes",
+            ),
+        )
 
     wishes = Wishlist(store, auth)
 
@@ -651,7 +949,7 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
     @app.get("/credentials")
     def credentials_page(request: Request) -> Response:
         token = request.cookies.get(cookie, "")
-        rows = vault.status(token)
+        rows = vault.status(token, include_conditional=True)
         return page(request, "credentials", s=auth.resolve(token), pid=None, statuses=rows)
 
     @app.post("/credentials")

@@ -16,7 +16,7 @@ from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any
+from typing import Any, Protocol
 
 from steamcompass.community import ATTRIBUTION, Bounded, Limits, Slice, exact
 from steamcompass.proton_normalize import TRANSFORM, Observation, conflict_labels, normalize
@@ -108,6 +108,16 @@ def memory() -> dict[str, int]:
     }
 
 
+class GenerationExtension(Protocol):
+    """Private isolated derivative extension; ordinary callers do not construct one."""
+
+    def observe(
+        self, record: dict[str, Any], observation: Observation | None, distinct: int, reason: str
+    ) -> None: ...
+    def storage(self) -> int: ...
+    def finish(self, context: Path, manifest: dict[str, Any]) -> Path: ...
+
+
 def build_generation(
     path: Path,
     destination: Path | QualificationArea,
@@ -117,6 +127,7 @@ def build_generation(
     limits: Limits = DEFAULT_LIMITS,
     checkpoint: Callable[[int], None] = lambda n: None,
     diagnostics: dict[str, Any] | None = None,
+    _extension: GenerationExtension | None = None,
 ) -> dict[str, Any]:
     """Whole-generation replacement; real sources can target only a private qualification area.
 
@@ -174,6 +185,10 @@ def build_generation(
             def monitor() -> None:
                 nonlocal high_water
                 size = c.execute("PRAGMA page_count").fetchone()[0] * 4096
+                if _extension is not None:
+                    size += _extension.storage()
+                    if size > limits.storage * 3 // 4:
+                        raise ValidationError("report storage exceeds budget")
                 if c.execute(
                     "SELECT 1 FROM pragma_database_list WHERE name='ephemeral'"
                 ).fetchone():
@@ -260,6 +275,8 @@ def build_generation(
                             counts["repeated_content"] += 1 - distinct
                             observation, reason = normalize(record, now)
                             counts[reason] += 1
+                            if _extension is not None:
+                                _extension.observe(record, observation, distinct, reason)
                             if observation is None:
                                 counts["context_excluded"] += 1
                             if observation is not None:
@@ -445,6 +462,8 @@ def build_generation(
                 validate_manifest(c, manifest, full=True)
                 monitor()
                 c.close()
+                if _extension is not None:
+                    staging = _extension.finish(staging, manifest)
                 checkpoint(counts["total"])
                 if publication:
                     _publish(staging, cache)
@@ -496,6 +515,16 @@ def ordinary_cache_allowed(c: sqlite3.Connection, prefix: str = "") -> bool:
         m = json.loads(c.execute("SELECT value FROM " + prefix + "manifest").fetchone()[0])
         if not isinstance(m, dict):
             return False
+        if m.get("schema") == 5:
+            from steamcompass.restricted_outcomes import validate
+
+            # Qualified real derivatives are never selectable by ordinary instances.
+            validate(c, m)
+            return m.get("synthetic") is True
+        if m.get("schema") == "sc-proton-outcomes-v3":
+            from steamcompass.proton_outcomes import manifest_allowed
+
+            return manifest_allowed(m)
         if m.get("schema") == 2:
             validate_manifest(c, m, prefix=prefix)
             return m.get("synthetic") is True

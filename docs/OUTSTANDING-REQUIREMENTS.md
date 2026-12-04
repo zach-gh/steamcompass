@@ -1,4 +1,8 @@
-# Outstanding v1 requirements and bounded Phase 2B disposition
+# Outstanding v1 requirements and bounded engineering dispositions
+
+Current disposition: accepted bounded COMP-01/03 qualitative prerequisite; see [final Phase4 engineering traceability](PHASE-4-FINAL.md) and the final register at the end of this document. All other v1, operational, conditional, licensing and security gates remain. Earlier registers below are historical and do not override the final bounded disposition.
+
+## Historical bounded Phase2B register
 
 The maintainer explicitly approved bounded Phase 2B engineering acceptance: authenticated Library/enrichment foundations and conservative community **context**, with the integrations below still outstanding. This is not a v1 release exception, operational activation or production/security acceptance. Phase 3 was subsequently authorized; the table below preserves Phase2B disposition, and the current Phase3 delta register below supersedes its feature-status descriptions. “Before Phase 4 acceptance” is an ordering gate, not a scheduled automation or authorization to start work.
 
@@ -72,3 +76,43 @@ WISH-01 manual/import/tracking and ALERT-01 synthetic target/local-low/read/outb
 **PRICE-01 mandatory actual comparable-offer selection, actual qualifying alerts and applicable strict provider-historical-low semantics remain outstanding**, not waived or delivered. The [qualification/activation gate](PRICING-QUALIFICATION-ACTIVATION-PLAN.md) is mandatory before operational pricing or final v1 release: direct-Steam-first exact product/edition/seller/activation/population proof, rights/retention/redistribution and actual quota, then separately authorized protected operation. The authorized-key-retailer goal remains; third-party authorization/Steam activation/edition needs independent evidence. An [unsent inquiry](ITAD-INQUIRY-DRAFT.md) is provided for maintainer review only.
 
 Category A is accepted PASS_LIMITED_SHAPE and spent:10 requests/HTTP200, zero retries, three distinct supported mappings, USD sample checks, temporary input removed, ledger retained. B automatic Steam Wishlist remains conditional/deferred; C optional live ntfy remains deferred with ACL/token/address/destination prerequisites and no DNS/probe/send; D closed. Manual Wishlist and in-app notifications remain independent. Synthetic vault/security acceptance is not real encrypted-vault entry, production HTTPS/hostname/privacy/export/delete/backup/restore/container/deployment acceptance. All prior COMP-01/03 qualitative gates before Phase4 recommendation acceptance remain. No v1 release exception, merge, personal access, activation, deployment or Phase4.
+
+## Historical Phase4 delta — consolidated qualification HOLD
+
+Maintainer accepted bounded Phase3 and merged PR#17 at`fb07de2`, then explicitly authorized Phase4. This supersedes older authorization statements, not historical qualification or outstanding requirements. [Implementation and current measured checks](PHASE-4-IMPLEMENTATION.md); [provider checkpoint](PHASE-4-PROVIDER-QUALIFICATION.md).
+
+| IDs | Current engineering evidence | Remaining gate |
+|---|---|---|
+|BACK-01|Manual status/tags/notes/exclusions/priority/session, explicit bounded bulk revisions, typed version1 saved searches and exact application/game denominators|Final independent phase review; retained pre-Phase4 notes clients keep old contract while current forms enforce revisions|
+|COMP-02|Profile-local optional devices, separate streaming hosts, scoped experience, stale/reassessment and deletion behavior|Final phase review; no discovery/performance/physical hardware claim|
+|COMP-01/03 mandatory|Existing bounded context cache preserved; authoritative historical questionnaire wording found; conservative synthetic relevance/strength|**HOLD** for field/encoding/conditional branch/deployment applicability, then separately authorized versioned real qualitative qualification. Narrow installation/menu/start alone is insufficient; no context-only substitution|
+|COMP-01 conditional/META-01|Separate Valve/native/tier/link/unavailable states retained|No newly qualified permitted retrieval interface; conditional deferral still needs explicit v1 disposition|
+|REC-01|Whole authorized bounded population, hard exclusions, known-versus-unknown policy, deterministic components/ties/reasons and injectable uniform picker|**Final acceptance HOLD** until mandatory useful qualitative compatibility is qualified; no FPS/probability or silently relaxed filters|
+|LIB-04 conditional|Independent manual estimates and mock-only exact external-source/UID/seconds/count/expiry foundation, protected synthetic client slots|Current agreement/retention/redistribution and actual Steam UID/edition mapping unqualified; request conditional deferral review; no credentials/token/API budget|
+|ALERT-01 compatibility|Explicit scoped opt-in, quiet baseline/material newer comparable synthetic outcome changes, durable dedup/atomic shared registry/read/outbox|Actual qualification inherits COMP-01/03; no context-only/schema-only/availability event; live delivery remains deferred|
+|OPS/SEC/UI/CLI/NFR|Additive v17–v19, retained auth/CSRF/origin/consent/fences, no-JavaScript forms, synthetic Chromium/resource and installed checks|Final current evidence/independent review; all prior production/rights/export/delete/recovery/container/activation gates remain|
+
+ITAD CategoryA remains consumed; mandatory actual PRICE-01 comparable products/authorized retailers/strict historical evidence remain undelivered. Steam Wishlist and real ntfy remain deferred; operational CategoryD closed. All earlier mandatory/conditional requirements remain; no release exception, actual provider/archive request, real key/account, correspondence, deployment, merge or Phase5.
+
+## Phase4 focused continuation — 2026-12-03
+
+Maintainer approved conditional IGDB deferral for Phase4. LIB-04 integration remains outstanding for v1; manual estimates continue as the private fallback. This is no acceptance of OAuth/terms/UID/edition coverage. Mandatory qualitative COMP-01/03 and final Phase4/REC-01 remain HOLD. Category C deferrals and Category D operational closure remain. See [focused continuation](PHASE-4-SEMANTIC-CONTINUATION.md).
+
+## Final bounded Phase4 engineering disposition
+
+This register supersedes earlier Phase4 HOLD recommendations only within the maintainer's accepted [final bounded scope](PHASE-4-FINAL.md). Exact actual November evidence and historical report remain unchanged; technical and substantive qualitative COMP-01/03 PASS is accepted for known supported Linux desktop and explicit Linux streaming execution hosts. The REC-01 qualitative prerequisite is satisfied; final engineering checks and PR are authorized, no merge or Phase5. Budget permanently spent, no further acquisition.
+
+| ID | Bounded engineering disposition | Outstanding v1/operational work |
+|---|---|---|
+|BACK-01 / COMP-02|Private backlog/search/status/statistics/device/host/experience foundations pass current scope|Real-data privacy/retention/export/delete and final operations acceptance|
+|COMP-01/03 mandatory|Accepted restricted qualitative technical/substantive PASS; exact source/canonical/generation/question/context evidence retained|Actual-cache selection/refresh and license/public-use approval remain closed; producer defaults/branches remain independently inferred; exact hardware/driver and handheld community conclusions unqualified|
+|COMP-01 conditional / META-01|Separate source/unknown states retained|Qualified permitted Valve assessments/native storefront/exact official tiers/artwork interfaces and explicit v1 conditional dispositions|
+|REC-01|Whole authorized ranking, deterministic components/ties/explanations and uniform picker pass bounded engineering checks; accepted qualitative prerequisite satisfied|No user-specific coverage inferred from aggregate counts; actual selection/refresh/operations remain gated|
+|LIB-04 / C|Maintainer-approved Phase4 IGDB deferral; private manual quick/normal/full fallback and separate useful-session preference|Terms/retention/rights/OAuth/external-ID/edition/coverage remain outstanding for v1; no scraping/title-only matching or implicit exception|
+|ALERT-01 compatibility|Scoped opt-in, quiet baselines, new comparable evidence, revision fences, atomic event/read/outbox and durable dedup pass|Ordinary real processing/background scheduling and live optional delivery remain closed; no publication/aging/unknown/contract-change event|
+|WISH-01 / PRICE-01 / ALERT-01 pricing|Prior tested mandatory synthetic foundations preserved|Steam Wishlist retrieval/consent/completeness; ITAD permission/rights/quota/retention/retailer/edition/DRM/strict historical comparability and actual alert qualification; consumed budgets cannot renew|
+|LIB-03 / personal Steam|Manual/unknown and synthetic scoped jobs retained|Protected real credentials, explicit personal Steam consent and separately authorized access/qualification|
+|Optional ntfy|Generic private opt-in/mock destination/outbox behavior retained|Restricted real destination/credential/network/delivery/privacy/retry qualification; optional delivery remains a v1 target, not silently removed|
+|UI / CLI / OPS / SEC / NFR|Applicable final engineering, auth/origin/CSRF/session/scope, bounded resource and installed checks|Production HTTPS/dedicated hostname/ingress, protected credential lifecycle/recovery, privacy/retention/export/delete, backup/restore/daily14 copies/fresh-host recovery, containers/non-root/mounts/upgrade/rollback/deployment and complete v1 acceptance|
+
+ODbL/DbCL attribution, complete reproduction/source manifests, licensed/private separation, retention and recipient accessibility/rights remain normative. No actual derivative/source is bundled; no ordinary real selection or background refresh is authorized. Category C deferrals, Category D closure and spent ITAD/November ledgers remain. No mandatory v1 row is waived and no conditional integration silently removed.

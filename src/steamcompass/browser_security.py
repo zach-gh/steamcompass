@@ -23,9 +23,57 @@ async def protect(
     valid = authority in allowed or (
         request.url.path == "/health" and authority in {"127.0.0.1", "localhost"}
     )
+    # Chromium suppresses Origin on ordinary POST navigation under no-referrer.
+    # Accept only its explicit opaque-origin, same-origin document-navigation case;
+    # session-bound CSRF remains mandatory in every form handler. Cross-site/same-site,
+    # missing Origin, XHR and opaque embedded/sandboxed contexts cannot use this proof.
+    navigation_origin = (
+        request.method == "POST"
+        and request.headers.get("origin") == "null"
+        and request.headers.get("sec-fetch-site") == "same-origin"
+        and request.headers.get("sec-fetch-mode") == "navigate"
+        and request.headers.get("sec-fetch-dest") == "document"
+    )
+    metadata = {
+        "sec-fetch-site": {"same-origin", "same-site", "cross-site", "none"},
+        "sec-fetch-mode": {"navigate", "same-origin", "cors", "no-cors", "websocket"},
+        "sec-fetch-dest": {
+            "document",
+            "empty",
+            "iframe",
+            "frame",
+            "script",
+            "style",
+            "image",
+            "font",
+            "audio",
+            "video",
+            "track",
+            "object",
+            "embed",
+            "manifest",
+            "worker",
+            "sharedworker",
+            "serviceworker",
+            "report",
+            "audioworklet",
+            "paintworklet",
+            "xslt",
+            "fencedframe",
+            "webidentity",
+        },
+    }
+    # Inspect all raw values before using Headers.get: proxies/ASGI must not select
+    # a favorable first value from duplicated or comma-combined browser metadata.
+    ambiguous = any(
+        len(request.headers.getlist(key)) > 1
+        or (key in request.headers and request.headers[key] not in values)
+        for key, values in metadata.items()
+    )
     response: Response
     if (
-        not valid
+        ambiguous
+        or not valid
         or request.url.scheme != "http"
         or sum(k == b"host" for k, v in request.scope["headers"]) != 1
         or sum(k == b"origin" for k, v in request.scope["headers"]) > 1
@@ -38,10 +86,14 @@ async def protect(
         response = PlainTextResponse("Forwarded headers are not accepted", 400)
     elif request.headers.get("sec-fetch-site") in ("cross-site", "same-site"):
         response = PlainTextResponse("Same-origin access required", 403)
-    elif request.headers.get("origin") and request.headers["origin"] != f"http://{authority}":
+    elif (
+        request.headers.get("origin")
+        and request.headers["origin"] != f"http://{authority}"
+        and not navigation_origin
+    ):
         response = PlainTextResponse("Same-origin access required", 403)
     elif request.method not in ("GET", "HEAD", "OPTIONS") and request.url.path != "/health":
-        if request.headers.get("origin") != f"http://{authority}":
+        if request.headers.get("origin") != f"http://{authority}" and not navigation_origin:
             response = PlainTextResponse("Same-origin access required", 403)
         elif (
             request.headers.get("content-type", "").split(";")[0]

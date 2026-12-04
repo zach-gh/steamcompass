@@ -41,6 +41,7 @@ for release_fixture, count in (
     ("tests/fixtures/phase2b-migrations.json", 6),
     ("tests/fixtures/phase3-reviewed-migrations.json", 12),
     ("tests/fixtures/phase3-bounded-migrations.json", 15),
+    ("tests/fixtures/phase3-final-migrations.json", 16),
 ):
     if release_fixture in findings:
         released = {
@@ -109,6 +110,67 @@ final_context_public = semantic_public | {
     "da2afc782212e4b908258be20a973aba64085994",
 }
 for archive_evidence, identities in (
+    (
+        "docs/phase-4-independent-preflight/preservation.json",
+        {
+            # Verified public baseline; this exact file/value only.
+            # pragma: allowlist nextline secret
+            "2bd017f50982fa7d84cdf1f637e004db57c6eb35",
+        },
+    ),
+    (
+        "docs/phase-4-independent-preflight/full-scale.json",
+        {
+            # Reproducible authored archive SHA256/Git blob, no actual source or credential.
+            # Exact fixture integrity values only; no arbitrary JSON-hash exception.
+            # pragma: allowlist nextline secret
+            "dc7abf8713d8a0f6dde04743dcb3e8a6ada388f777422c82cdd19f0fd2737e0b",
+            # pragma: allowlist nextline secret
+            "920de0682d3a0fa12be92ff60e018c1c7bb79221",
+        },
+    ),
+    (
+        "docs/phase-4-renewed-november/qualification.json",
+        {
+            # Exact reviewed public implementing/source commits and actual source integrity.
+            # pragma: allowlist nextline secret
+            "cd17affcfef653595bab42fcfe01ed9b6865b1bb",
+            # pragma: allowlist nextline secret
+            "beb766004cd58e386e59e85e86f5212728f86a63",
+            # pragma: allowlist nextline secret
+            "f7cc83789b70458f5bae84fbce59fa14099db918",
+            # pragma: allowlist nextline secret
+            "1b32ce9a5a2a6568549109b11625fa27bab840060b1623a68c3ee6ab593f4101",
+        },
+    ),
+    (
+        "docs/phase-4-final-evidence/full-scale.json",
+        {
+            # Exact reproducible authored input integrity values, not actual source credentials.
+            # pragma: allowlist nextline secret
+            "dc7abf8713d8a0f6dde04743dcb3e8a6ada388f777422c82cdd19f0fd2737e0b",
+            # pragma: allowlist nextline secret
+            "920de0682d3a0fa12be92ff60e018c1c7bb79221",
+        },
+    ),
+    (
+        "docs/phase-4-dispatch-corrections/full-scale.json",
+        {
+            # Exact reproducible authored input integrity values, never real credentials.
+            # pragma: allowlist nextline secret
+            "dc7abf8713d8a0f6dde04743dcb3e8a6ada388f777422c82cdd19f0fd2737e0b",
+            # pragma: allowlist nextline secret
+            "920de0682d3a0fa12be92ff60e018c1c7bb79221",
+        },
+    ),
+    (
+        "docs/phase-4-semantic-evidence/preservation.json",
+        {
+            # Verified public checkpoint; exception scoped to this exact evidence file/value.
+            # pragma: allowlist nextline secret
+            "55ebd56d8a80d0e6fbea596e4bf2f7c6fe4f48c4",
+        },
+    ),
     ("docs/phase-2b-qualification/protondb.json", public_archive_identities),
     ("docs/phase-2b-final-evidence/preflight.json", final_context_public),
     ("docs/phase-2b-final-evidence/context-final.json", final_context_public),

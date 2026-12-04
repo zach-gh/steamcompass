@@ -1,0 +1,969 @@
+{
+  "python": "3.14.10",
+  "sqlite": "3.54.1",
+  "os": "Linux",
+  "architecture": "x86_64",
+  "logical_cpus": 20,
+  "cases": [
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "overview",
+      "cold_ms": 60.93,
+      "requests": 30,
+      "warm_p50_ms": 26.45,
+      "warm_p95_ms": 28.06,
+      "server_memory_mib": {
+        "VmRSS": 74.81,
+        "VmHWM": 74.81
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "library",
+      "cold_ms": 18.13,
+      "requests": 30,
+      "warm_p50_ms": 9.12,
+      "warm_p95_ms": 9.97,
+      "server_memory_mib": {
+        "VmRSS": 74.99,
+        "VmHWM": 74.99
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "backlog",
+      "cold_ms": 16.66,
+      "requests": 30,
+      "warm_p50_ms": 10.04,
+      "warm_p95_ms": 11.0,
+      "server_memory_mib": {
+        "VmRSS": 75.04,
+        "VmHWM": 75.04
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "backlog_combined",
+      "cold_ms": 10.49,
+      "requests": 30,
+      "warm_p50_ms": 10.29,
+      "warm_p95_ms": 10.64,
+      "server_memory_mib": {
+        "VmRSS": 75.17,
+        "VmHWM": 75.17
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "saved_search",
+      "cold_ms": 10.28,
+      "requests": 30,
+      "warm_p50_ms": 10.34,
+      "warm_p95_ms": 10.57,
+      "server_memory_mib": {
+        "VmRSS": 75.17,
+        "VmHWM": 75.17
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "game_detail",
+      "cold_ms": 36.15,
+      "requests": 30,
+      "warm_p50_ms": 21.36,
+      "warm_p95_ms": 22.42,
+      "server_memory_mib": {
+        "VmRSS": 78.48,
+        "VmHWM": 78.48
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "devices",
+      "cold_ms": 8.61,
+      "requests": 30,
+      "warm_p50_ms": 3.03,
+      "warm_p95_ms": 3.38,
+      "server_memory_mib": {
+        "VmRSS": 78.48,
+        "VmHWM": 78.48
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "candidate_selection",
+      "cold_ms": 22.7,
+      "requests": 30,
+      "warm_p50_ms": 15.88,
+      "warm_p95_ms": 16.97,
+      "server_memory_mib": {
+        "VmRSS": 79.36,
+        "VmHWM": 79.36
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "full_rank",
+      "cold_ms": 34.86,
+      "requests": 30,
+      "warm_p50_ms": 33.04,
+      "warm_p95_ms": 35.36,
+      "server_memory_mib": {
+        "VmRSS": 81.02,
+        "VmHWM": 81.02
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "full_rank_page2",
+      "cold_ms": 32.8,
+      "requests": 30,
+      "warm_p50_ms": 33.08,
+      "warm_p95_ms": 46.68,
+      "server_memory_mib": {
+        "VmRSS": 81.17,
+        "VmHWM": 81.17
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "random_full_population",
+      "cold_ms": 32.83,
+      "requests": 30,
+      "warm_p50_ms": 33.79,
+      "warm_p95_ms": 45.73,
+      "server_memory_mib": {
+        "VmRSS": 82.01,
+        "VmHWM": 82.01
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "relevant_community",
+      "cold_ms": 32.3,
+      "requests": 30,
+      "warm_p50_ms": 31.67,
+      "warm_p95_ms": 33.71,
+      "server_memory_mib": {
+        "VmRSS": 80.96,
+        "VmHWM": 81.45
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "streaming_host",
+      "cold_ms": 33.93,
+      "requests": 30,
+      "warm_p50_ms": 33.51,
+      "warm_p95_ms": 34.2,
+      "server_memory_mib": {
+        "VmRSS": 82.08,
+        "VmHWM": 82.08
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "other_profile",
+      "cold_ms": 33.17,
+      "requests": 30,
+      "warm_p50_ms": 33.01,
+      "warm_p95_ms": 44.66,
+      "server_memory_mib": {
+        "VmRSS": 81.3,
+        "VmHWM": 81.52
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "wishlist",
+      "cold_ms": 11.41,
+      "requests": 30,
+      "warm_p50_ms": 4.26,
+      "warm_p95_ms": 4.65,
+      "server_memory_mib": {
+        "VmRSS": 81.3,
+        "VmHWM": 81.52
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "pricing",
+      "cold_ms": 15.13,
+      "requests": 30,
+      "warm_p50_ms": 4.94,
+      "warm_p95_ms": 5.2,
+      "server_memory_mib": {
+        "VmRSS": 81.3,
+        "VmHWM": 81.52
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "alerts",
+      "cold_ms": 9.64,
+      "requests": 30,
+      "warm_p50_ms": 5.6,
+      "warm_p95_ms": 6.09,
+      "server_memory_mib": {
+        "VmRSS": 81.3,
+        "VmHWM": 81.52
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "overview",
+      "cold_ms": 27.05,
+      "requests": 30,
+      "warm_p50_ms": 26.03,
+      "warm_p95_ms": 26.61,
+      "server_memory_mib": {
+        "VmRSS": 81.38,
+        "VmHWM": 81.52
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "library",
+      "cold_ms": 9.33,
+      "requests": 30,
+      "warm_p50_ms": 9.47,
+      "warm_p95_ms": 10.98,
+      "server_memory_mib": {
+        "VmRSS": 81.38,
+        "VmHWM": 81.52
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "backlog",
+      "cold_ms": 11.56,
+      "requests": 30,
+      "warm_p50_ms": 10.61,
+      "warm_p95_ms": 11.48,
+      "server_memory_mib": {
+        "VmRSS": 81.38,
+        "VmHWM": 81.52
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "backlog_combined",
+      "cold_ms": 10.3,
+      "requests": 30,
+      "warm_p50_ms": 10.68,
+      "warm_p95_ms": 11.1,
+      "server_memory_mib": {
+        "VmRSS": 81.38,
+        "VmHWM": 81.52
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "saved_search",
+      "cold_ms": 10.11,
+      "requests": 30,
+      "warm_p50_ms": 10.31,
+      "warm_p95_ms": 10.87,
+      "server_memory_mib": {
+        "VmRSS": 81.38,
+        "VmHWM": 81.52
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "game_detail",
+      "cold_ms": 21.65,
+      "requests": 30,
+      "warm_p50_ms": 21.51,
+      "warm_p95_ms": 22.52,
+      "server_memory_mib": {
+        "VmRSS": 81.1,
+        "VmHWM": 81.52
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "devices",
+      "cold_ms": 3.12,
+      "requests": 30,
+      "warm_p50_ms": 3.01,
+      "warm_p95_ms": 3.25,
+      "server_memory_mib": {
+        "VmRSS": 81.1,
+        "VmHWM": 81.52
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "candidate_selection",
+      "cold_ms": 15.13,
+      "requests": 30,
+      "warm_p50_ms": 15.09,
+      "warm_p95_ms": 15.74,
+      "server_memory_mib": {
+        "VmRSS": 81.1,
+        "VmHWM": 81.52
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "full_rank",
+      "cold_ms": 33.56,
+      "requests": 30,
+      "warm_p50_ms": 33.13,
+      "warm_p95_ms": 45.54,
+      "server_memory_mib": {
+        "VmRSS": 81.4,
+        "VmHWM": 81.52
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "full_rank_page2",
+      "cold_ms": 34.56,
+      "requests": 30,
+      "warm_p50_ms": 36.23,
+      "warm_p95_ms": 55.01,
+      "server_memory_mib": {
+        "VmRSS": 81.75,
+        "VmHWM": 81.75
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "random_full_population",
+      "cold_ms": 36.43,
+      "requests": 30,
+      "warm_p50_ms": 36.75,
+      "warm_p95_ms": 38.67,
+      "server_memory_mib": {
+        "VmRSS": 81.76,
+        "VmHWM": 81.76
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "relevant_community",
+      "cold_ms": 34.43,
+      "requests": 30,
+      "warm_p50_ms": 33.99,
+      "warm_p95_ms": 34.62,
+      "server_memory_mib": {
+        "VmRSS": 81.76,
+        "VmHWM": 81.76
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "streaming_host",
+      "cold_ms": 37.42,
+      "requests": 30,
+      "warm_p50_ms": 37.04,
+      "warm_p95_ms": 52.76,
+      "server_memory_mib": {
+        "VmRSS": 81.79,
+        "VmHWM": 81.79
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "other_profile",
+      "cold_ms": 37.38,
+      "requests": 30,
+      "warm_p50_ms": 38.41,
+      "warm_p95_ms": 59.55,
+      "server_memory_mib": {
+        "VmRSS": 81.8,
+        "VmHWM": 81.8
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "wishlist",
+      "cold_ms": 5.86,
+      "requests": 30,
+      "warm_p50_ms": 5.22,
+      "warm_p95_ms": 5.7,
+      "server_memory_mib": {
+        "VmRSS": 81.8,
+        "VmHWM": 81.8
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "pricing",
+      "cold_ms": 6.55,
+      "requests": 30,
+      "warm_p50_ms": 5.58,
+      "warm_p95_ms": 6.27,
+      "server_memory_mib": {
+        "VmRSS": 81.8,
+        "VmHWM": 81.8
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "alerts",
+      "cold_ms": 6.02,
+      "requests": 30,
+      "warm_p50_ms": 5.77,
+      "warm_p95_ms": 6.21,
+      "server_memory_mib": {
+        "VmRSS": 81.8,
+        "VmHWM": 81.8
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "overview",
+      "cold_ms": 83.45,
+      "requests": 30,
+      "warm_p50_ms": 52.88,
+      "warm_p95_ms": 53.4,
+      "server_memory_mib": {
+        "VmRSS": 74.99,
+        "VmHWM": 74.99
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "library",
+      "cold_ms": 24.46,
+      "requests": 30,
+      "warm_p50_ms": 15.3,
+      "warm_p95_ms": 15.97,
+      "server_memory_mib": {
+        "VmRSS": 75.25,
+        "VmHWM": 75.25
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "backlog",
+      "cold_ms": 25.04,
+      "requests": 30,
+      "warm_p50_ms": 17.81,
+      "warm_p95_ms": 18.09,
+      "server_memory_mib": {
+        "VmRSS": 75.3,
+        "VmHWM": 75.3
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "backlog_combined",
+      "cold_ms": 18.21,
+      "requests": 30,
+      "warm_p50_ms": 18.34,
+      "warm_p95_ms": 19.21,
+      "server_memory_mib": {
+        "VmRSS": 75.43,
+        "VmHWM": 75.43
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "saved_search",
+      "cold_ms": 17.99,
+      "requests": 30,
+      "warm_p50_ms": 18.86,
+      "warm_p95_ms": 19.42,
+      "server_memory_mib": {
+        "VmRSS": 75.43,
+        "VmHWM": 75.43
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "game_detail",
+      "cold_ms": 59.7,
+      "requests": 30,
+      "warm_p50_ms": 42.56,
+      "warm_p95_ms": 61.08,
+      "server_memory_mib": {
+        "VmRSS": 83.3,
+        "VmHWM": 83.3
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "devices",
+      "cold_ms": 8.89,
+      "requests": 30,
+      "warm_p50_ms": 3.16,
+      "warm_p95_ms": 3.72,
+      "server_memory_mib": {
+        "VmRSS": 83.3,
+        "VmHWM": 83.3
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "candidate_selection",
+      "cold_ms": 35.33,
+      "requests": 30,
+      "warm_p50_ms": 31.02,
+      "warm_p95_ms": 52.71,
+      "server_memory_mib": {
+        "VmRSS": 84.03,
+        "VmHWM": 84.03
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "full_rank",
+      "cold_ms": 76.3,
+      "requests": 30,
+      "warm_p50_ms": 69.82,
+      "warm_p95_ms": 89.55,
+      "server_memory_mib": {
+        "VmRSS": 87.05,
+        "VmHWM": 87.05
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "full_rank_page2",
+      "cold_ms": 69.76,
+      "requests": 30,
+      "warm_p50_ms": 69.5,
+      "warm_p95_ms": 88.1,
+      "server_memory_mib": {
+        "VmRSS": 87.06,
+        "VmHWM": 87.06
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "random_full_population",
+      "cold_ms": 66.08,
+      "requests": 30,
+      "warm_p50_ms": 65.6,
+      "warm_p95_ms": 83.94,
+      "server_memory_mib": {
+        "VmRSS": 87.77,
+        "VmHWM": 87.77
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "relevant_community",
+      "cold_ms": 60.38,
+      "requests": 30,
+      "warm_p50_ms": 57.73,
+      "warm_p95_ms": 74.8,
+      "server_memory_mib": {
+        "VmRSS": 87.77,
+        "VmHWM": 87.77
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "streaming_host",
+      "cold_ms": 63.22,
+      "requests": 30,
+      "warm_p50_ms": 63.29,
+      "warm_p95_ms": 78.31,
+      "server_memory_mib": {
+        "VmRSS": 87.8,
+        "VmHWM": 87.8
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "other_profile",
+      "cold_ms": 62.96,
+      "requests": 30,
+      "warm_p50_ms": 63.67,
+      "warm_p95_ms": 77.93,
+      "server_memory_mib": {
+        "VmRSS": 87.39,
+        "VmHWM": 87.39
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "wishlist",
+      "cold_ms": 14.72,
+      "requests": 30,
+      "warm_p50_ms": 7.26,
+      "warm_p95_ms": 7.71,
+      "server_memory_mib": {
+        "VmRSS": 87.39,
+        "VmHWM": 87.39
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "pricing",
+      "cold_ms": 15.16,
+      "requests": 30,
+      "warm_p50_ms": 5.43,
+      "warm_p95_ms": 5.8,
+      "server_memory_mib": {
+        "VmRSS": 87.4,
+        "VmHWM": 87.4
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "alerts",
+      "cold_ms": 13.85,
+      "requests": 30,
+      "warm_p50_ms": 9.22,
+      "warm_p95_ms": 9.76,
+      "server_memory_mib": {
+        "VmRSS": 87.4,
+        "VmHWM": 87.4
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "overview",
+      "cold_ms": 54.8,
+      "requests": 30,
+      "warm_p50_ms": 54.06,
+      "warm_p95_ms": 55.81,
+      "server_memory_mib": {
+        "VmRSS": 87.87,
+        "VmHWM": 87.87
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "library",
+      "cold_ms": 16.39,
+      "requests": 30,
+      "warm_p50_ms": 16.13,
+      "warm_p95_ms": 16.63,
+      "server_memory_mib": {
+        "VmRSS": 87.87,
+        "VmHWM": 87.87
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "backlog",
+      "cold_ms": 18.36,
+      "requests": 30,
+      "warm_p50_ms": 18.26,
+      "warm_p95_ms": 19.1,
+      "server_memory_mib": {
+        "VmRSS": 87.87,
+        "VmHWM": 87.87
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "backlog_combined",
+      "cold_ms": 19.27,
+      "requests": 30,
+      "warm_p50_ms": 19.04,
+      "warm_p95_ms": 20.22,
+      "server_memory_mib": {
+        "VmRSS": 87.87,
+        "VmHWM": 87.87
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "saved_search",
+      "cold_ms": 18.1,
+      "requests": 30,
+      "warm_p50_ms": 18.91,
+      "warm_p95_ms": 20.65,
+      "server_memory_mib": {
+        "VmRSS": 87.87,
+        "VmHWM": 87.87
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "game_detail",
+      "cold_ms": 61.86,
+      "requests": 30,
+      "warm_p50_ms": 42.39,
+      "warm_p95_ms": 66.23,
+      "server_memory_mib": {
+        "VmRSS": 87.87,
+        "VmHWM": 87.87
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "devices",
+      "cold_ms": 3.53,
+      "requests": 30,
+      "warm_p50_ms": 3.54,
+      "warm_p95_ms": 3.97,
+      "server_memory_mib": {
+        "VmRSS": 87.87,
+        "VmHWM": 87.87
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "candidate_selection",
+      "cold_ms": 30.96,
+      "requests": 30,
+      "warm_p50_ms": 31.54,
+      "warm_p95_ms": 33.53,
+      "server_memory_mib": {
+        "VmRSS": 87.87,
+        "VmHWM": 87.87
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "full_rank",
+      "cold_ms": 73.06,
+      "requests": 30,
+      "warm_p50_ms": 71.94,
+      "warm_p95_ms": 95.57,
+      "server_memory_mib": {
+        "VmRSS": 87.88,
+        "VmHWM": 87.88
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "full_rank_page2",
+      "cold_ms": 71.47,
+      "requests": 30,
+      "warm_p50_ms": 71.43,
+      "warm_p95_ms": 96.1,
+      "server_memory_mib": {
+        "VmRSS": 88.86,
+        "VmHWM": 88.86
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "random_full_population",
+      "cold_ms": 71.29,
+      "requests": 30,
+      "warm_p50_ms": 68.99,
+      "warm_p95_ms": 87.46,
+      "server_memory_mib": {
+        "VmRSS": 88.07,
+        "VmHWM": 88.14
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "relevant_community",
+      "cold_ms": 61.04,
+      "requests": 30,
+      "warm_p50_ms": 60.34,
+      "warm_p95_ms": 73.04,
+      "server_memory_mib": {
+        "VmRSS": 88.07,
+        "VmHWM": 88.14
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "streaming_host",
+      "cold_ms": 69.95,
+      "requests": 30,
+      "warm_p50_ms": 67.77,
+      "warm_p95_ms": 84.37,
+      "server_memory_mib": {
+        "VmRSS": 88.86,
+        "VmHWM": 88.86
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "other_profile",
+      "cold_ms": 68.47,
+      "requests": 30,
+      "warm_p50_ms": 69.75,
+      "warm_p95_ms": 90.18,
+      "server_memory_mib": {
+        "VmRSS": 88.05,
+        "VmHWM": 88.3
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "wishlist",
+      "cold_ms": 7.9,
+      "requests": 30,
+      "warm_p50_ms": 7.72,
+      "warm_p95_ms": 8.25,
+      "server_memory_mib": {
+        "VmRSS": 88.05,
+        "VmHWM": 88.3
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "pricing",
+      "cold_ms": 5.39,
+      "requests": 30,
+      "warm_p50_ms": 5.1,
+      "warm_p95_ms": 5.63,
+      "server_memory_mib": {
+        "VmRSS": 88.05,
+        "VmHWM": 88.3
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "alerts",
+      "cold_ms": 8.46,
+      "requests": 30,
+      "warm_p50_ms": 9.09,
+      "warm_p95_ms": 9.85,
+      "server_memory_mib": {
+        "VmRSS": 88.05,
+        "VmHWM": 88.3
+      }
+    }
+  ],
+  "concurrency": [
+    {
+      "library": 5000,
+      "user": 1,
+      "requests": 30,
+      "warm_p50_ms": 35.1,
+      "warm_p95_ms": 48.56,
+      "replacement_seconds": 2.527,
+      "synthetic_records": 60000,
+      "server_memory_mib": {
+        "VmRSS": 81.38,
+        "VmHWM": 81.52
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "requests": 30,
+      "warm_p50_ms": 36.28,
+      "warm_p95_ms": 38.0,
+      "replacement_seconds": 2.608,
+      "synthetic_records": 60000,
+      "server_memory_mib": {
+        "VmRSS": 81.81,
+        "VmHWM": 81.81
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "requests": 30,
+      "warm_p50_ms": 70.34,
+      "warm_p95_ms": 87.94,
+      "replacement_seconds": 2.635,
+      "synthetic_records": 60000,
+      "server_memory_mib": {
+        "VmRSS": 87.87,
+        "VmHWM": 87.87
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "requests": 30,
+      "warm_p50_ms": 70.89,
+      "warm_p95_ms": 92.34,
+      "replacement_seconds": 2.624,
+      "synthetic_records": 60000,
+      "server_memory_mib": {
+        "VmRSS": 88.11,
+        "VmHWM": 88.3
+      }
+    }
+  ],
+  "alert_evaluation": [
+    {
+      "library": 5000,
+      "cold_ms": 25.87,
+      "requests": 30,
+      "warm_p50_ms": 20.81,
+      "warm_p95_ms": 21.23
+    },
+    {
+      "library": 10000,
+      "cold_ms": 46.22,
+      "requests": 30,
+      "warm_p50_ms": 38.62,
+      "warm_p95_ms": 51.4
+    }
+  ],
+  "driver_memory_mib": {
+    "VmRSS": 104.73,
+    "VmHWM": 105.73
+  },
+  "percentile_method": "nearest rank ceil(0.95*n)",
+  "scope": "Full HTTP authentication/render and whole-population rank; local authored data; no provider calls"
+}

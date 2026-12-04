@@ -1,0 +1,17 @@
+{
+  "baseline_url": "https://github.com/zach-gh/steamcompass/commit/8dada3d81e746466dc57870ffc87995d518e4442",
+  "protected_baseline_files_byte_identical": 468,
+  "prior_1022_test_identities_parameters_and_source_byte_identical": true,
+  "new_focused_regression_cases": 3,
+  "all_runtime_except_two_presentation_templates_byte_identical": 84,
+  "migrations_v1_v19_byte_identical": true,
+  "dependencies_and_lock_unchanged": true,
+  "exact_accepted_actual_report_and_evidence_unchanged": true,
+  "all_historical_evidence_and_audit_scripts_unchanged": true,
+  "protected_permanently_spent_ledger_equals_accepted_actual_evidence": true,
+  "actual_owned_area_independently_absent": true,
+  "new_actual_acquisitions": 0,
+  "ordinary_real_selection_or_activation": false,
+  "full_diff_review_base_url": "https://github.com/zach-gh/steamcompass/commit/fb07de249ce33aa04a713d767cff254e54f1a781",
+  "final_review_changes": "Two presentation templates, additive focused tests, synthetic verification tooling/output location, hosted semantic browser check, acceptance documentation and exact-value secret-scan allowlist only."
+}

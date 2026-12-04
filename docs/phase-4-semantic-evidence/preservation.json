@@ -1,0 +1,13 @@
+{
+  "baseline": "55ebd56d8a80d0e6fbea596e4bf2f7c6fe4f48c4",
+  "protected_files_compared": 390,
+  "prior_test_files": 52,
+  "historical_evidence_and_ledger_files": 335,
+  "modified_protected_files": [],
+  "migrations_v1_v19_byte_identical": true,
+  "dependencies_and_lock_byte_identical": true,
+  "retained_regressions": 865,
+  "current_total_cases": 924,
+  "new_cases": 59,
+  "method": "Compare each protected tracked file byte-for-byte to published baseline; no old test or evidence edits."
+}

@@ -1,0 +1,5 @@
+# Phase4 synthetic checkpoint evidence
+
+Current noneditable checks are separate from all historical Phase2/3 artifacts. Data, devices, preferences, prices, compatibility outcomes and screenshots are authored synthetic fixtures; no actual provider report, private inventory, credential, DB or browser trace is included. Quality files record the current865-case matrix on Python3.12–3.14 and81-file package equality. Browser54 screenshots cover normal/demo and the three required viewport sizes with zero external requests/errors. Performance JSON uses full HTTP and whole-population ranking,30 warm samples/case and nearest-rank p95; alert evaluation and cold/concurrent samples are separate. Engine JSON measures the full core path, not SQL insertion alone. Dependency audit covers66 applicable locked packages with no skips or known vulnerabilities. Demo CLI output records the actually executed installed foreground lifecycle.
+
+See [implementation record](../PHASE-4-IMPLEMENTATION.md) for commands, measured limits, failures/corrections, requirement mapping and the mandatory provider HOLD. No current-head hosted CI or final Phase4 acceptance is implied.

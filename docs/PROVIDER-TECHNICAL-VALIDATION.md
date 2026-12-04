@@ -1,6 +1,6 @@
 # Phase 0A — Public technical validation and integration contracts
 
-Current bounded Phase 2B completion: [scope and final evidence](PHASE-2B-FINAL.md), [outstanding mandatory/conditional v1 requirements](OUTSTANDING-REQUIREMENTS.md). Context-only engineering acceptance is distinct from interpreted outcomes, operational activation, public-use licensing and production acceptance. Historical dispositions below remain evidence of their original checkpoints.
+Current scope: the maintainer accepts actual November technical and bounded Linux desktop/streaming-host qualitative COMP-01/03 qualification. Final Phase4 engineering verification and PR are authorized; see [final scope and traceability](PHASE-4-FINAL.md). The November acquisition budget is permanently spent. No additional provider request, credentials/personal access, correspondence/delivery, ordinary real-cache activation, deployment, merge or Phase5. All outstanding v1 and conditional/security/licensing/production gates remain; no release exception or production readiness is implied.
 
 Date: 2026-11-29. Scope authorized: public, read-only research and public technical validation, no personal account access, registration, credential acquisition, application implementation or deployment. Status: public contract review complete with blocked empirical checks; Phase 0B pending separate authorization. This is not live integration qualification.
 
@@ -140,3 +140,15 @@ New public documentation/source/license research and synthetic implementation ar
 [Measured results and failure record](PHASE-2B-QUALIFICATION-RESULTS.md) supersede the prior proposed execution state. Purchase enum0 is Steam-only;1 is all purchases. Eight exact anonymous probes completed; all denominators reconciled, page count1 differs from total, observed ratings8/9 had provider labels and responses advertised max-age600. No error/rate-limit/zero qualification claimed. No further A budget.
 
 October immutable export verified (Git-object hash, full SHA256, safe regular member), but characterization stopped with a coarse ValidationError and cleanup; no November acquisition/full semantic or overlap findings. Remains HOLD pending an explicitly bounded diagnostic reacquisition. No undocumented provider probes. Valve overview establishes api.steampowered.com as public host and partner.steam-api.com as publisher-key-only; update synthetic achievement endpoints without a personal request or app activation. Store artwork/metadata, Valve Deck and official ProtonDB tiers remain conditional.
+
+## Focused dispatch corrections, still pre-acquisition
+
+[SC-4-06/07/08](PHASE-4-DISPATCH-CORRECTIONS.md) resolves the synthetic population/reporting/question findings under schema5 validation contract. Zero actual requests or new approval/reservation; prior unused528ae100 authority does not authorize corrected code. Real qualitative usefulness and final COMP-01/03/REC-01/Phase4 remain HOLD pending independent exact-code review and renewed finite approval. IGDB conditional deferral, manual estimates, C/D/spent-pricing and licensing gates remain unchanged.
+
+## Actual restricted November outcome qualification — 2026-12-04
+
+Renewed exactcd17aff approval was exercised once with0 retries, superseding previous unused528ae100 authority. [Sanitized actual report](PHASE-4-ACTUAL-NOVEMBER-QUALIFICATION.md) records verified fixed identities, exact structural populations, independent occurrence/canonical/generation/question/context reconciliation, bounded resources and all isolation/cleanup checks. The permanent private ledger is spent; no second acquisition. The narrow independently inferred2022 Linux desktop/streaming-host subset is useful for substantive review, while producer prompting/default/branch confirmation and handheld conclusions remain unresolved. No ordinary activation or public-use/licensing waiver; final COMP-01/03, REC-01 and Phase4 HOLD pending review.
+
+## Final bounded qualitative acceptance
+
+The maintainer independently accepts8dada3d technical and substantive COMP-01/03 PASS within supported Linux desktop/explicit Linux streaming-host engineering scope. [Final traceability](PHASE-4-FINAL.md) supersedes earlier pending-review HOLD recommendations only within that scope. The actual evidence/report stay unchanged, source semantics remain inferred and no ordinary selection/refresh or new acquisition is authorized. Final bounded PR/hosted review is authorized; all remaining conditional/licensing/production/v1 gates persist.

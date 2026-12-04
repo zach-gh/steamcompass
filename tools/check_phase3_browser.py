@@ -1,6 +1,7 @@
 """Actual Chromium3A/3B checkpoint; authored data only, server provider guard retained."""
 
 import json
+import os
 import secrets
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -14,7 +15,7 @@ from tools.check_browser import ORIGIN, PROJECT, server
 
 
 def main():
-    output = PROJECT / "docs/phase-3-final-evidence"
+    output = PROJECT / os.environ.get("SC_PHASE4_EVIDENCE_DIR", "docs/phase-3-final-evidence")
     output.mkdir(exist_ok=True)
     report = {
         "checks": [],

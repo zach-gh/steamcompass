@@ -1,0 +1,85 @@
+{
+  "scope": "Final bounded Phase4 engineering; current application evidence authored synthetic only",
+  "actual_qualification": "Accepted technical and bounded substantive COMP-01/03 PASS at8dada3d; exact historical evidence unchanged",
+  "new_actual_acquisitions": 0,
+  "November_budget": "permanently spent; private protected ledger unchanged",
+  "local_gates": "PASS",
+  "hosted_gates": "Exact final-head PR matrix must be inspected separately at handoff",
+  "prior_test_cases_preserved": 1022,
+  "new_cases": 3,
+  "passed_cases_per_Python": 1025,
+  "skipped_cases": 0,
+  "clean_locked_noneditable_Python": [
+    "3.12.16",
+    "3.13.18",
+    "3.14.10"
+  ],
+  "package_source_assets_equal": 86,
+  "strict_mypy_modules": 54,
+  "ruff_format_build_installed_cli_config_guarded_sync_demo": "passed",
+  "locked_dependency_audit": {
+    "dependencies": 66,
+    "vulnerabilities": 0,
+    "skipped": 0
+  },
+  "offline_secret_scan": {
+    "source_files": 687,
+    "findings": 0
+  },
+  "browser": {
+    "normal_demo_viewports": [
+      [
+        1440,
+        900
+      ],
+      [
+        1280,
+        800
+      ],
+      [
+        390,
+        844
+      ]
+    ],
+    "phase4_flow_groups": 6,
+    "prior_pricing_flow_groups": 10,
+    "semantic_JS_noJS_modes": 4,
+    "screenshots_generated": 116,
+    "screenshots_retained": 10,
+    "screenshots_inspected": 6,
+    "external_requests": 0,
+    "errors": 0,
+    "opaque_sandbox_rejections": 4
+  },
+  "current_synthetic_measurements": {
+    "rank_picker_and_device_HTTP_worst_p95_ms": 83.62,
+    "concurrent_cache_replacement_HTTP_p95_ms": 84.5,
+    "alert_evaluation_worst_p95_ms": 53.01,
+    "core_server_peak_mib": 89.18,
+    "core_import_10k_seconds": 0.8057,
+    "core_import_peak_mib": 67.0,
+    "prior_library_HTTP_p95_ms": 32.75,
+    "prior_library_driver_peak_mib": 103.3,
+    "pricing_sync_1000_targets_seconds": 0.5338,
+    "pricing_concurrent_HTTP_worst_p95_ms": 86.32,
+    "v3_direct_whole_population_p95_ms": 230.68,
+    "authored_full_scale_seconds": 113.52,
+    "authored_full_scale_peak_bytes": 141168640,
+    "authored_full_scale_http_worst_p95_ms": 81.23,
+    "authored_full_scale_server_peak_mib": 87.68,
+    "authored_full_scale_alert_p95_ms": 44.16,
+    "authored_full_scale_final_resources": {
+      "combined_derivative_staging_bytes": 95244288,
+      "combined_staging_bytes": 128335872,
+      "context_stage_bytes": 7385088,
+      "derivative_cache_bytes": 87859200,
+      "ephemeral_bytes": 33091584,
+      "process_peak_bytes": 134832128
+    }
+  },
+  "accepted_actual_measurements_not_rerun": {
+    "exercise_seconds": 129.544,
+    "peak_mib": 95.58
+  },
+  "remaining_gates": "See PHASE-4-FINAL.md and OUTSTANDING-REQUIREMENTS.md; no ordinary real activation, delivery, production readiness, merge or Phase5"
+}

@@ -1,0 +1,131 @@
+{
+  "checks": [
+    {
+      "normal": true,
+      "javascript": true,
+      "login": 200,
+      "notes": 200,
+      "opaque_sandbox": 403
+    },
+    {
+      "normal": true,
+      "javascript": false,
+      "login": 303,
+      "notes": 303,
+      "opaque_sandbox": 403
+    },
+    {
+      "normal": false,
+      "javascript": true,
+      "login": 200,
+      "notes": 200,
+      "opaque_sandbox": 403
+    },
+    {
+      "normal": false,
+      "javascript": false,
+      "login": 303,
+      "notes": 303,
+      "opaque_sandbox": 403
+    }
+  ],
+  "screenshots": [
+    "v3-questions-desktop.png",
+    "v3-questions-mobile.png"
+  ],
+  "external_requests": 0,
+  "browser_errors": 0,
+  "sandbox_metadata": [
+    {
+      "origin": [
+        "null"
+      ],
+      "sec-fetch-site": [
+        "cross-site"
+      ],
+      "sec-fetch-mode": [
+        "navigate"
+      ],
+      "sec-fetch-dest": [
+        "iframe"
+      ]
+    },
+    {
+      "origin": [
+        "null"
+      ],
+      "sec-fetch-site": [
+        "cross-site"
+      ],
+      "sec-fetch-mode": [
+        "navigate"
+      ],
+      "sec-fetch-dest": [
+        "iframe"
+      ]
+    },
+    {
+      "origin": [
+        "null"
+      ],
+      "sec-fetch-site": [
+        "cross-site"
+      ],
+      "sec-fetch-mode": [
+        "navigate"
+      ],
+      "sec-fetch-dest": [
+        "iframe"
+      ]
+    },
+    {
+      "origin": [
+        "null"
+      ],
+      "sec-fetch-site": [
+        "cross-site"
+      ],
+      "sec-fetch-mode": [
+        "navigate"
+      ],
+      "sec-fetch-dest": [
+        "iframe"
+      ]
+    }
+  ],
+  "no_js_metadata": [
+    {
+      "origin": [
+        "null"
+      ],
+      "sec-fetch-site": [
+        "same-origin"
+      ],
+      "sec-fetch-mode": [
+        "navigate"
+      ],
+      "sec-fetch-dest": [
+        "document"
+      ]
+    },
+    {
+      "origin": [
+        "null"
+      ],
+      "sec-fetch-site": [
+        "same-origin"
+      ],
+      "sec-fetch-mode": [
+        "navigate"
+      ],
+      "sec-fetch-dest": [
+        "document"
+      ]
+    }
+  ],
+  "screenshots_generated": [
+    "v3-questions-desktop.png",
+    "v3-questions-mobile.png"
+  ],
+  "screenshot_retention": "See screenshot-selection.json; assertions cover every captured view."
+}

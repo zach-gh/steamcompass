@@ -1,0 +1,15 @@
+{
+  "baseline_url": "https://github.com/zach-gh/steamcompass/commit/08832e3cb795dee29de9374c8bcb234572dc4a51",
+  "protected_files_byte_identical": 402,
+  "prior_regression_identities_and_parameters_preserved": 970,
+  "prior_test_changes": [
+    "tests/test_restricted_outcomes.py"
+  ],
+  "change_reason": "Only the expected additive source_context table was added to the existing derivative-table assertion; no prior test identity or parameterization changed.",
+  "migrations_v1_v19_unchanged": true,
+  "dependencies_and_lock_unchanged": true,
+  "historical_audit_scripts_and_results_unchanged": true,
+  "real_acquisitions": 0,
+  "real_approval_records_created": 0,
+  "real_reservations_created": 0
+}

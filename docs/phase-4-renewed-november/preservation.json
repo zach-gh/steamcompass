@@ -1,0 +1,27 @@
+{
+  "implementation_url": "https://github.com/zach-gh/steamcompass/commit/cd17affcfef653595bab42fcfe01ed9b6865b1bb",
+  "baseline_files_byte_identical": 648,
+  "reviewed_runtime_and_harness_unchanged": true,
+  "all_1022_test_identities_and_parameters_byte_identical": true,
+  "migrations_v1_v19_and_dependencies_unchanged": true,
+  "all_historical_evidence_and_ledgers_byte_identical": true,
+  "actual_required_flags_individually_verified": [
+    "identity_verified",
+    "independent_population_reconciliation",
+    "generation_canonical_report_complete",
+    "integrity_readback",
+    "atomic_disposable_publication",
+    "old_reader_preserved",
+    "restarted_reader_verified",
+    "ordinary_real_selection_refused",
+    "resource_readback_verified",
+    "cleanup_verified"
+  ],
+  "private_spent_ledger_protection_and_result_equality_verified": true,
+  "private_ledger_cleanup_locator_independently_absent": true,
+  "ordinary_cache_activated": false,
+  "actual_acquisitions": 1,
+  "automatic_retries": 0,
+  "superseded_authorization_not_exercised": true,
+  "next_action": "independent actual-results review; no further acquisition or final PR"
+}

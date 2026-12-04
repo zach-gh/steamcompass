@@ -1,0 +1,16 @@
+{
+  "baseline": "2bd017f50982fa7d84cdf1f637e004db57c6eb35",
+  "protected_files_byte_identical": 388,
+  "prior_test_files_checked": 47,
+  "prior_test_identities_and_parameterizations_preserved": true,
+  "prior_regression_cases": 924,
+  "updated_prior_test_file": [
+    "tests/test_phase4_semantics.py"
+  ],
+  "reason": "Existing v3 fixture now explicitly supplies affirmative prerequisites; early failure asserts adverse suitability without manufacturing negative subjective verdict, as required by SC-4-04. No prior case removed.",
+  "migrations_v1_v19_byte_identical": true,
+  "dependency_lock_and_declarations_unchanged": true,
+  "replacement_AGENTS_byte_identical": true,
+  "historical_evidence_and_consumed_ledger_files": 378,
+  "prior_fixtures_byte_identical": 6
+}

@@ -84,9 +84,26 @@
 </dl>
 <p class="muted">Valve retrieval is unqualified and disabled. Unknown or failed retrieval never means Unsupported.</p>
 <h3>Community evidence</h3>
+{% if selected_suitability %}
+<p>{{ selected_suitability }}</p>
+{% if selected_evidence and selected_evidence.questions %}
+<p class="muted">Provisional local interpretation · {{ selected_evidence.generation }} · {{ selected_evidence.relevant_occurrences }} recent relevant occurrences · {{ selected_evidence.relevant_canonical }} canonical contents. No independent contributor or performance claim.</p>
+<p class="muted">Matching uses coarse OS family, GPU vendor and execution/Proton variant. Exact OS release, GPU model and driver are not matched. An explicitly selected Proton version is matched; otherwise versions within that variant are pooled. Hardware-specific and handheld suitability remain unknown.</p>
+<p class="muted">Qualified configured subjective reports: favorable {{ selected_evidence.favorable }} · unfavorable {{ selected_evidence.unfavorable }}. Explicit prerequisite failures {{ selected_evidence.adverse_prerequisites }} · contradictory observations {{ selected_evidence.conflicts }}. Literal answers below remain independent.</p>
+<details><summary>Observation chronology and interpretation</summary>
+<p>Latest context {{ selected_evidence.latest_context }} · latest qualified subjective {{ selected_evidence.latest_qualified }} · latest applicable adverse prerequisite {{ selected_evidence.latest_adverse }}. Imported {{ selected_evidence.published_at }} · retrieval {{ selected_evidence.retrieved_at or 'Authored fixture' }} · policy {{ selected_evidence.policy }}. Import and retrieval times never supply a compatibility-change watermark.</p>
+</details>
+{% for question, result in selected_evidence.questions.items() %}
+<p>{{ question }}: {{ result.state }} · Qualified yes {{ result.qualified_answers.yes }} / no {{ result.qualified_answers.no }} · {{ result.qualified }} qualified occurrences ({{ result.canonical_qualified }} canonical; yes {{ result.canonical_qualified_answers.yes }} / no {{ result.canonical_qualified_answers.no }}).</p>
+<p class="muted">Literal answers: Yes {{ result.answers.yes }} · No {{ result.answers.no }} · Unknown {{ result.answers.unknown }} · Conflicting {{ result.answers.conflict }} · Inapplicable {{ result.answers.inapplicable }}. Outside qualification: {{ result.unqualified }} occurrences / {{ result.canonical_unqualified }} canonical. Question classification does not replace the overall assessment above.</p>
+{% endfor %}
+{% endif %}
+{% endif %}
 {% if community %}
-<p>{{ community.state }} · {% if community.field_only %}Report occurrences: {{ community.total }}{% else %}{{ community.total }} retained observations{% endif %}</p>
-{% if not community.field_only %}
+<p>{% if community.v3 %}All-context summary: {% endif %}{{ community.state }} · {% if community.field_only %}Report occurrences: {{ community.total }}{% else %}{{ community.total }} retained observations{% endif %}</p>
+{% if community.v3 %}
+<p>Provisional authored outcomes. {% if selected_suitability %}The selected device interpretation is shown above.{% else %}Select a matching desktop device to inspect question-level evidence.{% endif %}</p>
+{% elif not community.field_only %}
 <p>Works: {{ community.counts.works }} · Problems: {{ community.counts.problems }} · Fails: {{ community.counts.fails }}</p>
 {% else %}
 <p>Distinct canonical contents: {{ community.distinct_content }} · occurrences are not independent reporters.</p>
@@ -126,11 +143,12 @@
 {% endfor %}
 <p class="muted">Live refresh is unavailable pending provider qualification and exact profile consent. Viewing this page uses local records.</p>
 </section>
+{% include 'personal_game.html' %}
 <section class="panel">
 <h2>Personal notes</h2>
-<form method="post" action="/library/{{ g.appid }}/notes?{{ b.query(pid) }}" hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML">
+<form method="post" action="/library/{{ g.appid }}/notes?{{ b.query(pid) }}{% if device %}&amp;device={{ device.id }}{% endif %}" hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML">
 <input type="hidden" name="csrf" value="{{ csrf }}">
-<label for="note">Notes for this profile</label>
+<input type="hidden" name="revision" value="{{ personal.revision }}"><label for="note">Notes for this profile</label>
 <textarea id="note" name="note" maxlength="4096" rows="6">{{ g.note or '' }}</textarea>
 <button class="primary">Save notes</button>
 </form>

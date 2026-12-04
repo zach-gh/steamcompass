@@ -781,3 +781,183 @@ MIGRATIONS = (
         ),
     ),
 )
+
+# Phase 4: private preferences never enter public metadata or the licensed cache.
+MIGRATIONS = (
+    *MIGRATIONS,
+    Migration(
+        17,
+        (
+            """CREATE TABLE backlog (
+                profile_id INTEGER NOT NULL, appid INTEGER NOT NULL,
+                status TEXT NOT NULL DEFAULT 'unclassified'
+                    CHECK(status IN ('unclassified','unstarted','in-progress',
+                        'completed','abandoned')),
+                priority INTEGER NOT NULL DEFAULT 0 CHECK(priority BETWEEN 0 AND 3),
+                excluded INTEGER NOT NULL DEFAULT 0 CHECK(excluded IN (0,1)),
+                session_minutes INTEGER CHECK(session_minutes BETWEEN 1 AND 1440),
+                quick_minutes INTEGER CHECK(quick_minutes BETWEEN 1 AND 600000),
+                normal_minutes INTEGER CHECK(normal_minutes BETWEEN 1 AND 600000),
+                full_minutes INTEGER CHECK(full_minutes BETWEEN 1 AND 600000),
+                revision INTEGER NOT NULL CHECK(revision>0), changed REAL NOT NULL,
+                PRIMARY KEY(profile_id,appid),
+                FOREIGN KEY(profile_id,appid) REFERENCES library(profile_id,appid)
+                    ON DELETE CASCADE
+            ) STRICT""",
+            "CREATE INDEX backlog_status ON backlog(profile_id,status,priority,appid)",
+            """CREATE TABLE personal_tags (
+                profile_id INTEGER NOT NULL, appid INTEGER NOT NULL,
+                tag TEXT NOT NULL CHECK(length(tag) BETWEEN 1 AND 32),
+                PRIMARY KEY(profile_id,appid,tag),
+                FOREIGN KEY(profile_id,appid) REFERENCES library(profile_id,appid)
+                    ON DELETE CASCADE
+            ) STRICT""",
+            "CREATE INDEX tags_vocabulary ON personal_tags(profile_id,tag,appid)",
+            """CREATE TABLE saved_searches (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                profile_id INTEGER NOT NULL REFERENCES steam_profiles(id) ON DELETE CASCADE,
+                name TEXT NOT NULL CHECK(length(name) BETWEEN 1 AND 64), definition TEXT NOT NULL,
+                revision INTEGER NOT NULL CHECK(revision>0), UNIQUE(profile_id,name)
+            ) STRICT""",
+            """CREATE TABLE devices (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                profile_id INTEGER NOT NULL REFERENCES steam_profiles(id) ON DELETE CASCADE,
+                name TEXT NOT NULL CHECK(length(name) BETWEEN 1 AND 64),
+                kind TEXT NOT NULL CHECK(kind IN ('linux-desktop','handheld',
+                    'streaming','desktop')),
+                characteristics TEXT NOT NULL,
+                host_id INTEGER REFERENCES devices(id) ON DELETE SET NULL,
+                revision INTEGER NOT NULL CHECK(revision>0),
+                context_revision INTEGER NOT NULL CHECK(context_revision>0),
+                UNIQUE(profile_id,id)
+            ) STRICT""",
+            """CREATE TRIGGER device_host_insert BEFORE INSERT ON devices
+                WHEN NEW.host_id IS NOT NULL AND (NEW.kind!='streaming' OR NOT EXISTS(
+                    SELECT 1 FROM devices h WHERE h.id=NEW.host_id
+                    AND h.profile_id=NEW.profile_id AND h.kind!='streaming'))
+                BEGIN SELECT RAISE(ABORT,'invalid execution host'); END""",
+            """CREATE TRIGGER device_host_update BEFORE UPDATE ON devices
+                WHEN (NEW.host_id IS NOT NULL AND (NEW.kind!='streaming'
+                    OR NEW.id=NEW.host_id OR NOT EXISTS(SELECT 1 FROM devices h
+                        WHERE h.id=NEW.host_id AND h.profile_id=NEW.profile_id
+                        AND h.kind!='streaming')))
+                    OR (NEW.kind='streaming' AND EXISTS(
+                        SELECT 1 FROM devices d WHERE d.host_id=NEW.id))
+                BEGIN SELECT RAISE(ABORT,'invalid execution host'); END""",
+            "CREATE INDEX devices_profile ON devices(profile_id,id)",
+            """CREATE TABLE device_experience (
+                profile_id INTEGER NOT NULL, appid INTEGER NOT NULL, device_id INTEGER NOT NULL,
+                assessment TEXT NOT NULL CHECK(assessment IN
+                    ('unknown','works','issues','fails','avoid')),
+                note TEXT NOT NULL CHECK(length(note)<=2048), observed TEXT,
+                context_stamp TEXT NOT NULL, revision INTEGER NOT NULL CHECK(revision>0),
+                PRIMARY KEY(profile_id,appid,device_id),
+                FOREIGN KEY(profile_id,appid) REFERENCES library(profile_id,appid)
+                    ON DELETE CASCADE,
+                FOREIGN KEY(profile_id,device_id) REFERENCES devices(profile_id,id)
+                    ON DELETE CASCADE
+            ) STRICT""",
+        ),
+    ),
+)
+
+MIGRATIONS = (
+    *MIGRATIONS,
+    Migration(
+        18,
+        (
+            """CREATE TABLE notification_events (
+                id TEXT PRIMARY KEY, profile_id INTEGER NOT NULL
+                    REFERENCES steam_profiles(id) ON DELETE CASCADE,
+                appid INTEGER NOT NULL, kind TEXT NOT NULL, created REAL NOT NULL
+            ) STRICT""",
+            """INSERT INTO notification_events SELECT id,profile_id,appid,kind,created
+                FROM price_events""",
+            """CREATE TRIGGER price_event_register AFTER INSERT ON price_events BEGIN
+                INSERT INTO notification_events VALUES(
+                    NEW.id,NEW.profile_id,NEW.appid,NEW.kind,NEW.created); END""",
+            """CREATE TRIGGER price_event_unregister AFTER DELETE ON price_events BEGIN
+                DELETE FROM notification_events WHERE id=OLD.id; END""",
+            "ALTER TABLE notification_reads RENAME TO price_reads_v17",
+            """CREATE TABLE notification_reads (
+                event_id TEXT NOT NULL REFERENCES notification_events(id) ON DELETE CASCADE,
+                user_id INTEGER NOT NULL REFERENCES app_users(id) ON DELETE CASCADE,
+                read_at REAL NOT NULL, PRIMARY KEY(event_id,user_id)
+            ) STRICT""",
+            "INSERT INTO notification_reads SELECT * FROM price_reads_v17",
+            "DROP TABLE price_reads_v17",
+            "ALTER TABLE delivery_outbox RENAME TO price_outbox_v17",
+            """CREATE TABLE delivery_outbox (
+                id TEXT PRIMARY KEY,
+                event_id TEXT NOT NULL REFERENCES notification_events(id) ON DELETE CASCADE,
+                configuration_revision INTEGER NOT NULL, credential_revision INTEGER NOT NULL,
+                state TEXT NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
+                eligible REAL NOT NULL, fence INTEGER NOT NULL DEFAULT 0,
+                lease REAL, outcome TEXT NOT NULL,
+                authorization TEXT NOT NULL DEFAULT '', credential_stamp TEXT NOT NULL DEFAULT '',
+                UNIQUE(event_id,configuration_revision)
+            ) STRICT""",
+            "INSERT INTO delivery_outbox SELECT * FROM price_outbox_v17",
+            "DROP TABLE price_outbox_v17",
+            """CREATE TABLE compatibility_rules (
+                profile_id INTEGER NOT NULL, appid INTEGER NOT NULL, device_id INTEGER NOT NULL,
+                principal INTEGER NOT NULL REFERENCES app_users(id), authority TEXT NOT NULL,
+                context_stamp TEXT NOT NULL, personal_revision INTEGER NOT NULL,
+                revision INTEGER NOT NULL, enabled INTEGER NOT NULL CHECK(enabled IN (0,1)),
+                baseline TEXT, contract TEXT, last_observed REAL, episode INTEGER NOT NULL
+                    DEFAULT 0,
+                PRIMARY KEY(profile_id,appid,device_id),
+                FOREIGN KEY(profile_id,appid) REFERENCES library(profile_id,appid)
+                    ON DELETE CASCADE,
+                FOREIGN KEY(profile_id,device_id) REFERENCES devices(profile_id,id)
+                    ON DELETE CASCADE
+            ) STRICT""",
+            """CREATE TABLE compatibility_events (
+                id TEXT PRIMARY KEY REFERENCES notification_events(id) ON DELETE CASCADE,
+                profile_id INTEGER NOT NULL, appid INTEGER NOT NULL, device_id INTEGER NOT NULL,
+                rule_revision INTEGER NOT NULL, episode INTEGER NOT NULL,
+                assessment TEXT NOT NULL, previous TEXT NOT NULL, contract TEXT NOT NULL,
+                observed REAL NOT NULL, created REAL NOT NULL,
+                UNIQUE(profile_id,appid,device_id,rule_revision,episode),
+                FOREIGN KEY(profile_id,appid,device_id)
+                    REFERENCES compatibility_rules(profile_id,appid,device_id) ON DELETE CASCADE
+            ) STRICT""",
+            """CREATE TRIGGER compatibility_event_unregister AFTER DELETE ON compatibility_events
+                BEGIN DELETE FROM notification_events WHERE id=OLD.id; END""",
+            """CREATE VIEW notification_details AS
+                SELECT p.*,NULL device_id,NULL assessment,NULL previous FROM price_events p
+                UNION ALL
+                SELECT id,profile_id,appid,'compatibility',rule_revision,episode,
+                    contract,NULL,NULL,NULL,NULL,observed,created,device_id,assessment,previous
+                FROM compatibility_events""",
+            "CREATE INDEX notification_profile ON notification_events(profile_id,created DESC,id)",
+            """CREATE TABLE completion_estimates (
+                appid INTEGER PRIMARY KEY REFERENCES games(appid), game_id INTEGER NOT NULL,
+                source_id INTEGER NOT NULL, quick_seconds INTEGER, normal_seconds INTEGER,
+                full_seconds INTEGER, samples INTEGER NOT NULL CHECK(samples>0),
+                observed REAL NOT NULL, retrieved REAL NOT NULL, source TEXT NOT NULL,
+                matching TEXT NOT NULL CHECK(matching='exact-external-id')
+            ) STRICT""",
+        ),
+    ),
+)
+
+MIGRATIONS = (
+    *MIGRATIONS,
+    Migration(
+        19,
+        (
+            "ALTER TABLE provider_credentials RENAME TO provider_credentials_v18",
+            """CREATE TABLE provider_credentials (
+                provider TEXT NOT NULL CHECK(provider IN ('steam','itad','ntfy','igdb')),
+                identity TEXT NOT NULL CHECK(identity IN
+                    ('api-key','share-token','bearer','client-id','client-secret')),
+                ciphertext TEXT, key_id TEXT NOT NULL, version INTEGER NOT NULL CHECK(version=1),
+                revision INTEGER NOT NULL CHECK(revision>0), changed REAL NOT NULL,
+                PRIMARY KEY(provider,identity)
+            ) STRICT""",
+            "INSERT INTO provider_credentials SELECT * FROM provider_credentials_v18",
+            "DROP TABLE provider_credentials_v18",
+        ),
+    ),
+)

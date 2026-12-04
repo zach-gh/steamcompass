@@ -1,6 +1,6 @@
 # Roadmap
 
-Current authorization: Phase 2B bounded engineering accepted and PR #16 merged at `907e2a5b5320c62af59854f33ac6d91809655fe3`. Phase 3 synthetic implementation, verification and public documentation/source/terms research are explicitly authorized. See [Phase 3 implementation](PHASE-3-IMPLEMENTATION.md). Actual provider operations, real credentials/personal access, external notification delivery, operational activation, deployment and Phase 4 remain separately gated.
+Current scope: the maintainer accepts actual November technical and bounded Linux desktop/streaming-host qualitative COMP-01/03 qualification. Final Phase4 engineering verification and PR are authorized; see [final scope and traceability](PHASE-4-FINAL.md). The November acquisition budget is permanently spent. No additional provider request, credentials/personal access, correspondence/delivery, ordinary real-cache activation, deployment, merge or Phase5. All outstanding v1 and conditional/security/licensing/production gates remain; no release exception or production readiness is implied.
 
 The architecture, security and operating defaults are approved. See the [v1.0 acceptance specification](V1-ACCEPTANCE-SPEC.md) for accepted detailed phase subdivisions, acceptance IDs and release gates. Phase execution requires explicit authorization; specification approval alone does not start Phase 1. No dates or implementation claims are implied.
 
@@ -27,3 +27,11 @@ Phase2B was accepted/PR#16 merged; Phase3 synthetic implementation is authorized
 ## Final bounded Phase3 completion authorization
 
 Maintainer accepted the checkpoint engineering scope subject to SC-3-01/02 and final checks, and explicitly authorized proceeding directly to the final Phase3 PR. Corrections, v16 scope/state contracts and [final disposition](PHASE-3-FINAL.md) preserve mandatory actual pricing/historical and all operational/provider/production gates. [Direct-Steam-first qualification plan](PRICING-QUALIFICATION-ACTIVATION-PLAN.md) retains authorized retailers as the next qualified extension; the provider inquiry is unsent. No intermediate permission round is required because B/C remain deferred. No merge, new actual provider request, personal access, external message, activation, deployment or Phase4.
+
+## Phase4 current checkpoint — 2026-12-02
+
+Bounded Phase3 accepted/PR#17 merged; Phase4 is explicitly authorized, superseding older current-stage prohibitions above. BACK-01/COMP-02 and synthetic REC-01/LIB-04/compatibility ALERT-01 foundations are implemented in the same checkout. Mandatory qualitative COMP-01/03 remains HOLD; context-only evidence cannot pass REC-01 or Phase4. [Consolidated provider checkpoint](PHASE-4-PROVIDER-QUALIFICATION.md) proposes semantic resolution first and conditional IGDB deferral review. All earlier actual pricing/provider/security/production gates remain; no merge, activation, deployment or Phase5.
+
+## Final bounded Phase4 review
+
+The maintainer accepts actual restricted November qualitative COMP-01/03 for Linux desktop/explicit Linux streaming-host scope; the earlier mandatory qualification HOLD is superseded within that scope. [Final record](PHASE-4-FINAL.md) covers BACK-01/COMP-02/REC-01/compatibility ALERT-01/manual LIB-04 and applicable UI/CLI/OPS/SEC/NFR, final PR/hosted checks and preserved outstanding gates. No automatic Phase5 or merge; one-shot acquisition budget permanently spent.

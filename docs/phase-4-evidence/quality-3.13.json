@@ -1,0 +1,36 @@
+{
+  "python": "3.13.18",
+  "noneditable_equality": true,
+  "checks": {
+    "ruff": {
+      "passed": true,
+      "seconds": 0.025
+    },
+    "format": {
+      "passed": true,
+      "seconds": 0.025
+    },
+    "mypy": {
+      "passed": true,
+      "seconds": 2.787
+    },
+    "pytest": {
+      "passed": true,
+      "seconds": 49.212,
+      "passed_cases": 865,
+      "skipped_cases": 0
+    },
+    "version": {
+      "passed": true,
+      "seconds": 0.239
+    },
+    "config": {
+      "passed": true,
+      "seconds": 0.223
+    },
+    "guarded_sync": {
+      "passed": true,
+      "seconds": 0.256
+    }
+  }
+}

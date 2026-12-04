@@ -1,0 +1,40 @@
+{
+  "prior_regression_cases": 865,
+  "new_cases": 59,
+  "total_passed_per_runtime": 924,
+  "skipped": 0,
+  "python_versions": [
+    "3.12.16",
+    "3.13.18",
+    "3.14.10"
+  ],
+  "runtime_modules": 51,
+  "noneditable_source_assets": 83,
+  "offline_build": true,
+  "ruff_format_mypy_cli_config_guarded_sync": true,
+  "browser_flows": 4,
+  "opaque_sandbox_rejections": 4,
+  "screenshots_inspected": 2,
+  "browser_external_requests": 0,
+  "browser_errors": 0,
+  "development_failures": [
+    "Two initial membership fixture constraints corrected; production constraints unchanged.",
+    "Two new missing-CSRF tests sent no form content type; corrected test payload to reach handler.",
+    "Browser test locator and HTMX status expectations corrected.",
+    "Browser routed request API omitted Fetch Metadata; fixed synthetic server metadata whitelist used instead.",
+    "Offline scan flagged verified public checkpoint in preservation.json; exact file/value-only exception added."
+  ],
+  "unexecuted": [
+    "Real provider requests, archive acquisition and real outcome interpretation",
+    "OAuth, real credentials and personal access",
+    "Correspondence, external notification, deployment or operational activation",
+    "Final PR, merge and Phase5"
+  ],
+  "remaining_gate": "Mandatory qualitative COMP-01/03 and final Phase4/REC-01 HOLD; wire/branch/deployment semantics unresolved.",
+  "offline_secret_scan": {
+    "passed": true,
+    "files": 614,
+    "findings": 0,
+    "exception": "Exact public baseline value in preservation.json only; no detector disabled."
+  }
+}

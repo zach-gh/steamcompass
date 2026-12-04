@@ -1,6 +1,8 @@
 """Explicit test-only foreground loopback process, launched by check_browser.py."""
 
 import argparse
+import json
+import os
 from pathlib import Path
 
 import uvicorn
@@ -17,13 +19,30 @@ if __name__ == "__main__":
     key_directory = args.database.parent / "synthetic-keys"
     if not args.normal:
         key_directory.mkdir(mode=0o700, exist_ok=True)
+    app = create_app(
+        Settings(database_path=args.database, port=args.port, credential_directory=key_directory),
+        _concept=not args.normal,
+    )
+    metadata_path = os.environ.get("SC_BROWSER_METADATA_EVIDENCE")
+    if metadata_path:
+        # Explicit disposable test process only. Never capture bodies, query strings,
+        # cookies, CSRF, credentials or arbitrary headers.
+        @app.middleware("http")
+        async def observed_metadata(request, call_next):
+            response = await call_next(request)
+            if request.method == "POST":
+                keys = ("origin", "sec-fetch-site", "sec-fetch-mode", "sec-fetch-dest")
+                record = {
+                    "path": request.url.path,
+                    "status": response.status_code,
+                    "metadata": {k: request.headers.getlist(k) for k in keys},
+                }
+                with Path(metadata_path).open("a") as handle:
+                    handle.write(json.dumps(record) + "\n")
+            return response
+
     uvicorn.run(
-        create_app(
-            Settings(
-                database_path=args.database, port=args.port, credential_directory=key_directory
-            ),
-            _concept=not args.normal,
-        ),
+        app,
         host="127.0.0.1",
         port=args.port,
         proxy_headers=False,

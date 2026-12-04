@@ -114,8 +114,12 @@ def community_projection(
         else {"official": "stable", "experimental": "experimental"}.get(spec["variant"])
     )
     try:
+        from steamcompass.proton_cache import ordinary_cache_allowed
+
+        if not ordinary_cache_allowed(c, "report_cache."):
+            return {}
         manifest = json.loads(c.execute("SELECT value FROM report_cache.manifest").fetchone()[0])
-        if manifest.get("schema") == 4:
+        if manifest.get("schema") == 5:
             from steamcompass.restricted_outcomes import projection
 
             return projection(c, pid, host, now)

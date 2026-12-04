@@ -395,7 +395,7 @@ def evidence(cache: Path, appid: int, now: float) -> dict[str, Any] | None:
             return None
         if c.execute("PRAGMA user_version").fetchone()[0] == 2:
             return field_evidence(cache, appid, now)
-        if c.execute("PRAGMA user_version").fetchone()[0] == 4:
+        if c.execute("PRAGMA user_version").fetchone()[0] == 5:
             from steamcompass.restricted_outcomes import evidence as restricted_evidence
 
             return restricted_evidence(c, appid)

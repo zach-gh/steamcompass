@@ -130,6 +130,16 @@ for archive_evidence, identities in (
         },
     ),
     (
+        "docs/phase-4-dispatch-corrections/full-scale.json",
+        {
+            # Exact reproducible authored input integrity values, never real credentials.
+            # pragma: allowlist nextline secret
+            "dc7abf8713d8a0f6dde04743dcb3e8a6ada388f777422c82cdd19f0fd2737e0b",
+            # pragma: allowlist nextline secret
+            "920de0682d3a0fa12be92ff60e018c1c7bb79221",
+        },
+    ),
+    (
         "docs/phase-4-semantic-evidence/preservation.json",
         {
             # Verified public checkpoint; exception scoped to this exact evidence file/value.

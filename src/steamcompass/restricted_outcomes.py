@@ -15,7 +15,6 @@ from tempfile import TemporaryDirectory
 from typing import Any
 
 from steamcompass.community import ATTRIBUTION, Limits
-from steamcompass.outcomes import classify
 from steamcompass.proton_cache import (
     _ACTIVE_AREAS,
     DBCL,
@@ -25,14 +24,26 @@ from steamcompass.proton_cache import (
     QualificationArea,
     Source,
     build_generation,
+    memory,
     validate_manifest,
 )
 from steamcompass.proton_normalize import Observation, binary
 from steamcompass.records import ValidationError
-from steamcompass.subjective import ANSWERS, POLICY, QUESTIONS, interpretation
+from steamcompass.restricted_reconciliation import (
+    CONTRACT as VALIDATION_CONTRACT,
+)
+from steamcompass.restricted_reconciliation import (
+    StreamAuthority,
+    generation_questions,
+    generation_report,
+    valid_pair,
+    validate_authority,
+    validate_rows,
+)
+from steamcompass.subjective import ANSWERS, POLICY, QUESTIONS, interpretation, question_result
 
 TRANSFORM = "sc-proton-restricted-2022-v1"
-SCHEMA = 4
+SCHEMA = 5
 START = int(datetime(2022, 3, 1, tzinfo=UTC).timestamp())
 END = int(datetime(2026, 11, 1, tzinfo=UTC).timestamp())
 # Immutable method baseline plus a content-bound local interpretation identifier.
@@ -49,6 +60,7 @@ FIELDS = (
     "generation",
     "supported",
     "conflict",
+    "structural_conflict",
     "install",
     "menu",
     "start",
@@ -83,7 +95,11 @@ def normalize(record: dict[str, Any], context: Observation) -> dict[str, Any]:
         and context.gpu in ("amd", "intel", "nvidia")
         and context.variant != "notListed"
     )
-    row.update(supported=int(applicable), conflict=int(context.conflict))
+    row.update(
+        supported=int(applicable),
+        conflict=int(context.conflict),
+        structural_conflict=int(context.conflict),
+    )
     subject, adverse, conflict = interpretation(row)
     row.update(
         subjective=subject if applicable else "unknown",
@@ -94,8 +110,11 @@ def normalize(record: dict[str, Any], context: Observation) -> dict[str, Any]:
 
 
 class Sink:
-    def __init__(self, path: Path, source: Source, now: float, limits: Limits):
+    def __init__(
+        self, path: Path, source: Source, now: float, limits: Limits, diagnostics: dict[str, Any]
+    ):
         self.path, self.source, self.now = path, source, now
+        self.limits, self.diagnostics = limits, diagnostics
         path.touch(mode=0o600, exist_ok=False)
         self.c = sqlite3.connect(path)
         start = time.monotonic()
@@ -105,7 +124,7 @@ class Sink:
         self.c.execute("PRAGMA journal_mode=MEMORY")
         self.c.execute("PRAGMA cache_size=-8192")
         self.c.execute("PRAGMA temp_store=MEMORY")
-        integers = {"appid", "stamp", "supported", "conflict", "adverse"}
+        integers = {"appid", "stamp", "supported", "conflict", "structural_conflict", "adverse"}
         columns = ",".join(
             k + (" INTEGER" if k in integers else " TEXT") + " NOT NULL" for k in FIELDS
         )
@@ -113,11 +132,17 @@ class Sink:
             f"CREATE TABLE observations({columns},n INTEGER NOT NULL,d INTEGER NOT NULL,"
             f"PRIMARY KEY({','.join(FIELDS)})) WITHOUT ROWID"
         )
+        self.c.execute(
+            "CREATE TABLE source_context(appid INTEGER PRIMARY KEY,n INTEGER NOT NULL,"
+            "d INTEGER NOT NULL,first INTEGER NOT NULL,last INTEGER NOT NULL)"
+        )
+        self.authority = StreamAuthority()
         self.count = 0
         self.literal: Counter[tuple[str, str, str]] = Counter()
+        self.literal_by_generation: Counter[tuple[str, str, str, str]] = Counter()
 
     def observe(
-        self, record: dict[str, Any], observation: Observation | None, distinct: int
+        self, record: dict[str, Any], observation: Observation | None, distinct: int, reason: str
     ) -> None:
         response = record.get("responses")
         response = response if isinstance(response, dict) else {}
@@ -134,9 +159,27 @@ class Sink:
             )
             self.literal[q, category, "occurrences"] += 1
             self.literal[q, category, "canonical"] += distinct
-        if observation is None:
+            generation = observation.generation if observation is not None else "unresolved"
+            self.literal_by_generation[generation, q, category, "occurrences"] += 1
+            self.literal_by_generation[generation, q, category, "canonical"] += distinct
+        row = normalize(record, observation) if observation is not None else None
+        # Independent authority is updated before and separately from row insertion.
+        self.authority.track(observation, reason, row, distinct, self.now)
+        if observation is None or row is None:
             return
-        row = normalize(record, observation)
+        if not observation.conflict:
+            self.c.execute(
+                "INSERT INTO source_context VALUES(?,1,?,?,?) ON CONFLICT(appid) DO UPDATE "
+                "SET n=n+1,d=d+excluded.d,first=min(first,excluded.first),"
+                "last=max(last,excluded.last)",
+                (observation.appid, distinct, observation.stamp, observation.stamp),
+            )
+        self.insert_observation(row, distinct)
+        self.count += 1
+        if self.count % 1000 == 0:
+            self.c.commit()
+
+    def insert_observation(self, row: dict[str, Any], distinct: int) -> None:
         params = tuple(row[k] for k in FIELDS) + (1, distinct)
         self.c.execute(
             "INSERT INTO observations VALUES("
@@ -146,9 +189,6 @@ class Sink:
             + ") DO UPDATE SET n=n+1,d=d+excluded.d",
             params,
         )
-        self.count += 1
-        if self.count % 1000 == 0:
-            self.c.commit()
 
     def storage(self) -> int:
         return int(self.c.execute("PRAGMA page_count").fetchone()[0]) * 4096
@@ -160,13 +200,16 @@ class Sink:
         )
         self.c.execute("ATTACH DATABASE ? AS structural", (str(context),))
         self.c.execute(
-            "CREATE TABLE app_summary AS SELECT appid,total,latest,works,problems,fails "
+            "CREATE TABLE app_summary AS SELECT appid,total,latest,earliest,distinct_content,"
+            "works,problems,fails "
             "FROM structural.app_summary"
         )
         self.c.execute("CREATE UNIQUE INDEX summary_app ON app_summary(appid)")
         coverage = coverage_report(self.c, self.now)
         m = {
             "schema": SCHEMA,
+            "validation_contract": VALIDATION_CONTRACT,
+            "source_accounting": self.authority.snapshot(),
             "transform": TRANSFORM,
             "policy": POLICY,
             "inferred_interpretation": True,
@@ -182,6 +225,19 @@ class Sink:
             "method_url": METHOD,
             "structural": dict(manifest),
             "coverage": coverage,
+            "literal_by_generation": {
+                g: {
+                    q: {
+                        a: {
+                            kind: self.literal_by_generation[g, q, a, kind]
+                            for kind in ("occurrences", "canonical")
+                        }
+                        for a in ("yes", "no", "missing", "unexpected")
+                    }
+                    for q in QUESTIONS
+                }
+                for g in ("questionnaire_2019", "questionnaire_2022", "unresolved")
+            },
             "literal_materialized": {
                 q: {
                     a: {kind: self.literal[q, a, kind] for kind in ("occurrences", "canonical")}
@@ -192,12 +248,44 @@ class Sink:
         }
         self.c.execute("CREATE TABLE manifest(value TEXT NOT NULL)")
         self.c.execute("INSERT INTO manifest VALUES(?)", (json.dumps(m, sort_keys=True),))
-        self.c.execute("PRAGMA user_version=4")
+        self.c.execute("PRAGMA user_version=5")
         self.c.commit()
         self.c.execute("DETACH DATABASE structural")
+        # Include final indexes, reference summaries and manifest pages, not just
+        # the periodically sampled streaming stage. Stabilize the saved page count.
+        previous = None
+        for _ in range(3):
+            values = {
+                "derivative_cache_bytes": self.storage(),
+                "context_stage_bytes": context.stat().st_size,
+                "ephemeral_bytes": sum(
+                    p.stat().st_size for p in context.parent.glob("*.sqlite3") if p != context
+                ),
+                "process_peak_bytes": memory()["VmHWM"],
+            }
+            derivative = values["derivative_cache_bytes"] + values["context_stage_bytes"]
+            combined = derivative + values["ephemeral_bytes"]
+            if (
+                derivative > self.limits.storage * 3 // 4
+                or values["ephemeral_bytes"] > self.limits.storage // 4
+                or combined > self.limits.storage
+                or memory()["VmRSS"] > 1024**3
+            ):
+                raise ValidationError("report storage or RSS exceeds budget")
+            m["resource_readback"] = values
+            self.diagnostics["finalization_resources"] = {
+                **values,
+                "combined_derivative_staging_bytes": derivative,
+                "combined_staging_bytes": combined,
+            }
+            self.c.execute("UPDATE manifest SET value=?", (json.dumps(m, sort_keys=True),))
+            self.c.commit()
+            if previous == values["derivative_cache_bytes"]:
+                break
+            previous = values["derivative_cache_bytes"]
+        else:
+            raise ValidationError("unstable resource readback")
         validate(self.c, m, full=True)
-        if self.storage() + context.stat().st_size > 192 * 1024**2:
-            raise ValidationError("report storage exceeds budget")
         self.c.close()
         manifest.clear()
         manifest.update(m)
@@ -217,7 +305,8 @@ def build_restricted(
     if not isinstance(area, QualificationArea) or area.path not in _ACTIVE_AREAS:
         raise ValidationError("active isolated qualification area required")
     with TemporaryDirectory(prefix="restricted-stage-", dir=area.path) as temp:
-        sink = Sink(Path(temp) / "reports.sqlite3", source, now, limits)
+        diagnostics = {} if diagnostics is None else diagnostics
+        sink = Sink(Path(temp) / "reports.sqlite3", source, now, limits, diagnostics)
         try:
             return build_generation(
                 path,
@@ -238,7 +327,8 @@ def validate(c: sqlite3.Connection, m: dict[str, Any], *, full: bool = False) ->
         source = Source(**m["source"])
         source.validate()
         if (
-            m["schema"] != SCHEMA
+            type(m["schema"]) is not int
+            or m["schema"] != SCHEMA
             or m["transform"] != TRANSFORM
             or m["policy"] != POLICY
             or m["synthetic"] is not source.synthetic
@@ -249,12 +339,22 @@ def validate(c: sqlite3.Connection, m: dict[str, Any], *, full: bool = False) ->
             or m["database_license"] != ODBL
             or m["contents_license"] != DBCL
             or m["method_url"] != METHOD
+            or m["source_url"] != SOURCE
         ):
             raise ValueError
         validate_manifest(c, m["structural"])
         if m["structural"]["source"] != m["source"]:
             raise ValueError
+        if set(m["literal_materialized"]) != set(QUESTIONS):
+            raise ValueError
         for q in QUESTIONS:
+            if set(m["literal_materialized"][q]) != {
+                "yes",
+                "no",
+                "missing",
+                "unexpected",
+            } or not all(valid_pair(v) for v in m["literal_materialized"][q].values()):
+                raise ValueError
             if (
                 sum(v["occurrences"] for v in m["literal_materialized"][q].values())
                 != m["structural"]["counts"]["materialized"]
@@ -265,6 +365,43 @@ def validate(c: sqlite3.Connection, m: dict[str, Any], *, full: bool = False) ->
                 != m["structural"]["counts"]["distinct_content"]
             ):
                 raise ValueError
+        validate_authority(m)
+        wire = m["literal_by_generation"]
+        if set(wire) != {"questionnaire_2019", "questionnaire_2022", "unresolved"}:
+            raise ValueError
+        for g, questions in wire.items():
+            expected = (
+                m["source_accounting"]["partitions"]["unresolved"]
+                if g == "unresolved"
+                else m["source_accounting"]["generations"][g]["recognized"]
+            )
+            if set(questions) != set(QUESTIONS):
+                raise ValueError
+            for q, categories in questions.items():
+                if set(categories) != {"yes", "no", "missing", "unexpected"} or not all(
+                    valid_pair(v) for v in categories.values()
+                ):
+                    raise ValueError
+                for kind in ("occurrences", "canonical"):
+                    if sum(v[kind] for v in categories.values()) != expected[kind]:
+                        raise ValueError
+                    if g != "unresolved":
+                        literal = m["source_accounting"]["generation_questions"][g][q]["literal"]
+                        if any(categories[a][kind] != literal[a][kind] for a in ("yes", "no")):
+                            raise ValueError
+                        if (
+                            categories["missing"][kind] + categories["unexpected"][kind]
+                            != literal["unknown"][kind]
+                        ):
+                            raise ValueError
+        for q in QUESTIONS:
+            for category in ("yes", "no", "missing", "unexpected"):
+                for kind in ("occurrences", "canonical"):
+                    if (
+                        sum(wire[g][q][category][kind] for g in wire)
+                        != m["literal_materialized"][q][category][kind]
+                    ):
+                        raise ValueError
         if full:
             if c.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
                 raise ValueError
@@ -272,13 +409,42 @@ def validate(c: sqlite3.Connection, m: dict[str, Any], *, full: bool = False) ->
                 "observations",
                 "app_summary",
                 "manifest",
+                "source_context",
             }:
                 raise ValueError
             if c.execute(
-                "SELECT count(*) FROM observations WHERE n<1 OR d<0 OR d>n OR "
-                "(subjective<>'unknown' AND (supported<>1 OR conflict<>0 OR install<>'yes' OR "
+                "SELECT count(*) FROM observations WHERE n<1 OR d<0 OR d>n "
+                "OR structural_conflict NOT IN (0,1) OR supported NOT IN (0,1) "
+                "OR conflict NOT IN (0,1) OR adverse NOT IN (0,1) OR "
+                "(subjective<>'unknown' AND (supported<>1 OR conflict<>0 OR structural_conflict<>0 "
+                "OR install<>'yes' OR "
                 "menu<>'yes' OR start<>'yes'))"
             ).fetchone()[0]:
+                raise ValueError
+            validate_rows(c, m)
+            resources = m["resource_readback"]
+            if set(resources) != {
+                "derivative_cache_bytes",
+                "context_stage_bytes",
+                "ephemeral_bytes",
+                "process_peak_bytes",
+            } or any(type(v) is not int or v < 0 for v in resources.values()):
+                raise ValueError
+            if (
+                resources["derivative_cache_bytes"]
+                != c.execute("PRAGMA page_count").fetchone()[0] * 4096
+                or resources["derivative_cache_bytes"] + resources["context_stage_bytes"]
+                > 192 * 1024**2
+                or resources["ephemeral_bytes"] > 64 * 1024**2
+                or resources["process_peak_bytes"] > 1024**3
+            ):
+                raise ValueError
+            if c.execute(
+                "SELECT count(*) FROM app_summary WHERE works IS NOT NULL "
+                "OR problems IS NOT NULL OR fails IS NOT NULL"
+            ).fetchone()[0]:
+                raise ValueError
+            if json.loads(c.execute("SELECT value FROM manifest").fetchone()[0]) != m:
                 raise ValueError
             if (
                 coverage_report(c, datetime.fromisoformat(m["imported"]).timestamp())
@@ -345,6 +511,15 @@ def coverage_report(c: sqlite3.Connection, now: float) -> dict[str, Any]:
             "SELECT coalesce(sum(n),0),coalesce(sum(d),0) FROM observations WHERE " + pred
         ).fetchone()
         questions[q]["qualified"] = {"occurrences": r[0], "canonical": r[1]}
+        column = "subjective" if q == "configured" else q
+        questions[q]["qualified_answers"] = {}
+        for a in ("yes", "no"):
+            qa = c.execute(
+                "SELECT coalesce(sum(n),0),coalesce(sum(d),0) FROM observations "
+                f"WHERE ({pred}) AND {column}=?",
+                (a,),
+            ).fetchone()
+            questions[q]["qualified_answers"][a] = {"occurrences": qa[0], "canonical": qa[1]}
     contexts = [
         dict(
             zip(
@@ -378,6 +553,8 @@ def coverage_report(c: sqlite3.Connection, now: float) -> dict[str, Any]:
         "populations": measures,
         "questions": questions,
         "contexts": contexts,
+        "generations": generation_report(c, now),
+        "generation_questions": generation_questions(c),
         "usefulness": usefulness(c, now),
         "blocked_configured_by_prerequisites": list(
             c.execute(
@@ -484,6 +661,12 @@ def projection(
             expressions.append(
                 f"sum(CASE WHEN {pred} THEN {column} ELSE 0 END) {q}_qualified_{suffix}"
             )
+            answer_column = "subjective" if q == "configured" else q
+            for a in ("yes", "no"):
+                expressions.append(
+                    f"sum(CASE WHEN ({pred}) AND {answer_column}='{a}' "
+                    f"THEN {column} ELSE 0 END) {q}_qualified_{a}_{suffix}"
+                )
     sql = (
         "WITH selected AS (SELECT o.*,stamp BETWEEN ? AND ? recent FROM "
         "report_cache.observations o "
@@ -517,21 +700,16 @@ def projection(
             answers = {a: row.pop(f"{q}_{a}_n") for a in ANSWERS}
             canonical = {a: row.pop(f"{q}_{a}_d") for a in ANSWERS}
             count, distinct = row.pop(q + "_qualified_n"), row.pop(q + "_qualified_d")
-            questions[q] = {
-                "answers": answers,
-                "canonical_answers": canonical,
-                "qualified": count,
-                "canonical_qualified": distinct,
-                "state": classify(
-                    {
-                        "favorable": answers["yes"],
-                        "unfavorable": answers["no"],
-                        "retained_count": count,
-                        "distinct_support": distinct,
-                    }
-                ).value,
-            }
-        questions["configured"]["state"] = classify(row).value
+            qualified_answers = {a: row.pop(f"{q}_qualified_{a}_n") for a in ("yes", "no")}
+            qualified_canonical = {a: row.pop(f"{q}_qualified_{a}_d") for a in ("yes", "no")}
+            questions[q] = question_result(
+                answers, canonical, qualified_answers, qualified_canonical
+            )
+            if (
+                count != questions[q]["qualified"]
+                or distinct != questions[q]["canonical_qualified"]
+            ):
+                raise ValidationError("qualified question population mismatch")
         row["questions"] = questions
         result[row["appid"]] = row
     return result

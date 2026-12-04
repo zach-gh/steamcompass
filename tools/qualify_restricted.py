@@ -15,7 +15,7 @@ import signal
 import sqlite3
 import stat
 import time
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
@@ -30,6 +30,7 @@ from steamcompass.proton_cache import (
 )
 from steamcompass.records import ValidationError
 from steamcompass.restricted_outcomes import POLICY, TRANSFORM, build_restricted, validate
+from steamcompass.restricted_reconciliation import CONTRACT as VALIDATION_CONTRACT
 from tools.qualification_io import open_response
 from tools.restricted_fixture import NOW, fixture, prior_archive
 
@@ -89,7 +90,7 @@ class FixtureResponse:
 class Reservation:
     """Exclusive durable inode; existing/corrupt/failed ledgers can never renew budget."""
 
-    def __init__(self, path: Path, row: dict[str, Any]):
+    def __init__(self, path: Path, row: dict[str, Any], private_area: Path | None = None):
         parent = path.parent.stat()
         if (
             not stat.S_ISDIR(parent.st_mode)
@@ -98,7 +99,7 @@ class Reservation:
             or path.parent.resolve() != path.parent.absolute()
         ):
             raise ValidationError("protected durable ledger parent required")
-        self.path, self.row = path, row
+        self.path, self.row, self.private_area = path, row, private_area
         self.fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
         fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         self.save()
@@ -109,12 +110,18 @@ class Reservation:
             os.close(parent)
 
     def save(self):
-        raw = (json.dumps(self.row, sort_keys=True, indent=2) + "\n").encode()
+        payload = dict(self.row)
+        if self.private_area is not None:
+            payload["owned_cleanup_directory"] = str(self.private_area)
+        raw = (json.dumps(payload, sort_keys=True, indent=2) + "\n").encode()
         os.lseek(self.fd, 0, os.SEEK_SET)
         os.ftruncate(self.fd, 0)
         view = memoryview(raw)
         while view:
-            view = view[os.write(self.fd, view) :]
+            written = os.write(self.fd, view)
+            if written <= 0:
+                raise OSError("ledger write failed")
+            view = view[written:]
         os.fsync(self.fd)
 
     def close(self):
@@ -144,6 +151,7 @@ def deadline(seconds):
 
 
 def acquire(pin, path, opener):
+    start = time.monotonic()
     sha = hashlib.sha256()
     blob = hashlib.sha1(b"blob " + str(pin.compressed).encode() + b"\0", usedforsecurity=False)
     count = 0
@@ -169,6 +177,12 @@ def acquire(pin, path, opener):
         or blob.hexdigest() != pin.blob
     ):
         raise ValidationError("acquisition identity mismatch")
+    return {
+        "compressed_bytes": count,
+        "sha256": sha.hexdigest(),
+        "git_blob": blob.hexdigest(),
+        "seconds": round(time.monotonic() - start, 3),
+    }
 
 
 def structural_check(m, expected):
@@ -192,12 +206,16 @@ def exercise(
     evidence=None,
     after_publication=None,
     after_prepare=None,
+    reviewed_commit=None,
 ):
     """Same finite pipeline for authored or separately approved pinned real source."""
     result = {
         "scope": SCOPE,
         "transform": TRANSFORM,
         "policy": POLICY,
+        "validation_contract": VALIDATION_CONTRACT,
+        "reviewed_commit": reviewed_commit if reviewed_commit else "synthetic-only",
+        "transport": "synthetic-file" if pin.source.synthetic else "fixed-https",
         "synthetic": pin.source.synthetic,
         "request_count": 0,
         "automatic_retries": 0,
@@ -207,6 +225,9 @@ def exercise(
     reservation = None
     area_path = None
     old = None
+    prior = None
+    cleanup_free = None
+    cleanup_allocated = None
     started = time.monotonic()
     try:
         with deadline(900), disposable_area() as area:
@@ -240,9 +261,9 @@ def exercise(
                     "member_bytes": pin.source.member_bytes,
                 },
             )
-            reservation = Reservation(ledger, result)
+            reservation = Reservation(ledger, result, area.path)
             raw = area.path / "source.tar.gz"
-            acquire(pin, raw, opener)
+            result["acquisition"] = acquire(pin, raw, opener)
             result["identity_verified"] = True
             diagnostics = {}
             manifest = build_restricted(
@@ -252,14 +273,19 @@ def exercise(
                 now=NOW if pin.source.synthetic else time.time(),
                 diagnostics=diagnostics,
             )
+            result["published_at"] = datetime.now(UTC).isoformat()
+            result["atomic_disposable_publication"] = True
             result["diagnostics"] = diagnostics
             if not manifest["structural"]["publication_eligible"]:
                 raise ValidationError("context policy rejected publication")
             if expected:
                 result["structural_reconciliation"] = structural_check(manifest, expected)
-            with sqlite3.connect(cache.as_uri() + "?mode=ro", uri=True) as new:
+            with closing(sqlite3.connect(cache.as_uri() + "?mode=ro", uri=True)) as new:
                 validate(new, manifest, full=True)
                 result["integrity_readback"] = True
+                result["independent_population_reconciliation"] = True
+                result["generation_canonical_report_complete"] = True
+                result["resource_readback_verified"] = True
                 result["ordinary_real_selection_refused"] = (
                     not ordinary_cache_allowed(new) if not pin.source.synthetic else None
                 )
@@ -267,7 +293,7 @@ def exercise(
                 # metadata in a separate disposable copy; never activate actual data.
                 if pin.source.synthetic:
                     clone = area.path / "refusal.sqlite3"
-                    with sqlite3.connect(clone) as refused:
+                    with closing(sqlite3.connect(clone)) as refused:
                         new.backup(refused)
                         real = {
                             **manifest,
@@ -280,15 +306,32 @@ def exercise(
                             "synthetic": False,
                         }
                         refused.execute("UPDATE manifest SET value=?", (json.dumps(real),))
-                        assert not ordinary_cache_allowed(refused)
+                        refused.commit()
+                        if ordinary_cache_allowed(refused):
+                            raise ValidationError("ordinary real selection refusal failed")
                         result["ordinary_real_selection_refused"] = True
-                assert old.execute("SELECT value FROM manifest").fetchone()[0] == prior
+                if not result["ordinary_real_selection_refused"]:
+                    raise ValidationError("ordinary real selection refusal failed")
+                if old.execute("SELECT value FROM manifest").fetchone()[0] != prior:
+                    raise ValidationError("old reader preservation failed")
                 result["old_reader_preserved"] = True
                 result["manifest"] = manifest
                 if after_publication:
                     after_publication(area, new, manifest, result)
             old.close()
             old = None
+            # Restart an independent disposable reader, rather than treating the
+            # still-open publication connection as restart evidence.
+            with closing(sqlite3.connect(cache.as_uri() + "?mode=ro", uri=True)) as restarted:
+                saved = json.loads(restarted.execute("SELECT value FROM manifest").fetchone()[0])
+                validate(restarted, saved, full=True)
+                if saved != manifest:
+                    raise ValidationError("restart manifest mismatch")
+            result["restarted_reader_verified"] = True
+            cleanup_allocated = sum(
+                p.stat().st_blocks * 512 for p in area.path.rglob("*") if p.is_file()
+            )
+            cleanup_free = shutil.disk_usage(area.path).free
             result["status"] = "complete"
     except BaseException as exc:
         if reservation is None:
@@ -297,7 +340,8 @@ def exercise(
     finally:
         if old:
             result["old_reader_preserved"] = (
-                old.execute("SELECT value FROM manifest").fetchone()[0] == prior
+                prior is not None
+                and old.execute("SELECT value FROM manifest").fetchone()[0] == prior
             )
             old.close()
         result.update(
@@ -305,9 +349,28 @@ def exercise(
             complete_seconds=round(time.monotonic() - started, 3),
             memory=memory(),
         )
+        if cleanup_free is not None and area_path is not None:
+            after = shutil.disk_usage(area_path.parent).free
+            result["cleanup_storage"] = {
+                "owned_allocated_bytes_before": cleanup_allocated,
+                "free_bytes_before_removal": cleanup_free,
+                "free_bytes_after_removal": after,
+                "free_bytes_recovered": after - cleanup_free,
+                "free_space_recovery_observed": after >= cleanup_free,
+            }
+            # Shared filesystem activity can cause a conservative false stop;
+            # retain the signed observation, never claim an exact attribution.
+            if after < cleanup_free:
+                result.update(status="stopped", failure="free-space recovery not observed")
+        if not result["cleanup_verified"]:
+            result.update(
+                status="stopped", failure="owned cleanup incomplete; inspect private ledger"
+            )
         if reservation:
-            reservation.save()
-            reservation.close()
+            try:
+                reservation.save()
+            finally:
+                reservation.close()
         if evidence:
             evidence.write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
     return result
@@ -317,6 +380,27 @@ def process_limits():
     resource.setrlimit(resource.RLIMIT_AS, (1024**3, 1024**3))
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     resource.setrlimit(resource.RLIMIT_FSIZE, (256 * 1024**2, 256 * 1024**2))
+
+
+def approval_matches(approval, head):
+    return (
+        type(approval) is dict
+        and approval.get("approved") is True
+        and type(approval.get("maximum_acquisitions")) is int
+        and type(approval.get("retries")) is int
+        and approval
+        == {
+            "approved": True,
+            "scope": SCOPE,
+            "reviewed_commit": head,
+            "transform": TRANSFORM,
+            "interpretation_policy": POLICY,
+            "validation_contract": VALIDATION_CONTRACT,
+            "source_sha256": SHA,
+            "maximum_acquisitions": 1,
+            "retries": 0,
+        }
+    )
 
 
 def main():
@@ -359,15 +443,7 @@ def main():
             )
         approval = json.loads(args.approval_file.read_text())
         head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-        if approval.get("approved") is not True or approval != {
-            "approved": True,
-            "scope": SCOPE,
-            "reviewed_commit": head,
-            "transform": TRANSFORM,
-            "source_sha256": SHA,
-            "maximum_acquisitions": 1,
-            "retries": 0,
-        }:
+        if not approval_matches(approval, head):
             raise SystemExit("Approval must match exact reviewed commit/source/budget; no dispatch")
         root = Path(__file__).resolve().parents[1]
         if subprocess.run(
@@ -381,7 +457,13 @@ def main():
             for folder in ("src", "tools")
         ):
             raise SystemExit("Unreviewed implementation files present; no dispatch")
-        if args.ledger.resolve().is_relative_to(root) or args.ledger.exists():
+        temporary = tuple(Path(p) for p in ("/tmp", "/var/tmp", "/run", "/dev/shm"))
+        if (
+            args.approval_file.resolve().is_relative_to(root)
+            or any(args.ledger.resolve().is_relative_to(p) for p in temporary)
+            or args.ledger.resolve().is_relative_to(root)
+            or args.ledger.exists()
+        ):
             raise SystemExit("Fresh durable ledger outside checkout required; no dispatch")
         if (
             args.ledger.name != "phase4-restricted-nov2026.json"
@@ -404,6 +486,7 @@ def main():
             args.ledger,
             expected=EXPECTED,
             evidence=args.evidence,
+            reviewed_commit=head,
         )
     print(
         json.dumps(

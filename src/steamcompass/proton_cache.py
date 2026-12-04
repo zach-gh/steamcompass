@@ -112,7 +112,7 @@ class GenerationExtension(Protocol):
     """Private isolated derivative extension; ordinary callers do not construct one."""
 
     def observe(
-        self, record: dict[str, Any], observation: Observation | None, distinct: int
+        self, record: dict[str, Any], observation: Observation | None, distinct: int, reason: str
     ) -> None: ...
     def storage(self) -> int: ...
     def finish(self, context: Path, manifest: dict[str, Any]) -> Path: ...
@@ -276,7 +276,7 @@ def build_generation(
                             observation, reason = normalize(record, now)
                             counts[reason] += 1
                             if _extension is not None:
-                                _extension.observe(record, observation, distinct)
+                                _extension.observe(record, observation, distinct, reason)
                             if observation is None:
                                 counts["context_excluded"] += 1
                             if observation is not None:
@@ -515,7 +515,7 @@ def ordinary_cache_allowed(c: sqlite3.Connection, prefix: str = "") -> bool:
         m = json.loads(c.execute("SELECT value FROM " + prefix + "manifest").fetchone()[0])
         if not isinstance(m, dict):
             return False
-        if m.get("schema") == 4:
+        if m.get("schema") == 5:
             from steamcompass.restricted_outcomes import validate
 
             # Qualified real derivatives are never selectable by ordinary instances.

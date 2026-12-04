@@ -20,7 +20,7 @@ from typing import Any
 from steamcompass.community import ATTRIBUTION
 from steamcompass.outcomes import LABELS, Outcome, classify
 from steamcompass.records import ValidationError, integer
-from steamcompass.subjective import POLICY, interpretation
+from steamcompass.subjective import POLICY, interpretation, qualified_answer, question_result
 
 CONTRACT = "sc-proton-outcomes-v3"
 GENERATION = "synthetic-2022-variant-v1"
@@ -153,32 +153,31 @@ def build_synthetic(observations: Iterable[SyntheticObservation], cache: Path) -
 
 def summarize(rows: list[tuple[dict[str, Any], int]], now: float) -> dict[str, Any]:
     # Literal answers remain independent; policy qualification is a separate field.
-    eligible = [(r, n) for r, n in rows if r["relevance"] == "yes" and r["stamp"] <= now]
+    eligible = [
+        (r, n)
+        for r, n in rows
+        if r["relevance"] == "yes" and r["generation"] == GENERATION and r["stamp"] <= now
+    ]
     recent = [(r, n) for r, n in eligible if r["stamp"] >= now - 365 * 86400]
     selected = recent or eligible
     questions = {}
+    typed = [
+        (r, n, {**r, "supported": True, "subjective": interpretation(r)[0]}) for r, n in selected
+    ]
     for q in QUESTIONS:
         counts = {a.value: sum(n for r, n in selected if r[q] == a.value) for a in Answer}
         canonical = {a.value: sum(1 for r, n in selected if r[q] == a.value) for a in Answer}
-        ev = {
-            "retained_count": counts["yes"] + counts["no"] + counts["conflict"],
-            "distinct_support": canonical["yes"] + canonical["no"] + canonical["conflict"],
-            "favorable": counts["yes"],
-            "unfavorable": counts["no"],
-            "conflicts": counts["conflict"],
-            "obsolete": bool(eligible and not recent),
-            "context_only": not eligible,
-        }
-        # A conflict is adverse/uncertain, never affirmative; qualified denominators
-        # include explicit yes/no only, with conflicts and inapplicability separate.
-        questions[q] = {
-            **ev,
-            "answers": counts,
-            "canonical_answers": canonical,
-            "qualified": counts["yes"] + counts["no"],
-            "canonical_qualified": canonical["yes"] + canonical["no"],
-            "state": classify(ev).value,
-        }
+        qualifying = [(r, n, qualified_answer(t, q)) for r, n, t in typed]
+        qa = {a: sum(n for r, n, answer in qualifying if answer == a) for a in ("yes", "no")}
+        qc = {a: sum(1 for r, n, answer in qualifying if answer == a) for a in ("yes", "no")}
+        questions[q] = question_result(
+            counts,
+            canonical,
+            qa,
+            qc,
+            obsolete=bool(eligible and not recent),
+            context_only=not eligible,
+        )
     interpreted = [(r, n, *interpretation(r)) for r, n in selected]
     qualified = [
         (r, n, answer) for r, n, answer, adverse, conflict in interpreted if answer in ("yes", "no")
@@ -198,12 +197,6 @@ def summarize(rows: list[tuple[dict[str, Any], int]], now: float) -> dict[str, A
         "canonical_qualified": len(qualified),
     }
     primary["state"] = classify(primary).value
-    questions["configured"].update(
-        qualified=primary["qualified"],
-        canonical_qualified=primary["canonical_qualified"],
-        state=primary["state"],
-    )
-    questions["untinkered"].update(qualified=0, canonical_qualified=0, state="insufficient")
     latest_qualified = max((r["stamp"] for r, n, answer in qualified), default=0)
     latest_adverse = max(
         (r["stamp"] for r, n, answer, adverse, conflict in interpreted if adverse and not conflict),
@@ -226,7 +219,11 @@ def summarize(rows: list[tuple[dict[str, Any], int]], now: float) -> dict[str, A
         "distinct_content": len(rows),
         "relevant_occurrences": sum(n for r, n in recent),
         "relevant_canonical": len(recent),
-        "context_occurrences": sum(n for r, n in rows if r["relevance"] != "yes"),
+        "context_occurrences": sum(
+            n
+            for r, n in rows
+            if r["relevance"] != "yes" or r["generation"] != GENERATION or r["stamp"] > now
+        ),
         "contract": CONTRACT + ":" + POLICY,
         "provisional": True,
         "generation": GENERATION,

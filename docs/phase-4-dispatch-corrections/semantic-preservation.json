@@ -1,0 +1,8 @@
+{
+  "baseline_url": "https://github.com/zach-gh/steamcompass/commit/08832e3cb795dee29de9374c8bcb234572dc4a51",
+  "interpretation_function_ast_unchanged": true,
+  "transform_interval_method_assignments_unchanged": true,
+  "full_authored_global_populations_equal_prior": true,
+  "source_canonical_equality_definition_unchanged": true,
+  "note": "Equality is a conservation check; current timing/resource evidence comes only from the fresh run."
+}

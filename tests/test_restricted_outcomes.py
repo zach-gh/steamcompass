@@ -130,7 +130,7 @@ def test_indexed_cache_canonical_source_equality_and_isolation(tmp_path):
             assert ordinary_cache_allowed(c)
             assert {
                 row[0] for row in c.execute("SELECT name FROM sqlite_master WHERE type='table'")
-            } == {"observations", "app_summary", "manifest"}
+            } == {"observations", "app_summary", "manifest", "source_context"}
         with pytest.raises(Exception, match="active isolated"):
             build_restricted(path, tmp_path, source, now=NOW)
     assert not area.path.exists()

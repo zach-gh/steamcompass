@@ -1,0 +1,40 @@
+{
+  "approved_commit_url": "https://github.com/zach-gh/steamcompass/commit/528ae100e0657adf2b82edaebc9ac5de2777858f",
+  "actual_acquisitions": 0,
+  "request_count": 0,
+  "retries": 0,
+  "real_reservation_created": false,
+  "data": "authored synthetic only",
+  "original_validation_passed": true,
+  "original_source_recognized": 6,
+  "original_derivative_occurrences_canonical": [
+    6,
+    6
+  ],
+  "generation_occurrence_counts": {
+    "questionnaire_2022": 3,
+    "questionnaire_2019": 3
+  },
+  "coverage_report_dimensions": [
+    "blocked_configured_by_prerequisites",
+    "context_only_or_subjective_unqualified",
+    "contexts",
+    "populations",
+    "questions",
+    "untinkered_suitability_qualified",
+    "usefulness"
+  ],
+  "generation_report_dimensions": [],
+  "generation_canonical_counts_in_report": false,
+  "after_omission_derivative_occurrences_canonical": [
+    5,
+    5
+  ],
+  "source_recognized_count_after_omission": 6,
+  "source_eligible_canonical_after_omission": 6,
+  "full_validation_rejected_population_omission": false,
+  "integrity_after_omission": "ok",
+  "qualification_area_removed": true,
+  "authored_source_area_removed": true,
+  "disposition": "HOLD_BEFORE_DISPATCH"
+}

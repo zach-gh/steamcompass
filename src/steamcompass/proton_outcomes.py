@@ -9,6 +9,7 @@ import fcntl
 import json
 import os
 import sqlite3
+import time
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass
 from enum import StrEnum
@@ -19,6 +20,7 @@ from typing import Any
 from steamcompass.community import ATTRIBUTION
 from steamcompass.outcomes import LABELS, Outcome, classify
 from steamcompass.records import ValidationError, integer
+from steamcompass.subjective import POLICY, interpretation
 
 CONTRACT = "sc-proton-outcomes-v3"
 GENERATION = "synthetic-2022-variant-v1"
@@ -79,6 +81,7 @@ def manifest_allowed(m: dict[str, Any]) -> bool:
         and m.get("provisional") is True
         and m.get("generation") == GENERATION
         and m.get("identity") == "synthetic:outcomes-v3"
+        and m.get("policy") == POLICY
     )
 
 
@@ -132,6 +135,8 @@ def build_synthetic(observations: Iterable[SyntheticObservation], cache: Path) -
                                 "identity": "synthetic:outcomes-v3",
                                 "synthetic": True,
                                 "provisional": True,
+                                "policy": POLICY,
+                                "published_at": int(time.time()),
                                 "generation": GENERATION,
                             }
                         ),
@@ -147,15 +152,7 @@ def build_synthetic(observations: Iterable[SyntheticObservation], cache: Path) -
 
 
 def summarize(rows: list[tuple[dict[str, Any], int]], now: float) -> dict[str, Any]:
-    # Preserve explicit answers while withholding suitability from impossible
-    # authored progress combinations. This is a synthetic coherence rule, not an
-    # assertion about upstream branch serialization.
-    rows = [(dict(r), n) for r, n in rows]
-    for r, _n in rows:
-        if (r["install"] == "no" and (r["menu"] == "yes" or r["start"] == "yes")) or (
-            r["menu"] == "no" and r["start"] == "yes"
-        ):
-            r["configured"] = "conflict"
+    # Literal answers remain independent; policy qualification is a separate field.
     eligible = [(r, n) for r, n in rows if r["relevance"] == "yes" and r["stamp"] <= now]
     recent = [(r, n) for r, n in eligible if r["stamp"] >= now - 365 * 86400]
     selected = recent or eligible
@@ -182,17 +179,55 @@ def summarize(rows: list[tuple[dict[str, Any], int]], now: float) -> dict[str, A
             "canonical_qualified": canonical["yes"] + canonical["no"],
             "state": classify(ev).value,
         }
-    primary = questions["configured"]
+    interpreted = [(r, n, *interpretation(r)) for r, n in selected]
+    qualified = [
+        (r, n, answer) for r, n, answer, adverse, conflict in interpreted if answer in ("yes", "no")
+    ]
+    adverse_n = sum(n for r, n, answer, adverse, conflict in interpreted if adverse)
+    adverse_d = sum(1 for r, n, answer, adverse, conflict in interpreted if adverse)
+    conflicts = sum(n for r, n, answer, adverse, conflict in interpreted if conflict)
+    primary = {
+        **questions["configured"],
+        "favorable": sum(n for r, n, answer in qualified if answer == "yes"),
+        "unfavorable": sum(n for r, n, answer in qualified if answer == "no"),
+        "adverse_prerequisites": adverse_n,
+        "conflicts": conflicts,
+        "retained_count": sum(n for r, n, answer in qualified) + adverse_n,
+        "distinct_support": len(qualified) + adverse_d,
+        "qualified": sum(n for r, n, answer in qualified),
+        "canonical_qualified": len(qualified),
+    }
+    primary["state"] = classify(primary).value
+    questions["configured"].update(
+        qualified=primary["qualified"],
+        canonical_qualified=primary["canonical_qualified"],
+        state=primary["state"],
+    )
+    questions["untinkered"].update(qualified=0, canonical_qualified=0, state="insufficient")
+    latest_qualified = max((r["stamp"] for r, n, answer in qualified), default=0)
+    latest_adverse = max(
+        (r["stamp"] for r, n, answer, adverse, conflict in interpreted if adverse and not conflict),
+        default=0,
+    )
     return {
         **primary,
         "questions": questions,
-        "latest": max((r["stamp"] for r, n in selected), default=0),
+        "latest": max(latest_qualified, latest_adverse),
+        "latest_context": max((r["stamp"] for r, n in rows), default=0),
+        "latest_qualified": latest_qualified,
+        "latest_adverse": latest_adverse,
+        "latest_favorable": max(
+            (r["stamp"] for r, n, answer in qualified if answer == "yes"), default=0
+        ),
+        "latest_unfavorable": max(
+            (r["stamp"] for r, n, answer in qualified if answer == "no"), default=0
+        ),
         "total": sum(n for r, n in rows),
         "distinct_content": len(rows),
         "relevant_occurrences": sum(n for r, n in recent),
         "relevant_canonical": len(recent),
         "context_occurrences": sum(n for r, n in rows if r["relevance"] != "yes"),
-        "contract": CONTRACT,
+        "contract": CONTRACT + ":" + POLICY,
         "provisional": True,
         "generation": GENERATION,
     }
@@ -222,7 +257,17 @@ def projection(
             grouped.setdefault(r["appid"], []).append((r, raw[1]))
     if sum(len(v) for v in grouped.values()) > 10000:
         return {}
-    return {aid: summarize(rows, now) for aid, rows in grouped.items()}
+    return {
+        aid: {
+            **summarize(rows, now),
+            "published_at": m.get("published_at"),
+            "retrieved_at": None,
+            "dataset_identity": m["identity"],
+            "transform": CONTRACT,
+            "policy": POLICY,
+        }
+        for aid, rows in grouped.items()
+    }
 
 
 def evidence(c: sqlite3.Connection, appid: int, now: float) -> dict[str, Any] | None:

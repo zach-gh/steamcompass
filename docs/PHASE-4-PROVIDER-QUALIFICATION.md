@@ -1,3 +1,5 @@
+> Independent pre-acquisition update (2026-12-03): the maintainer authorizes a deliberately restricted independently inferred actual adapter/harness and synthetic preflight, without categorically requiring an upstream reply. [Current preflight and proposed decision](PHASE-4-INDEPENDENT-PREFLIGHT.md) supersede earlier upstream-confirmation prerequisites below. No actual acquisition is authorized; COMP-01/03 and final Phase4/REC-01 remain HOLD.
+
 > Current continuation disposition (2026-12-03): maintainer accepts the provider-independent foundations for continued development and approves conditional IGDB deferral for Phase4. Final Phase4/REC-01 remains HOLD. The [focused semantic continuation](PHASE-4-SEMANTIC-CONTINUATION.md) and [finite future qualification procedure](PHASE-4-SEMANTIC-QUALIFICATION-PLAN.md) supersede prospective decisions below; prior evidence remains historical. No acquisition authority.
 
 # Phase 4 — consolidated provider qualification checkpoint

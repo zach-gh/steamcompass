@@ -115,6 +115,10 @@ def community_projection(
     )
     try:
         manifest = json.loads(c.execute("SELECT value FROM report_cache.manifest").fetchone()[0])
+        if manifest.get("schema") == 4:
+            from steamcompass.restricted_outcomes import projection
+
+            return projection(c, pid, host, now)
         if manifest.get("schema") == "sc-proton-outcomes-v3":
             from steamcompass.proton_outcomes import projection
 

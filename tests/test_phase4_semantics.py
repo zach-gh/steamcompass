@@ -78,8 +78,11 @@ def test_detail_rank_alert_pure_negative_distinction(ready, values, state):
 
 def records(ready, answer=Answer.YES, **changes):
     now = int(ready[2].clock())
+    prerequisites = {"install": Answer.YES, "menu": Answer.YES, "start": Answer.YES}
+    prerequisites.update(changes)
     return [
-        SyntheticObservation(AID, now - 100 + i, configured=answer, **changes) for i in range(3)
+        SyntheticObservation(AID, now - 100 + i, configured=answer, **prerequisites)
+        for i in range(3)
     ]
 
 
@@ -140,12 +143,16 @@ def test_v3_occurrences_canonical_unknowns_recency_and_context(ready):
     mixed = [replace(rows[0], configured=Answer.NO), *rows[1:]]
     assert classify(summarize([(vars(r), 1) for r in mixed], now)) == Outcome.MIXED
     # No inference of later answers from an early failure; contradictory explicit
-    # question answers remain separate, with only the explicit verdict affecting suitability.
-    early = [replace(r, install=Answer.NO) for r in records(ready, Answer.UNKNOWN)]
+    # question answers remain separate; adverse prerequisites withhold favorable suitability.
+    early = [
+        replace(r, install=Answer.NO, menu=Answer.UNKNOWN, start=Answer.UNKNOWN)
+        for r in records(ready, Answer.UNKNOWN)
+    ]
     ev = summarize([(vars(r), 1) for r in early], now)
     assert ev["questions"]["install"]["state"] == "unfavorable"
     assert ev["questions"]["start"]["answers"]["unknown"] == 3
-    assert classify(ev) == Outcome.INSUFFICIENT
+    assert classify(ev) == Outcome.UNFAVORABLE
+    assert ev["unfavorable"] == 0 and ev["adverse_prerequisites"] == 3
 
 
 def test_v3_atomic_replacement_reader_failure_and_real_refusal(ready):

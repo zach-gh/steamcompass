@@ -39,7 +39,7 @@ def classify(ev: dict[str, Any] | None) -> Outcome:
         return Outcome.INSUFFICIENT
     if ev.get("conflicts", 0):
         return Outcome.INSUFFICIENT
-    yes, no = ev.get("favorable", 0), ev.get("unfavorable", 0)
+    yes, no = ev.get("favorable", 0), ev.get("unfavorable", 0) + ev.get("adverse_prerequisites", 0)
     if yes and no:
         return Outcome.MIXED
     if no:

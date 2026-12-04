@@ -87,7 +87,11 @@
 {% if selected_suitability %}
 <p>{{ selected_suitability }}</p>
 {% if selected_evidence and selected_evidence.questions %}
-<p class="muted">Provisional synthetic v3 · {{ selected_evidence.relevant_occurrences }} recent relevant occurrences · {{ selected_evidence.relevant_canonical }} canonical contents. No independent contributor or performance claim.</p>
+<p class="muted">Provisional local interpretation · {{ selected_evidence.generation }} · {{ selected_evidence.relevant_occurrences }} recent relevant occurrences · {{ selected_evidence.relevant_canonical }} canonical contents. No independent contributor or performance claim.</p>
+<p class="muted">Qualified configured subjective reports: favorable {{ selected_evidence.favorable }} · unfavorable {{ selected_evidence.unfavorable }}. Explicit prerequisite failures {{ selected_evidence.adverse_prerequisites }} · contradictory observations {{ selected_evidence.conflicts }}. Literal answers below remain independent.</p>
+<details><summary>Observation chronology and interpretation</summary>
+<p>Latest context {{ selected_evidence.latest_context }} · latest qualified subjective {{ selected_evidence.latest_qualified }} · latest applicable adverse prerequisite {{ selected_evidence.latest_adverse }}. Dataset publication {{ selected_evidence.published_at }} · retrieval {{ selected_evidence.retrieved_at or 'Authored fixture' }} · policy {{ selected_evidence.policy }}. Publication time never supplies a compatibility-change watermark.</p>
+</details>
 {% for question, result in selected_evidence.questions.items() %}
 <p>{{ question }}: {{ result.state }} · Yes {{ result.answers.yes }} · No {{ result.answers.no }} · Unknown {{ result.answers.unknown }} · Conflicting {{ result.answers.conflict }} · Inapplicable {{ result.answers.inapplicable }} · Qualified {{ result.qualified }} ({{ result.canonical_qualified }} canonical).</p>
 {% endfor %}

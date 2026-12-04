@@ -41,7 +41,14 @@ def main():
         )
         now = int(time.time())
         records = [
-            SyntheticObservation(3000000 + i // 3, now - 100 + i % 3, configured=Answer.YES)
+            SyntheticObservation(
+                3000000 + i // 3,
+                now - 100 + i % 3,
+                install=Answer.YES,
+                menu=Answer.YES,
+                start=Answer.YES,
+                configured=Answer.YES,
+            )
             for i in range(9999)
         ]
         records.append(SyntheticObservation(3009999, now - 100))

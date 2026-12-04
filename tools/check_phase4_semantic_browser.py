@@ -19,7 +19,7 @@ from tools.check_browser import ORIGIN, PROJECT, server
 
 
 def main():
-    output = PROJECT / "docs/phase-4-semantic-evidence"
+    output = PROJECT / os.environ.get("SC_PHASE4_EVIDENCE_DIR", "docs/phase-4-semantic-evidence")
     output.mkdir(exist_ok=True)
     report = {"checks": [], "screenshots": [], "external_requests": 0, "browser_errors": 0}
     with TemporaryDirectory(prefix="sc-semantic-browser-") as temp, sync_playwright() as pw:
@@ -35,6 +35,9 @@ def main():
                 SyntheticObservation(
                     3000000,
                     int(time.time()) - 100 + i,
+                    install=Answer.YES,
+                    menu=Answer.YES,
+                    start=Answer.YES,
                     configured=Answer.YES,
                     untinkered=Answer.UNKNOWN,
                 )

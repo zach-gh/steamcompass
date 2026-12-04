@@ -170,6 +170,32 @@ class CompatibilityAlerts(Backlog):
                     and rule["contract"] == contract
                     and state != rule["baseline"]
                 ):
+                    # A changing window or dataset is insufficient: require newer
+                    # comparable source evidence supporting the destination state.
+                    if "latest_qualified" in ev:
+                        latest_yes = ev.get("latest_favorable", 0)
+                        latest_no = max(
+                            ev.get("latest_unfavorable", 0), ev.get("latest_adverse", 0)
+                        )
+                        if state == "favorable":
+                            newer = latest_yes
+                        elif state == "unfavorable":
+                            newer = latest_no
+                        else:
+                            # Mixed needs a newer observation opposing the old
+                            # baseline, not a same-direction report plus newly
+                            # imported older counterevidence.
+                            newer = latest_no if rule["baseline"] == "favorable" else latest_yes
+                        if newer <= (rule["last_observed"] or 0):
+                            # Track genuinely newer qualifying support while keeping
+                            # the previous qualitative baseline. Older newly imported
+                            # opposition cannot become "new" on the next restart.
+                            c.execute(
+                                "UPDATE compatibility_rules SET last_observed=? "
+                                "WHERE profile_id=? AND appid=? AND device_id=?",
+                                (latest, pid, rule["appid"], device["id"]),
+                            )
+                            continue
                     episode += 1
                     eid = uuid4().hex
                     now = self.auth.clock()

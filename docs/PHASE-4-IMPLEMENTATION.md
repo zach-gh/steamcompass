@@ -6,7 +6,7 @@ Maintainer accepted bounded Phase3 and explicitly authorized Phase4 through the 
 
 Verified implementation commit: [5e21dca02adc5bba22109ebbcb48fd40cea09c48](https://github.com/zach-gh/steamcompass/commit/5e21dca02adc5bba22109ebbcb48fd40cea09c48). [Focused branch](https://github.com/zach-gh/steamcompass/tree/codex/phase-4-personalized-gaming-intelligence). The following documentation/evidence commit completes the qualification checkpoint; the published final head is supplied in the handoff.
 
-Current disposition: **synthetic engineering checkpoint; mandatory qualitative provider qualification HOLD.** No final Phase4/REC-01 acceptance, final PR, merge, release exception or Phase5. The separately renewed single pinned actual November qualification is now completed and its budget permanently spent; see [actual results](PHASE-4-ACTUAL-NOVEMBER-QUALIFICATION.md). No additional provider request, real credential/account/library access, correspondence, notification delivery, ordinary real-cache/worker activation or deployment is authorized.
+Current disposition: **accepted bounded actual qualitative prerequisite; final engineering verification and PR authorized.** See [final bounded scope](PHASE-4-FINAL.md); older chronological HOLD entries below retain their historical meaning. Final bounded engineering review and PR are authorized; no merge, release exception, production acceptance or Phase5. The separately renewed single pinned actual November qualification is now completed and its budget permanently spent; see [actual results](PHASE-4-ACTUAL-NOVEMBER-QUALIFICATION.md). No additional provider request, real credential/account/library access, correspondence, notification delivery, ordinary real-cache/worker activation or deployment is authorized.
 
 ## Work packages and acceptance
 
@@ -14,8 +14,8 @@ Current disposition: **synthetic engineering checkpoint; mandatory qualitative p
 |---|---|---|
 |4A Backlog|BACK-01, SEC-04, UI-01|Manual statuses, tags, notes reuse, independent exclusion/priority/session/manual estimates, browse/filter/counts, explicit bulk revisions, typed searches; synthetic tests/browser pass|
 |4B Devices|COMP-02, SEC-04|Optional typed private devices, streaming host/client separation, scoped experience, context stamps/reassessment and deletion; synthetic tests/browser pass|
-|4C Qualitative evidence|COMP-01/03|Historical upstream wording researched; existing real context contracts preserved; **HOLD** for exact wire/branch/deployment applicability and useful real qualitative qualification|
-|4D Recommendations/picker|REC-01, NFR-01–03|Whole-population local ranking, hard exclusions, explicit uncertainty policy, component reasons/ties, uniform injectable picker; synthetic verification passes; final acceptance gated by4C|
+|4C Qualitative evidence|COMP-01/03|Actual November technical and substantive restricted Linux desktop/streaming-host PASS maintainer-accepted; exact evidence preserved. Producer serialization remains independently inferred; operational selection remains closed|
+|4D Recommendations/picker|REC-01, NFR-01–03|Whole-population local ranking, hard exclusions, explicit uncertainty policy, component reasons/ties, uniform injectable picker; synthetic verification passes; accepted4C prerequisite satisfied within bounded scope; final current verification and hosted review in PHASE-4-FINAL.md|
 |4E Estimates/alerts/integration|LIB-04, ALERT-01, OPS/CLI/SEC/UI/NFR|Manual/shared estimate foundation, mock IGDB/OAuth/protected slots, shared notification center/outbox compatibility rules, additive migrations and installed/browser/resource checks; actual integrations remain gated|
 
 ## Backlog and saved searches
@@ -155,3 +155,7 @@ The maintainer explicitly approved one actual exercise of528ae100 under the exis
 ## Renewed single actual November qualification — completed
 
 The maintainer approved exactcd17aff and superseded unused528ae100 authority. [Actual report](PHASE-4-ACTUAL-NOVEMBER-QUALIFICATION.md):1 fixed pinned acquisition,0 retries, all identities/structural populations/independent schema5 reconciliations verified, integrity/old-reader/restart/ordinary-real-refusal/resources/cleanup passed. Durable budget is permanently spent and retained privately. Actual configured194,513/194,442 occurrence/canonical contents include180,216/180,151 favorable and14,297/14,291 unfavorable;21,634/21,625 prerequisite-adverse are separate. All-population usefulness has1796 favorable contextual AppID combinations (not unique games), with extensive mixed/limited/obsolete/context-only coverage. Recommend bounded desktop/streaming-host substantive review, not final acceptance or activation. COMP-01/03, REC-01 and Phase4 remain HOLD pending independent review.1022 cases/runtime/harness/migrations/dependencies/historical evidence preserved. No further provider request, final PR/merge/deployment/Phase5.
+
+## Final Phase4 review and PR authorization
+
+Maintainer accepts8dada3d actual technical and bounded substantive COMP-01/03 PASS; REC-01 prerequisite satisfied for supported Linux desktop/explicit Linux streaming hosts. [Final record](PHASE-4-FINAL.md) reviews full diff versusfb07de2, traces all applicable requirements/SC-4-01–08, and records current verification. Final engineering PR authorized, no merge/Phase5 or further provider request. Actual evidence/historical report and permanently spent ledger remain unchanged. Ordinary real activation and all conditional/v1/license/security/production requirements remain gated.

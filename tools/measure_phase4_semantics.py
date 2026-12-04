@@ -1,6 +1,7 @@
 """Bounded authored v3 projection/ranker performance, no network or real data."""
 
 import json
+import os
 import secrets
 import time
 from pathlib import Path
@@ -75,7 +76,8 @@ def main():
         assert max(timings) < 2000
         output = (
             Path(__file__).resolve().parents[1]
-            / "docs/phase-4-semantic-evidence/v3-performance.json"
+            / os.environ.get("SC_PHASE4_EVIDENCE_DIR", "docs/phase-4-semantic-evidence")
+            / "v3-performance.json"
         )
         output.write_text(json.dumps(report, indent=2) + "\n")
         print(json.dumps(report))

@@ -1,6 +1,6 @@
 # Roadmap
 
-Current authorization: bounded Phase 3 engineering accepted and PR #17 merged at `fb07de249ce33aa04a713d767cff254e54f1a781` (reviewed head `18695af51eed26a8f87e6f8a5a7ed9d43bd7866a`). Phase 4 implementation, synthetic verification and public documentation/source/terms research are explicitly authorized. See [Phase 4 implementation](PHASE-4-IMPLEMENTATION.md). Actual provider requests/archive acquisitions, real credentials/personal access, correspondence/delivery, operational activation and deployment remain separately gated. No merge or Phase 5. Historical evidence and all outstanding v1 requirements remain in force.
+Current scope: the maintainer accepts actual November technical and bounded Linux desktop/streaming-host qualitative COMP-01/03 qualification. Final Phase4 engineering verification and PR are authorized; see [final scope and traceability](PHASE-4-FINAL.md). The November acquisition budget is permanently spent. No additional provider request, credentials/personal access, correspondence/delivery, ordinary real-cache activation, deployment, merge or Phase5. All outstanding v1 and conditional/security/licensing/production gates remain; no release exception or production readiness is implied.
 
 The architecture, security and operating defaults are approved. See the [v1.0 acceptance specification](V1-ACCEPTANCE-SPEC.md) for accepted detailed phase subdivisions, acceptance IDs and release gates. Phase execution requires explicit authorization; specification approval alone does not start Phase 1. No dates or implementation claims are implied.
 
@@ -31,3 +31,7 @@ Maintainer accepted the checkpoint engineering scope subject to SC-3-01/02 and f
 ## Phase4 current checkpoint — 2026-12-02
 
 Bounded Phase3 accepted/PR#17 merged; Phase4 is explicitly authorized, superseding older current-stage prohibitions above. BACK-01/COMP-02 and synthetic REC-01/LIB-04/compatibility ALERT-01 foundations are implemented in the same checkout. Mandatory qualitative COMP-01/03 remains HOLD; context-only evidence cannot pass REC-01 or Phase4. [Consolidated provider checkpoint](PHASE-4-PROVIDER-QUALIFICATION.md) proposes semantic resolution first and conditional IGDB deferral review. All earlier actual pricing/provider/security/production gates remain; no merge, activation, deployment or Phase5.
+
+## Final bounded Phase4 review
+
+The maintainer accepts actual restricted November qualitative COMP-01/03 for Linux desktop/explicit Linux streaming-host scope; the earlier mandatory qualification HOLD is superseded within that scope. [Final record](PHASE-4-FINAL.md) covers BACK-01/COMP-02/REC-01/compatibility ALERT-01/manual LIB-04 and applicable UI/CLI/OPS/SEC/NFR, final PR/hosted checks and preserved outstanding gates. No automatic Phase5 or merge; one-shot acquisition budget permanently spent.

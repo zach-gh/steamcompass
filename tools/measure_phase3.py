@@ -280,7 +280,11 @@ def main():
         performance_assertions_in_ci=False,
         percentile_method="nearest rank ceil(0.95*n)",
     )
-    output = PROJECT / "docs/phase-3-final-evidence/performance-checkpoint.json"
+    output = (
+        PROJECT
+        / os.environ.get("SC_PHASE4_EVIDENCE_DIR", "docs/phase-3-final-evidence")
+        / "performance-checkpoint.json"
+    )
     output.parent.mkdir(exist_ok=True)
     output.write_text(json.dumps(report, indent=2) + "\n")
     print(

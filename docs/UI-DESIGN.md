@@ -1,6 +1,6 @@
 # UI design brief
 
-Current authorization: Phase4 synthetic implementation/research after accepted bounded Phase3 and merged PR#17 (`fb07de2`). [Current implementation/evidence](PHASE-4-IMPLEMENTATION.md), [provider qualification HOLD](PHASE-4-PROVIDER-QUALIFICATION.md) and [outstanding v1 requirements](OUTSTANDING-REQUIREMENTS.md) govern. Bounded context/engineering acceptance remains distinct from interpreted outcomes, operational activation, public-use licensing and production acceptance. Historical dispositions below retain their original scope.
+Current scope: the maintainer accepts actual November technical and bounded Linux desktop/streaming-host qualitative COMP-01/03 qualification. Final Phase4 engineering verification and PR are authorized; see [final scope and traceability](PHASE-4-FINAL.md). The November acquisition budget is permanently spent. No additional provider request, credentials/personal access, correspondence/delivery, ordinary real-cache activation, deployment, merge or Phase5. All outstanding v1 and conditional/security/licensing/production gates remain; no release exception or production readiness is implied.
 
 ## Approved direction
 

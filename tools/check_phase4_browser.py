@@ -1,6 +1,7 @@
 """Actual Chromium normal/demo workflows, authored data and blocked external routing."""
 
 import json
+import os
 import secrets
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -16,7 +17,7 @@ from tools.check_browser import ORIGIN, PROJECT, ratio, server
 
 
 def main():
-    output = PROJECT / "docs/phase-4-evidence"
+    output = PROJECT / os.environ.get("SC_PHASE4_EVIDENCE_DIR", "docs/phase-4-evidence")
     output.mkdir(exist_ok=True)
     report = {
         "checks": [],
@@ -117,6 +118,7 @@ def main():
                     expect(page.get_by_label("Search", exact=True)).to_have_value("Signal")
                     page.goto(ORIGIN + "/library/3000000?profile=1&device=1")
                     page.get_by_label("Manual status").select_option("completed")
+                    page.get_by_label("Normal playthrough (minutes)", exact=True).fill("600")
                     page.get_by_role("button", name="Save backlog preferences", exact=True).click()
                     expect(page.get_by_label("Manual status")).to_have_value("completed")
                     page.get_by_label("Notes for this profile").fill(
@@ -129,6 +131,35 @@ def main():
                     expect(page.get_by_label("Notes for this profile")).to_have_value(
                         "Authored browser note " + label
                     )
+                    expect(
+                        page.get_by_label("Normal playthrough (minutes)", exact=True)
+                    ).to_have_value("600")
+                    page.get_by_label("My assessment").select_option("works")
+                    page.get_by_role("button", name="Save personal experience", exact=True).click()
+                    expect(page.get_by_label("My assessment")).to_have_value("works")
+                    rule = page.locator('form[action*="/compatibility-rule?"]')
+                    rule.locator('input[name="enabled"]').check()
+                    rule.get_by_role("button").click()
+                    expect(
+                        page.locator('form[action*="/compatibility-rule?"] input[name="enabled"]')
+                    ).to_be_checked()
+                    page.goto(ORIGIN + "/discover?profile=1&device=3&uncertainty=explore")
+                    expect(
+                        page.get_by_text("Streaming execution host:", exact=False)
+                    ).to_be_visible()
+                    page.goto(ORIGIN + "/devices?profile=1")
+                    host_form = (
+                        page.locator('form[action*="/devices?"]')
+                        .filter(has=page.locator('input[name="id"][value="1"]'))
+                        .first
+                    )
+                    host_form.get_by_label("Device name", exact=True).fill(
+                        "Aurora renamed " + label
+                    )
+                    host_form.get_by_role("button", name="Save device", exact=True).click()
+                    expect(
+                        page.get_by_role("heading", name="Aurora renamed " + label, exact=True)
+                    ).to_be_visible()
                     page.goto(ORIGIN + "/devices?profile=2")
                     create = page.locator("form").filter(
                         has=page.get_by_role("button", name="Create device", exact=True)
@@ -142,7 +173,10 @@ def main():
                     assert page.locator(":focus").count() == 1
                     report["checks"].append(
                         f"{'normal' if normal else 'demo'} {label}: filters, saved search, "
-                        "status, notes, device create, keyboard, overflow, random population"
+                        "status, manual estimates, HTMX notes, personal experience, "
+                        "compatibility opt-in, "
+                        "streaming host, device rename/create, keyboard, overflow, "
+                        "random population"
                     )
                 # Ordinary navigation/forms remain functional with JavaScript disabled.
                 fallback = browser.new_context(java_script_enabled=False)
@@ -169,7 +203,10 @@ def main():
             report["browser_errors"] += len(errors)
             context.close()
         browser.close()
-    (output / "browser.json").write_text(json.dumps(report, indent=2) + "\n")
+    (
+        output
+        / ("phase4-browser.json" if os.environ.get("SC_PHASE4_EVIDENCE_DIR") else "browser.json")
+    ).write_text(json.dumps(report, indent=2) + "\n")
     print(
         json.dumps(
             {

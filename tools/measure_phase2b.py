@@ -181,7 +181,15 @@ def main():
         "performance_assertions_in_ci": False,
         "actual_archive_qualification": "Not authorized; not performed",
     }
-    out = PROJECT / "docs/phase-2b-evidence/performance.json"
+    out = (
+        PROJECT
+        / os.environ.get("SC_PHASE4_EVIDENCE_DIR", "docs/phase-2b-evidence")
+        / (
+            "prior-library-performance.json"
+            if os.environ.get("SC_PHASE4_EVIDENCE_DIR")
+            else "performance.json"
+        )
+    )
     out.parent.mkdir(exist_ok=True)
     out.write_text(json.dumps(report, indent=2) + "\n")
     print(

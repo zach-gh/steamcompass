@@ -1,8 +1,8 @@
 # Contributing
 
-Current authorization: bounded Phase 3 engineering accepted and PR #17 merged at `fb07de249ce33aa04a713d767cff254e54f1a781` (reviewed head `18695af51eed26a8f87e6f8a5a7ed9d43bd7866a`). Phase 4 implementation, synthetic verification and public documentation/source/terms research are explicitly authorized. See [Phase 4 implementation](docs/PHASE-4-IMPLEMENTATION.md). Actual provider requests/archive acquisitions, real credentials/personal access, correspondence/delivery, operational activation and deployment remain separately gated. No merge or Phase 5. Historical evidence and all outstanding v1 requirements remain in force.
+Current scope: the maintainer accepts actual November technical and bounded Linux desktop/streaming-host qualitative COMP-01/03 qualification. Final Phase4 engineering verification and PR are authorized; see [final scope and traceability](docs/PHASE-4-FINAL.md). The November acquisition budget is permanently spent. No additional provider request, credentials/personal access, correspondence/delivery, ordinary real-cache activation, deployment, merge or Phase5. All outstanding v1 and conditional/security/licensing/production gates remain; no release exception or production readiness is implied.
 
-SteamCompass is currently at the Phase 4 synthetic implementation and provider qualification checkpoint. Please discuss proposed features or fixes before submitting substantial implementation.
+SteamCompass is at the final bounded Phase 4 engineering review and PR. Please discuss proposed features or fixes before submitting substantial implementation.
 
 - Read AGENTS.md and the planning documents; keep changes focused.
 - Use a feature branch and a pull request with rationale, scope, validation and limitations.

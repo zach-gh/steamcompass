@@ -41,6 +41,7 @@ jobs:
           uv run --no-sync python -m tools.check_context_browser
           uv run --no-sync python -m tools.check_phase3_browser
           uv run --no-sync python -m tools.check_phase4_browser
+          SC_PHASE4_EVIDENCE_DIR=/tmp/steamcompass-semantic-browser uv run --no-sync python -m tools.check_phase4_semantic_browser
       - run: uv run --no-sync python tools/check_secrets.py
       - if: matrix.python == '3.14'
         run: |

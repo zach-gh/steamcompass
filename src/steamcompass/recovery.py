@@ -315,7 +315,13 @@ def restore(database: Database, bundle: Path, rollback_directory: Path) -> None:
                     raise RecoveryError()
             except BaseException:
                 if prior.exists():
-                    os.replace(prior, database.path)
+                    # rename(a,b) is a no-op when both names already refer to the
+                    # same inode (failure before publication). Remove that extra
+                    # link explicitly, or protected-file checks reject the retry.
+                    if database.path.exists() and os.path.samefile(prior, database.path):
+                        prior.unlink()
+                    else:
+                        os.replace(prior, database.path)
                     os.fsync(parent)
                 elif published:
                     database.path.unlink()

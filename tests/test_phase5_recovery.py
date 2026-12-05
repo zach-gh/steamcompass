@@ -123,7 +123,12 @@ def test_failed_atomic_publication_rolls_back(ready, monkeypatch):
     with pytest.raises(RecoveryError):
         restore(db, bundle, copies)
     assert failed and db.path.read_bytes() == before
+    assert db.path.stat().st_nlink == 1
+    assert not list(db.path.parent.glob(".rollback-*"))
     assert not list(db.path.parent.glob(".restore-*"))
+    restore(db, bundle, copies)  # A failed publication must not poison the next restore.
+    with db.transaction() as c:
+        assert c.execute("SELECT maintenance FROM operation_state").fetchone()[0] == 1
 
 
 @pytest.mark.parametrize("fault", ["disk-full", "interrupt"])

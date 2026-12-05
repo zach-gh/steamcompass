@@ -47,8 +47,15 @@ class Settings:
                 origin = urlsplit(self.canonical_origin)
             except ValueError:
                 raise ConfigError("invalid canonical HTTPS origin") from None
+            try:
+                ipaddress.ip_address(origin.netloc)
+            except ValueError:
+                pass
+            else:
+                raise ConfigError("production requires a dedicated hostname, not an address")
             if (
-                origin.scheme != "https"
+                len(origin.netloc) > 253
+                or origin.scheme != "https"
                 or not re.fullmatch(
                     r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
                     r"(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+",
@@ -62,7 +69,12 @@ class Settings:
                 raise ConfigError("production requires an exact dedicated HTTPS hostname")
             try:
                 peer = ipaddress.ip_address(self.trusted_proxy or "")
-                if peer.is_unspecified or peer.is_multicast or str(peer) != self.trusted_proxy:
+                if (
+                    peer.is_unspecified
+                    or peer.is_multicast
+                    or "%" in str(peer)
+                    or str(peer) != self.trusted_proxy
+                ):
                     raise ValueError
             except ValueError:
                 raise ConfigError("production requires one exact trusted proxy address") from None

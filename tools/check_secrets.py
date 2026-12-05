@@ -112,6 +112,14 @@ final_context_public = semantic_public | {
 }
 for archive_evidence, identities in (
     (
+        "docs/phase-5-evidence/preservation.json",
+        {
+            # Exact public merged Phase4 baseline verified before Phase5; no credential.
+            # pragma: allowlist nextline secret
+            "9f3ec86a367e0d14f4cb00d73a04ad06ddfed402",
+        },
+    ),
+    (
         "docs/phase-4-independent-preflight/preservation.json",
         {
             # Verified public baseline; this exact file/value only.

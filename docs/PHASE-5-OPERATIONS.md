@@ -1,0 +1,103 @@
+# Installation, administration and recovery — prepared Phase 5 workflow
+
+## Supported and qualified scope
+
+Python 3.12–3.14, frozen uv 0.13.10, FastAPI/Jinja2/HTMX/SQLite/TOML, Linux local storage and prepared Linux amd64 Docker Compose. No separate DB, queue, cloud identity, paid API or AI dependency. ARM and actual Mojito/Unraid deployment are not verified. Public internet deployment is unsupported. This guide is prepared source documentation, not authority to enter actual credentials, access providers or deploy. Read the [release register](PHASE-5-RELEASE-READINESS.md) and [provider gates](PHASE-5-PROVIDER-QUALIFICATION.md) first.
+
+Normal development/demo use remains synthetic and loopback-only. Use `examples/config.toml` and the existing protected demo CLI; never mix demo fixtures with operational records. Explicit production mode requires a dedicated canonical HTTPS hostname, one exact trusted immediate proxy address and protected data/key directories. Binding a backend to 0.0.0.0 does not enable production or authorize LAN use. Cookie ports do not isolate services.
+
+## Reproducible install and local validation
+
+From this same checkout, use the pinned uv tool and unchanged lockfile. These commands are separate complete shell lines; config paths contain no secret values.
+
+```sh
+uv sync --locked --no-editable --reinstall-package steamcompass
+uv run --no-sync python tools/check_package_source.py
+uv run --no-sync steamcompass --help
+uv run --no-sync steamcompass --config examples/config.toml config-check
+uv run --no-sync steamcompass status
+uv build
+uv export --locked --no-dev --no-emit-project --format requirements-txt -o container/requirements.txt
+```
+
+Force the package rebuild after source changes: the version is deliberately unchanged, so cached same-version wheels are not proof of equality. Runtime-only native install uses `--no-dev`; development tests/browser tooling are not shipped in the container. Review exported requirements against uv.lock, including public artifact hashes. The image copies only this wheel and the generated runtime lock, not repository data, host configuration or actual datasets. The default application runs as numeric non-root 10001:10001; choose a reviewed non-root override only with matching pre-provisioned directory ownership.
+
+The Dockerfile pins the official Python/OS base digest and exact reviewed OS security package versions. It performs no unattended apt upgrade. Repository availability and audit findings remain release gates; pinned versions fail rather than silently moving to different versions. Review signatures, immutable manifest, package notices/SBOM and security updates before any future deployment. Do not publish this candidate image or build artifacts without separate approval.
+
+## Explicit database setup, serving and recovery
+
+Provision a dedicated owner-only local state directory and separate key/backup directories; do not change ownership of existing unrelated paths. Select them in private non-secret TOML. No raw provider secret belongs in TOML, Compose, build arguments or command arguments. `examples/production.toml` contains reserved example values only and must not be mistaken for actual host configuration.
+
+```sh
+steamcompass --config <reviewed-config> db init
+steamcompass --config <reviewed-config> db status
+steamcompass --config <reviewed-config> auth bootstrap
+steamcompass --config <reviewed-config> serve
+```
+
+Bootstrap requires a protected interactive terminal and explicit DISPLAY confirmation. The random token is displayed once, digest-only/15-minute expiry, never passed in a URL. The setup form atomically closes initialization; restart cannot reopen it. Use the approved local development origin or separately reviewed dedicated HTTPS topology. Finish the privacy notice; each provider can remain unconfigured. Granting a profile assignment invalidates affected sessions, so a fresh login can be required after onboarding. Host administrator authority is disclosed.
+
+Lost administrator access:
+
+```sh
+steamcompass --config <reviewed-config> auth recover
+```
+
+Username is prompted and new password uses hidden protected input with confirmation. No network reset endpoint or universal password exists. Recovery revokes sessions and pending activation credentials and advances the identity revision so old work cannot commit. Password hashing, generic failure/throttling, idle/absolute expiry, recent reauthentication and last-enabled-admin protection remain enforced.
+
+## Credentials and consent
+
+Production storage uses authenticated Fernet envelopes in SQLite with a protected external keyring; database-only disclosure does not reveal the provider value. SQLite itself is not encrypted. Full host/root access remains outside that confidentiality boundary. File-supplied credentials override wizard ciphertext, stay outside SQLite and have their own inode/time/generation fences. Never fall back from an unsafe or missing explicitly selected file to a hidden wizard value.
+
+Only explicit protected HTTPS mode or the isolated synthetic demo offers storage controls. Initial verification enters invented values exclusively. Ordinary development instances keep entry closed. Recent administrator reauthentication and CSRF are required for initialization/replacement/rotation/revocation; status has no readback. An unqualified share token is not an accepted production credential identity. No actual transport follows from credential storage, test success or a configuration flag.
+
+Before using actual credentials, obtain the specific protected-entry authorization and reviewed provider contract. Copy the keyring separately under trusted operator control with its 0600 file/0700 directory protections; never include it in private database backup bundles. After rotation, update that protected recovery copy. Key publication precedes the transactional DB switch and retains prior keys for interrupted-rotation recovery, bounded to 32 keys. Do not manually prune old keys still needed by retained backups. For offline explicit ciphertext discard, run `steamcompass --config <reviewed-config> credential-recovery` with web/worker stopped. Its protected terminal requires DISCARD UNRECOVERABLE CREDENTIALS and refuses a usable key. It does not regenerate or remove key files. Key loss/wrong/corrupt material closes credential use; restore the correct recovery key or explicitly discard inaccessible ciphertext and reenter through a reviewed protected workflow. Never silently regenerate over inaccessible data.
+
+Privacy is available in onboarding and Settings. Notice privacy-v2 explains administrator access, provider disclosures, external artwork, optional destinations, retention and backup limitations. Consent records are operation/profile-specific with current notice, owner confirmation, time and revision. Configuration, credentials, old backups and upgrades do not grant operational consent. Revoke/regrant cannot revive old jobs. Actual installation permission and every provider-specific gate remain separate from profile consent.
+
+## Export and destructive deletion
+
+Privacy offers recent-authenticated versioned JSON or tall CSV records for the authorized selected profile. The download has a fixed generic filename, no persistent unprotected temporary file and no credentials, session/activation material, other profiles or licensed community source/derivative tables. CSV record cells preserve typed JSON and mitigate spreadsheet formulas. Export is bounded to 250,000 records, 32MiB serialized output and a conservative 128MiB in-memory collection estimate; excessive profiles fail without partial disclosure. A future segmented export would need independent design rather than silently exceeding the resource bound.
+
+Administrators can explicitly confirm DELETE for a profile or account. Profile purge transactionally removes dependent private records, work and notifications; late responses cannot recreate the profile. Shared jobs containing private cohort state are removed as a whole and unrelated members may resubmit. Unrelated profiles and permitted public metadata remain. User deletion does not imply shared-profile deletion; the last enabled administrator is protected. Unneeded encrypted credentials are revoked only when no remaining granted provider scope requires them; file-supplied values and external provider revocation remain operator responsibilities. Known legacy quarantine values are removed by snapshot ownership; unattributable legacy values sharing the target inventory block purge for offline operator review, rather than deleting unrelated records or silently retaining deleted content. This legacy recovery case requires reviewed attribution/cleanup before purge can pass. Minimal deletion audit stores random event/time/kind, not deleted content.
+
+SQLite secure_delete is used during purge; this does not promise forensic erasure. Journal/freelist pages, filesystem snapshots, backups and copies outside application control can retain remnants. Existing rollback-journal semantics remain; WAL is not enabled. If operators use additional snapshots or copies they must manage their retention and reconciliation.
+
+## Scheduling and supervision
+
+Web startup never launches workers, initializes schema, grants consent or dispatches providers. Run one explicit worker, supervised separately:
+
+```sh
+steamcompass --config <reviewed-config> worker --once
+steamcompass --config <reviewed-config> worker
+```
+
+The worker has one exclusive process lock plus the shared service replacement boundary. Maintenance schedules persist enable/cadence/due/lease/fence/last-attempt/last-success/outcome. Settings permits recent-authenticated enable/disable and 1–168h interval changes; defaults are daily backup and retention. Non-secret `[operations] backup_copies` configures 1–365 retained daily copies (default 14) for manual and automatic backups. The worker coalesces missed intervals, observes a 60s recovery cooldown for expired maintenance leases and stops gracefully on SIGINT/SIGTERM. A 300s maintenance lease exceeds the bounded 120s snapshot operation. Failure preserves the last success and next scheduled time instead of immediate retry storms. Backup without a configured protected destination is visibly unconfigured.
+
+Existing provider queues retain principal/profile/consent/credential/lease generation fences, shared cooldown, bounded retries/Retry-After, single-flight and persisted independent cadences. Actual provider pumps remain closed; this worker currently performs local maintenance, not operational provider synchronization. Activated synthetic queue pumps in orchestration.py use the existing library/price queues, shared budgets and per-commit activation checks; a guarded mock separately reserves quota immediately before dispatch. Synthetic provider ticks remain explicit injected exercises. Reviewed activation and actual transport integration are still required before unattended real synchronization can be claimed. Defaults proposed for future qualified operations are documented in the provider register; they are not installed quotas.
+
+Retention defaults: 30d security/auth/sync-run detail, 90d price/compatibility notifications, 14 daily private backup copies. Durable price witnesses/rearm/baselines/lifetime minima, consent/identity tombstones and restore safety state remain. Provider-specific stricter obligations take precedence; unknown retention rights keep that integration unavailable. Raw response bodies are not stored by default. Licensed-cache retention remains separate.
+
+## Backup, verify, restore and reconciliation
+
+```sh
+steamcompass --config <reviewed-config> backup create --destination <protected-backup-directory>
+steamcompass --config <reviewed-config> backup verify --bundle <protected-bundle-directory>
+steamcompass --config <reviewed-config> restore --bundle <protected-bundle-directory> --rollback-directory <protected-backup-directory>
+steamcompass --config <reviewed-config> maintenance status
+steamcompass --config <reviewed-config> maintenance review --purge-profile <local-profile-id>
+```
+
+Backup uses SQLite's online API, not a live-file copy. A private atomic directory contains a 0600 snapshot and manifest with version/app/schema/time/size/SHA256; full integrity/FK checks precede pruning. It removes session/CSRF/bootstrap/activation digests from the snapshot. Password hashes and encrypted provider ciphertext remain private. Master keys, logs and actual licensed caches are excluded. Manual and automatic attempts report health. Multiple same-day copies do not evict earlier retained days, and the just-verified copy survives equal timestamps. A backward wall clock holds pruning while future-dated valid copies remain; operators must review chronology before normal retention can resume. An unsuccessful new copy never prunes the last usable backup; unrecognized/corrupt directories are not automatically deleted. Keep destinations outside live state on known local filesystem types. Same-disk backup alone is not protection against disk failure; protected off-host copies need operator review, no automatic cloud synchronization.
+
+Stop web, worker and any other database clients before restore. Supported service entrypoints hold a shared lock; restore requires the exclusive boundary. It validates protected paths, manifest, checksum, compatible app/schema, integrity/FKs and disk space. It snapshots existing valid state before staging supported old-version migration and atomic same-filesystem replacement. Publication failure rolls back to the prior inode; failed rollback retains recovery material for operator review. Invalid existing state is not silently overwritten; salvage needs a separate trusted procedure.
+
+All restored sessions/activation tokens are invalidated. Provider consent and activation are disabled, schedules cleared, pending work fenced/cancelled and old outbox events cancelled. Restored browser access is held, including login, until offline operator review. `maintenance review` requires a protected terminal and RECONCILED confirmation after comparing later deletion/consent records and purging every account/profile that must remain deleted (`--purge-user` and `--purge-profile` may repeat). This is an explicit fail-closed human review, not a claim that old snapshots remember later deletions. Review credentials/keys/provider permissions separately; regrant only current consent and new activation. No network upload/restore/recovery endpoint exists.
+
+Default successful daily backups imply approximately 24h recovery-point exposure, not zero loss. Measured local synthetic backup/restore durations exclude operator review, remote storage and outage repair, so are not a complete RTO promise. Actual fresh Mojito/client/key exercises remain separately authorized.
+
+## Diagnostics and failure handling
+
+`status`, `db status`, `maintenance status`, Settings and provider status disclose classifications, not secret values, host paths, raw provider errors or another profile's data. Help/version read no configuration. Exit codes remain 0 success, 2 usage/config/protected-terminal error, 3 rejected auth/schema/maintenance state, 4 unavailable/busy runtime where existing commands specify it, and 5 partial manual import. Unexpected exceptions remain nonzero, never reported PASS.
+
+On key/path/ownership/symlink/hardlink failure, repair only the exact reviewed local source under operator authority; do not disable checks. On backup failure, retain the last good copy and inspect protected storage/capacity; do not copy a live DB manually. On stale/unqualified/disabled provider, keep local use available and review the exact gate, never enter arbitrary endpoints or relax comparison/consent/rights rules. On migration failure stop and preserve current state; restore the matching prior app/backup through the guarded procedure. Never reset qualification ledgers, rerun spent harnesses or activate a real licensed cache as a diagnostic workaround.

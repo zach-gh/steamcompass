@@ -1,0 +1,311 @@
+{
+  "scope": "authored HTTP and isolated restore; no actual provider or deployment",
+  "python": "3.14.10",
+  "cases": [
+    {
+      "size": 5000,
+      "user": 1,
+      "case": "settings",
+      "cold_ms": 33.54,
+      "requests": 30,
+      "warm_p50_ms": 9.56,
+      "warm_p95_ms": 11.16,
+      "server_memory_mib": {
+        "VmRSS": 76.02,
+        "VmHWM": 76.02
+      }
+    },
+    {
+      "size": 5000,
+      "user": 1,
+      "case": "privacy",
+      "cold_ms": 10.39,
+      "requests": 30,
+      "warm_p50_ms": 8.12,
+      "warm_p95_ms": 8.7,
+      "server_memory_mib": {
+        "VmRSS": 76.02,
+        "VmHWM": 76.02
+      }
+    },
+    {
+      "size": 5000,
+      "user": 1,
+      "case": "library",
+      "cold_ms": 17.96,
+      "requests": 30,
+      "warm_p50_ms": 7.01,
+      "warm_p95_ms": 8.09,
+      "server_memory_mib": {
+        "VmRSS": 76.48,
+        "VmHWM": 76.48
+      }
+    },
+    {
+      "size": 5000,
+      "user": 1,
+      "case": "export_json",
+      "cold_ms": 34.35,
+      "requests": 30,
+      "warm_p50_ms": 32.17,
+      "warm_p95_ms": 33.24,
+      "server_memory_mib": {
+        "VmRSS": 83.99,
+        "VmHWM": 83.99
+      }
+    },
+    {
+      "size": 5000,
+      "user": 1,
+      "case": "export_csv",
+      "cold_ms": 53.02,
+      "requests": 30,
+      "warm_p50_ms": 48.26,
+      "warm_p95_ms": 49.5,
+      "server_memory_mib": {
+        "VmRSS": 89.89,
+        "VmHWM": 89.89
+      }
+    },
+    {
+      "size": 5000,
+      "user": 2,
+      "case": "settings",
+      "cold_ms": 9.01,
+      "requests": 30,
+      "warm_p50_ms": 8.87,
+      "warm_p95_ms": 18.46,
+      "server_memory_mib": {
+        "VmRSS": 89.89,
+        "VmHWM": 89.89
+      }
+    },
+    {
+      "size": 5000,
+      "user": 2,
+      "case": "privacy",
+      "cold_ms": 7.48,
+      "requests": 30,
+      "warm_p50_ms": 7.77,
+      "warm_p95_ms": 9.38,
+      "server_memory_mib": {
+        "VmRSS": 89.89,
+        "VmHWM": 89.89
+      }
+    },
+    {
+      "size": 5000,
+      "user": 2,
+      "case": "library",
+      "cold_ms": 8.04,
+      "requests": 30,
+      "warm_p50_ms": 7.97,
+      "warm_p95_ms": 8.53,
+      "server_memory_mib": {
+        "VmRSS": 89.89,
+        "VmHWM": 89.89
+      }
+    },
+    {
+      "size": 5000,
+      "user": 2,
+      "case": "export_json",
+      "cold_ms": 35.92,
+      "requests": 30,
+      "warm_p50_ms": 32.15,
+      "warm_p95_ms": 34.4,
+      "server_memory_mib": {
+        "VmRSS": 89.89,
+        "VmHWM": 89.89
+      }
+    },
+    {
+      "size": 5000,
+      "user": 2,
+      "case": "export_csv",
+      "cold_ms": 48.38,
+      "requests": 30,
+      "warm_p50_ms": 48.02,
+      "warm_p95_ms": 51.22,
+      "server_memory_mib": {
+        "VmRSS": 89.89,
+        "VmHWM": 89.89
+      }
+    },
+    {
+      "size": 10000,
+      "user": 1,
+      "case": "settings",
+      "cold_ms": 38.15,
+      "requests": 30,
+      "warm_p50_ms": 11.47,
+      "warm_p95_ms": 14.12,
+      "server_memory_mib": {
+        "VmRSS": 76.78,
+        "VmHWM": 76.78
+      }
+    },
+    {
+      "size": 10000,
+      "user": 1,
+      "case": "privacy",
+      "cold_ms": 13.52,
+      "requests": 30,
+      "warm_p50_ms": 10.56,
+      "warm_p95_ms": 11.08,
+      "server_memory_mib": {
+        "VmRSS": 76.78,
+        "VmHWM": 76.78
+      }
+    },
+    {
+      "size": 10000,
+      "user": 1,
+      "case": "library",
+      "cold_ms": 17.49,
+      "requests": 30,
+      "warm_p50_ms": 8.15,
+      "warm_p95_ms": 8.9,
+      "server_memory_mib": {
+        "VmRSS": 76.89,
+        "VmHWM": 76.89
+      }
+    },
+    {
+      "size": 10000,
+      "user": 1,
+      "case": "export_json",
+      "cold_ms": 59.69,
+      "requests": 30,
+      "warm_p50_ms": 57.57,
+      "warm_p95_ms": 60.03,
+      "server_memory_mib": {
+        "VmRSS": 90.68,
+        "VmHWM": 90.68
+      }
+    },
+    {
+      "size": 10000,
+      "user": 1,
+      "case": "export_csv",
+      "cold_ms": 89.93,
+      "requests": 30,
+      "warm_p50_ms": 88.29,
+      "warm_p95_ms": 89.96,
+      "server_memory_mib": {
+        "VmRSS": 102.07,
+        "VmHWM": 102.07
+      }
+    },
+    {
+      "size": 10000,
+      "user": 2,
+      "case": "settings",
+      "cold_ms": 11.98,
+      "requests": 30,
+      "warm_p50_ms": 11.53,
+      "warm_p95_ms": 12.04,
+      "server_memory_mib": {
+        "VmRSS": 102.07,
+        "VmHWM": 102.07
+      }
+    },
+    {
+      "size": 10000,
+      "user": 2,
+      "case": "privacy",
+      "cold_ms": 10.78,
+      "requests": 30,
+      "warm_p50_ms": 10.75,
+      "warm_p95_ms": 11.25,
+      "server_memory_mib": {
+        "VmRSS": 102.07,
+        "VmHWM": 102.07
+      }
+    },
+    {
+      "size": 10000,
+      "user": 2,
+      "case": "library",
+      "cold_ms": 7.86,
+      "requests": 30,
+      "warm_p50_ms": 8.38,
+      "warm_p95_ms": 8.78,
+      "server_memory_mib": {
+        "VmRSS": 102.07,
+        "VmHWM": 102.07
+      }
+    },
+    {
+      "size": 10000,
+      "user": 2,
+      "case": "export_json",
+      "cold_ms": 55.93,
+      "requests": 30,
+      "warm_p50_ms": 56.32,
+      "warm_p95_ms": 58.23,
+      "server_memory_mib": {
+        "VmRSS": 102.07,
+        "VmHWM": 102.07
+      }
+    },
+    {
+      "size": 10000,
+      "user": 2,
+      "case": "export_csv",
+      "cold_ms": 99.89,
+      "requests": 30,
+      "warm_p50_ms": 87.47,
+      "warm_p95_ms": 89.59,
+      "server_memory_mib": {
+        "VmRSS": 102.07,
+        "VmHWM": 102.07
+      }
+    }
+  ],
+  "recovery": [
+    {
+      "size": 5000,
+      "backup_seconds": 0.0348,
+      "backup_with_browse_window_seconds": 0.2199,
+      "fresh_restore_seconds": 0.0252,
+      "database_bytes": 2355200,
+      "snapshot_bytes": 2355200,
+      "session_invalidation": true,
+      "maintenance_hold": true,
+      "concurrent_browse": {
+        "requests": 30,
+        "warm_p50_ms": 7.05,
+        "warm_p95_ms": 8.95
+      },
+      "server_memory_mib": {
+        "VmRSS": 89.89,
+        "VmHWM": 89.89
+      }
+    },
+    {
+      "size": 10000,
+      "backup_seconds": 0.0506,
+      "backup_with_browse_window_seconds": 0.2478,
+      "fresh_restore_seconds": 0.0374,
+      "database_bytes": 3584000,
+      "snapshot_bytes": 3584000,
+      "session_invalidation": true,
+      "maintenance_hold": true,
+      "concurrent_browse": {
+        "requests": 30,
+        "warm_p50_ms": 7.55,
+        "warm_p95_ms": 16.05
+      },
+      "server_memory_mib": {
+        "VmRSS": 102.07,
+        "VmHWM": 102.07
+      }
+    }
+  ],
+  "budgets": {
+    "warm_p95_ms": 500,
+    "core_peak_mib": 512
+  },
+  "external_requests": 0
+}

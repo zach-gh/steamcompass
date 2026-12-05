@@ -12,6 +12,10 @@ SteamCompass is a planned self-hosted gaming library intelligence dashboard for 
 
 Current scope: Phase 4 bounded engineering accepted and PR #18 merged at `9f3ec86a367e0d14f4cb00d73a04ad06ddfed402` (reviewed head `8cab98d5e278b255bd8b8f3480de7fdfc3f03179`). Phase 5 production engineering, synthetic verification, public documentation research and disposable local testing are authorized; see [Phase 5 implementation](docs/PHASE-5-IMPLEMENTATION.md). Initial checkpoint excludes actual provider/archive access, real credential entry, personal access, correspondence, external delivery, real-cache activation, host changes, deployment, final PR, merge and release. Prior qualification budgets remain permanently spent. Every mandatory v1 requirement and conditional/provider/security/licensing gate remains in force; full v1 release is HOLD.
 
+## Phase 5 engineering checkpoint
+
+[Implementation and measured evidence](docs/PHASE-5-IMPLEMENTATION.md) · [Release-readiness register](docs/PHASE-5-RELEASE-READINESS.md) · [Operator guide](docs/PHASE-5-OPERATIONS.md) · [Provider qualification proposals](docs/PHASE-5-PROVIDER-QUALIFICATION.md) · [Prepare-only Mojito plan](docs/PHASE-5-MOJITO-DEPLOYMENT.md). Actual provider activation, deployment and full v1 release remain gated.
+
 ## Development
 
 See [developer workflow](docs/DEVELOPMENT.md) and the [Phase 1C implementation record](docs/PHASE-1C-IMPLEMENTATION.md) for installation, checks, evidence and limitations. Keep the same local project folder across phases.

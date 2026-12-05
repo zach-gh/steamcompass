@@ -136,3 +136,8 @@ Every work package has an agreed scope, acceptance IDs, changed files, tests exe
 Release requires a maintained traceability matrix with each mandatory criterion passing, each conditional feature either qualified or specifically approved as blocked with tested fallback, optional configured integrations tested, unresolved security risks reviewed (no unexplained exploitable high/critical findings), documented install/upgrade/backup/restore, and maintainer sign-off. No claims of feature completion based only on documentation, schema or preliminary probes. No provider gate waiver implied by phase approval.
 
 Open design choices: exact package dependencies and Python support range, schema and migration tooling, profile reconciliation policy within safe constraints, precise job quotas/freshness/alert rearm thresholds, vetted streaming parser, local proxy/cert procedure, tested resource budget, detailed visual mockups, and per-provider enablement evidence. Resolve in relevant phase; maintain review boundaries. No new external requests or code were necessary to prepare this consolidation.
+
+
+## Phase 5 checkpoint traceability
+
+The accepted tables above remain unchanged. The [Phase 5 release-readiness register](PHASE-5-RELEASE-READINESS.md) records current evidence, remaining mandatory blockers and proposed conditional exceptions without changing allocation or acceptance. Engineering checkpoint review, private operational installation and full public v1 acceptance are distinct. No actual provider/credential/cache/delivery/host/deployment/final-PR/merge/release authority follows from this checkpoint.

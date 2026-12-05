@@ -1,0 +1,45 @@
+# PREPARATION ONLY: overlay the root Compose file after exact operator review.
+# No values/defaults authorize a host change or deployment. Proxy image must be
+# reviewed and immutable (@sha256); its syntax/runtime/renewal remain unexecuted.
+services:
+  web:
+    networks:
+      backend:
+        ipv4_address: ${SC_WEB_ADDRESS:?Approve exact isolated backend address}
+  proxy:
+    image: ${SC_PROXY_IMAGE:?Supply separately reviewed immutable proxy image}
+    user: "10001:10001"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    pids_limit: 128
+    mem_limit: 128m
+    cpus: 0.5
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,nodev,size=16m,mode=1777
+    ports:
+      - "${SC_PRIVATE_BIND_ADDRESS:?Approve private ingress address}:443:8443"
+    volumes:
+      - type: bind
+        source: ${SC_PROXY_CONFIG:?Review rendered proxy configuration}
+        target: /etc/nginx/nginx.conf
+        read_only: true
+        bind: {create_host_path: false}
+      - type: bind
+        source: ${SC_PROXY_TLS_DIRECTORY:?Approve protected certificate/key mount}
+        target: /run/tls
+        read_only: true
+        bind: {create_host_path: false}
+    networks:
+      backend:
+        ipv4_address: ${SC_PROXY_ADDRESS:?Must exactly match app trusted_proxy}
+      ingress: {}
+    stop_grace_period: 30s
+    restart: "no"
+networks:
+  backend:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${SC_BACKEND_SUBNET:?Approve isolated disposable/private subnet}
+  ingress: {}

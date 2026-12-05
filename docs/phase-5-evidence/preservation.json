@@ -1,0 +1,34 @@
+{
+  "baseline": "9f3ec86a367e0d14f4cb00d73a04ad06ddfed402",
+  "groups": {
+    "prior_test_files": {
+      "files": 56,
+      "unchanged": true,
+      "changed": []
+    },
+    "historical_evidence": {
+      "files": 436,
+      "unchanged": true,
+      "changed": []
+    },
+    "qualification_harnesses": {
+      "files": 14,
+      "unchanged": true,
+      "changed": []
+    },
+    "dependency_locks": {
+      "files": 2,
+      "unchanged": true,
+      "changed": []
+    },
+    "actual_results": {
+      "files": 1,
+      "unchanged": true,
+      "changed": []
+    }
+  },
+  "original_regression_cases": 1025,
+  "external_consumed_ledgers": "not accessed, modified or renewed",
+  "reviewed_v1_v19_source_prefix_exact": true,
+  "accepted_specification_tables_exact": true
+}

@@ -1,0 +1,969 @@
+{
+  "python": "3.14.10",
+  "sqlite": "3.54.1",
+  "os": "Linux",
+  "architecture": "x86_64",
+  "logical_cpus": 20,
+  "cases": [
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "overview",
+      "cold_ms": 52.16,
+      "requests": 30,
+      "warm_p50_ms": 27.82,
+      "warm_p95_ms": 29.25,
+      "server_memory_mib": {
+        "VmRSS": 77.39,
+        "VmHWM": 77.39
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "library",
+      "cold_ms": 19.97,
+      "requests": 30,
+      "warm_p50_ms": 10.71,
+      "warm_p95_ms": 11.18,
+      "server_memory_mib": {
+        "VmRSS": 77.53,
+        "VmHWM": 77.53
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "backlog",
+      "cold_ms": 18.37,
+      "requests": 30,
+      "warm_p50_ms": 10.94,
+      "warm_p95_ms": 11.54,
+      "server_memory_mib": {
+        "VmRSS": 77.59,
+        "VmHWM": 77.59
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "backlog_combined",
+      "cold_ms": 12.18,
+      "requests": 30,
+      "warm_p50_ms": 11.48,
+      "warm_p95_ms": 12.18,
+      "server_memory_mib": {
+        "VmRSS": 77.65,
+        "VmHWM": 77.65
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "saved_search",
+      "cold_ms": 11.57,
+      "requests": 30,
+      "warm_p50_ms": 11.49,
+      "warm_p95_ms": 11.84,
+      "server_memory_mib": {
+        "VmRSS": 77.65,
+        "VmHWM": 77.65
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "game_detail",
+      "cold_ms": 39.3,
+      "requests": 30,
+      "warm_p50_ms": 23.4,
+      "warm_p95_ms": 24.92,
+      "server_memory_mib": {
+        "VmRSS": 81.02,
+        "VmHWM": 81.02
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "devices",
+      "cold_ms": 9.86,
+      "requests": 30,
+      "warm_p50_ms": 3.78,
+      "warm_p95_ms": 4.17,
+      "server_memory_mib": {
+        "VmRSS": 81.02,
+        "VmHWM": 81.02
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "candidate_selection",
+      "cold_ms": 23.56,
+      "requests": 30,
+      "warm_p50_ms": 16.54,
+      "warm_p95_ms": 17.6,
+      "server_memory_mib": {
+        "VmRSS": 81.95,
+        "VmHWM": 81.95
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "full_rank",
+      "cold_ms": 36.3,
+      "requests": 30,
+      "warm_p50_ms": 34.72,
+      "warm_p95_ms": 36.64,
+      "server_memory_mib": {
+        "VmRSS": 84.09,
+        "VmHWM": 84.09
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "full_rank_page2",
+      "cold_ms": 34.78,
+      "requests": 30,
+      "warm_p50_ms": 33.71,
+      "warm_p95_ms": 46.78,
+      "server_memory_mib": {
+        "VmRSS": 84.15,
+        "VmHWM": 84.15
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "random_full_population",
+      "cold_ms": 33.85,
+      "requests": 30,
+      "warm_p50_ms": 33.52,
+      "warm_p95_ms": 46.09,
+      "server_memory_mib": {
+        "VmRSS": 84.16,
+        "VmHWM": 84.16
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "relevant_community",
+      "cold_ms": 30.96,
+      "requests": 30,
+      "warm_p50_ms": 31.11,
+      "warm_p95_ms": 31.62,
+      "server_memory_mib": {
+        "VmRSS": 83.83,
+        "VmHWM": 83.83
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "streaming_host",
+      "cold_ms": 34.17,
+      "requests": 30,
+      "warm_p50_ms": 33.89,
+      "warm_p95_ms": 35.79,
+      "server_memory_mib": {
+        "VmRSS": 84.83,
+        "VmHWM": 84.83
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "other_profile",
+      "cold_ms": 34.06,
+      "requests": 30,
+      "warm_p50_ms": 33.75,
+      "warm_p95_ms": 46.62,
+      "server_memory_mib": {
+        "VmRSS": 84.85,
+        "VmHWM": 84.85
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "wishlist",
+      "cold_ms": 11.95,
+      "requests": 30,
+      "warm_p50_ms": 5.09,
+      "warm_p95_ms": 5.27,
+      "server_memory_mib": {
+        "VmRSS": 84.86,
+        "VmHWM": 84.86
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "pricing",
+      "cold_ms": 15.43,
+      "requests": 30,
+      "warm_p50_ms": 5.64,
+      "warm_p95_ms": 5.9,
+      "server_memory_mib": {
+        "VmRSS": 84.86,
+        "VmHWM": 84.86
+      }
+    },
+    {
+      "library": 5000,
+      "user": 1,
+      "case": "alerts",
+      "cold_ms": 10.01,
+      "requests": 30,
+      "warm_p50_ms": 6.08,
+      "warm_p95_ms": 6.44,
+      "server_memory_mib": {
+        "VmRSS": 84.86,
+        "VmHWM": 84.86
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "overview",
+      "cold_ms": 28.05,
+      "requests": 30,
+      "warm_p50_ms": 26.92,
+      "warm_p95_ms": 27.85,
+      "server_memory_mib": {
+        "VmRSS": 84.93,
+        "VmHWM": 84.93
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "library",
+      "cold_ms": 10.34,
+      "requests": 30,
+      "warm_p50_ms": 9.96,
+      "warm_p95_ms": 10.36,
+      "server_memory_mib": {
+        "VmRSS": 84.93,
+        "VmHWM": 84.93
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "backlog",
+      "cold_ms": 10.95,
+      "requests": 30,
+      "warm_p50_ms": 10.81,
+      "warm_p95_ms": 11.14,
+      "server_memory_mib": {
+        "VmRSS": 84.93,
+        "VmHWM": 84.93
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "backlog_combined",
+      "cold_ms": 11.3,
+      "requests": 30,
+      "warm_p50_ms": 11.2,
+      "warm_p95_ms": 11.56,
+      "server_memory_mib": {
+        "VmRSS": 84.93,
+        "VmHWM": 84.93
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "saved_search",
+      "cold_ms": 11.04,
+      "requests": 30,
+      "warm_p50_ms": 11.14,
+      "warm_p95_ms": 11.55,
+      "server_memory_mib": {
+        "VmRSS": 84.93,
+        "VmHWM": 84.93
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "game_detail",
+      "cold_ms": 22.84,
+      "requests": 30,
+      "warm_p50_ms": 22.44,
+      "warm_p95_ms": 23.05,
+      "server_memory_mib": {
+        "VmRSS": 84.93,
+        "VmHWM": 84.93
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "devices",
+      "cold_ms": 4.32,
+      "requests": 30,
+      "warm_p50_ms": 4.03,
+      "warm_p95_ms": 4.11,
+      "server_memory_mib": {
+        "VmRSS": 84.93,
+        "VmHWM": 84.93
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "candidate_selection",
+      "cold_ms": 16.8,
+      "requests": 30,
+      "warm_p50_ms": 15.93,
+      "warm_p95_ms": 16.39,
+      "server_memory_mib": {
+        "VmRSS": 84.93,
+        "VmHWM": 84.93
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "full_rank",
+      "cold_ms": 33.62,
+      "requests": 30,
+      "warm_p50_ms": 33.63,
+      "warm_p95_ms": 45.65,
+      "server_memory_mib": {
+        "VmRSS": 84.96,
+        "VmHWM": 84.96
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "full_rank_page2",
+      "cold_ms": 33.87,
+      "requests": 30,
+      "warm_p50_ms": 33.65,
+      "warm_p95_ms": 46.3,
+      "server_memory_mib": {
+        "VmRSS": 84.96,
+        "VmHWM": 84.96
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "random_full_population",
+      "cold_ms": 33.66,
+      "requests": 30,
+      "warm_p50_ms": 33.69,
+      "warm_p95_ms": 35.04,
+      "server_memory_mib": {
+        "VmRSS": 84.96,
+        "VmHWM": 84.96
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "relevant_community",
+      "cold_ms": 31.26,
+      "requests": 30,
+      "warm_p50_ms": 31.22,
+      "warm_p95_ms": 31.72,
+      "server_memory_mib": {
+        "VmRSS": 84.96,
+        "VmHWM": 84.96
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "streaming_host",
+      "cold_ms": 33.41,
+      "requests": 30,
+      "warm_p50_ms": 33.91,
+      "warm_p95_ms": 45.83,
+      "server_memory_mib": {
+        "VmRSS": 84.96,
+        "VmHWM": 84.96
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "other_profile",
+      "cold_ms": 33.82,
+      "requests": 30,
+      "warm_p50_ms": 33.94,
+      "warm_p95_ms": 47.06,
+      "server_memory_mib": {
+        "VmRSS": 84.97,
+        "VmHWM": 84.97
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "wishlist",
+      "cold_ms": 5.49,
+      "requests": 30,
+      "warm_p50_ms": 5.12,
+      "warm_p95_ms": 5.34,
+      "server_memory_mib": {
+        "VmRSS": 84.97,
+        "VmHWM": 84.97
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "pricing",
+      "cold_ms": 6.15,
+      "requests": 30,
+      "warm_p50_ms": 5.93,
+      "warm_p95_ms": 6.08,
+      "server_memory_mib": {
+        "VmRSS": 84.97,
+        "VmHWM": 84.97
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "case": "alerts",
+      "cold_ms": 6.43,
+      "requests": 30,
+      "warm_p50_ms": 6.34,
+      "warm_p95_ms": 6.52,
+      "server_memory_mib": {
+        "VmRSS": 84.97,
+        "VmHWM": 84.97
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "overview",
+      "cold_ms": 78.65,
+      "requests": 30,
+      "warm_p50_ms": 52.04,
+      "warm_p95_ms": 52.56,
+      "server_memory_mib": {
+        "VmRSS": 77.32,
+        "VmHWM": 77.32
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "library",
+      "cold_ms": 24.16,
+      "requests": 30,
+      "warm_p50_ms": 15.37,
+      "warm_p95_ms": 15.72,
+      "server_memory_mib": {
+        "VmRSS": 77.67,
+        "VmHWM": 77.67
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "backlog",
+      "cold_ms": 24.29,
+      "requests": 30,
+      "warm_p50_ms": 17.5,
+      "warm_p95_ms": 17.97,
+      "server_memory_mib": {
+        "VmRSS": 77.72,
+        "VmHWM": 77.72
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "backlog_combined",
+      "cold_ms": 18.48,
+      "requests": 30,
+      "warm_p50_ms": 18.09,
+      "warm_p95_ms": 18.57,
+      "server_memory_mib": {
+        "VmRSS": 77.79,
+        "VmHWM": 77.79
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "saved_search",
+      "cold_ms": 18.1,
+      "requests": 30,
+      "warm_p50_ms": 18.27,
+      "warm_p95_ms": 18.81,
+      "server_memory_mib": {
+        "VmRSS": 77.79,
+        "VmHWM": 77.79
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "game_detail",
+      "cold_ms": 57.28,
+      "requests": 30,
+      "warm_p50_ms": 39.69,
+      "warm_p95_ms": 52.99,
+      "server_memory_mib": {
+        "VmRSS": 86.27,
+        "VmHWM": 86.27
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "devices",
+      "cold_ms": 9.06,
+      "requests": 30,
+      "warm_p50_ms": 4.02,
+      "warm_p95_ms": 4.25,
+      "server_memory_mib": {
+        "VmRSS": 86.27,
+        "VmHWM": 86.27
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "candidate_selection",
+      "cold_ms": 34.39,
+      "requests": 30,
+      "warm_p50_ms": 28.18,
+      "warm_p95_ms": 42.12,
+      "server_memory_mib": {
+        "VmRSS": 86.29,
+        "VmHWM": 86.41
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "full_rank",
+      "cold_ms": 65.22,
+      "requests": 30,
+      "warm_p50_ms": 63.72,
+      "warm_p95_ms": 78.16,
+      "server_memory_mib": {
+        "VmRSS": 89.31,
+        "VmHWM": 89.31
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "full_rank_page2",
+      "cold_ms": 64.25,
+      "requests": 30,
+      "warm_p50_ms": 63.86,
+      "warm_p95_ms": 77.88,
+      "server_memory_mib": {
+        "VmRSS": 90.3,
+        "VmHWM": 90.3
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "random_full_population",
+      "cold_ms": 64.26,
+      "requests": 30,
+      "warm_p50_ms": 64.0,
+      "warm_p95_ms": 77.63,
+      "server_memory_mib": {
+        "VmRSS": 90.23,
+        "VmHWM": 90.23
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "relevant_community",
+      "cold_ms": 59.2,
+      "requests": 30,
+      "warm_p50_ms": 58.34,
+      "warm_p95_ms": 72.08,
+      "server_memory_mib": {
+        "VmRSS": 90.24,
+        "VmHWM": 90.24
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "streaming_host",
+      "cold_ms": 62.91,
+      "requests": 30,
+      "warm_p50_ms": 63.75,
+      "warm_p95_ms": 78.56,
+      "server_memory_mib": {
+        "VmRSS": 91.0,
+        "VmHWM": 91.0
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "other_profile",
+      "cold_ms": 64.97,
+      "requests": 30,
+      "warm_p50_ms": 64.19,
+      "warm_p95_ms": 77.02,
+      "server_memory_mib": {
+        "VmRSS": 90.34,
+        "VmHWM": 90.34
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "wishlist",
+      "cold_ms": 14.55,
+      "requests": 30,
+      "warm_p50_ms": 7.76,
+      "warm_p95_ms": 8.03,
+      "server_memory_mib": {
+        "VmRSS": 90.34,
+        "VmHWM": 90.34
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "pricing",
+      "cold_ms": 15.25,
+      "requests": 30,
+      "warm_p50_ms": 5.74,
+      "warm_p95_ms": 5.96,
+      "server_memory_mib": {
+        "VmRSS": 90.34,
+        "VmHWM": 90.34
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "case": "alerts",
+      "cold_ms": 12.87,
+      "requests": 30,
+      "warm_p50_ms": 9.12,
+      "warm_p95_ms": 9.49,
+      "server_memory_mib": {
+        "VmRSS": 90.34,
+        "VmHWM": 90.34
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "overview",
+      "cold_ms": 53.01,
+      "requests": 30,
+      "warm_p50_ms": 52.0,
+      "warm_p95_ms": 52.58,
+      "server_memory_mib": {
+        "VmRSS": 90.48,
+        "VmHWM": 90.48
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "library",
+      "cold_ms": 15.6,
+      "requests": 30,
+      "warm_p50_ms": 15.51,
+      "warm_p95_ms": 15.64,
+      "server_memory_mib": {
+        "VmRSS": 90.48,
+        "VmHWM": 90.48
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "backlog",
+      "cold_ms": 17.94,
+      "requests": 30,
+      "warm_p50_ms": 17.72,
+      "warm_p95_ms": 18.18,
+      "server_memory_mib": {
+        "VmRSS": 90.48,
+        "VmHWM": 90.48
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "backlog_combined",
+      "cold_ms": 18.33,
+      "requests": 30,
+      "warm_p50_ms": 18.39,
+      "warm_p95_ms": 18.9,
+      "server_memory_mib": {
+        "VmRSS": 90.48,
+        "VmHWM": 90.48
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "saved_search",
+      "cold_ms": 18.09,
+      "requests": 30,
+      "warm_p50_ms": 18.33,
+      "warm_p95_ms": 18.85,
+      "server_memory_mib": {
+        "VmRSS": 90.48,
+        "VmHWM": 90.48
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "game_detail",
+      "cold_ms": 52.02,
+      "requests": 30,
+      "warm_p50_ms": 39.9,
+      "warm_p95_ms": 52.64,
+      "server_memory_mib": {
+        "VmRSS": 90.48,
+        "VmHWM": 90.48
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "devices",
+      "cold_ms": 4.5,
+      "requests": 30,
+      "warm_p50_ms": 3.98,
+      "warm_p95_ms": 4.2,
+      "server_memory_mib": {
+        "VmRSS": 90.48,
+        "VmHWM": 90.48
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "candidate_selection",
+      "cold_ms": 28.31,
+      "requests": 30,
+      "warm_p50_ms": 28.26,
+      "warm_p95_ms": 30.8,
+      "server_memory_mib": {
+        "VmRSS": 90.48,
+        "VmHWM": 90.48
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "full_rank",
+      "cold_ms": 63.15,
+      "requests": 30,
+      "warm_p50_ms": 63.84,
+      "warm_p95_ms": 79.27,
+      "server_memory_mib": {
+        "VmRSS": 90.51,
+        "VmHWM": 90.51
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "full_rank_page2",
+      "cold_ms": 63.98,
+      "requests": 30,
+      "warm_p50_ms": 63.7,
+      "warm_p95_ms": 77.57,
+      "server_memory_mib": {
+        "VmRSS": 90.56,
+        "VmHWM": 90.56
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "random_full_population",
+      "cold_ms": 63.6,
+      "requests": 30,
+      "warm_p50_ms": 63.86,
+      "warm_p95_ms": 78.5,
+      "server_memory_mib": {
+        "VmRSS": 91.15,
+        "VmHWM": 91.15
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "relevant_community",
+      "cold_ms": 58.91,
+      "requests": 30,
+      "warm_p50_ms": 58.51,
+      "warm_p95_ms": 70.49,
+      "server_memory_mib": {
+        "VmRSS": 91.15,
+        "VmHWM": 91.15
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "streaming_host",
+      "cold_ms": 63.58,
+      "requests": 30,
+      "warm_p50_ms": 64.14,
+      "warm_p95_ms": 78.74,
+      "server_memory_mib": {
+        "VmRSS": 91.15,
+        "VmHWM": 91.15
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "other_profile",
+      "cold_ms": 64.43,
+      "requests": 30,
+      "warm_p50_ms": 64.81,
+      "warm_p95_ms": 78.88,
+      "server_memory_mib": {
+        "VmRSS": 91.18,
+        "VmHWM": 91.18
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "wishlist",
+      "cold_ms": 8.33,
+      "requests": 30,
+      "warm_p50_ms": 7.75,
+      "warm_p95_ms": 7.95,
+      "server_memory_mib": {
+        "VmRSS": 91.18,
+        "VmHWM": 91.18
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "pricing",
+      "cold_ms": 5.76,
+      "requests": 30,
+      "warm_p50_ms": 5.69,
+      "warm_p95_ms": 5.96,
+      "server_memory_mib": {
+        "VmRSS": 91.18,
+        "VmHWM": 91.18
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "case": "alerts",
+      "cold_ms": 9.46,
+      "requests": 30,
+      "warm_p50_ms": 9.03,
+      "warm_p95_ms": 9.19,
+      "server_memory_mib": {
+        "VmRSS": 91.18,
+        "VmHWM": 91.18
+      }
+    }
+  ],
+  "concurrency": [
+    {
+      "library": 5000,
+      "user": 1,
+      "requests": 30,
+      "warm_p50_ms": 34.96,
+      "warm_p95_ms": 48.7,
+      "replacement_seconds": 2.461,
+      "synthetic_records": 60000,
+      "server_memory_mib": {
+        "VmRSS": 84.93,
+        "VmHWM": 84.93
+      }
+    },
+    {
+      "library": 5000,
+      "user": 2,
+      "requests": 30,
+      "warm_p50_ms": 35.02,
+      "warm_p95_ms": 35.96,
+      "replacement_seconds": 2.421,
+      "synthetic_records": 60000,
+      "server_memory_mib": {
+        "VmRSS": 84.98,
+        "VmHWM": 84.98
+      }
+    },
+    {
+      "library": 10000,
+      "user": 1,
+      "requests": 30,
+      "warm_p50_ms": 65.62,
+      "warm_p95_ms": 80.25,
+      "replacement_seconds": 2.515,
+      "synthetic_records": 60000,
+      "server_memory_mib": {
+        "VmRSS": 90.48,
+        "VmHWM": 90.48
+      }
+    },
+    {
+      "library": 10000,
+      "user": 2,
+      "requests": 30,
+      "warm_p50_ms": 66.38,
+      "warm_p95_ms": 82.11,
+      "replacement_seconds": 2.462,
+      "synthetic_records": 60000,
+      "server_memory_mib": {
+        "VmRSS": 91.18,
+        "VmHWM": 91.18
+      }
+    }
+  ],
+  "alert_evaluation": [
+    {
+      "library": 5000,
+      "cold_ms": 24.21,
+      "requests": 30,
+      "warm_p50_ms": 19.63,
+      "warm_p95_ms": 19.96
+    },
+    {
+      "library": 10000,
+      "cold_ms": 39.36,
+      "requests": 30,
+      "warm_p50_ms": 37.64,
+      "warm_p95_ms": 48.35
+    }
+  ],
+  "driver_memory_mib": {
+    "VmRSS": 104.86,
+    "VmHWM": 105.86
+  },
+  "percentile_method": "nearest rank ceil(0.95*n)",
+  "scope": "Full HTTP authentication/render and whole-population rank; local authored data; no provider calls"
+}

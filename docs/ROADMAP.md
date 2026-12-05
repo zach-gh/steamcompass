@@ -35,3 +35,8 @@ Bounded Phase3 accepted/PR#17 merged; Phase4 is explicitly authorized, supersedi
 ## Final bounded Phase4 review
 
 The maintainer accepts actual restricted November qualitative COMP-01/03 for Linux desktop/explicit Linux streaming-host scope; the earlier mandatory qualification HOLD is superseded within that scope. [Final record](PHASE-4-FINAL.md) covers BACK-01/COMP-02/REC-01/compatibility ALERT-01/manual LIB-04 and applicable UI/CLI/OPS/SEC/NFR, final PR/hosted checks and preserved outstanding gates. No automatic Phase5 or merge; one-shot acquisition budget permanently spent.
+
+
+## Phase 5 initial checkpoint
+
+Bounded Phase4 accepted/PR#18 merged; initial Phase5 production engineering and synthetic/local disposable verification is authorized. [Consolidated checkpoint](PHASE-5-IMPLEMENTATION.md) and [full readiness register](PHASE-5-RELEASE-READINESS.md) distinguish engineering, private installation and public v1. No actual access/deployment/final PR or release in Checkpoint1; independently approved finite qualification, private deployment and final engineering/release review are later checkpoints. Mandatory pricing and every remaining provider/security/license/production gate remain.

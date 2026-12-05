@@ -1,0 +1,14 @@
+{
+  "library": 10000,
+  "authored_occurrences": 10000,
+  "candidate_count": 1428,
+  "cold_ms": 210.21,
+  "warm": {
+    "requests": 30,
+    "warm_p50_ms": 204.82,
+    "warm_p95_ms": 226.52
+  },
+  "build_seconds": 0.081,
+  "derivative_bytes": 3235840,
+  "scope": "Full authorized ranker/v3 projection; 10k fixture ceiling; no providers"
+}

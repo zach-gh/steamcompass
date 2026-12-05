@@ -1,0 +1,38 @@
+{
+  "3.12": {
+    "installed_entry_point": true,
+    "login_url": "http://127.0.0.1:8765/login",
+    "login_http_status": 200,
+    "health_http_status": 200,
+    "hidden_password_prompt": true,
+    "temporary_database_removed": true,
+    "foreground_shutdown": true,
+    "intentional_interrupt_exit_code": 0,
+    "shutdown_traceback": false,
+    "provider_guard": "retained"
+  },
+  "3.13": {
+    "installed_entry_point": true,
+    "login_url": "http://127.0.0.1:8766/login",
+    "login_http_status": 200,
+    "health_http_status": 200,
+    "hidden_password_prompt": true,
+    "temporary_database_removed": true,
+    "foreground_shutdown": true,
+    "intentional_interrupt_exit_code": 0,
+    "shutdown_traceback": false,
+    "provider_guard": "retained"
+  },
+  "3.14": {
+    "installed_entry_point": true,
+    "login_url": "http://127.0.0.1:8767/login",
+    "login_http_status": 200,
+    "health_http_status": 200,
+    "hidden_password_prompt": true,
+    "temporary_database_removed": true,
+    "foreground_shutdown": true,
+    "intentional_interrupt_exit_code": 0,
+    "shutdown_traceback": false,
+    "provider_guard": "retained"
+  }
+}

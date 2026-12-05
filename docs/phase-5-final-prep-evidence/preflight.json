@@ -1,0 +1,17 @@
+{
+  "result": "passed",
+  "source_checkpoint": "87df1ba6257842b168fa961444a41d0797d084ba",
+  "python": "3.14.10",
+  "isolated_locked_noneditable_runtime": true,
+  "clean_Git_tree": true,
+  "complete_executable_identity": true,
+  "installed_source_equality_and_distribution_RECORD_checks": true,
+  "interpreter_stdlib_native_libraries_bound": true,
+  "protected_local_approval_ledger_root": true,
+  "core_dumps_disabled": true,
+  "reservation_created": false,
+  "network_requests": 0,
+  "real_credential_entry": false,
+  "actual_approval_record_created": false,
+  "final_head_policy": "Regenerate privately after evidence commit; a changed Git commit invalidates prior identity. Actual operation requires separate final-head authority."
+}

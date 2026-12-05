@@ -1,0 +1,175 @@
+"""One fixed-origin TLS request, no proxies, redirects, retries or implicit replays."""
+
+import http.client
+import ipaddress
+import signal
+import socket
+import ssl
+import threading
+import time
+from contextlib import contextmanager
+
+import certifi
+
+from tools.qualification_runtime import Refused
+
+HOST = "api.steampowered.com"
+PATHS = frozenset(
+    (
+        "/IPlayerService/GetOwnedGames/v1/",
+        "/IPlayerService/GetRecentlyPlayedGames/v1/",
+        "/IUserReviewsService/GetAppReviews/v1/",
+        "/ISteamUserStats/GetSchemaForGame/v2/",
+        "/ISteamUserStats/GetPlayerAchievements/v1/",
+    )
+)
+
+
+@contextmanager
+def deadline(end):
+    if threading.current_thread() is not threading.main_thread():
+        raise Refused()
+    remaining = end - time.monotonic()
+    if remaining <= 0:
+        raise Refused()
+    old_handler = signal.getsignal(signal.SIGALRM)
+    old_delay, old_interval = signal.getitimer(signal.ITIMER_REAL)
+    started = time.monotonic()
+
+    def expired(signum, frame):
+        raise Refused()
+
+    signal.signal(signal.SIGALRM, expired)
+    signal.setitimer(signal.ITIMER_REAL, min(remaining, old_delay) if old_delay else remaining)
+    try:
+        yield
+        if time.monotonic() > end:
+            raise Refused()
+    finally:
+        signal.setitimer(signal.ITIMER_REAL, 0)
+        signal.signal(signal.SIGALRM, old_handler)
+        if old_delay:
+            signal.setitimer(
+                signal.ITIMER_REAL,
+                max(0.000001, old_delay - (time.monotonic() - started)),
+                old_interval,
+            )
+
+
+def fixed_connect(address, timeout):
+    if address != (HOST, 443):
+        raise Refused()
+    answers = socket.getaddrinfo(HOST, 443, type=socket.SOCK_STREAM, proto=socket.IPPROTO_TCP)
+    if not answers or len(answers) > 32:
+        raise Refused()
+    for family, _kind, _proto, _canon, peer in answers:
+        ip = ipaddress.ip_address(peer[0])
+        if family not in (socket.AF_INET, socket.AF_INET6) or not ip.is_global or ip.is_multicast:
+            raise Refused()
+    family, kind, proto, canon, peer = answers[0]
+    raw = socket.socket(family, kind, proto)
+    try:
+        raw.settimeout(timeout)
+        raw.connect(peer)  # one address only, no fallback/retry across DNS answers
+        return raw
+    except BaseException:
+        raw.close()
+        raise
+
+
+class TransportRefused(Refused):
+    def __init__(self, outcome):
+        super().__init__()
+        self.outcome = outcome
+
+
+class FixedTLS:
+    def __init__(self, *, context=None, connect=fixed_connect):
+        self.context = (
+            context if context is not None else ssl.create_default_context(cafile=certifi.where())
+        )
+        if self.context.verify_mode != ssl.CERT_REQUIRED or not self.context.check_hostname:
+            raise Refused()
+        self.guard = lambda: None
+        self.connect = connect  # private fixture injection, never CLI/config endpoint selection
+
+    def fetch(self, path, query, maximum, end):
+        if path not in PATHS or not isinstance(query, str) or "\r" in query or "\n" in query:
+            raise Refused()
+        connection = http.client.HTTPConnection(HOST, 443, timeout=10)
+        raw = None
+        try:
+            with deadline(end):
+                self.guard()
+                raw = self.connect((HOST, 443), timeout=max(0.001, end - time.monotonic()))
+                connection.sock = self.context.wrap_socket(raw, server_hostname=HOST)
+                raw = None
+                self.guard()
+                # Preconnected HTTPConnection does not reconnect/retry after failure.
+                connection.request(
+                    "GET",
+                    path + "?" + query,
+                    headers={
+                        "Host": HOST,
+                        "Accept": "application/json",
+                        "Accept-Encoding": "identity",
+                        "Connection": "close",
+                        "User-Agent": "SteamCompass-finite/1",
+                    },
+                )
+                response = connection.getresponse()
+                if response.status != 200:
+                    outcome = (
+                        "rate_limited"
+                        if response.status == 429
+                        else "redirect_refused"
+                        if 300 <= response.status < 400
+                        else "private_or_permission_denied"
+                        if response.status in (401, 403)
+                        else "unavailable"
+                    )
+                    raise TransportRefused(outcome)
+                headers = response.getheaders()
+                if (
+                    response.status != 200
+                    or sum(len(k) + len(v) for k, v in headers) > 32768
+                    or any(
+                        len(response.headers.get_all(k, [])) > 1
+                        for k in (
+                            "Content-Type",
+                            "Content-Encoding",
+                            "Content-Length",
+                            "Transfer-Encoding",
+                        )
+                    )
+                    or response.headers.get("Content-Encoding", "identity") != "identity"
+                    or response.headers.get("Content-Type", "").split(";")[0] != "application/json"
+                    or (
+                        response.headers.get("Transfer-Encoding")
+                        and response.headers.get("Content-Length")
+                    )
+                ):
+                    raise Refused()
+                length = response.headers.get("Content-Length")
+                if length is not None and (
+                    not length.isascii() or not length.isdigit() or int(length) > maximum
+                ):
+                    raise Refused()
+                body = bytearray()
+                while chunk := response.read(min(16384, maximum + 1 - len(body))):
+                    self.guard()
+                    body.extend(chunk)
+                    if len(body) > maximum:
+                        raise Refused()
+                if length is not None and len(body) != int(length):
+                    raise Refused()
+                self.guard()
+                return body
+        except Refused:
+            raise
+        except BaseException:
+            raise Refused() from None
+        finally:
+            connection.close()
+            if raw is not None:
+                raw.close()

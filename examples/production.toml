@@ -1,0 +1,17 @@
+# Prepared example only: replace reserved example hostname and proxy address.
+# Provision /data, /keys and /backups as service-owned 0700 local directories.
+[server]
+runtime_mode = "production"
+port = 8000
+backend_bind = "0.0.0.0"
+canonical_origin = "https://compass.example.test"
+trusted_proxy = "192.0.2.2"
+
+[database]
+path = "/data/steamcompass.sqlite3"
+
+[credentials]
+directory = "/keys"
+
+[operations]
+backup_directory = "/backups"

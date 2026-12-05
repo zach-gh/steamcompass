@@ -247,9 +247,7 @@ def main():
                     with page.expect_response(
                         lambda r: r.request.method == "POST" and r.url.endswith("/credentials")
                     ) as mutation:
-                        page.get_by_role(
-                            "button", name="Initialize synthetic keyring", exact=True
-                        ).click()
+                        page.get_by_role("button", name="Initialize keyring", exact=True).click()
                     assert mutation.value.status == 200
                     page.wait_for_load_state("networkidle")
                     page.goto(ORIGIN + "/credentials")
@@ -258,9 +256,7 @@ def main():
                     with page.expect_response(
                         lambda r: r.request.method == "POST" and r.url.endswith("/credentials")
                     ) as mutation:
-                        page.get_by_role(
-                            "button", name="Replace synthetic credential", exact=True
-                        ).click()
+                        page.get_by_role("button", name="Replace credential", exact=True).click()
                     assert mutation.value.status == 200
                     page.wait_for_load_state("networkidle")
                     page.goto(ORIGIN + "/credentials")
@@ -279,9 +275,7 @@ def main():
                     with page.expect_response(
                         lambda r: r.request.method == "POST" and r.url.endswith("/credentials")
                     ) as mutation:
-                        page.get_by_role(
-                            "button", name="Rotate synthetic encryption key", exact=True
-                        ).click()
+                        page.get_by_role("button", name="Rotate encryption key", exact=True).click()
                     assert mutation.value.status == 200
                     page.wait_for_load_state("networkidle")
                     page.goto(ORIGIN + "/credentials")

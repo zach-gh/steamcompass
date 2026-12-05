@@ -1,0 +1,8 @@
+**
+!Dockerfile
+!container/
+container/**
+!container/requirements.txt
+!dist/
+dist/**
+!dist/*.whl

@@ -1,0 +1,52 @@
+# Preparation only. Supply reviewed local config and pre-provision protected mounts.
+x-runtime: &runtime
+  image: steamcompass:phase5-local
+  user: "10001:10001"
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  pids_limit: 128
+  mem_limit: 512m
+  cpus: 1.0
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777
+  stop_grace_period: 30s
+  restart: "no"
+  volumes:
+    - type: bind
+      source: ${SC_CONFIG:?Set reviewed non-secret configuration file}
+      target: /app/config.toml
+      read_only: true
+      bind: {create_host_path: false}
+    - type: bind
+      source: ${SC_DATA:?Set protected local data directory}
+      target: /data
+      bind: {create_host_path: false}
+    - type: bind
+      source: ${SC_KEYS:?Set protected local key directory}
+      target: /keys
+      bind: {create_host_path: false}
+    - type: bind
+      source: ${SC_BACKUPS:?Set protected backup directory}
+      target: /backups
+      bind: {create_host_path: false}
+    - type: bind
+      source: ${SC_CACHE:?Set separate licensed cache directory}
+      target: /cache
+      read_only: true
+      bind: {create_host_path: false}
+services:
+  web:
+    <<: *runtime
+    build: .
+    networks: [backend]
+  worker:
+    <<: *runtime
+    command: ["--config", "/app/config.toml", "worker"]
+    network_mode: none
+    healthcheck: {disable: true}
+networks:
+  backend:
+    internal: true
+# No published backend port. A separately reviewed proxy joins this isolated network.
+# No Docker socket, host network/PID, privileged mode, deployment or auto-updater.

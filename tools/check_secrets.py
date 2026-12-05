@@ -2,8 +2,10 @@
 
 import hashlib
 import json
+import re
 import subprocess
 import sys
+from pathlib import Path
 
 from steamcompass.migrations import MIGRATIONS
 
@@ -202,6 +204,51 @@ for archive_evidence, identities in (
         ]
         if not findings[archive_evidence]:
             del findings[archive_evidence]
+# Reviewed public scanner package UIDs / advisory document fingerprints only.
+# Pin the entire reviewed artifact; then filter only that field, entropy type,
+# and exact derived value. Any changed artifact or other finding still fails.
+for evidence, expected_digest, field in (
+    (
+        "docs/phase-5-focused-evidence/current-image-raw.json",
+        # pragma: allowlist nextline secret
+        "b09a3beffaef3a2fd9430c22494fe752b22b54a15d85a3d0b9042ef7f678eefa",
+        "UID",
+    ),
+    (
+        "docs/phase-5-focused-evidence/previous-image-raw.json",
+        # pragma: allowlist nextline secret
+        "c204722dbd63a930c620d41acf6b2fdf5ea854de99612de3e0673ef1e3f135f4",
+        "UID",
+    ),
+    (
+        "docs/phase-5-focused-evidence/primary-advisory-review.json",
+        # pragma: allowlist nextline secret
+        "b1452c20805745c591a0f404b14243913211f77d75da4aae33e4594cfa360586",
+        "page_sha256",
+    ),
+):
+    if evidence not in findings:
+        continue
+    body = Path(evidence).read_bytes()
+    if hashlib.sha256(body).hexdigest() != expected_digest:
+        continue
+    lines = body.decode().splitlines()
+    retained = []
+    for item in findings[evidence]:
+        match = re.fullmatch(
+            r'\s*"' + field + r'": "([0-9a-f]+)"[,]?\s*', lines[item["line_number"] - 1]
+        )
+        if not (
+            item["type"] == "Hex High Entropy String"
+            and match
+            and hashlib.sha1(match[1].encode(), usedforsecurity=False).hexdigest()
+            == item["hashed_secret"]
+        ):
+            retained.append(item)
+    if retained:
+        findings[evidence] = retained
+    else:
+        del findings[evidence]
 if findings:
     print("Secret scan requires review in: " + ", ".join(sorted(findings)))
     sys.exit(1)

@@ -1,0 +1,19 @@
+{
+  "baseline": "https://github.com/zach-gh/steamcompass/commit/794d17e37eed130a3c531be17be74e440c50b116",
+  "prior_regression_cases": 1094,
+  "new_cases": 35,
+  "current_passed_each_runtime": 1129,
+  "prior_test_files": 54,
+  "unchanged_test_files": 53,
+  "corrected_assertion": [
+    "tests/test_phase5_recovery.py"
+  ],
+  "corrected_file_function_names_and_parametrization_unchanged": true,
+  "historical_evidence_files": 604,
+  "historical_evidence_unchanged": true,
+  "reviewed_v1_v20_source_prefix_exact": true,
+  "dependency_files_unchanged": true,
+  "accepted_specification_unchanged_before_followup_pointer": true,
+  "external_consumed_ledgers": "not accessed, modified, renewed or repeated",
+  "accepted_specification_tables_exact": true
+}

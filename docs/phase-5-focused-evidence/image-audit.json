@@ -1,0 +1,44 @@
+{
+  "scope": "Final unpublished local image; public advisory metadata only; no provider/deployment",
+  "image": "sha256:8b26fcacdfe3b027430eecfdb242846199c3e987a60b0eb96a997a47304a1697",
+  "scanner": "aquasec/trivy@sha256:2549d88efbca87517ad102cbd43e741624b5ecd04cb86fa17798774f5a80844c",
+  "scanner_config_digest": "sha256:8d0fb96b9d2dd93537aeb470e397f42841ab20abc78cd8d2b283390942ae73fd",
+  "exported_layers_match_image": true,
+  "advisory_metadata": {
+    "Version": 2,
+    "NextUpdate": "2026-12-06T13:13:38.714295092Z",
+    "UpdatedAt": "2026-12-05T13:13:38.714295362Z",
+    "DownloadedAt": "2026-12-05T13:38:46.872246113Z"
+  },
+  "counts": {
+    "LOW": 72,
+    "HIGH": 47,
+    "MEDIUM": 62,
+    "UNKNOWN": 12
+  },
+  "critical": 0,
+  "high_unique_cves": 11,
+  "python_findings": 0,
+  "fixable_findings": 0,
+  "raw_result": "current-image-raw.json",
+  "previous_raw": "previous-image-raw.json",
+  "remediation": {
+    "removed_executables": [
+      "mount",
+      "umount",
+      "nsenter",
+      "infocmp"
+    ],
+    "shadow_packages": [
+      {
+        "package": "login.defs",
+        "version": "1:4.17.4-2+deb13u1"
+      },
+      {
+        "package": "passwd",
+        "version": "1:4.17.4-2+deb13u1"
+      }
+    ]
+  },
+  "SEC-07": "HOLD pending independent applicability acceptance; no ignore/waiver"
+}

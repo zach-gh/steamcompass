@@ -1,5 +1,7 @@
 # Phase 5 image supply-chain and vulnerability review
 
+The original Checkpoint 1 analysis below is retained. Current remediation, final image, complete raw old/new scans and all47-package/11-CVE proposed dispositions with owner/expiry are in the [focused closure report](PHASE-5-FOCUSED-CLOSURE.md#container-remediation-and-proposed-applicability-sec-07). Security remains HOLD; no disposition is accepted here.
+
 ## Result and reproducible scope
 
 **Image/security release gate HOLD pending independent applicability review.** The current [machine-readable scan](phase-5-evidence/image-audit.json) retains every high finding: 47 OS package findings representing 11 unique CVEs, no critical findings and no Python package findings. There are also 74 low, 62 medium and 12 unknown OS findings. These are scanner classifications, not 47 independently exploitable application paths. No ignore file, VEX suppression, “unfixed” filtering or release exception is used.

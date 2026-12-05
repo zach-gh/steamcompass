@@ -1,5 +1,7 @@
 # Phase 5 — consolidated engineering Checkpoint 1
 
+Checkpoint 1 record retained below. The maintainer accepted its foundations for continued development; current focused corrections, exact evidence and outstanding gates are in [the focused continuation](PHASE-5-FOCUSED-CLOSURE.md).
+
 ## Authority and disposition
 
 The maintainer authorized Phase 5 after merged PR #18. Baseline `9f3ec86a367e0d14f4cb00d73a04ad06ddfed402` was verified to have the identical tree to reviewed `8cab98d5e278b255bd8b8f3480de7fdfc3f03179`. Work remained in the original checkout on `codex/phase-5-production-release`. D-037 records authority; D-038 records implementation decisions. This document describes the consolidated initial checkpoint for independent review, not deployment or full v1 acceptance.

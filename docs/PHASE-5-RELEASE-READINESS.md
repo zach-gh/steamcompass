@@ -1,4 +1,22 @@
-# Phase 5 release-readiness register — Checkpoint 1
+# Phase 5 release-readiness register — focused continuation
+
+## Focused continuation delta
+
+Maintainer accepted Checkpoint 1 foundations for continued development. [SC-5-01/02/03 closure](PHASE-5-FOCUSED-CLOSURE.md) now supplies serialized protected backup publication/retention, independent artifact versus fenced schedule health, complete86-table stewardship inventory and explicit supported writer/schema restoration. All1,094 prior identities remain;1,129 cases pass on each supported installed runtime. Additive v21 preserves reviewed v1-v20; dependencies and historical evidence remain unchanged.
+
+| Affected IDs | Current disposition |
+|---|---|
+|OPS-01/02, SEC-09, NFR-04/07|Focused race/fence/retention/upgrade corrections verified synthetically, including populated19/20 migration and stopped-service restore; actual host/operator recovery remains gated|
+|SEC-04/08|Compatibility rules, requester delivery/schedule preferences, private progress/health and snapshot recovery inventories completed; cross-profile export/purge and minimal revocation tombstones preserved|
+|SEC-07|Supported exact shadow update and unused risky executable removal; final scan0 critical/47 high/62 medium/72 low/12 unknown. Complete raw results and individual proposed high dispositions retained. **HOLD pending independent acceptance/remediation**, no waiver|
+|LIB-01, REV-01|Exact S-1/R-1 finite engine passes16 authored preflight cases; actual transport/key entry remains closed, future protected live-adapter review/individual approval required|
+|PRICE-01/ALERT-01|Mandatory pricing permission/identity/seller/activation/strict-history still HOLD; alternative CheapShark feasibility does not satisfy strict replacement gates|
+|COMP-01/03|November evidence/policy/ledgers preserved; public metadata has no post-November source. No archive acquisition or ordinary selection; finite candidate/recipient process remains gated|
+|META-01, LIB-03, WISH-01 and conditional COMP/LIB-04|Focused source recommendations and A-1 proposal prepared; E-1–E-6 remain unapproved exceptions; manual/local/unknown fallbacks remain|
+|UI-01/NFR-01–06/CLI-01|Current installed matrix, affected HTTPS/normal/demo/browser/resource/container and quality evidence retained. Physical clients/cross-engine/formal accessibility unverified|
+|Private installation|Eight read-only Mojito reads authorized but unexecuted because supplied host label did not resolve; established connection target required. No deployment authority|
+
+Every original row below remains allocated as originally accepted; the delta updates evidence, not classification. Final exact published head/hosted CI accompanies the continuation handoff.
 
 ## Disposition
 

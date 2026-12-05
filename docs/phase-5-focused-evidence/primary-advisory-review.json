@@ -1,0 +1,2776 @@
+{
+  "scope": "Public primary Debian advisory comparison, no provider/host access",
+  "results": [
+    {
+      "cve": "CVE-2005-2541",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2005-2541",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "1.35+dfsg-3.1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "72e31b15cf2030c0f8ee1c68de4af48ca7c63a420e810f4a25d2bb3f641439bb",
+      "installed_findings": [
+        {
+          "package": "tar",
+          "version": "1.35+dfsg-3.1",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2007-5686",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2007-5686",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "1:4.17.4-2",
+          "vulnerable"
+        ],
+        [
+          "",
+          "trixie (security)",
+          "1:4.17.4-2+deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "b9172f4e348426eada619b97c76ac4736cd5b845a288c05fcf8f898976a24353",
+      "installed_findings": [
+        {
+          "package": "login.defs",
+          "version": "1:4.17.4-2",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "passwd",
+          "version": "1:4.17.4-2",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2010-4756",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2010-4756",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.41-12+deb13u5",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "630199bbe6ad015d1b75d5d2ddb9b258f05c4c577222668e530eb9715c94448c",
+      "installed_findings": [
+        {
+          "package": "libc-bin",
+          "version": "2.41-12+deb13u5",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libc6",
+          "version": "2.41-12+deb13u5",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2011-3374",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2011-3374",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie (security), trixie",
+          "3.0.4",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "ea8fc7f5e5a6aded5df6c450bfe4c38a350dfad2bdc4291de00a23399675183c",
+      "installed_findings": [
+        {
+          "package": "apt",
+          "version": "3.0.4",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libapt-pkg7.0",
+          "version": "3.0.4",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2011-4116",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2011-4116",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "5.40.1-6+deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "19f21724d57db00e8373ba5514fe5a515c533d3c8894c15af0a4101c72600f93",
+      "installed_findings": [
+        {
+          "package": "perl-base",
+          "version": "5.40.1-6+deb13u1",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2013-4392",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2013-4392",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "257.13-1~deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "7c8250933fd52360362eee1d6f240896d5bddfbec86d0f49a2aef0881975bc8e",
+      "installed_findings": [
+        {
+          "package": "libsystemd0",
+          "version": "257.13-1~deb13u1",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libudev1",
+          "version": "257.13-1~deb13u1",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2017-18018",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2017-18018",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "9.7-3",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "24de608908d9369dbee8438287ff1ef00e8f206ea747b5c4105349179cf8a343",
+      "installed_findings": [
+        {
+          "package": "coreutils",
+          "version": "9.7-3",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2018-20796",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2018-20796",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.41-12+deb13u5",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "38e3916fd5ec2baa01a8592c183d680ddab4ece3328765a98482b847180831c9",
+      "installed_findings": [
+        {
+          "package": "libc-bin",
+          "version": "2.41-12+deb13u5",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libc6",
+          "version": "2.41-12+deb13u5",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2019-1010022",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2019-1010022",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.41-12+deb13u5",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "3b0534c20dfe1143dfc5f9889bbfd71b4b4b7a63253cb2446b3138f025848309",
+      "installed_findings": [
+        {
+          "package": "libc-bin",
+          "version": "2.41-12+deb13u5",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libc6",
+          "version": "2.41-12+deb13u5",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2019-1010023",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2019-1010023",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.41-12+deb13u5",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "c1fb98b367ed975afc0b704973b4de7f87bd62c46ee60053185bdf2106454b73",
+      "installed_findings": [
+        {
+          "package": "libc-bin",
+          "version": "2.41-12+deb13u5",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libc6",
+          "version": "2.41-12+deb13u5",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2019-1010024",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2019-1010024",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.41-12+deb13u5",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "06bf97884a5acc380ae44b3d978f7a279b2fff9f56a486c6b650254e2bd1f0a4",
+      "installed_findings": [
+        {
+          "package": "libc-bin",
+          "version": "2.41-12+deb13u5",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libc6",
+          "version": "2.41-12+deb13u5",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2019-1010025",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2019-1010025",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.41-12+deb13u5",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "e79051a4623d634c3f1e74a72618ceaff24f947195b004fdd1a8fe6db32846fc",
+      "installed_findings": [
+        {
+          "package": "libc-bin",
+          "version": "2.41-12+deb13u5",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libc6",
+          "version": "2.41-12+deb13u5",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2019-9192",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2019-9192",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.41-12+deb13u5",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "6c5654d95f3171de9decc40705914419a379026794ac72901bc94b0e6d7b8a2b",
+      "installed_findings": [
+        {
+          "package": "libc-bin",
+          "version": "2.41-12+deb13u5",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libc6",
+          "version": "2.41-12+deb13u5",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2021-45346",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2021-45346",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "3.46.1-7+deb13u2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "c58b9c8917b08377c42ca3f6a93c47db49a0cbcc3c8d115e8f85aa8f6b81e944",
+      "installed_findings": [
+        {
+          "package": "libsqlite3-0",
+          "version": "3.46.1-7+deb13u2",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2022-0563",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2022-0563",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie (security), trixie",
+          "2.41.5-0+deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "00feb7f18e310259c9a494a0d52fc3a4586c39c59422ca0ea36279acfe0aa131",
+      "installed_findings": [
+        {
+          "package": "bsdutils",
+          "version": "1:2.41.5-0+deb13u1",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libblkid1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "liblastlog2-2",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libmount1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libsmartcols1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libuuid1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "login",
+          "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "mount",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "util-linux",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2023-31437",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2023-31437",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "257.13-1~deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "bdc4307019fd37e793647fcda276a3ca4a2f60cb5d3bf7659791254933b96b46",
+      "installed_findings": [
+        {
+          "package": "libsystemd0",
+          "version": "257.13-1~deb13u1",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libudev1",
+          "version": "257.13-1~deb13u1",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2023-31438",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2023-31438",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "257.13-1~deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "e97c210b91bd1d7378c4e0a21757c63e2b17eb0c3dc0f11582057cc0180b390c",
+      "installed_findings": [
+        {
+          "package": "libsystemd0",
+          "version": "257.13-1~deb13u1",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libudev1",
+          "version": "257.13-1~deb13u1",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2023-31439",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2023-31439",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "257.13-1~deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "35b819b1da7cbe58acfa9b89a81bee0bd10980c595ac3580074fb8633fea6c57",
+      "installed_findings": [
+        {
+          "package": "libsystemd0",
+          "version": "257.13-1~deb13u1",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libudev1",
+          "version": "257.13-1~deb13u1",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2024-56433",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2024-56433",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "1:4.17.4-2",
+          "vulnerable"
+        ],
+        [
+          "",
+          "trixie (security)",
+          "1:4.17.4-2+deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "f8c384d022e00a61902fc984440d3050ad8a109f24759fbdb0679c87b50ab6cc",
+      "installed_findings": [
+        {
+          "package": "login.defs",
+          "version": "1:4.17.4-2",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "passwd",
+          "version": "1:4.17.4-2",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2025-5278",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2025-5278",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "9.7-3",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "c96afff5a12d851ddedb174c7838c337d396926897275405ba50e250f49a5a21",
+      "installed_findings": [
+        {
+          "package": "coreutils",
+          "version": "9.7-3",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2025-6141",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2025-6141",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "6.5+20250216-2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "d44dc6cc2ebd927c3a56d0ccc9b98c5e6fe637c40e8bb862116d5713e05470d9",
+      "installed_findings": [
+        {
+          "package": "libncursesw6",
+          "version": "6.5+20250216-2",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libtinfo6",
+          "version": "6.5+20250216-2",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "ncurses-base",
+          "version": "6.5+20250216-2",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "ncurses-bin",
+          "version": "6.5+20250216-2",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2025-69720",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2025-69720",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "6.5+20250216-2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "3542be519daaef8f60a0fd662f4a6129a238f59ef9b86155869d49cfd2b3af78",
+      "installed_findings": [
+        {
+          "package": "libncursesw6",
+          "version": "6.5+20250216-2",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "libtinfo6",
+          "version": "6.5+20250216-2",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "ncurses-base",
+          "version": "6.5+20250216-2",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "ncurses-bin",
+          "version": "6.5+20250216-2",
+          "severity": "HIGH",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2025-70873",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2025-70873",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "3.46.1-7+deb13u2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "cb9d8a01a8429dbaad77178f259cd3f74b50845e58197c3e16a71f47efe9c245",
+      "installed_findings": [
+        {
+          "package": "libsqlite3-0",
+          "version": "3.46.1-7+deb13u2",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-100290",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-100290",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.41-12+deb13u5",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "f3415b74fb7072977b913c5b9b35fd6885f1757adf15fe462ba4d3a7e60dd301",
+      "installed_findings": [
+        {
+          "package": "libc-bin",
+          "version": "2.41-12+deb13u5",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libc6",
+          "version": "2.41-12+deb13u5",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-102010",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-102010",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "12.4.0-5",
+          "vulnerable"
+        ],
+        [
+          "gcc-13 ( PTS )",
+          "trixie",
+          "13.3.0-16",
+          "vulnerable"
+        ],
+        [
+          "gcc-14 ( PTS )",
+          "trixie",
+          "14.2.0-19",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "13e41c1cf7dc033e868c6e2a45e6a94170bbc6079268c26028de512c46673812",
+      "installed_findings": [
+        {
+          "package": "gcc-14-base",
+          "version": "14.2.0-19",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libgcc-s1",
+          "version": "14.2.0-19",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libstdc++6",
+          "version": "14.2.0-19",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-102473",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-102473",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "0.5.12-12",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "c281b8690e2de9f9cfb82e884bc9719c1e6284e582042e647569d5f6fb6b94bb",
+      "installed_findings": [
+        {
+          "package": "dash",
+          "version": "0.5.12-12",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-102474",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-102474",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "0.5.12-12",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "2b5d0f4f2026f8f5d2c910cc6928526b1f89bfd6feee1a4d1a18ba1c977a4b14",
+      "installed_findings": [
+        {
+          "package": "dash",
+          "version": "0.5.12-12",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-114690",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-114690",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "12.4.0-5",
+          "vulnerable"
+        ],
+        [
+          "gcc-13 ( PTS )",
+          "trixie",
+          "13.3.0-16",
+          "vulnerable"
+        ],
+        [
+          "gcc-14 ( PTS )",
+          "trixie",
+          "14.2.0-19",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "76a0779978da9cfbc5b674fa014c7d2f0d33cec85a0b9c675d1807be773ebfbe",
+      "installed_findings": [
+        {
+          "package": "gcc-14-base",
+          "version": "14.2.0-19",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libgcc-s1",
+          "version": "14.2.0-19",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libstdc++6",
+          "version": "14.2.0-19",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-114691",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-114691",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "12.4.0-5",
+          "vulnerable"
+        ],
+        [
+          "gcc-13 ( PTS )",
+          "trixie",
+          "13.3.0-16",
+          "vulnerable"
+        ],
+        [
+          "gcc-14 ( PTS )",
+          "trixie",
+          "14.2.0-19",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "68bf08290c1c65d65ad620cda6e3462f2cadc25d02babde3b0740306fe204896",
+      "installed_findings": [
+        {
+          "package": "gcc-14-base",
+          "version": "14.2.0-19",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libgcc-s1",
+          "version": "14.2.0-19",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libstdc++6",
+          "version": "14.2.0-19",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-115455",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-115455",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "12.4.0-5",
+          "fixed"
+        ],
+        [
+          "gcc-13 ( PTS )",
+          "trixie",
+          "13.3.0-16",
+          "vulnerable"
+        ],
+        [
+          "gcc-14 ( PTS )",
+          "trixie",
+          "14.2.0-19",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "eff447450caa000ffc84a652cb794b80b6b0c2cdcb3f2fb94ab1e2e08ddcb196",
+      "installed_findings": [
+        {
+          "package": "gcc-14-base",
+          "version": "14.2.0-19",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libgcc-s1",
+          "version": "14.2.0-19",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libstdc++6",
+          "version": "14.2.0-19",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-115456",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-115456",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "12.4.0-5",
+          "vulnerable"
+        ],
+        [
+          "gcc-13 ( PTS )",
+          "trixie",
+          "13.3.0-16",
+          "vulnerable"
+        ],
+        [
+          "gcc-14 ( PTS )",
+          "trixie",
+          "14.2.0-19",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "4148ba6649843a2755a2471adfe40bd88e0a7bc5cf27def41e1f1781b7ba832b",
+      "installed_findings": [
+        {
+          "package": "gcc-14-base",
+          "version": "14.2.0-19",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libgcc-s1",
+          "version": "14.2.0-19",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libstdc++6",
+          "version": "14.2.0-19",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-115819",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-115819",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.41-12+deb13u5",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "065760c6d2b9b506011b26bf0da9a7a072939395cbeacd017ae2e35d13fad623",
+      "installed_findings": [
+        {
+          "package": "libc-bin",
+          "version": "2.41-12+deb13u5",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libc6",
+          "version": "2.41-12+deb13u5",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-119371",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-119371",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "3.46.1-7+deb13u2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "34d20a2af3fddfb13312cbb4c57d139802b773bd0f107eff996c9cf403b42c16",
+      "installed_findings": [
+        {
+          "package": "libsqlite3-0",
+          "version": "3.46.1-7+deb13u2",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-119372",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-119372",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "3.46.1-7+deb13u2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "466cdcb29bf2f909999e1d5480d5c53f77b070d7580be8c920e4ac54d943fcf5",
+      "installed_findings": [
+        {
+          "package": "libsqlite3-0",
+          "version": "3.46.1-7+deb13u2",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-119373",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-119373",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "3.46.1-7+deb13u2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "caa306ace78626cf4c28044f3d1053a2d7a5785ebe88d42504218e5ffa23aaee",
+      "installed_findings": [
+        {
+          "package": "libsqlite3-0",
+          "version": "3.46.1-7+deb13u2",
+          "severity": "HIGH",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-119374",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-119374",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "3.46.1-7+deb13u2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "08ee3a28b1be9e9dfcbad161a79731b08cc08a6b54caef90098da46bfc574cdc",
+      "installed_findings": [
+        {
+          "package": "libsqlite3-0",
+          "version": "3.46.1-7+deb13u2",
+          "severity": "HIGH",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-119375",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-119375",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "3.46.1-7+deb13u2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "46961a1cefa8765a8f99a2572a67af2f3d490421d0416cbdf5e214ec3c4a5927",
+      "installed_findings": [
+        {
+          "package": "libsqlite3-0",
+          "version": "3.46.1-7+deb13u2",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-119376",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-119376",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "3.46.1-7+deb13u2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "d2dbbd1afc7311b3ce0428bdec5024e730d5fafec313b2733f7fd3c014b87a1d",
+      "installed_findings": [
+        {
+          "package": "libsqlite3-0",
+          "version": "3.46.1-7+deb13u2",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-119377",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-119377",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "3.46.1-7+deb13u2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "23abee8d5e52f72fce857f4cab4a90c380178c3aa2a9f10ac1d445392f8b2f67",
+      "installed_findings": [
+        {
+          "package": "libsqlite3-0",
+          "version": "3.46.1-7+deb13u2",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-119378",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-119378",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "3.46.1-7+deb13u2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "d0d207431b0d88daf200fe095a2bec99df5dfdd38ad038bcb8aeb79bdb5583d6",
+      "installed_findings": [
+        {
+          "package": "libsqlite3-0",
+          "version": "3.46.1-7+deb13u2",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-119379",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-119379",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "3.46.1-7+deb13u2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "d7171e070be82e7ea297bad3ab3d2ca5aee54a70b198c5a2bec2b762ac942679",
+      "installed_findings": [
+        {
+          "package": "libsqlite3-0",
+          "version": "3.46.1-7+deb13u2",
+          "severity": "HIGH",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-119591",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-119591",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "3.46.1-7+deb13u2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "bc8da5e5c87e884da7c92a61855631e19dff21e9ca81757374e45ed2c8565b97",
+      "installed_findings": [
+        {
+          "package": "libsqlite3-0",
+          "version": "3.46.1-7+deb13u2",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-121481",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-121481",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "3.5.9-1~deb13u1",
+          "vulnerable"
+        ],
+        [
+          "",
+          "trixie (security)",
+          "3.5.10-1~deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "899ea889f7cdd25cd0da419b0ecce916cbe2676d5b1756bd70113c031b75caaa",
+      "installed_findings": [
+        {
+          "package": "libssl3t64",
+          "version": "3.5.10-1~deb13u1",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "openssl",
+          "version": "3.5.10-1~deb13u1",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "openssl-provider-legacy",
+          "version": "3.5.10-1~deb13u1",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-121757",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-121757",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.41-12+deb13u5",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "3b1b3f120ec1e9e4a5d0aa06c6d7fc09b1c61666b0fc78b01ad6531fae0c23df",
+      "installed_findings": [
+        {
+          "package": "libc-bin",
+          "version": "2.41-12+deb13u5",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libc6",
+          "version": "2.41-12+deb13u5",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-121758",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-121758",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.41-12+deb13u5",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "ed70c446dda6c28f77aa5a8aba5b39f8c6f147e8bc2f9dd86c4baed9c009a531",
+      "installed_findings": [
+        {
+          "package": "libc-bin",
+          "version": "2.41-12+deb13u5",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libc6",
+          "version": "2.41-12+deb13u5",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-124024",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-124024",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.41-12+deb13u5",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "8c11d0cc84897a7cde40ea25aed06a94aabead4cb7e193674cefa759d9fbb2bc",
+      "installed_findings": [
+        {
+          "package": "libc-bin",
+          "version": "2.41-12+deb13u5",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libc6",
+          "version": "2.41-12+deb13u5",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-125709",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-125709",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "12.4.0-5",
+          "vulnerable"
+        ],
+        [
+          "gcc-13 ( PTS )",
+          "trixie",
+          "13.3.0-16",
+          "vulnerable"
+        ],
+        [
+          "gcc-14 ( PTS )",
+          "trixie",
+          "14.2.0-19",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "d413487e6eccbf4603bad887cba9fa3f002592e0846614190e6612669802e063",
+      "installed_findings": [
+        {
+          "package": "gcc-14-base",
+          "version": "14.2.0-19",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libgcc-s1",
+          "version": "14.2.0-19",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libstdc++6",
+          "version": "14.2.0-19",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-126765",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-126765",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.41-12+deb13u5",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "d8fa1f7c644e686fc9e529f5c5ced7cea8c2ae4a87295771cdb432aa067e4ce0",
+      "installed_findings": [
+        {
+          "package": "libc-bin",
+          "version": "2.41-12+deb13u5",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libc6",
+          "version": "2.41-12+deb13u5",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-135901",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-135901",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "1:4.17.4-2",
+          "vulnerable"
+        ],
+        [
+          "",
+          "trixie (security)",
+          "1:4.17.4-2+deb13u1",
+          "fixed"
+        ],
+        [
+          "shadow",
+          "source",
+          "trixie",
+          "1:4.17.4-2+deb13u1",
+          "",
+          "DSA-6661-1",
+          ""
+        ]
+      ],
+      "page_sha256": "c05261013cd7f0f4f1e5dbd4a1fdcd92f5967207646c35d0cbe0492ef286eae3",
+      "installed_findings": [
+        {
+          "package": "login.defs",
+          "version": "1:4.17.4-2",
+          "severity": "LOW",
+          "scanner_fix": "1:4.17.4-2+deb13u1"
+        },
+        {
+          "package": "passwd",
+          "version": "1:4.17.4-2",
+          "severity": "LOW",
+          "scanner_fix": "1:4.17.4-2+deb13u1"
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-137898",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-137898",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "1.7.0-5",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "3c40bbdc36a9fab0f785cc8a21d8749ed671d3ad240a122e5b2eec1c782d5654",
+      "installed_findings": [
+        {
+          "package": "libpam-modules",
+          "version": "1.7.0-5",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libpam-modules-bin",
+          "version": "1.7.0-5",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libpam-runtime",
+          "version": "1.7.0-5",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "libpam0g",
+          "version": "1.7.0-5",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-15059",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-15059",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "257.13-1~deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "6116523d6f5f0ed325716c233f9132790892135a8efc048067f59e8fd10c047d",
+      "installed_findings": [
+        {
+          "package": "libsystemd0",
+          "version": "257.13-1~deb13u1",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libudev1",
+          "version": "257.13-1~deb13u1",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-15534",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-15534",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "5.40.1-6+deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "c9e7337ca66252eb1137ec021e49410c73724c56e79dedb981db6d03416be078",
+      "installed_findings": [
+        {
+          "package": "perl-base",
+          "version": "5.40.1-6+deb13u1",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-16742",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-16742",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "257.13-1~deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "582b19ebb9727bde143f978eef8ede0fae3b3e085553b1139ea9f6b57dff8faa",
+      "installed_findings": [
+        {
+          "package": "libsystemd0",
+          "version": "257.13-1~deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "libudev1",
+          "version": "257.13-1~deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-18477",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-18477",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "1.35+dfsg-3.1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "127781df491c3161cf7d614b96360267ce71c5a953dc964b6c241830460a178d",
+      "installed_findings": [
+        {
+          "package": "tar",
+          "version": "1.35+dfsg-3.1",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-18508",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-18508",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "1.35+dfsg-3.1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "b21ab63d4e90bfb110cd3072cc47fa5d37482849dab28d939b557f671f7b7352",
+      "installed_findings": [
+        {
+          "package": "tar",
+          "version": "1.35+dfsg-3.1",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-3184",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-3184",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie (security), trixie",
+          "2.41.5-0+deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "aedb732936701a73d66105ed0683774b54cf4c90d437dace4a7ac37a7674b0a0",
+      "installed_findings": [
+        {
+          "package": "bsdutils",
+          "version": "1:2.41.5-0+deb13u1",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libblkid1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "liblastlog2-2",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libmount1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libsmartcols1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libuuid1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "login",
+          "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "mount",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "util-linux",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-40558",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-40558",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "5.40.1-6+deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "cc68cd1576df3ceca600df022598b2cfb644c4ac8b2b862ec86449a02a7fd0c0",
+      "installed_findings": [
+        {
+          "package": "perl-base",
+          "version": "5.40.1-6+deb13u1",
+          "severity": "UNKNOWN",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-42250",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-42250",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "forky, trixie",
+          "1.0.8-6",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "b07b7acb459069e08b91b06f0f56c0e64de9492a70bbffc117c8f5b2f42522d5",
+      "installed_findings": [
+        {
+          "package": "libbz2-1.0",
+          "version": "1.0.8-6",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-50812",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-50812",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "3.46.1-7+deb13u2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "87b526437d5269a1a5fce03b423632abd2c57242cc408cbf990d02c3d94a8ef5",
+      "installed_findings": [
+        {
+          "package": "libsqlite3-0",
+          "version": "3.46.1-7+deb13u2",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-50813",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-50813",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "3.46.1-7+deb13u2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "558e16f7621b3fe8b4c313f3cb3b7f5798302bfff1fbabd2dd40a7de52222dcc",
+      "installed_findings": [
+        {
+          "package": "libsqlite3-0",
+          "version": "3.46.1-7+deb13u2",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-53910",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-53910",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "1:3.10-4",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "009545bf64b158c2248f736c6ea2fb67f566d09904891681f94a324012161425",
+      "installed_findings": [
+        {
+          "package": "diffutils",
+          "version": "1:3.10-4",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-54369",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-54369",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.3.2-2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "4677cdb2b848eca7bc76f57dd54e5d01e309f438bba58d892550db432fbde5ca",
+      "installed_findings": [
+        {
+          "package": "libacl1",
+          "version": "2.3.2-2+b1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-54370",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-54370",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.3.2-2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "36c932e9051decbe74a402bbe4df1e60f52a17c39cab2785b83901467b36758e",
+      "installed_findings": [
+        {
+          "package": "libacl1",
+          "version": "2.3.2-2+b1",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-54371",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-54371",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "1:2.5.2-3",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "8ef9888ae918a3a3ed6a43c64ad3b1cae6aea82c4bae6c7c6af873af17d8a265",
+      "installed_findings": [
+        {
+          "package": "libattr1",
+          "version": "1:2.5.2-3",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-54411",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-54411",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "1.7.0-5",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "568bb3831d974b1d7da5fded97a84a2fae4025cf0ebe6afeaa6ee0a76ce599c8",
+      "installed_findings": [
+        {
+          "package": "libpam-modules",
+          "version": "1.7.0-5",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libpam-modules-bin",
+          "version": "1.7.0-5",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libpam-runtime",
+          "version": "1.7.0-5",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libpam0g",
+          "version": "1.7.0-5",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-56391",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-56391",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "9.7-3",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "fbb23c52ed4e8476cf012deaee7a642aede63f85f8885bb187cfffc6d8af0be1",
+      "installed_findings": [
+        {
+          "package": "coreutils",
+          "version": "9.7-3",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-56392",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-56392",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "9.7-3",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "721c7f1fb3516bc383b66e029019195ad1235af599665305e249e8553ad38129",
+      "installed_findings": [
+        {
+          "package": "coreutils",
+          "version": "9.7-3",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-5704",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-5704",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "1.35+dfsg-3.1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "3791120673fc2566386144b24ea11a4edee69fd91694bf857e09a8bdede2ab1f",
+      "installed_findings": [
+        {
+          "package": "tar",
+          "version": "1.35+dfsg-3.1",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-76642",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-76642",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie (security), trixie",
+          "2.41.5-0+deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "fd40eb589f4edd1f5b2df060db1d418501f7138459069481c60471abe1efde24",
+      "installed_findings": [
+        {
+          "package": "bsdutils",
+          "version": "1:2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "libblkid1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "liblastlog2-2",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "libmount1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "libsmartcols1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "libuuid1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "login",
+          "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "mount",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "util-linux",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-78408",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-78408",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie (security), trixie",
+          "2.41.5-0+deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "c2ce37b05cca7f05768d22c20645c174592a837fb20423fa7f106dc4e6e0d104",
+      "installed_findings": [
+        {
+          "package": "bsdutils",
+          "version": "1:2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "libblkid1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "liblastlog2-2",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "libmount1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "libsmartcols1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "libuuid1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "login",
+          "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "mount",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "util-linux",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-78409",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-78409",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie (security), trixie",
+          "2.41.5-0+deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "7762ce7d10558ca03e3fcc3995b97e7a24d13ab4b1d6cdd3e4bf9ff7d357ba48",
+      "installed_findings": [
+        {
+          "package": "bsdutils",
+          "version": "1:2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "libblkid1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "liblastlog2-2",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "libmount1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "libsmartcols1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "libuuid1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "login",
+          "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "mount",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "util-linux",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-78410",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-78410",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie (security), trixie",
+          "2.41.5-0+deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "379c5c66d0d01d594d2541258cde465697294be26a08cfb9d8f67043481ecb6f",
+      "installed_findings": [
+        {
+          "package": "bsdutils",
+          "version": "1:2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "libblkid1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "liblastlog2-2",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "libmount1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "libsmartcols1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "libuuid1",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "login",
+          "version": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "mount",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        },
+        {
+          "package": "util-linux",
+          "version": "2.41.5-0+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-82560",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-82560",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "5.40.1-6+deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "5abda8037cb1bf00e3745da98d1c52def8f535cbd9bb494948c3763aec7a8bbb",
+      "installed_findings": [
+        {
+          "package": "perl-base",
+          "version": "5.40.1-6+deb13u1",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-84243",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-84243",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.41-12+deb13u5",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "0fb5940e4d18ec589b138a70d7b2195edb48b1ae8e7f4b8231ef0f70e1accec4",
+      "installed_findings": [
+        {
+          "package": "libc-bin",
+          "version": "2.41-12+deb13u5",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libc6",
+          "version": "2.41-12+deb13u5",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-91094",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-91094",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "1.22.22",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "974d301163354a531137780b2fc6240fe9ac6dffd553dc4dca370231e4391663",
+      "installed_findings": [
+        {
+          "package": "dpkg",
+          "version": "1.22.22",
+          "severity": "UNKNOWN",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-9538",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-9538",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "5.40.1-6+deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "f9466371b6a5bd0094c5a53028d43144ca3115918fb37ca7ae0d48eb9dc350b1",
+      "installed_findings": [
+        {
+          "package": "perl-base",
+          "version": "5.40.1-6+deb13u1",
+          "severity": "HIGH",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-95619",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-95619",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "12.4.0-5",
+          "vulnerable"
+        ],
+        [
+          "gcc-13 ( PTS )",
+          "trixie",
+          "13.3.0-16",
+          "vulnerable"
+        ],
+        [
+          "gcc-14 ( PTS )",
+          "trixie",
+          "14.2.0-19",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "5afe8b1706c7e38ff4f9c346a409a9e83d0b17cf5c9dbb03fee42c9158c079cb",
+      "installed_findings": [
+        {
+          "package": "gcc-14-base",
+          "version": "14.2.0-19",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libgcc-s1",
+          "version": "14.2.0-19",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "libstdc++6",
+          "version": "14.2.0-19",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "CVE-2026-95690",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-95690",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "3.5.9-1~deb13u1",
+          "vulnerable"
+        ],
+        [
+          "",
+          "trixie (security)",
+          "3.5.10-1~deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "27ef5a85ab05458a6b494973075cc835f29e38e5543e4b030944776287b34817",
+      "installed_findings": [
+        {
+          "package": "libssl3t64",
+          "version": "3.5.10-1~deb13u1",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "openssl",
+          "version": "3.5.10-1~deb13u1",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        },
+        {
+          "package": "openssl-provider-legacy",
+          "version": "3.5.10-1~deb13u1",
+          "severity": "MEDIUM",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "TEMP-0000000-071C74",
+      "primary": "https://security-tracker.debian.org/tracker/TEMP-0000000-071C74",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie (security), trixie",
+          "5.8.1-1+deb13u2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "faf916d331028f361610f1f88bbdcf18fe0c6353faf2b6eb11b0dc2342834d55",
+      "installed_findings": [
+        {
+          "package": "liblzma5",
+          "version": "5.8.1-1+deb13u2",
+          "severity": "UNKNOWN",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "TEMP-0000000-402D17",
+      "primary": "https://security-tracker.debian.org/tracker/TEMP-0000000-402D17",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.6.0-2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "d823cade2681d79e6dbb7c1f91ae8b2479b3824a3632fb93b3f7724ac2e0a32c",
+      "installed_findings": [
+        {
+          "package": "libseccomp2",
+          "version": "2.6.0-2",
+          "severity": "UNKNOWN",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "TEMP-0000000-414660",
+      "primary": "https://security-tracker.debian.org/tracker/TEMP-0000000-414660",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.6.0-2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "dabbf347b19db4d6be00964cce2c441fd6e942f55f036cd551a4ed77b25ee41e",
+      "installed_findings": [
+        {
+          "package": "libseccomp2",
+          "version": "2.6.0-2",
+          "severity": "UNKNOWN",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "TEMP-0000000-43231F",
+      "primary": "https://security-tracker.debian.org/tracker/TEMP-0000000-43231F",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.6.0-2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "84991345321b19b3313ebbb20b1e53c492c886b15c1a2356756d702ec62430a5",
+      "installed_findings": [
+        {
+          "package": "libseccomp2",
+          "version": "2.6.0-2",
+          "severity": "UNKNOWN",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "TEMP-0000000-6EAC3E",
+      "primary": "https://security-tracker.debian.org/tracker/TEMP-0000000-6EAC3E",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie (security), trixie",
+          "5.8.1-1+deb13u2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "5bf1796c916ca144c5b594451349f503fd3dd3f1b2d02c2d2e9b7127c3f6bd44",
+      "installed_findings": [
+        {
+          "package": "liblzma5",
+          "version": "5.8.1-1+deb13u2",
+          "severity": "UNKNOWN",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "TEMP-0000000-AE2C66",
+      "primary": "https://security-tracker.debian.org/tracker/TEMP-0000000-AE2C66",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.6.0-2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "f120314ed2c4c5977488915a8457a860f81798fd2ccaca26862d07160ba7bdec",
+      "installed_findings": [
+        {
+          "package": "libseccomp2",
+          "version": "2.6.0-2",
+          "severity": "UNKNOWN",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "TEMP-0000000-BA0480",
+      "primary": "https://security-tracker.debian.org/tracker/TEMP-0000000-BA0480",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie (security), trixie",
+          "5.8.1-1+deb13u2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "7e50bd8972da2078032660524b973fbcd214975642ed5ff9a60c735eac68fb99",
+      "installed_findings": [
+        {
+          "package": "liblzma5",
+          "version": "5.8.1-1+deb13u2",
+          "severity": "UNKNOWN",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "TEMP-0000000-ED49F3",
+      "primary": "https://security-tracker.debian.org/tracker/TEMP-0000000-ED49F3",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.6.0-2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "fa337e74125157cfd17fbc12918112116d0723558254ea15d7c5bf3cb726201c",
+      "installed_findings": [
+        {
+          "package": "libseccomp2",
+          "version": "2.6.0-2",
+          "severity": "UNKNOWN",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "TEMP-0000000-F88C7E",
+      "primary": "https://security-tracker.debian.org/tracker/TEMP-0000000-F88C7E",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.6.0-2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "8d24ce5da08d5b25981991e122b3f1b5b7aba33a3160ebdc3b67ac0b4b6c667b",
+      "installed_findings": [
+        {
+          "package": "libseccomp2",
+          "version": "2.6.0-2",
+          "severity": "UNKNOWN",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "TEMP-0000000-FCA4C0",
+      "primary": "https://security-tracker.debian.org/tracker/TEMP-0000000-FCA4C0",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "2.6.0-2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "adec8054ea184aff480f2931125fb1cc10ea5e0c54da68e1162c1a9033c6b0f0",
+      "installed_findings": [
+        {
+          "package": "libseccomp2",
+          "version": "2.6.0-2",
+          "severity": "UNKNOWN",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "TEMP-0290435-0B57B5",
+      "primary": "https://security-tracker.debian.org/tracker/TEMP-0290435-0B57B5",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "1.35+dfsg-3.1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "36312d2d9631e3dac72254b5706e29f2d383dd0a9d4e5d21d5e6d0f9c6fbc1c9",
+      "installed_findings": [
+        {
+          "package": "tar",
+          "version": "1.35+dfsg-3.1",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "TEMP-0517018-A83CE6",
+      "primary": "https://security-tracker.debian.org/tracker/TEMP-0517018-A83CE6",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "3.14-4",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "c03fe752e4b33419a0dd76871474703cc3119d2ca08247e990d791efd450840d",
+      "installed_findings": [
+        {
+          "package": "sysvinit-utils",
+          "version": "3.14-4",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "TEMP-0628843-DBAD28",
+      "primary": "https://security-tracker.debian.org/tracker/TEMP-0628843-DBAD28",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "1:4.17.4-2",
+          "vulnerable"
+        ],
+        [
+          "",
+          "trixie (security)",
+          "1:4.17.4-2+deb13u1",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "d7c9cc24dd92a879984de65cc85743339cb91945fd12f8620005a501b0e6e492",
+      "installed_findings": [
+        {
+          "package": "login.defs",
+          "version": "1:4.17.4-2",
+          "severity": "LOW",
+          "scanner_fix": null
+        },
+        {
+          "package": "passwd",
+          "version": "1:4.17.4-2",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    },
+    {
+      "cve": "TEMP-0841856-B18BAF",
+      "primary": "https://security-tracker.debian.org/tracker/TEMP-0841856-B18BAF",
+      "retrieved": true,
+      "trixie_rows": [
+        [
+          "",
+          "trixie",
+          "5.2.37-2",
+          "vulnerable"
+        ]
+      ],
+      "page_sha256": "db0bb4a699596dd05aba9c6363026c23864bcd52eab6bf20f4b59eae29714e7f",
+      "installed_findings": [
+        {
+          "package": "bash",
+          "version": "5.2.37-2+b10",
+          "severity": "LOW",
+          "scanner_fix": null
+        }
+      ]
+    }
+  ]
+}

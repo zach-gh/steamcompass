@@ -1,6 +1,6 @@
 # Roadmap
 
-Current scope: Phase 4 bounded engineering accepted and PR #18 merged at `9f3ec86a367e0d14f4cb00d73a04ad06ddfed402` (reviewed head `8cab98d5e278b255bd8b8f3480de7fdfc3f03179`). Phase 5 production engineering, synthetic verification, public documentation research and disposable local testing are authorized; see [Phase 5 implementation](PHASE-5-IMPLEMENTATION.md). Initial checkpoint excludes actual provider/archive access, real credential entry, personal access, correspondence, external delivery, real-cache activation, host changes, deployment, final PR, merge and release. Prior qualification budgets remain permanently spent. Every mandatory v1 requirement and conditional/provider/security/licensing gate remains in force; full v1 release is HOLD.
+Current focused continuation: Checkpoint 1 foundations at `794d17e37eed130a3c531be17be74e440c50b116` are accepted for continued engineering. Authorized SC-5-01/02/03 corrections, image remediation/applicability review, synthetic finite qualification preparation, public research and only the eight approved read-only Mojito prerequisite commands. See [focused closure report](PHASE-5-FOCUSED-CLOSURE.md). Full production/security and v1 remain HOLD; no actual gaming-provider/archive requests, real credentials/personal Steam access, correspondence/delivery, ordinary cache activation, host modification/deployment, final PR/merge/release. Prior budgets remain spent.
 
 The architecture, security and operating defaults are approved. See the [v1.0 acceptance specification](V1-ACCEPTANCE-SPEC.md) for accepted detailed phase subdivisions, acceptance IDs and release gates. Phase execution requires explicit authorization; specification approval alone does not start Phase 1. No dates or implementation claims are implied.
 
@@ -40,3 +40,7 @@ The maintainer accepts actual restricted November qualitative COMP-01/03 for Lin
 ## Phase 5 initial checkpoint
 
 Bounded Phase4 accepted/PR#18 merged; initial Phase5 production engineering and synthetic/local disposable verification is authorized. [Consolidated checkpoint](PHASE-5-IMPLEMENTATION.md) and [full readiness register](PHASE-5-RELEASE-READINESS.md) distinguish engineering, private installation and public v1. No actual access/deployment/final PR or release in Checkpoint1; independently approved finite qualification, private deployment and final engineering/release review are later checkpoints. Mandatory pricing and every remaining provider/security/license/production gate remain.
+
+## Focused Phase5 continuation
+
+Checkpoint1 foundations accepted for continued development. SC-5-01/02/03 corrections, supported image remediation and per-CVE applicability, exact finite synthetic preparation and current public research are consolidated in [focused closure](PHASE-5-FOCUSED-CLOSURE.md). Stop for independent review after exact-head hosted verification. Actual provider, cache, credentials, deployment and release remain independently gated; bounded Mojito prerequisite reads alone are authorized, currently awaiting a resolvable established connection target.

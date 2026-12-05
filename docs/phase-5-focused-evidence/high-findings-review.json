@@ -1,0 +1,464 @@
+{
+  "disposition": "PROPOSED ONLY; no CVE suppression or security acceptance",
+  "image": "sha256:8b26fcacdfe3b027430eecfdb242846199c3e987a60b0eb96a997a47304a1697",
+  "findings": [
+    {
+      "preconditions": "Privileged failed mount helper followed by post-mount hooks.",
+      "affected_functionality": "mount/umount executables removed; libmount remains installed.",
+      "application_paths": "No application mount/helper command path; no writable fstab or mount capability.",
+      "supported_fix_review": "Debian trixie no supported fixed version; upstream util-linux >=2.42.3 fixes it.",
+      "proposed_disposition": "Propose preconditions absent for supported app runtime; independent acceptance required.",
+      "residual_uncertainty": "Package source correlation persists; trusted operator rebuilding privileged tools invalidates this.",
+      "cve": "CVE-2026-76642",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-76642",
+      "packages": [
+        {
+          "name": "bsdutils",
+          "installed": "1:2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "libblkid1",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "liblastlog2-2",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "libmount1",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "libsmartcols1",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "libuuid1",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "login",
+          "installed": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "mount",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "util-linux",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        }
+      ],
+      "effective_boundary": "nonroot10001; read-only root; zero caps; no-new-privileges; seccomp; narrow data/key/backup/cache mounts; no host PID/network/Docker socket; memory512MiB/PID128/CPU1",
+      "proposed_owner": "Maintainer security reviewer; acceptance pending",
+      "review_expires": "2026-12-12 America/New_York, or earlier before any deployment",
+      "invalidated_by": "Any runtime/base/package/schema/native dependency/SQL-input/restore-input/proxy/security/privilege/mount change, new advisory, or exposed command API"
+    },
+    {
+      "preconditions": "Root nsenter --join-cgroup leaves privileged descriptor across exec.",
+      "affected_functionality": "nsenter executable removed; util-linux libraries remain.",
+      "application_paths": "No application namespace/exec API, host PID/cgroup mounts or root execution.",
+      "supported_fix_review": "Debian trixie unfixed; upstream util-linux >=2.42.4 fixes it.",
+      "proposed_disposition": "Propose affected executable absent in runtime; independent acceptance required.",
+      "residual_uncertainty": "Image layers still contain original package history; never use this image for privileged administration.",
+      "cve": "CVE-2026-78408",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-78408",
+      "packages": [
+        {
+          "name": "bsdutils",
+          "installed": "1:2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "libblkid1",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "liblastlog2-2",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "libmount1",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "libsmartcols1",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "libuuid1",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "login",
+          "installed": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "mount",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "util-linux",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        }
+      ],
+      "effective_boundary": "nonroot10001; read-only root; zero caps; no-new-privileges; seccomp; narrow data/key/backup/cache mounts; no host PID/network/Docker socket; memory512MiB/PID128/CPU1",
+      "proposed_owner": "Maintainer security reviewer; acceptance pending",
+      "review_expires": "2026-12-12 America/New_York, or earlier before any deployment",
+      "invalidated_by": "Any runtime/base/package/schema/native dependency/SQL-input/restore-input/proxy/security/privilege/mount change, new advisory, or exposed command API"
+    },
+    {
+      "preconditions": "fstab-authorized X-mount.subdir detached mount path traversal.",
+      "affected_functionality": "mount/umount removed; libmount present.",
+      "application_paths": "No mount API/capability/fstab configuration or host mount authority.",
+      "supported_fix_review": "Debian trixie scanner still affected; upstream fixes in newer suite.",
+      "proposed_disposition": "Propose trigger unavailable; retain conservative scanner classification.",
+      "residual_uncertainty": "Debian note says introduction in v2.42 while trixie package is v2.41.5; upstream/backport classification needs maintainer review, not automatic dismissal.",
+      "cve": "CVE-2026-78409",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-78409",
+      "packages": [
+        {
+          "name": "bsdutils",
+          "installed": "1:2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "libblkid1",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "liblastlog2-2",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "libmount1",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "libsmartcols1",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "libuuid1",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "login",
+          "installed": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "mount",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "util-linux",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        }
+      ],
+      "effective_boundary": "nonroot10001; read-only root; zero caps; no-new-privileges; seccomp; narrow data/key/backup/cache mounts; no host PID/network/Docker socket; memory512MiB/PID128/CPU1",
+      "proposed_owner": "Maintainer security reviewer; acceptance pending",
+      "review_expires": "2026-12-12 America/New_York, or earlier before any deployment",
+      "invalidated_by": "Any runtime/base/package/schema/native dependency/SQL-input/restore-input/proxy/security/privilege/mount change, new advisory, or exposed command API"
+    },
+    {
+      "preconditions": "Privileged restricted bind mount follows replaced source and changes inode ownership/mode.",
+      "affected_functionality": "mount executable removed; libmount present.",
+      "application_paths": "No input-to-bind-mount/ACL helper path; zero capabilities and no-new-privileges.",
+      "supported_fix_review": "No supported fixed trixie package; unstable fix is not substituted.",
+      "proposed_disposition": "Propose absent supported trigger; independent acceptance required.",
+      "residual_uncertainty": "Privileged operator additions or broader mounts invalidate conclusion.",
+      "cve": "CVE-2026-78410",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-78410",
+      "packages": [
+        {
+          "name": "bsdutils",
+          "installed": "1:2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "libblkid1",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "liblastlog2-2",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "libmount1",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "libsmartcols1",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "libuuid1",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "login",
+          "installed": "1:4.16.0-2+really2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "mount",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "util-linux",
+          "installed": "2.41.5-0+deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        }
+      ],
+      "effective_boundary": "nonroot10001; read-only root; zero caps; no-new-privileges; seccomp; narrow data/key/backup/cache mounts; no host PID/network/Docker socket; memory512MiB/PID128/CPU1",
+      "proposed_owner": "Maintainer security reviewer; acceptance pending",
+      "review_expires": "2026-12-12 America/New_York, or earlier before any deployment",
+      "invalidated_by": "Any runtime/base/package/schema/native dependency/SQL-input/restore-input/proxy/security/privilege/mount change, new advisory, or exposed command API"
+    },
+    {
+      "preconditions": "FTS5 detail=none prefix MATCH with attacker-inserted negative rowids.",
+      "affected_functionality": "SQLite 3.46.1 FTS5 compiled in; not claimed absent.",
+      "application_paths": "Exact catalog rejects virtual tables before integrity/domain SQL; no MATCH/untrusted SQL interface.",
+      "supported_fix_review": "SQLite >=3.54.0 upstream fix; trixie libsqlite3-0 3.46.1-7+deb13u2 remains affected.",
+      "proposed_disposition": "Propose named FTS trigger unavailable under tested catalog contract; general parser risk remains HOLD pending review.",
+      "residual_uncertainty": "Opening a protected but corrupt file still uses SQLite before full catalog validation. Tests prove ordinary catalog mismatch refusal, not immunity to all malformed pages.",
+      "cve": "CVE-2026-119373",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-119373",
+      "packages": [
+        {
+          "name": "libsqlite3-0",
+          "installed": "3.46.1-7+deb13u2",
+          "scanner_status": "affected",
+          "fix": null
+        }
+      ],
+      "effective_boundary": "nonroot10001; read-only root; zero caps; no-new-privileges; seccomp; narrow data/key/backup/cache mounts; no host PID/network/Docker socket; memory512MiB/PID128/CPU1",
+      "proposed_owner": "Maintainer security reviewer; acceptance pending",
+      "review_expires": "2026-12-12 America/New_York, or earlier before any deployment",
+      "invalidated_by": "Any runtime/base/package/schema/native dependency/SQL-input/restore-input/proxy/security/privilege/mount change, new advisory, or exposed command API"
+    },
+    {
+      "preconditions": "Deleting corrupted FTS5 index data with secure-delete enabled.",
+      "affected_functionality": "FTS5 compiled; secure_delete used by snapshot sanitization and purge on ordinary tables.",
+      "application_paths": "Source catalog checked before backup/deletion; staged restore verifies exact catalog before integrity and quarantine. Injected FTS catalog rejected before integrity on actual image runtime.",
+      "supported_fix_review": "SQLite >=3.54.0 upstream fix; no supported patched trixie version established.",
+      "proposed_disposition": "Propose exact FTS deletion precondition absent for supported schema; independent SQLite boundary acceptance required.",
+      "residual_uncertainty": "Do not infer generic corrupted-file safety from trusted_schema or integrity checks; trusted local operator source path alone is not binary parser hardening.",
+      "cve": "CVE-2026-119374",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-119374",
+      "packages": [
+        {
+          "name": "libsqlite3-0",
+          "installed": "3.46.1-7+deb13u2",
+          "scanner_status": "affected",
+          "fix": null
+        }
+      ],
+      "effective_boundary": "nonroot10001; read-only root; zero caps; no-new-privileges; seccomp; narrow data/key/backup/cache mounts; no host PID/network/Docker socket; memory512MiB/PID128/CPU1",
+      "proposed_owner": "Maintainer security reviewer; acceptance pending",
+      "review_expires": "2026-12-12 America/New_York, or earlier before any deployment",
+      "invalidated_by": "Any runtime/base/package/schema/native dependency/SQL-input/restore-input/proxy/security/privilege/mount change, new advisory, or exposed command API"
+    },
+    {
+      "preconditions": "Crafted SQLite session changeset applied through sqlite3changeset_apply.",
+      "affected_functionality": "ENABLE_SESSION compiled in C library; Python connection exposes no changeset API.",
+      "application_paths": "No application changeset/ctypes/native SQL/extension execution path; extension loading explicitly disabled and tested on connections and snapshot target.",
+      "supported_fix_review": "SQLite >=3.54.0 upstream fix; trixie affected.",
+      "proposed_disposition": "Propose unavailable call path; independent acceptance required.",
+      "residual_uncertainty": "A future native extension or changeset facility invalidates this; disabling extension loading is not general SQLite immunity.",
+      "cve": "CVE-2026-119379",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-119379",
+      "packages": [
+        {
+          "name": "libsqlite3-0",
+          "installed": "3.46.1-7+deb13u2",
+          "scanner_status": "affected",
+          "fix": null
+        }
+      ],
+      "effective_boundary": "nonroot10001; read-only root; zero caps; no-new-privileges; seccomp; narrow data/key/backup/cache mounts; no host PID/network/Docker socket; memory512MiB/PID128/CPU1",
+      "proposed_owner": "Maintainer security reviewer; acceptance pending",
+      "review_expires": "2026-12-12 America/New_York, or earlier before any deployment",
+      "invalidated_by": "Any runtime/base/package/schema/native dependency/SQL-input/restore-input/proxy/security/privilege/mount change, new advisory, or exposed command API"
+    },
+    {
+      "preconditions": "Privileged pathname-based libacl API on attacker-controlled ancestors.",
+      "affected_functionality": "libacl1 2.3.2-2+b1 installed; vulnerable API may exist.",
+      "application_paths": "App uses protected pinned-FD/no-symlink storage primitives, no libacl calls, and no privileged file ACL endpoint.",
+      "supported_fix_review": "Upstream acl2.4.0 adds ABI; Debian stable defers. No unstable or ABI-incompatible substitution.",
+      "proposed_disposition": "Propose privilege/API preconditions absent; independent acceptance required.",
+      "residual_uncertainty": "Future ACL helpers/dependencies or privilege/mount widening invalidate this.",
+      "cve": "CVE-2026-54369",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-54369",
+      "packages": [
+        {
+          "name": "libacl1",
+          "installed": "2.3.2-2+b1",
+          "scanner_status": "affected",
+          "fix": null
+        }
+      ],
+      "effective_boundary": "nonroot10001; read-only root; zero caps; no-new-privileges; seccomp; narrow data/key/backup/cache mounts; no host PID/network/Docker socket; memory512MiB/PID128/CPU1",
+      "proposed_owner": "Maintainer security reviewer; acceptance pending",
+      "review_expires": "2026-12-12 America/New_York, or earlier before any deployment",
+      "invalidated_by": "Any runtime/base/package/schema/native dependency/SQL-input/restore-input/proxy/security/privilege/mount change, new advisory, or exposed command API"
+    },
+    {
+      "preconditions": "Logged-in homed-managed user manipulates system group privileges.",
+      "affected_functionality": "libsystemd0 installed; systemd-homed executable absent.",
+      "application_paths": "No homed daemon, system-management socket, account-management API or host group mutation.",
+      "supported_fix_review": "Upstream newer systemd has fixes; trixie remains affected by source correlation.",
+      "proposed_disposition": "Propose affected component absent; independent acceptance required.",
+      "residual_uncertainty": "Adding host systemd sockets/services or privileged account tooling invalidates conclusion.",
+      "cve": "CVE-2026-16742",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-16742",
+      "packages": [
+        {
+          "name": "libsystemd0",
+          "installed": "257.13-1~deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "libudev1",
+          "installed": "257.13-1~deb13u1",
+          "scanner_status": "affected",
+          "fix": null
+        }
+      ],
+      "effective_boundary": "nonroot10001; read-only root; zero caps; no-new-privileges; seccomp; narrow data/key/backup/cache mounts; no host PID/network/Docker socket; memory512MiB/PID128/CPU1",
+      "proposed_owner": "Maintainer security reviewer; acceptance pending",
+      "review_expires": "2026-12-12 America/New_York, or earlier before any deployment",
+      "invalidated_by": "Any runtime/base/package/schema/native dependency/SQL-input/restore-input/proxy/security/privilege/mount change, new advisory, or exposed command API"
+    },
+    {
+      "preconditions": "infocmp analyze_string command-line parsing overflow.",
+      "affected_functionality": "infocmp executable removed; ncurses terminal libraries retained for supported CLI.",
+      "application_paths": "No application terminal-description parser/command endpoint or subprocess call to infocmp.",
+      "supported_fix_review": "No stable trixie fix; newer upstream ncurses fixes CLI tool.",
+      "proposed_disposition": "Propose affected executable absent; independent acceptance required.",
+      "residual_uncertainty": "Restoring diagnostic binaries, terminal input execution or arbitrary subprocess support invalidates conclusion.",
+      "cve": "CVE-2025-69720",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2025-69720",
+      "packages": [
+        {
+          "name": "libncursesw6",
+          "installed": "6.5+20250216-2",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "libtinfo6",
+          "installed": "6.5+20250216-2",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "ncurses-base",
+          "installed": "6.5+20250216-2",
+          "scanner_status": "affected",
+          "fix": null
+        },
+        {
+          "name": "ncurses-bin",
+          "installed": "6.5+20250216-2",
+          "scanner_status": "affected",
+          "fix": null
+        }
+      ],
+      "effective_boundary": "nonroot10001; read-only root; zero caps; no-new-privileges; seccomp; narrow data/key/backup/cache mounts; no host PID/network/Docker socket; memory512MiB/PID128/CPU1",
+      "proposed_owner": "Maintainer security reviewer; acceptance pending",
+      "review_expires": "2026-12-12 America/New_York, or earlier before any deployment",
+      "invalidated_by": "Any runtime/base/package/schema/native dependency/SQL-input/restore-input/proxy/security/privilege/mount change, new advisory, or exposed command API"
+    },
+    {
+      "preconditions": "Perl Archive::Tar allocates attacker-controlled archive payload size.",
+      "affected_functionality": "perl-base installed; Archive/Tar.pm absent in actual image.",
+      "application_paths": "App uses bounded Python parsing and exposes no Perl/archive command execution. No actual source acquired here.",
+      "supported_fix_review": "Fixed in newer Perl/Archive::Tar; stable trixie source finding postponed.",
+      "proposed_disposition": "Propose affected module absent; independent acceptance required.",
+      "residual_uncertainty": "Adding full Perl/modules or external archive processors invalidates conclusion.",
+      "cve": "CVE-2026-9538",
+      "primary": "https://security-tracker.debian.org/tracker/CVE-2026-9538",
+      "packages": [
+        {
+          "name": "perl-base",
+          "installed": "5.40.1-6+deb13u1",
+          "scanner_status": "fix_deferred",
+          "fix": null
+        }
+      ],
+      "effective_boundary": "nonroot10001; read-only root; zero caps; no-new-privileges; seccomp; narrow data/key/backup/cache mounts; no host PID/network/Docker socket; memory512MiB/PID128/CPU1",
+      "proposed_owner": "Maintainer security reviewer; acceptance pending",
+      "review_expires": "2026-12-12 America/New_York, or earlier before any deployment",
+      "invalidated_by": "Any runtime/base/package/schema/native dependency/SQL-input/restore-input/proxy/security/privilege/mount change, new advisory, or exposed command API"
+    }
+  ]
+}

@@ -1,8 +1,8 @@
-# Mojito deployment preparation — no host access or deployment authority
+# Mojito prerequisite findings and deployment preparation — no deployment authority
 
 ## Scope and current stop point
 
-Mojito is the intended first private installation; no SSH, private configuration inspection, DNS/proxy/firewall/storage change or deployment has occurred. The plan does not assume a proxy, DNS service, certificate authority or storage layout already exists. Public internet deployment is unsupported. Production engineering readiness, private operational installation and full public v1 release are separate outcomes. Mandatory provider/pricing and operational/license gates remain HOLD.
+Mojito is the intended first private installation. The focused continuation authorizes exactly eight read-only prerequisite commands, with existing strict SSH and IPv4 if necessary. The supplied host label failed name resolution before any remote command; the established alias/target is requested. No successful SSH, private configuration inspection, DNS/proxy/firewall/storage change or deployment occurred. The plan does not assume a proxy, DNS service, certificate authority or storage layout already exists. Public internet deployment is unsupported. Production engineering readiness, private operational installation and full public v1 release are separate outcomes. Mandatory provider/pricing and operational/license gates remain HOLD.
 
 Initial disposable testing uses invented data, loopback TLS and network-none containers. It cannot establish Mojito or client/network readiness. Before actual installation the maintainer must approve a finite plan naming the exact reviewed commit/image digest, host, local paths/ownership, hostname, network scope, ports, changes, stop conditions and rollback. No previous code, provider, credential or documentation approval supplies that authority.
 
@@ -77,3 +77,12 @@ Use a dedicated local appdata/pool location with tested filesystem semantics and
 ## Required eventual deployment authorization
 
 Approval must name: reviewed commit/tree and immutable image, exact private host and destination paths, service UID/GID, configuration/key/backup handling, hostname/certificate/proxy, published proxy ports, permitted IPv4/IPv6 client scope, finite commands/changes/tests, provider/delivery scope, stop conditions, backup checkpoint and rollback steps. Any change to those facts returns the affected step for review. No deployment follows automatically from Checkpoint 1, green CI, provider approval or this document.
+
+
+## Focused prerequisite disposition
+
+The eight approved reads cover OS/kernel/architecture, current UID/GID, Docker client/server and Compose versions, filesystem/mount options for the approved existing parent, capacity and owner/mode/type. They are already authorized; no broader permission is sought. A strict IPv4 BatchMode/StrictHostKeyChecking connection attempt failed name resolution before the first read. Existing SSH alias/target is missing, so all eight remain **unexecuted**, not unsupported or passing. No alternate hostname guessing, private-home traversal, sudo, environment/container/log/listener/firewall inspection, installation or change followed. Raw diagnostic output was kept private; no host/IP/UID/path is committed.
+
+Until the connection target is supplied and these reads succeed, Docker compatibility/access, local SQLite storage suitability, parent ownership/mode, available capacity and independent backup failure domain remain unknown. The existing parent is a candidate only, never an approved destination. Even a suitable local filesystem/free-space result would not prove backup disk independence or ingress/client acceptance. If a Docker read requires privilege, stop only that inspection and report refusal. Use the exact previously approved command list, retain raw output privately and publish only redacted supported/unsupported findings and specifically approved nonidentifying capacity measurements.
+
+After inspection, a separate finite deployment authorization must still choose paths/UID/GID, local appdata and backup storage, exact image/tree, proxy/hostname/certificates, restricted IPv4/IPv6 client scope, ports/changes/stop conditions and rollback. No existing proxy, DNS provider or certificate authority is assumed. Unraid remains a prepared portability plan; no server access/change occurred. Use the [updated backup identity/compatibility procedures](PHASE-5-OPERATIONS.md#focused-security-continuation-backup-locking-health-and-version-compatibility), including new empty backup storage on legacy upgrade and isolated matching-old-image recovery rather than in-place schema downgrade.

@@ -1,0 +1,26 @@
+{
+  "checks": {
+    "source_equality": {
+      "passed": true,
+      "seconds": 0.039
+    },
+    "pytest": {
+      "passed": true,
+      "seconds": 66.341,
+      "result": "1129 passed in 65.96s (0:01:05)"
+    },
+    "version": {
+      "passed": true,
+      "seconds": 0.247
+    },
+    "config": {
+      "passed": true,
+      "seconds": 0.244
+    },
+    "guarded_sync": {
+      "passed": true,
+      "seconds": 0.274
+    }
+  },
+  "python": "3.12.16"
+}

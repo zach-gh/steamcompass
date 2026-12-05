@@ -10,7 +10,7 @@ SteamCompass is a planned self-hosted gaming library intelligence dashboard for 
 
 ## Project status
 
-Current S-1 results checkpoint: accepted R-1 remains PASS_FINITE_AGGREGATE/spent. Exact approved `752fcd1` S-1 completed two normalized complete responses/zero retries and protected owner comparison; authority permanently spent. Seven additional nonprivileged plus three operator-admin firewall reads completed. See [S-1 results and infrastructure review](docs/PHASE-5-S1-RESULTS.md). Preserve1179 prior cases/v1-v21/locks/contracts/history/security decisions/E-3/E-6. No ongoing personal/provider access, A-1/C-1, activation, host change/deployment, PR/merge/release; full production/security/v1 HOLD.
+Current A-1/RP-1 results checkpoint: exact845e536 A-1 completed four normalized responses/zero retries with private owner comparison; both games supported achievements and authority is permanently spent. Mojito RP-1 retained the approved signed Docker repository and previewed exactly five new packages; no installation, service startup or firewall change. See [consolidated results](docs/PHASE-5-A1-RP1-RESULTS.md), [controlled installation proposal](docs/PHASE-5-MOJITO-CONTROLLED-INSTALL.md) and [separate C-1 decision](docs/PHASE-5-C1-NEXT-AUTHORIZATION.md). Preserve1179 cases/v1–v21/locks/contracts/history/spent ledgers/E-3/E-6. No further actual operation is authorized; production/security/v1 HOLD.
 
 ## Phase 5 engineering checkpoint
 

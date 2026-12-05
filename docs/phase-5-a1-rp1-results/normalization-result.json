@@ -1,0 +1,33 @@
+{
+  "attempts": [
+    {
+      "appid": 620,
+      "number": 1,
+      "operation": "schema",
+      "state": "complete"
+    },
+    {
+      "appid": 620,
+      "number": 2,
+      "operation": "achievements",
+      "outcome": "supported",
+      "state": "complete"
+    },
+    {
+      "appid": 440,
+      "number": 3,
+      "operation": "schema",
+      "state": "complete"
+    },
+    {
+      "appid": 440,
+      "number": 4,
+      "operation": "achievements",
+      "outcome": "supported",
+      "state": "complete"
+    }
+  ],
+  "format": "steamcompass-finite-result-v1",
+  "purpose": "A-1",
+  "state": "complete"
+}

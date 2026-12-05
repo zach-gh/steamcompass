@@ -1,0 +1,118 @@
+{
+  "result": "success",
+  "operator_exit_code": 0,
+  "receipt": {
+    "RESULT": "success",
+    "KEY_CREATED": "1",
+    "SOURCE_CREATED": "1",
+    "KEYRING_DIRECTORY_CREATED": "0",
+    "REPOSITORY_RETAINED": "1",
+    "UPDATE": "success",
+    "PREVIEW": "exact_five_new_packages_no_other_changes",
+    "HOOKS": "per_invocation_cleared_verified",
+    "ROLLBACK": "not_needed",
+    "DPKG_STATUS_UNCHANGED": "true",
+    "OTHER_INDEXES_UNCHANGED": "true",
+    "PACKAGE_INSTALLATIONS": "0",
+    "SERVICE_CHANGES": "0",
+    "FIREWALL_CHANGES": "0"
+  },
+  "source": {
+    "Types": "deb",
+    "URIs": "https://download.docker.com/linux/ubuntu",
+    "Suites": "resolute",
+    "Components": "stable",
+    "Architectures": "amd64",
+    "Signed-By": "/etc/apt/keyrings/docker.asc"
+  },
+  "primary_signing_fingerprint": "9DC8 5822 9FC7 DD38 854A E2D8 8D81 803C 0EBF CD88",
+  "primary_fingerprint_matched": true,
+  "signed_index_refresh_success": true,
+  "allow_insecure_or_unauthenticated": false,
+  "https_peer_and_hostname_verification": true,
+  "exact_versions_available_from_approved_origin": true,
+  "package_binary_hashes_from_signed_metadata_only_not_downloaded": true,
+  "packages": [
+    {
+      "Package": "docker-ce",
+      "Architecture": "amd64",
+      "Version": "5:29.10.1-1~ubuntu.26.04~resolute",
+      "Pre-Depends": "init-system-helpers (>= 1.54~)",
+      "Depends": "containerd.io (>= 2.1.5), docker-ce-cli, iptables, nftables, libc6 (>= 2.34), libsystemd0",
+      "Recommends": "apparmor, ca-certificates, docker-ce-rootless-extras, git, pigz, procps, xz-utils",
+      "Conflicts": "docker.io",
+      "Replaces": "docker-ce-cli (<< 5:28.0.0)",
+      "Filename": "dists/resolute/pool/stable/amd64/docker-ce_29.10.1-1~ubuntu.26.04~resolute_amd64.deb",
+      "SHA256_hex_groups_of_8": "0cec06fe ad1cfeb2 93609d3c f0989c84 98096ff7 392e4266 d2faf8f2 dfe28e3a"
+    },
+    {
+      "Package": "docker-ce-cli",
+      "Architecture": "amd64",
+      "Version": "5:29.10.1-1~ubuntu.26.04~resolute",
+      "Depends": "libc6 (>= 2.34)",
+      "Recommends": "docker-buildx-plugin, docker-compose-plugin",
+      "Conflicts": "docker-cli, docker.io",
+      "Breaks": "docker-ce (<< 5:0)",
+      "Replaces": "docker-ce (<< 5:0)",
+      "Filename": "dists/resolute/pool/stable/amd64/docker-ce-cli_29.10.1-1~ubuntu.26.04~resolute_amd64.deb",
+      "SHA256_hex_groups_of_8": "c051d6e2 12de9ab3 b7bbe3d2 5119303b 968f6ba7 01fe2bc4 a74f2b09 eef52d6c"
+    },
+    {
+      "Package": "containerd.io",
+      "Architecture": "amd64",
+      "Version": "2.4.2-4~ubuntu.26.04~resolute",
+      "Provides": "containerd, runc",
+      "Depends": "libc6 (>= 2.38), libseccomp2 (>= 2.6.0)",
+      "Conflicts": "containerd, runc",
+      "Replaces": "containerd, runc",
+      "Filename": "dists/resolute/pool/stable/amd64/containerd.io_2.4.2-4~ubuntu.26.04~resolute_amd64.deb",
+      "SHA256_hex_groups_of_8": "47921d44 c78dcaa8 c490025b 1602655e ed448a3c e3f8df10 4aeb1ec6 025db96c"
+    },
+    {
+      "Package": "docker-buildx-plugin",
+      "Architecture": "amd64",
+      "Version": "0.39.1-1~ubuntu.26.04~resolute",
+      "Replaces": "docker-ce-cli",
+      "Filename": "dists/resolute/pool/stable/amd64/docker-buildx-plugin_0.39.1-1~ubuntu.26.04~resolute_amd64.deb",
+      "SHA256_hex_groups_of_8": "969bbbb8 5df032d7 a3f79153 e009fb42 ad1e659f afcc2d15 a8f73420 bbde78a4"
+    },
+    {
+      "Package": "docker-compose-plugin",
+      "Architecture": "amd64",
+      "Version": "5.8.1-1~ubuntu.26.04~resolute",
+      "Recommends": "docker-buildx-plugin (>= 0.17.0)",
+      "Filename": "dists/resolute/pool/stable/amd64/docker-compose-plugin_5.8.1-1~ubuntu.26.04~resolute_amd64.deb",
+      "SHA256_hex_groups_of_8": "c1567030 4afafe04 c69459d8 f1be629f bc398607 d53fe8db 4938af66 3ebf3210"
+    }
+  ],
+  "complete_proposed_new_package_transaction": [
+    "Inst containerd.io (2.4.2-4~ubuntu.26.04~resolute Docker CE:resolute [amd64])",
+    "Inst docker-ce-cli (5:29.10.1-1~ubuntu.26.04~resolute Docker CE:resolute [amd64])",
+    "Inst docker-ce (5:29.10.1-1~ubuntu.26.04~resolute Docker CE:resolute [amd64])",
+    "Inst docker-buildx-plugin (0.39.1-1~ubuntu.26.04~resolute Docker CE:resolute [amd64])",
+    "Inst docker-compose-plugin (5.8.1-1~ubuntu.26.04~resolute Docker CE:resolute [amd64])"
+  ],
+  "additional_new_dependencies": [],
+  "removals": [],
+  "upgrades": [],
+  "downgrades": [],
+  "recommends_installed": false,
+  "apt_invocation_hooks_and_proxy_autodetect": "Reviewed privately; cleared and verified per invocation only",
+  "index_refresh": {
+    "source_scoped": true,
+    "retries": 0,
+    "timeout_seconds": 180,
+    "other_index_cleanup": false,
+    "binary_package_cache_disabled": true
+  },
+  "actual_persistent_configuration_changes": [
+    "/etc/apt/keyrings/docker.asc",
+    "/etc/apt/sources.list.d/docker.sources"
+  ],
+  "file_owner_group": "root:root",
+  "file_mode": "0644",
+  "keyring_parent_created": false,
+  "additional_host_state": "Docker repository metadata/index and APT locking state; no global cache cleanup",
+  "service_implications": "Simulation configures new containerd/Engine packages; a later actual transaction could enable/start services and create docker group. It requires separate authority and autostart inhibition. No such action occurred in RP-1.",
+  "rollback": "not needed; repository retained by explicit success authority"
+}

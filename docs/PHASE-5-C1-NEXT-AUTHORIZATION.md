@@ -1,0 +1,21 @@
+# Next C-1 authorization proposal — no acquisition or build performed
+
+Recommend **C-1-acquire alone** after independent acceptance of the published A-1/RP-1 checkpoint and its normal hosted CI. This is a proposed request, not an approval, reservation or renewal of the spent November qualification. R-1/S-1/A-1 and prior November ledgers remain permanently spent.
+
+Authorize, if separately accepted, the unchanged reviewed `tools/operational_acquisition.py` through `tools/qualification_entry.py`, on the intended locked noneditable local runtime. Bind the exact final published commit/tree and freshly emitted complete executable/runtime identity after clean-tree, installed-source, RECORD and protected-storage preflight. Use the [reviewed acquisition template](../examples/qualification/c-1-acquire.approval.json.template), a fresh private authorization ID, explicit issue/expiry no more than24h apart, approved=true only upon that new authority, and a new create-exclusive0600 approval/destination under one owner-only0700 local root. Do not reuse any private Steam identity/key or old approval/ledger. No actual approval exists for this proposal.
+
+The sole acquisition is one verified public HTTPS GET to raw.githubusercontent.com:443 at exactly:
+
+```text
+/bdefore/protondb-data/beb766004cd58e386e59e85e86f5212728f86a63/reports/reports_nov1_2026.tar.gz
+```
+
+Immutable repository/source pins, exact compressed SHA256, Git blob, member and sizes remain in the unchanged template:72,586,929 compressed bytes,536,876,505-byte regular reports_piiremoved.json. No mutable branch, alternative archive, probe request or source substitution. One attempt, zero retries/redirects/resume/alternate-peer fallback, no credentials/proxy/session-key logging, public-peer policy, verified hostname/certificate and independent native watchdog. Bounds96MiB compressed/600MiB expanded/550MiB member/1GiB RSS, at least6GiB free;600s request/900s operation. Preflight consumes no network authority; exclusive consumption and fsynced dispatch intent precede DNS/TLS.
+
+Verify exact compressed digest/Git identity, strict member path/type/size and bounded decompression/trailer; create-only protected output and fsynced readback before reporting complete. Retain only verified source for the separately approved build. Failure consumes the attempt, cleans only owned unchanged stage/output and stops. Kill/power-loss remnants require exact private reconciliation, never resumption/replacement. Publish only sanitized intent/outcome/count/timing/digest-verification and cleanup disposition, no archive/member records or private runtime/authorization identifiers. Do not send any archive request while this decision is pending.
+
+## Separate offline C-1-build decision
+
+After independent acquisition-result review, separately authorize the [reviewed build template](../examples/qualification/c-1-build.approval.json.template), fresh complete identity/approval/ledger and exact verified source path/retrieval time. A successful acquisition does not authorize parsing/building. Use november-operational-new-purpose with schema5, March1,2022 inclusive–November1,2026 exclusive semantic interval,365-day/3/3 policy, independent reconciliation, reviewed resource/deadline/row limits and protected current+rollback retention/readback. Retrieval/build dates do not create newer report evidence. The builder consumes its own ledger and cleans the unchanged approved source after a consumed attempt, as reviewed; preserve acquisition control evidence.
+
+Before setting the build template's false recipient/source-review gates true, explicitly accept ODbL/DbCL attribution, no additional restrictions, free source/method access and the recipient process, source contract and cleanup obligations. Retain the immutable method URL and source provenance. Keep derivative/source separate from personal records; apply [operational cache retention, recipient and selection gates](PHASE-5-OPERATIONAL-CACHE.md). Successful offline build still leaves ordinary selection=false. No application import, ordinary cache selection, recurring retrieval, host deployment or integration activation follows. Any selection decision and production candidate audit remain separately gated.

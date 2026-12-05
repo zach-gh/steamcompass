@@ -1,0 +1,25 @@
+{
+  "commands_attempted": 7,
+  "exit_codes": [
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "policy_rc_d_exists": false,
+  "daemon_json_exists": false,
+  "candidate_overlaps_any_returned_route_table": {
+    "172.29.0.0/24": false,
+    "172.28.0.0/16": false,
+    "172.30.0.0/24": false,
+    "172.30.1.0/24": false
+  },
+  "nonstandard_policy_rule_present": true,
+  "proposed_docker0_link_present": false,
+  "host_changes": false,
+  "raw_addresses_interfaces_table_ids_routes_rules_private": true,
+  "global_allocations_or_all_namespaces_proven": false
+}

@@ -1,0 +1,39 @@
+{
+  "implementation": "https://github.com/zach-gh/steamcompass/commit/845e53696ba2cd8207e708b7ed87f14e4cc87115",
+  "purpose": "A-1",
+  "started": "2026-12-05T23:13:46.828989+00:00",
+  "finished": "2026-12-05T23:14:21.506454+00:00",
+  "invocation_wall_seconds": 34.677463,
+  "runner_exit_code": 0,
+  "reviewed_runner_invocations": 1,
+  "owner_preconfirmation": true,
+  "owner_comparison_completed": true,
+  "key_handling": "unchanged reviewed hidden-input prompt only; helper never reads key",
+  "state": "complete",
+  "http_dispatch_intents": 4,
+  "confirmed_normalized_http200_responses": 4,
+  "retries": 0,
+  "resumptions": 0,
+  "provider_echo_identity_verified": false,
+  "per_request_wire_timings_recorded": false,
+  "timing_scope": "Entire runner invocation including hidden input, attestation, HTTP cohort, spacing and private comparison",
+  "application_import_sync_or_activation": false,
+  "request_contract": {
+    "origin": "https://api.steampowered.com",
+    "schema_path": "/ISteamUserStats/GetSchemaForGame/v2/",
+    "achievement_path": "/ISteamUserStats/GetPlayerAchievements/v1/",
+    "language": "english",
+    "appids": [
+      620,
+      440
+    ],
+    "maximum_requests": 4,
+    "maximum_response_bytes": 2097152,
+    "request_seconds": 10,
+    "cohort_seconds": 60,
+    "minimum_request_spacing_seconds": 5,
+    "human_key_and_comparison_seconds_each": 120,
+    "redirects": 0,
+    "alternative_peer_fallback": 0
+  }
+}

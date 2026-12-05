@@ -1,0 +1,17 @@
+{
+  "scope": "evidence-only continuation; no full local synthetic rerun",
+  "result_ledger_owner_timing_consistency": "pass",
+  "rp1_receipt_exact_transaction_consistency": "pass",
+  "private_identity_authorization_runtime_and_host_value_exclusion": "pass",
+  "changed_markdown_local_links_checked": 136,
+  "local_links": "pass",
+  "offline_secret_scan": {
+    "source_files": 1063,
+    "findings": 0,
+    "unchanged_scanner": true,
+    "sandbox_attempt": "Python multiprocessing forkserver socket blocked; completed outside sandbox with no online verification"
+  },
+  "git_diff_check": "pass",
+  "preservation": "preservation.json",
+  "hosted_CI": "Normal unchanged branch-push workflow; exact run and final head supplied in handoff, not preclaimed here"
+}

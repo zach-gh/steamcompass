@@ -1,0 +1,74 @@
+{
+  "purpose": "A-1",
+  "disposition": "permanently_consumed_complete",
+  "actual_approval_records": 1,
+  "reviewed_runner_invocations": 1,
+  "dispatch_intents": 4,
+  "confirmed_normalized_responses": 4,
+  "retries": 0,
+  "resumptions": 0,
+  "original_private_persistent_approval_and_ledger_retained": true,
+  "root_mode": "0700",
+  "approval_and_ledger_modes": "0600",
+  "private_identity_runtime_fingerprints_authorization_ids_paths_omitted": true,
+  "sanitized_records": [
+    {
+      "purpose": "A-1",
+      "state": "consumed"
+    },
+    {
+      "appid": 620,
+      "number": 1,
+      "operation": "schema",
+      "state": "dispatch_intent"
+    },
+    {
+      "appid": 620,
+      "number": 1,
+      "operation": "schema",
+      "state": "complete"
+    },
+    {
+      "appid": 620,
+      "number": 2,
+      "operation": "achievements",
+      "state": "dispatch_intent"
+    },
+    {
+      "appid": 620,
+      "number": 2,
+      "operation": "achievements",
+      "outcome": "supported",
+      "state": "complete"
+    },
+    {
+      "appid": 440,
+      "number": 3,
+      "operation": "schema",
+      "state": "dispatch_intent"
+    },
+    {
+      "appid": 440,
+      "number": 3,
+      "operation": "schema",
+      "state": "complete"
+    },
+    {
+      "appid": 440,
+      "number": 4,
+      "operation": "achievements",
+      "state": "dispatch_intent"
+    },
+    {
+      "appid": 440,
+      "number": 4,
+      "operation": "achievements",
+      "outcome": "supported",
+      "state": "complete"
+    },
+    {
+      "state": "complete"
+    }
+  ],
+  "prior_R1_S1_and_November_ledgers_untouched": true
+}

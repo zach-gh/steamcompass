@@ -1,5 +1,7 @@
 # Mojito firewall-compatible Engine proposal — no change authority
 
+**Latest continuation (December5,2026):** [Actual A-1/RP-1 results](PHASE-5-A1-RP1-RESULTS.md) supersede earlier unexecuted A-1/repository-preparation status only. A-1 exact845e536: four complete responses, zero retries, both supported and private owner comparison, permanently spent. RP-1 signed repository retained; exact five-new-package preview, no installation/start/firewall change. [Controlled installation](PHASE-5-MOJITO-CONTROLLED-INSTALL.md) and [C-1 acquisition/build](PHASE-5-C1-NEXT-AUTHORIZATION.md) remain separate unexecuted decisions. E-4 supported-case evidence awaits independent disposition; E-3/E-6 accepted, other gates/full production/security/v1 HOLD. Earlier stage descriptions below remain historical.
+
 The maintainer accepts conventional Engine, signed APT Compose5, operator-only sudo and nonroot containers. The accepted fourteen-read inspection is supplemented by exactly seven newly authorized nonprivileged reads and three exact administrator reads run by the operator in a secure local/SSH terminal. All operations were read-only; no repository/index, package, group, service, directory, forwarding or firewall modification occurred on Mojito.
 
 ## Measured effective-state findings

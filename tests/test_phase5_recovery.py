@@ -45,7 +45,7 @@ def test_online_snapshot_sessions_sanitized_restore_maintenance(ready, tmp_path)
         count = c.execute("SELECT count(*) FROM library").fetchone()[0]
     with db.transaction() as c:
         assert c.execute(
-            "SELECT last_success FROM maintenance_schedules WHERE kind='backup'"
+            "SELECT completed FROM backup_history WHERE origin='manual' AND outcome='successful'"
         ).fetchone()[0]
     # A fresh host-equivalent restore does not need a pre-existing live DB.
     fresh = tmp_path / "fresh"

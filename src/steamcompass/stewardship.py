@@ -41,6 +41,15 @@ EXPORT_TABLES = (
     "price_rules",
     "price_events",
     "compatibility_events",
+    "compatibility_rules",
+    "achievement_progress",
+    "achievement_status",
+    "achievement_attempts",
+    "enrichment_health",
+    "sync_health",
+    "wishlist_heads",
+    "target_context",
+    "target_witnesses",
     "profile_consent",
 )
 CONSENT_SCOPES = (
@@ -81,6 +90,11 @@ class Stewardship:
                 "created": self.auth.clock(),
                 "notice": NOTICE_VERSION,
                 "profile": profile,
+                "account": {
+                    "username": c.execute(
+                        "SELECT username FROM app_users WHERE id=?", (session.user_id,)
+                    ).fetchone()[0]
+                },
                 "scope": "personal records; excludes credentials and licensed community records",
                 "records": {},
             }
@@ -109,6 +123,47 @@ class Stewardship:
                     # Budget both serialized bytes and conservative per-row Python overhead
                     # before retaining another record; do not materialize unbounded fetchall.
                     estimated += len(json.dumps(record, ensure_ascii=True)) + 1024
+                    if total > MAX_ROWS or estimated > 128 * 1024 * 1024:
+                        raise ValidationError("export exceeds bounded personal-data limit")
+                    records.append(record)
+                result["records"][table] = records
+            # Per-account delivery preference only; never destination, digest,
+            # identity revision or another principal's configuration.
+            preference = c.execute(
+                "SELECT enabled FROM notification_configuration WHERE principal=?",
+                (session.user_id,),
+            ).fetchone()
+            result["records"]["notification_preferences"] = (
+                [{"enabled": preference[0]}] if preference else []
+            )
+            queries = {
+                "sync_schedules": (
+                    "SELECT scope,cadence,due FROM sync_schedules "
+                    "WHERE profile_id=? AND principal=? LIMIT ?",
+                    (pid, session.user_id),
+                ),
+                "price_schedules": (
+                    "SELECT kind,cadence,due FROM price_schedules "
+                    "WHERE profile_id=? AND principal=? LIMIT ?",
+                    (pid, session.user_id),
+                ),
+                "snapshot_items": (
+                    "SELECT i.* FROM snapshot_items i JOIN snapshots s "
+                    "ON s.id=i.snapshot_id WHERE s.profile_id=? LIMIT ?",
+                    (pid,),
+                ),
+                "private_metadata_quarantine": (
+                    "SELECT q.* FROM private_metadata_quarantine q JOIN snapshots s "
+                    "ON s.id=q.reference WHERE s.profile_id=? LIMIT ?",
+                    (pid,),
+                ),
+            }
+            for table, (query, parameters) in queries.items():
+                records = []
+                for row in c.execute(query, (*parameters, MAX_ROWS + 1 - total)):
+                    record = dict(row)
+                    total += 1
+                    estimated += len(json.dumps(record)) + 1024
                     if total > MAX_ROWS or estimated > 128 * 1024 * 1024:
                         raise ValidationError("export exceeds bounded personal-data limit")
                     records.append(record)
@@ -292,6 +347,7 @@ def retain(database: Database, now: float) -> None:
     with database.transaction(write=True) as c:
         if c.execute("SELECT maintenance FROM operation_state").fetchone()[0]:
             raise AccessDenied()
+        c.execute("DELETE FROM backup_history WHERE attempted<?", (now - 30 * 86400,))
         prune(c, now)  # preserves target witnesses, lifetime minima and current references
         c.execute("DELETE FROM security_events WHERE occurred<?", (now - 30 * 86400,))
         c.execute(

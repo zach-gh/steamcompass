@@ -1018,3 +1018,21 @@ MIGRATIONS = (
         ),
     ),
 )
+
+# Focused Phase 5 closure: reviewed v1-v20 stay immutable.
+MIGRATIONS = (
+    *MIGRATIONS,
+    Migration(
+        21,
+        (
+            """CREATE TABLE backup_history (
+                id TEXT PRIMARY KEY, origin TEXT NOT NULL CHECK(origin IN ('manual','scheduled')),
+                schedule_fence INTEGER, attempted REAL NOT NULL, completed REAL,
+                outcome TEXT NOT NULL CHECK(outcome IN ('running','successful','failed')),
+                retention_state TEXT NOT NULL DEFAULT 'pending'
+                    CHECK(retention_state IN ('pending','successful','held','failed'))
+            ) STRICT""",
+            "CREATE INDEX backup_history_time ON backup_history(attempted DESC,id)",
+        ),
+    ),
+)

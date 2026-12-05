@@ -176,7 +176,7 @@ def backend(config):
 
 
 def main():
-    output = ROOT / "docs/phase-5-evidence"
+    output = Path(os.environ.get("SC_PHASE5_EVIDENCE_DIR", ROOT / "docs/phase-5-evidence"))
     output.mkdir(exist_ok=True)
     report = {
         "scope": "authored disposable TLS/proxy, no real credentials/data or deployment",

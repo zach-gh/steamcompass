@@ -1,6 +1,7 @@
 """Current affected 5k/10k HTTP workflows and recovery; entirely authored local data."""
 
 import json
+import os
 import platform
 import secrets
 import time
@@ -128,7 +129,7 @@ def main():
         c["warm_p95_ms"] <= 500 and c["server_memory_mib"]["VmHWM"] <= 512 for c in report["cases"]
     )
     assert all(r["concurrent_browse"]["warm_p95_ms"] <= 500 for r in report["recovery"])
-    output = PROJECT / "docs/phase-5-evidence"
+    output = Path(os.environ.get("SC_PHASE5_EVIDENCE_DIR", PROJECT / "docs/phase-5-evidence"))
     output.mkdir(exist_ok=True)
     (output / "resources-phase5.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report))

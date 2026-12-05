@@ -104,6 +104,7 @@ class Operations:
                             self.backup_directory,
                             retain=self.backup_copies,
                             now=self.clock(),
+                            schedule_fence=job["fence"],
                         )
                 else:
                     retain(self.database, self.clock())

@@ -14,10 +14,13 @@ RUN apt-get update \
        openssl=3.5.10-1~deb13u1 \
        openssl-provider-legacy=3.5.10-1~deb13u1 \
        libzstd1=1.5.7+dfsg-1+deb13u1 \
+       login.defs=1:4.17.4-2+deb13u1 \
+       passwd=1:4.17.4-2+deb13u1 \
     && rm -rf /var/lib/apt/lists/*
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/opt/runtime/lib/python3.14/site-packages
 COPY --from=builder /opt/runtime /opt/runtime
 RUN rm -rf /usr/local/lib/python3.14/site-packages/pip* /usr/local/bin/pip* /root/.cache \
+    && rm -f /usr/bin/mount /usr/bin/umount /usr/bin/nsenter /usr/bin/infocmp \
     && find /usr -xdev -type f -perm /6000 -exec chmod a-s {} + \
     && mkdir -p /app /data /keys /backups /cache \
     && chown 10001:10001 /app /data /keys /backups /cache \

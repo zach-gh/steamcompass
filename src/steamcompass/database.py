@@ -102,6 +102,7 @@ class Database:
             connection = sqlite3.connect(
                 uri, uri=True, timeout=self.busy_timeout_ms / 1000, autocommit=True
             )
+            connection.setconfig(sqlite3.SQLITE_DBCONFIG_ENABLE_LOAD_EXTENSION, False)
             connection.row_factory = sqlite3.Row
             connection.execute("PRAGMA foreign_keys=ON")
             connection.execute("PRAGMA synchronous=FULL")

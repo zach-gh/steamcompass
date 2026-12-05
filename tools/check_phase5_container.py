@@ -302,7 +302,7 @@ assert vault.dispatch_secret('itad','api-key',mock=True).value=='invented-contai
             report["checks"]["image_history_no_test_secrets"] = True
         finally:
             subprocess.run(["docker", "rm", "-f", name], capture_output=True, timeout=20)
-    output = ROOT / "docs/phase-5-evidence"
+    output = Path(os.environ.get("SC_PHASE5_EVIDENCE_DIR", ROOT / "docs/phase-5-evidence"))
     output.mkdir(exist_ok=True)
     (output / "container.json").write_text(json.dumps(report, indent=2) + "\n")
     print(json.dumps(report))

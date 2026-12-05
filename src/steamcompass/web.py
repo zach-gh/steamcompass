@@ -1171,6 +1171,18 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
                 if data["s"].role == "admin"
                 else []
             )
+            data["backup_history"] = (
+                [
+                    dict(r)
+                    for r in c.execute(
+                        "SELECT origin,attempted,completed,outcome,retention_state "
+                        "FROM backup_history "
+                        "ORDER BY attempted DESC,id DESC LIMIT 5"
+                    )
+                ]
+                if data["s"].role == "admin"
+                else []
+            )
         data["backup_copies"] = settings.backup_copies
         return page(request, "settings", **data, profile_page=request.url.path == "/profiles")
 

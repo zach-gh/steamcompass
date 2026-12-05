@@ -4,6 +4,7 @@ Bundles are private local directories, not user exports. Master keys and license
 cache files are never included. A restored snapshot stays inaccessible pending review.
 """
 
+import fcntl
 import hashlib
 import json
 import math
@@ -27,6 +28,9 @@ from steamcompass.migrations import MIGRATIONS
 
 MAX_DATABASE = 2 * 1024**3
 MAX_SECONDS = 120
+# This reader supports this reviewed lineage only. New releases must extend it
+# deliberately, including fixture migration/restore verification.
+BACKUP_WRITERS = {"0.1.0.dev0": (4, 21)}
 
 
 class RecoveryError(Exception):
@@ -80,6 +84,8 @@ def _snapshot(source: Database, target: Path) -> None:
                 raise RecoveryError()
             dest = sqlite3.connect(target, autocommit=True)
             try:
+                dest.setconfig(sqlite3.SQLITE_DBCONFIG_ENABLE_LOAD_EXTENSION, False)
+                dest.execute("PRAGMA trusted_schema=OFF")
 
                 def progress(status: int, remaining: int, total: int) -> None:
                     if time.monotonic() - start > MAX_SECONDS:
@@ -166,9 +172,12 @@ def verify(bundle: Path) -> dict[str, Any]:
                 "sessions_sanitized",
             }
             or manifest["format"] != "steamcompass-private-backup-v1"
-            or manifest["app_version"] != __version__
+            or not isinstance(manifest["app_version"], str)
+            or manifest["app_version"] not in BACKUP_WRITERS
             or type(manifest["schema"]) is not int
-            or not 4 <= manifest["schema"] <= len(MIGRATIONS)
+            or not BACKUP_WRITERS[manifest["app_version"]][0]
+            <= manifest["schema"]
+            <= min(BACKUP_WRITERS[manifest["app_version"]][1], len(MIGRATIONS))
             or manifest["keys_included"] is not False
             or manifest["sessions_sanitized"] is not True
             or type(manifest["created"]) not in (int, float)
@@ -194,29 +203,129 @@ def verify(bundle: Path) -> dict[str, Any]:
         raise RecoveryError() from None
 
 
-def _backup_health(database: Database, now: float, outcome: str) -> None:
+@contextmanager
+def backup_lock(destination: Path) -> Iterator[None]:
+    """Stable protected destination inode shared across manual/worker/container paths.
+
+    Never unlink/replace this file. Acquisition is bounded; ordinary DB writers do
+    not use it. Restore retains its separate exclusive service boundary.
+    """
+    fd = -1
+    try:
+        local_filesystem(destination)
+        with directory(destination) as parent:
+            fd = os.open(
+                ".backup-operation.lock",
+                os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW,
+                0o600,
+                dir_fd=parent,
+            )
+            regular(fd)
+            deadline = time.monotonic() + MAX_SECONDS + 30
+            while True:
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    if time.monotonic() >= deadline:
+                        raise RecoveryError() from None
+                    time.sleep(0.02)
+            current = os.stat(".backup-operation.lock", dir_fd=parent, follow_symlinks=False)
+            held = os.fstat(fd)
+            if (current.st_dev, current.st_ino) != (held.st_dev, held.st_ino):
+                raise RecoveryError()
+            yield
+    finally:
+        if fd >= 0:
+            os.close(fd)
+
+
+def bind_destination(database: Database, destination: Path) -> None:
+    """Caller holds destination lock. Refuse accidental cross-install retention.
+
+    A protected opaque local identity survives DB replacement and all container
+    mount aliases. It is not an authority/credential and is never exported.
+    """
+
+    def identity(path: Path, value: bytes | None = None) -> bytes:
+        fd = -1
+        try:
+            with directory(path.parent) as parent:
+                fd = os.open(
+                    path.name, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600, dir_fd=parent
+                )
+                regular(fd)
+                fcntl.flock(fd, fcntl.LOCK_EX)
+                data = os.read(fd, 34)
+                if not data:
+                    data = value if value is not None else uuid4().hex.encode()
+                    os.write(fd, data)
+                    os.fsync(fd)
+                    os.fsync(parent)
+                if re.fullmatch(b"[0-9a-f]{32}", data) is None:
+                    raise RecoveryError()
+                return data
+        finally:
+            if fd >= 0:
+                os.close(fd)
+
+    marker = destination / ".backup-owner"
+    if (not marker.exists() or marker.stat().st_size == 0) and any(destination.glob("backup-*")):
+        raise RecoveryError()  # legacy/mixed provenance needs a new dedicated destination
+    owner = identity(database.path.with_name(database.path.name + ".backup-identity"))
+    if identity(destination / ".backup-owner", owner) != owner:
+        raise RecoveryError()
+
+
+def _backup_health(
+    database: Database, identifier: str, now: float, outcome: str, schedule_fence: int | None
+) -> None:
     if database.status() != DatabaseState.INITIALIZED:
         return
     with database.transaction(write=True) as c:
-        c.execute(
-            "UPDATE maintenance_schedules SET last_attempt=?,outcome=?,"
-            "last_success=CASE WHEN ?='successful' THEN ? ELSE last_success END "
-            "WHERE kind='backup'",
-            (now, outcome, outcome, now),
-        )
+        if outcome == "running":
+            c.execute(
+                "INSERT INTO backup_history(id,origin,schedule_fence,attempted,completed,outcome) "
+                "VALUES(?,?,?,?,NULL,'running')",
+                (
+                    identifier,
+                    "manual" if schedule_fence is None else "scheduled",
+                    schedule_fence,
+                    now,
+                ),
+            )
+        else:
+            c.execute(
+                "UPDATE backup_history SET completed=?,outcome=? WHERE id=? AND outcome='running'",
+                (now, outcome, identifier),
+            )
+
+
+def _retention_health(database: Database, identifier: str, state: str) -> None:
+    if database.status() == DatabaseState.INITIALIZED:
+        with database.transaction(write=True) as c:
+            c.execute("UPDATE backup_history SET retention_state=? WHERE id=?", (state, identifier))
 
 
 def backup(
-    database: Database, destination: Path, *, retain: int = 14, now: float | None = None
+    database: Database,
+    destination: Path,
+    *,
+    retain: int = 14,
+    now: float | None = None,
+    schedule_fence: int | None = None,
 ) -> Path:
     if type(retain) is not int or not 1 <= retain <= 365:
         raise RecoveryError()
+    identifier = uuid4().hex
     try:
-        with service_lock(database.path):
+        with service_lock(database.path), backup_lock(destination):
+            bind_destination(database, destination)
             attempted = time.time() if now is None else now
-            _backup_health(database, attempted, "running")
+            _backup_health(database, identifier, attempted, "running", schedule_fence)
             result = _backup(database, destination, now=attempted)
             verify(result)  # prune only after publication and independent verification
+            _backup_health(database, identifier, attempted, "successful", schedule_fence)
             # Retain daily copies: multiple backups today do not evict yesterday's copy.
             daily: dict[int, list[tuple[float, Path]]] = {}
             for candidate in destination.glob("backup-*"):
@@ -228,7 +337,7 @@ def backup(
             # A backward wall clock must not prune newer trusted snapshots. Keep
             # the verified new copy too and defer pruning until chronology recovers.
             if any(created > attempted for copies in daily.values() for created, _ in copies):
-                _backup_health(database, attempted, "successful")
+                _retention_health(database, identifier, "held")
                 return result
             keep_days = sorted(daily, reverse=True)[:retain]
             for day, copies in daily.items():
@@ -240,11 +349,14 @@ def backup(
                 for _, candidate in copies:
                     if day not in keep_days or candidate != newest:
                         shutil.rmtree(candidate)
-            _backup_health(database, attempted, "successful")
+            _retention_health(database, identifier, "successful")
             return result
     except BaseException as exc:
         try:
-            _backup_health(database, time.time() if now is None else now, "failed")
+            _retention_health(database, identifier, "failed")
+            _backup_health(
+                database, identifier, time.time() if now is None else now, "failed", schedule_fence
+            )
         except DatabaseError:
             pass  # An unavailable database cannot promise durable health reporting.
         if isinstance(
@@ -298,7 +410,9 @@ def restore(database: Database, bundle: Path, rollback_directory: Path) -> None:
             if database.path.exists():
                 if database.status() not in (DatabaseState.INITIALIZED, DatabaseState.OUTDATED):
                     raise RecoveryError()
-                _backup(database, rollback_directory, now=time.time())
+                with backup_lock(rollback_directory):
+                    bind_destination(database, rollback_directory)
+                    verify(_backup(database, rollback_directory, now=time.time()))
             _snapshot(Database(bundle / "database.sqlite3"), staged)
             candidate = Database(staged)
             candidate.migrate()  # migration failure cannot touch the current file

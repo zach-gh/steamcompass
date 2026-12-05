@@ -10,7 +10,7 @@ SteamCompass is a planned self-hosted gaming library intelligence dashboard for 
 
 ## Project status
 
-Current execution-readiness continuation: maintainer accepted `dba910a` SC-5-01/02/03 engineering closure, the bounded exact-image eleven-CVE applicability decision and narrow conditional E-3/E-6 exceptions. Actual fixed-origin S-1/R-1/A-1 transport/terminal tools and offline C-1 operational build/retention are prepared with authored fixtures. All eight approved strict-SSH Mojito reads completed; Docker/Compose commands were unavailable in the approved shell. See [consolidated readiness and requirement register](docs/PHASE-5-EXECUTION-READINESS.md). Full production/security and v1 remain HOLD. No actual provider/archive/key/personal access, correspondence/delivery, ordinary cache activation, host changes/deployment, final PR/merge/release. Prior budgets remain permanently spent.
+Current focused final preparation after accepted `ca60c2d`: SC-5-04 TLS-keylogging closure, SC-5-05 independently enforced native deadlines, no-network execution preflight, executable November operational acquisition/separate build and concrete Mojito Docker/Compose proposal. See [final finite-dispatch checkpoint](docs/PHASE-5-FINAL-DISPATCH-PREPARATION.md). Preserve1167 prior cases/v1-v21/locks/contracts/evidence/spent ledgers and accepted narrow E-3/E-6 exceptions. All eight prior Mojito reads accepted/complete; no new inspection or host change. Actual R-1/S-1/A-1/C-1 authority remains separate; no actual requests/archive/key/personal access, delivery, selection, deployment, PR/merge/release. Full production/security/v1 HOLD.
 
 ## Phase 5 engineering checkpoint
 

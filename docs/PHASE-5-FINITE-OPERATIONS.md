@@ -1,6 +1,6 @@
 # Finite qualification operator procedure — future execution only
 
-This guide prepares S-1/R-1/A-1; it does not authorize a request. [Current review checkpoint](PHASE-5-EXECUTION-READINESS.md) governs. Execute only after explicit maintainer approval of the final implementation and a distinct purpose/scope/runtime-bound private record. Never copy a fixture identity or turn an example into approval without that decision.
+This guide prepares S-1/R-1/A-1; it does not authorize a request. [Current review checkpoint](PHASE-5-FINAL-DISPATCH-PREPARATION.md) governs. Execute only after explicit maintainer approval of the final implementation and a distinct purpose/scope/runtime-bound private record. Never copy a fixture identity or turn an example into approval without that decision.
 
 ## Prepare the exact executable identity
 
@@ -9,6 +9,14 @@ Use the original checkout at the reviewed commit, clean working tree, locked non
 ```sh
 .venv/bin/python -I tools/qualification_entry.py identity
 ```
+
+The actual no-network execution-machine preflight additionally validates an existing protected local approval/ledger root without creating an approval or reserving budget:
+
+```sh
+.venv/bin/python -I tools/qualification_entry.py preflight --ledger-root <existing-protected-private-parent>
+```
+
+Capture complete identity/preflight JSON privately; publish only the sanitized disposition. The final published commit must be tested again after documentation/evidence commits. No real credential or actual reservation is needed.
 
 Capture the complete emitted JSON privately. It binds Git commit/tree, complete authored implementation/tools/wrapper and installed source equality, uv.lock/project/container lock, all locked distributions verified against RECORD, installed files, interpreter/stdlib/native modules/shared libraries, Python/OpenSSL/platform. It is intentionally machine/runtime specific. Python isolated mode and disabled bytecode persistence prevent stale source caches. Any installation/source/Git/runtime change needs new review and a new identity. Git must stay clean throughout; don't save approval or result inside the checkout. This is stronger than the historical mock subset hash.
 
@@ -24,7 +32,7 @@ Only after separate actual approval, the exact invocation form is:
 .venv/bin/python -I tools/qualification_entry.py execute --approval <absolute-private-approval> --ledger-root <same-private-parent>
 ```
 
-For S-1/A-1 run in a trusted interactive terminal without recording/screen sharing. The key prompt is hidden; no argv/environment/key file or fallback echo is accepted. The whole budget is consumed and fsynced before the key prompt. Confirm private identity/coverage/counts only in the cleared alternate screen, with hidden CONFIRM; it is cleared/restored on exit. The requested identity is request-bound, not necessarily echoed by Valve, so the operator must verify the correct account/coverage. Missing or ambiguous responses are never proof of a private/empty library. Human input/comparison each has a separate 120-second bound outside the HTTP cohort deadline. Keep stdout only as sanitized public-result evidence; review before publication. No raw diagnostic/body/URL/key/identity hashes are emitted. Memory references are dropped/cleared best-effort; Python strings/TLS memory are not guaranteed forensic erasure.
+All execute cohorts, including anonymous R-1, require a TTY. For S-1/A-1 run in a trusted interactive terminal without recording/screen sharing. The key prompt is hidden; no argv/environment/key file or fallback echo is accepted. The whole budget is consumed and fsynced before the key prompt. Confirm private identity/coverage/counts only in the cleared alternate screen, with hidden CONFIRM; it is cleared/restored on exit. The requested identity is request-bound, not necessarily echoed by Valve, so the operator must verify the correct account/coverage. Missing or ambiguous responses are never proof of a private/empty library. Human input/comparison each has a separate 120-second bound outside the HTTP cohort deadline. Keep stdout only as sanitized public-result evidence; review before publication. No raw diagnostic/body/URL/key/identity hashes are emitted. Memory references are dropped/cleared best-effort; Python strings/TLS memory are not guaranteed forensic erasure.
 
 ## Exact separate cohorts
 
@@ -34,6 +42,6 @@ For S-1/A-1 run in a trusted interactive terminal without recording/screen shari
 |R-1 / REV-01|Anonymous IUserReviewsService/GetAppReviews/v1, input_json with appid620 then440, languages=[all], review_type=0, purchase_type=0, num_per_page=1, filter_offtopic_activity=true, filter=0, display_language=english|2 maximum, 2MiB, 10s each, 30s total|Aggregate-only public allowlist; individual review records discarded, no cursor. Anonymous cache age600s/shared limits remain uncertain; 429 terminal|
 |A-1 / LIB-03|GetSchemaForGame/v2 then GetPlayerAchievements/v1 for620, then440; one separately consented identity/key, English definitions|4 maximum, 2MiB, 10s each, 60s total|Public approved AppID and conservative outcome enum only; private definition/progress/coverage comparison. No fabricated pair or whole-library scan|
 
-Every cohort uses fixed api.steampowered.com TLS origin/allowlisted paths, public DNS validation and first-address-only connection, certifi hostname/chain verification, zero proxies/redirects/retries. No fallback on another DNS peer. Five seconds minimum from completed response to next request; this spacing is included in total HTTP deadline. Absolute SIGALRM scopes cover blocking DNS/connect/TLS/headers/body and parsing, not merely inactivity. Main-thread Linux execution is required. A fsynced request intent precedes DNS/TLS. Runtime/authority loss, unexpected schema/ambiguity, encoding/framing error, timeout, 429 or failure terminates the cohort; sanitized outcomes do not prove provider behavior beyond what was observed. SIGINT/TERM/HUP stop/cleanup and retain the spent ledger; SIGKILL/power loss cannot run cleanup and may leave private files for controlled operator inspection, never resumption.
+Every cohort uses fixed api.steampowered.com TLS origin/allowlisted paths, public DNS validation and first-address-only connection, certifi hostname/chain verification, zero proxies/redirects/retries. No fallback on another DNS peer. Five seconds minimum from completed response to next request; this spacing is included in total HTTP deadline. Independent process supervision enforces the minimum nested wall deadline through DNS/connect/TLS/headers/body/parsing even when Python cannot deliver signals. SIGALRM is only an earlier cooperative cleanup aid; it is not the native-operation guarantee. The monitor receives deadlines only and kills an expired runner; no child holds credentials or can dispatch later. Main-thread Linux execution is required. A fsynced request intent precedes DNS/TLS. Runtime/authority loss, unexpected schema/ambiguity, encoding/framing error, timeout, 429 or failure terminates the cohort; sanitized outcomes do not prove provider behavior beyond what was observed. SIGINT/TERM/HUP stop/cleanup and retain the spent ledger; A watchdog hard kill may leave only consumed/dispatch_intent without a final result, and remote receipt may be uncertain. External SIGKILL/power loss cannot run cleanup and may leave private files for controlled operator inspection, never resumption.
 
 Review sanitized results independently and remove temporary private terminal inputs/results under approved retention. Never enable ordinary provider jobs, retain private responses, change privacy, acquire cookies, write Steam state or infer production quota from success. R-1 then S-1 then A-1 is a proposed order, with separate decisions and ledgers, not a blanket request.

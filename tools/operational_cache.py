@@ -22,6 +22,7 @@ from steamcompass.proton_cache import DBCL, ODBL, Source, disposable_area
 from steamcompass.recovery import protected_file
 from steamcompass.restricted_outcomes import END, METHOD, START, build_restricted, validate
 from tools.execute_qualification import read_approval, reservation
+from tools.qualification_deadlines import hard_deadlines
 from tools.qualification_runtime import Refused, attest, digest, stamp
 from tools.qualification_transport import deadline, termination_scope
 
@@ -189,6 +190,7 @@ def build(approval, source_file, store, *, identity=attest, checkpoint=lambda ph
                 if name:
                     verified(store / name / "reports.sqlite3")
             with (
+                hard_deadlines(),
                 reservation(approval.parent, authority) as record,
                 termination_scope(),
                 deadline(time.monotonic() + 1800),

@@ -182,6 +182,9 @@ for archive_evidence, identities in (
             "55ebd56d8a80d0e6fbea596e4bf2f7c6fe4f48c4",
         },
     ),
+    # Exact public immutable November source identities in unapproved operation templates.
+    ("examples/qualification/c-1-acquire.approval.json.template", quarantine_public),
+    ("examples/qualification/c-1-build.approval.json.template", quarantine_public),
     ("docs/phase-2b-qualification/protondb.json", public_archive_identities),
     ("docs/phase-2b-final-evidence/preflight.json", final_context_public),
     ("docs/phase-2b-final-evidence/context-final.json", final_context_public),

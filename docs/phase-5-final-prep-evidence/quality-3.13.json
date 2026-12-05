@@ -1,0 +1,26 @@
+{
+  "python": "3.13.18",
+  "checks": {
+    "equality": {
+      "passed": true,
+      "seconds": 0.039
+    },
+    "pytest": {
+      "passed": true,
+      "seconds": 94.112,
+      "result": "1179 passed, 1 warning in 93.68s (0:01:33)"
+    },
+    "version": {
+      "passed": true,
+      "seconds": 0.245
+    },
+    "config": {
+      "passed": true,
+      "seconds": 0.23
+    },
+    "guarded_sync": {
+      "passed": true,
+      "seconds": 0.262
+    }
+  }
+}

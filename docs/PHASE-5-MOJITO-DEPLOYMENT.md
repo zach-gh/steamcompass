@@ -70,3 +70,7 @@ Approval must name: reviewed commit/tree and immutable image, exact private host
 ## Current prerequisite disposition
 
 The previously unresolved target is resolved and all eight approved reads are complete. Do not repeat inspection or request credentials. The next host decision would authorize specific prerequisite installation/privilege/storage changes, followed by a separate finite deployment plan binding reviewed image/tree, paths/service identity/backup failure domain, proxy/hostname/certificate and restricted IPv4/IPv6 client tests with stop/rollback. No host change follows from green checks. Use the [backup compatibility procedures](PHASE-5-OPERATIONS.md#focused-security-continuation-backup-locking-health-and-version-compatibility). Unraid remains a prepared portability plan with no server access/change.
+
+## Infrastructure proposal before deployment
+
+The [Docker/Compose infrastructure proposal](PHASE-5-MOJITO-DOCKER-PROPOSAL.md) now names exact official candidates, literal v2/manual versus current v5/apt distinction, conventional/rootless tradeoffs, privilege/service/network/storage impacts, proposed additional bounded reads and rollback. No proposed read/change was executed; the accepted eight-command inspection remains the only remote evidence. No deployment authority.

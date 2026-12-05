@@ -17,16 +17,16 @@
     "platform": "<exact emitted platform>"
   },
   "source": {
-    "identity": "<reviewed source identity>",
-    "sha256": "<exact reviewed public digest>",
+    "identity": "protondb:2026-11",
+    "sha256": "1b32ce9a5a2a6568549109b11625fa27bab840060b1623a68c3ee6ab593f4101",
     "member": "reports_piiremoved.json",
-    "member_bytes": 0,
-    "commit": "<exact immutable source commit>",
-    "archive": "<exact immutable source archive>",
+    "member_bytes": 536876505,
+    "commit": "beb766004cd58e386e59e85e86f5212728f86a63",
+    "archive": "reports/reports_nov1_2026.tar.gz",
     "retrieved": "<actual UTC acquisition time>"
   },
-  "archive_bytes": 0,
-  "source_choice": "<november-operational-new-purpose or future-source-reviewed>",
+  "archive_bytes": 72586929,
+  "source_choice": "november-operational-new-purpose",
   "source_contract_reviewed": false,
   "semantic_interval": [
     1646092800,

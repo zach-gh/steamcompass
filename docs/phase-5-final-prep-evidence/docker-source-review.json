@@ -1,0 +1,48 @@
+{
+  "review_date": "2026-12-05",
+  "sources": [
+    "https://docs.docker.com/engine/install/ubuntu/",
+    "https://docs.docker.com/engine/security/rootless/",
+    "https://docs.docker.com/compose/intro/history/",
+    "https://download.docker.com/linux/ubuntu/dists/resolute/"
+  ],
+  "suite": "resolute",
+  "architecture": "amd64",
+  "intended_packages": {
+    "docker-ce": "5:29.10.1-1~ubuntu.26.04~resolute",
+    "docker-ce-cli": "5:29.10.1-1~ubuntu.26.04~resolute",
+    "containerd.io": "2.4.2-4~ubuntu.26.04~resolute",
+    "docker-buildx-plugin": "0.39.1-1~ubuntu.26.04~resolute"
+  },
+  "apt_compose_alternative": "5.8.1-1~ubuntu.26.04~resolute; not literal v2",
+  "literal_v2": {
+    "tag_name": "v2.40.3",
+    "published_at": "2025-10-30T09:35:37Z",
+    "html_url": "https://github.com/docker/compose/releases/tag/v2.40.3",
+    "assets": [
+      {
+        "name": "checksums.txt",
+        "browser_download_url": "https://github.com/docker/compose/releases/download/v2.40.3/checksums.txt",
+        "digest": "sha256:dcc27a97d92a49b23a19ba75a160f6bb5da3401b446885b537135357865b7d67"
+      },
+      {
+        "name": "docker-compose-linux-x86_64",
+        "browser_download_url": "https://github.com/docker/compose/releases/download/v2.40.3/docker-compose-linux-x86_64",
+        "digest": "sha256:dba9d98e1ba5bfe11d88c99b9bd32fc4a0624a30fafe68eea34d61a3e42fd372"
+      },
+      {
+        "name": "docker-compose-linux-x86_64.sha256",
+        "browser_download_url": "https://github.com/docker/compose/releases/download/v2.40.3/docker-compose-linux-x86_64.sha256",
+        "digest": "sha256:76b1163f4cc8bb34c2b524722412f731b85716918115b99a8ab8c1af07f84992"
+      }
+    ]
+  },
+  "public_InRelease_signature_verified": true,
+  "package_index_digest_against_InRelease_verified": false,
+  "apt_full_chain_required_before_installation": true,
+  "public_key_primary_fingerprint": "9DC8 5822 9FC7 DD38 854A E2D8 8D81 803C 0EBF CD88",
+  "binary_downloads": 0,
+  "host_commands": 0,
+  "host_changes": 0,
+  "remaining": "New bounded host facts, Compose version/artifact decision and current package/artifact advisories before exact installation approval"
+}

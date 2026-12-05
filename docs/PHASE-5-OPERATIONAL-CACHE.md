@@ -2,14 +2,18 @@
 
 No archive acquisition, actual derivative, background refresh or ordinary selection is authorized. Accepted November technical/substantive qualification and its permanently consumed ledger remain unchanged. This document supplies an operational build/retention/recipient architecture, tested with authored fixtures, for separate future approval.
 
-## Exact outstanding source decision
+## Current preferred operational source
+
+The maintainer prefers the already-qualified immutable November archive. [Final preparation](PHASE-5-FINAL-DISPATCH-PREPARATION.md) now supplies executable standalone acquisition and separate unapproved acquisition/build objects; neither operation is authorized. A genuine future source remains a later option, not a reason to delay November operational-purpose preparation.
+
+## Exact source decision
 
 A bounded public metadata check still finds upstream [commit beb7660](https://github.com/bdefore/protondb-data/commit/beb766004cd58e386e59e85e86f5212728f86a63), tree d7a10de028c855550f08c6c59140b40fbd468847 and latest file reports/reports_nov1_2026.tar.gz, blob f7cc83789b70458f5bae84fbce59fa14099db918. No newer archive is available in that reviewed tree. No archive HEAD/GET/content listing occurred. The immutable November source constants remain in [the original qualifier](../tools/qualify_restricted.py), which must not be rerun or consume its old ledger again.
 
 Choose one of two separately reviewed alternatives:
 
 1. **Genuine future source:** once actually published, pin commit/tree/blob, immutable archive/member, byte length/digest and source/questionnaire contract. Qualify applicability, canonical accounting and reconciliation against the accepted method before using it. Future-source authority explicitly rejects relabeling November. No guessed future digest, synthetic replacement or silent interval extension.
-2. **November operational new purpose:** propose exactly one immutable November acquisition, zero retries/redirects, protected staging and a fresh acquisition authorization/ledger, then a distinct C-1-build authorization. This is a new operational build purpose from already-qualified evidence, not another qualification retry. Existing exact digest, 72,586,929 archive bytes and 536,876,505 member bytes must match; the importer enforces those constants. Acquisition transport/authority is a separate future work item, not an executable or authorized network step here.
+2. **November operational new purpose:** propose exactly one immutable November acquisition, zero retries/redirects, protected staging and a fresh acquisition authorization/ledger, then a distinct C-1-build authorization. This is a new operational build purpose from already-qualified evidence, not another qualification retry. Existing exact digest, 72,586,929 archive bytes and 536,876,505 member bytes must match; the importer enforces those constants. Acquisition now has a standalone fixed-origin transport and separate C-1-acquire authority, prepared but unapproved; never run the original spent qualifier.
 
 For either alternative the semantic interval stays **2022-03-01 <= timestamp < 2026-11-01**. A later archive does not automatically expand it. Changed source/branch/wire semantics stop applicability. Existing support thresholds, subjective interpretation, source-canonical accounting, independent reconciliation and schema5 remain exact. No invented freshness from rebuilding November.
 
@@ -40,3 +44,14 @@ Before public use/distribution, verify the actual free source and method URLs re
 ## Future selection gate
 
 Build publication is deliberately different from application selection. A later finite selection decision must bind immutable generation/manifest/digest, exact implementation/image, accepted technical/substantive scope, actual source provenance/licensing and recipient availability, source age/interval disclosure, protected read-only mount, no personal DB mixing, full readback and matching-current rollback. Ordinary real-cache refusal stays unchanged; no selection implementation is activated here. Background refresh additionally needs a separate acquisition/retention/quota/stale/failure plan and new purpose-specific authorities. No provider access follows from E-3/E-6 exceptions or from green synthetic builds.
+
+
+## Prepared November acquisition procedure — separate future authority
+
+Use the corrected final entry/preflight and review [C-1-acquire](../examples/qualification/c-1-acquire.approval.json.template) independently of [C-1-build](../examples/qualification/c-1-build.approval.json.template). Acquisition binds exact source constants, reviewed full runtime, new archive destination in the same protected parent, fresh nonce/<=24h expiry,600s request/900s operation and cleanup/retention obligations. It creates a separate durable C-1-acquire ledger before the single request intent. No real approval exists here. Future invocation form, only after explicit authorization:
+
+```sh
+.venv/bin/python -I tools/qualification_entry.py cache-acquire --approval <private-acquisition-approval> --ledger-root <same-private-parent> --source <new-private-archive-destination>
+```
+
+No arbitrary URL/path/pin/CA/timeout option; production origin raw.githubusercontent.com and November path are fixed. Stream under exact compressed SHA256/Git-blob limits, verify strict regular member/padding/trailer and fsync create-only publication/readback. Normal failure removes owned staging; hard kill/power loss can leave `.acquire-<authorization_id>` and/or linked output, which must be reconciled and cleaned under the original cleanup obligations. Never infer successful acquisition from an output file alone or reset a spent ledger. A subsequent independently approved offline build uses the completed verified source, original source timestamps and exact November interval/policy; current retrieval/build time creates no newer reports. Recipient license/method/source availability and ordinary selection gates remain separate.

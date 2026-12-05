@@ -27,6 +27,7 @@ from steamcompass.enrichment_provider import (
 from steamcompass.records import steamid
 from steamcompass.steam import ENDPOINTS, normalize
 from tools.prepare_phase5_qualification import REVIEW_PATH, REVIEW_SCOPE
+from tools.qualification_deadlines import hard_deadlines
 from tools.qualification_runtime import Refused, attest
 from tools.qualification_transport import FixedTLS, deadline, termination_scope
 
@@ -261,7 +262,7 @@ def execute(
     definitions = {}
     body = None
     try:
-        with reservation(ledger_root, authority) as record, termination_scope():
+        with hard_deadlines(), reservation(ledger_root, authority) as record, termination_scope():
             # Consume before input, so interruption/EOF cannot resume authorization.
             if purpose != "R-1":
                 with deadline(monotonic() + 120):
@@ -386,21 +387,53 @@ class SafeParser(argparse.ArgumentParser):
 
 def main():
     parser = SafeParser(description=__doc__)
-    parser.add_argument("command", choices=("identity", "execute", "cache-build"))
+    parser.add_argument(
+        "command", choices=("identity", "preflight", "execute", "cache-build", "cache-acquire")
+    )
     parser.add_argument("--approval", type=Path)
     parser.add_argument("--ledger-root", type=Path)
     parser.add_argument("--source", type=Path)
     parser.add_argument("--store", type=Path)
     args = parser.parse_args()
-    from tools import operational_cache
+    from tools import operational_acquisition, operational_cache
 
     try:
+        if args.command == "preflight":
+            import resource
+
+            from steamcompass.filesystem import local_filesystem
+
+            if args.ledger_root is None or args.approval is not None:
+                raise Refused()
+            identity = attest().identity
+            local_filesystem(args.ledger_root)
+            with directory(args.ledger_root):
+                pass
+            if resource.getrlimit(resource.RLIMIT_CORE) != (0, 0):
+                raise Refused()
+            print(
+                json.dumps(
+                    {
+                        "identity": identity,
+                        "protected_storage": True,
+                        "core_dumps_disabled": True,
+                        "reservation_created": False,
+                        "network_requests": 0,
+                    },
+                    sort_keys=True,
+                )
+            )
+            return 0
         if args.command == "identity":
             print(json.dumps(attest().identity, sort_keys=True))
             return 0
         if args.approval is None or args.ledger_root != args.approval.parent:
             raise Refused()
-        if args.command == "cache-build":
+        if args.command == "cache-acquire":
+            if args.source is None:
+                raise Refused()
+            result = operational_acquisition.acquire(args.approval, args.source)
+        elif args.command == "cache-build":
             if args.source is None or args.store is None:
                 raise Refused()
             result = operational_cache.build(args.approval, args.source, args.store)

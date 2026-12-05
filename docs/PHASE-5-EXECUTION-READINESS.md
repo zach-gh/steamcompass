@@ -1,5 +1,7 @@
 # Phase 5 execution readiness — independent review checkpoint
 
+**Current focused continuation:** [final finite-dispatch preparation](PHASE-5-FINAL-DISPATCH-PREPARATION.md) supersedes earlier signal-only deadline and not-yet-executable acquisition statements. SC-5-04/05 corrected with targeted native/TLS tests; November operational acquisition/separate build prepared; no actual dispatch. Earlier evidence remains historical and immutable.
+
 Maintainer acceptance of baseline `dba910a` and hosted run [47527792954](https://github.com/zach-gh/steamcompass/actions/runs/47527792954) governs this continuation. SC-5-01/02/03, stable backup-operation locking, dedicated backup ownership, independent artifact history, finite writer compatibility and expanded stewardship are **accepted within reviewed engineering scope**. Full production/security and public v1 remain **HOLD**.
 
 ## Ready for review, not actual dispatch

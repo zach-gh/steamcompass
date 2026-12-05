@@ -1,5 +1,7 @@
 # Phase 5 release-readiness register — execution readiness
 
+**Current focused continuation:** [final finite-dispatch preparation](PHASE-5-FINAL-DISPATCH-PREPARATION.md) supersedes earlier signal-only deadline and not-yet-executable acquisition statements. SC-5-04/05 corrected with targeted native/TLS tests; November operational acquisition/separate build prepared; no actual dispatch. Earlier evidence remains historical and immutable.
+
 ## Accepted execution-readiness delta
 
 [Current consolidated register](PHASE-5-EXECUTION-READINESS.md) governs: SC-5-01/02/03 accepted; exact-image eleven-CVE applicability accepted only through December12,2026 Eastern or earlier before deployment/material change; E-3/E-6 narrow conditional exceptions accepted. Prepared actual standalone S-1/R-1/A-1 paths and offline C-1 build/retention; actual operations separately gated. All eight Mojito reads completed, Docker/Compose unavailable in approved shell.1,167 tests per supported runtime,38 additions; all1129 prior cases preserved. No full SEC-07/production/v1 acceptance.

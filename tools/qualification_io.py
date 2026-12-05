@@ -2,7 +2,6 @@
 
 import json
 import signal
-import ssl
 import time
 from contextlib import contextmanager
 from datetime import UTC, datetime
@@ -11,6 +10,7 @@ from urllib.error import HTTPError
 from urllib.request import HTTPRedirectHandler, HTTPSHandler, ProxyHandler, Request, build_opener
 
 from steamcompass.report_json import QualificationStop
+from tools.qualification_transport import verified_context
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -33,9 +33,7 @@ def deadline(seconds):
 
 
 def opener():
-    return build_opener(
-        ProxyHandler({}), NoRedirect(), HTTPSHandler(context=ssl.create_default_context())
-    )
+    return build_opener(ProxyHandler({}), NoRedirect(), HTTPSHandler(context=verified_context()))
 
 
 def open_response(url, timeout):

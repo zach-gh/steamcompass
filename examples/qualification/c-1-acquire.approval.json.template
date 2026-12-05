@@ -1,0 +1,46 @@
+{
+  "format": "steamcompass-operational-acquisition-v1",
+  "authorization_id": "<fresh 32 lowercase hex>",
+  "purpose": "C-1-acquire",
+  "issued": 0,
+  "expires": 0,
+  "identity": {
+    "format": "steamcompass-executable-v1",
+    "commit": "<reviewed final commit>",
+    "tree": "<reviewed final tree>",
+    "implementation": "<exact emitted sha256>",
+    "dependencies": "<exact emitted sha256>",
+    "runtime": "<exact emitted sha256>",
+    "lock": "<exact emitted sha256>",
+    "python": "<exact emitted version>",
+    "openssl": "<exact emitted version>",
+    "platform": "<exact emitted platform>"
+  },
+  "approved": false,
+  "approval_file": "<absolute private acquisition approval>",
+  "ledger_root": "<same protected approval parent>",
+  "destination": "<new archive in same protected parent>",
+  "source": {
+    "repository": "bdefore/protondb-data",
+    "commit": "beb766004cd58e386e59e85e86f5212728f86a63",
+    "archive": "reports/reports_nov1_2026.tar.gz",
+    "git_blob": "f7cc83789b70458f5bae84fbce59fa14099db918",
+    "sha256": "1b32ce9a5a2a6568549109b11625fa27bab840060b1623a68c3ee6ab593f4101",
+    "compressed_bytes": 72586929,
+    "member": "reports_piiremoved.json",
+    "member_bytes": 536876505
+  },
+  "limits": {
+    "compressed": 100663296,
+    "expanded": 629145600,
+    "member": 576716800,
+    "rss": 1073741824,
+    "request_seconds": 600,
+    "operation_seconds": 900,
+    "attempts": 1,
+    "retries": 0,
+    "redirects": 0
+  },
+  "cleanup_failed": true,
+  "retain_verified_for_separate_build": true
+}

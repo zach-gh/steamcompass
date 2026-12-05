@@ -536,3 +536,22 @@ def test_absolute_dns_deadline_precedes_connection(monkeypatch):
     with pytest.raises(Refused), deadline(start + 0.1):
         fixed_connect(("api.steampowered.com", 443), 1)
     assert time.monotonic() - start < 0.7
+
+
+def test_termination_during_hidden_input_spends_without_dispatch(approval, tls, tmp_path):
+    import signal
+
+    path, identity = approval("S-1")
+    factory, requests, _ = tls
+    old = signal.getsignal(signal.SIGTERM)
+
+    class Interrupted(Operator):
+        def key(self):
+            signal.getsignal(signal.SIGTERM)(signal.SIGTERM, None)
+
+    result = execute(
+        path, tmp_path, identity=lambda: identity, terminal=Interrupted, transport=factory
+    )
+    assert result["state"] == "stopped" and not requests
+    assert signal.getsignal(signal.SIGTERM) == old
+    assert next(tmp_path.glob("*.jsonl")).read_text().endswith('{"state":"stopped"}\n')

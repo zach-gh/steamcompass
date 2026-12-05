@@ -77,6 +77,22 @@ def fixed_connect(address, timeout):
         raise
 
 
+@contextmanager
+def termination_scope():
+    old = {sig: signal.getsignal(sig) for sig in (signal.SIGTERM, signal.SIGHUP)}
+
+    def interrupted(signum, frame):
+        raise Refused()
+
+    try:
+        for sig in old:
+            signal.signal(sig, interrupted)
+        yield
+    finally:
+        for sig, handler in old.items():
+            signal.signal(sig, handler)
+
+
 class TransportRefused(Refused):
     def __init__(self, outcome):
         super().__init__()

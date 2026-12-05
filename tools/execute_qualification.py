@@ -28,7 +28,7 @@ from steamcompass.records import steamid
 from steamcompass.steam import ENDPOINTS, normalize
 from tools.prepare_phase5_qualification import REVIEW_PATH, REVIEW_SCOPE
 from tools.qualification_runtime import Refused, attest
-from tools.qualification_transport import FixedTLS, deadline
+from tools.qualification_transport import FixedTLS, deadline, termination_scope
 
 PURPOSES = {"S-1": (2, 30, 16 * 1024**2), "R-1": (2, 30, 2 * 1024**2), "A-1": (4, 60, 2 * 1024**2)}
 
@@ -261,7 +261,7 @@ def execute(
     definitions = {}
     body = None
     try:
-        with reservation(ledger_root, authority) as record:
+        with reservation(ledger_root, authority) as record, termination_scope():
             # Consume before input, so interruption/EOF cannot resume authorization.
             if purpose != "R-1":
                 with deadline(monotonic() + 120):

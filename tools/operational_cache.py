@@ -73,11 +73,13 @@ class CacheAuthority:
             raise Refused()
         self.source = Source(**d["source"])
         self.source.validate()
+        from tools.qualify_restricted import ARCHIVE, COMMIT
+
         if self.source.synthetic:
             if d["source_choice"] != "authored":
                 raise Refused()
         elif d["source_choice"] == "november-operational-new-purpose":
-            from tools.qualify_restricted import ARCHIVE, COMMIT, MEMBER_SIZE, SHA, SIZE
+            from tools.qualify_restricted import MEMBER_SIZE, SHA, SIZE
 
             if (
                 self.source.commit != COMMIT
@@ -87,7 +89,11 @@ class CacheAuthority:
                 or d["archive_bytes"] != SIZE
             ):
                 raise Refused()
-        elif d["source_choice"] != "future-source-reviewed":
+        elif (
+            d["source_choice"] != "future-source-reviewed"
+            or self.source.commit == COMMIT
+            or self.source.archive == ARCHIVE
+        ):
             raise Refused()
         r = d["recipient"]
         if (

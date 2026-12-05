@@ -1,0 +1,60 @@
+{
+  "administrator_reads": [
+    "sudo iptables-save",
+    "sudo ip6tables-save",
+    "sudo nft list ruleset"
+  ],
+  "exit_codes": [
+    0,
+    0,
+    0
+  ],
+  "operator_secure_SSH_terminal": true,
+  "password_input_or_recording_by_agent": false,
+  "raw_captures_protected_privately": true,
+  "raw_host_rules_addresses_interfaces_product_names_not_published": true,
+  "CLI_backend": "iptables nf_tables compatibility plus nft CLI",
+  "UFW_service": "active",
+  "firewalld_service": "inactive",
+  "UFW_rule_ownership_proven": false,
+  "ipv4_filter_policies": {
+    "INPUT": "ACCEPT",
+    "FORWARD": "ACCEPT",
+    "OUTPUT": "ACCEPT"
+  },
+  "ipv6_filter_policies": {
+    "INPUT": "ACCEPT",
+    "FORWARD": "ACCEPT",
+    "OUTPUT": "ACCEPT"
+  },
+  "prior_forwarding_snapshot": {
+    "ipv4": 1,
+    "ipv6": 0
+  },
+  "existing_non_Docker_forwarding_NAT_marking_and_raw_filter_rules": true,
+  "native_early_filter": {
+    "family": "inet",
+    "input_priority": -110,
+    "forward_priority": -110,
+    "base_policy": "accept",
+    "explicit_restrictions": "An existing network has host-access, egress-interface, IPv6 and private/special-destination restrictions; preserve without naming the network or products"
+  },
+  "workloads_or_all_policy_routing_identified": false,
+  "proposed_unallocated_networks": {
+    "default_bridge": "172.29.0.1/24",
+    "dynamic_pools": [
+      {
+        "base": "172.28.0.0/16",
+        "size": 24
+      }
+    ],
+    "future_backend": "172.30.0.0/24",
+    "future_proxy_ingress": "172.30.1.0/24",
+    "no_overlap_in_inspected_main_route_snapshot_and_current_IPv4_MASQUERADE_source_prefixes": true,
+    "broad_private_destination_policy_matches_still_apply_to_restricted_network": true,
+    "global_availability_or_reservation_proven": false,
+    "no_overlap_with_explicit_nondefault_IPv4_NAT_address_literals": true
+  },
+  "host_changes": false,
+  "remaining": "Explicit network/manager/owner compatibility decision, refreshed policy/link/address inventory if needed, repository/index/transaction review and separate startup/install/rollback approval"
+}

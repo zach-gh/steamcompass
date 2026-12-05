@@ -1,5 +1,7 @@
 # Phase 5 release-readiness register — execution readiness
 
+**Latest checkpoint:** [actual S-1/infrastructure review](PHASE-5-S1-RESULTS.md): exact752fcd1 S-1 completed with two normalized complete responses, zero retries and protected owner comparison; authority permanently spent. Additional7+3 host reads complete, no changes. R-1 remains accepted limited/spent; recurring quota/cache/provider activation and all remaining gates persist. Earlier evidence below remains historical.
+
 **Current disposition:** [actual R-1/Mojito results](PHASE-5-R1-RESULTS.md) supersede earlier pending R-1, SC-5-04/05 review and unresolved Compose-version statements. Exact034e805 R-1 completed two aggregate requests/zero retries with permanently spent authority;14 additional host reads completed. Signed APT Compose5/conventional Engine architecture accepted, installation unapproved. Other provider/security/production/v1 gates remain. Earlier measured evidence and proposals below are historical.
 
 **Current focused continuation:** [final finite-dispatch preparation](PHASE-5-FINAL-DISPATCH-PREPARATION.md) supersedes earlier signal-only deadline and not-yet-executable acquisition statements. SC-5-04/05 corrected with targeted native/TLS tests; November operational acquisition/separate build prepared; no actual dispatch. Earlier evidence remains historical and immutable.

@@ -1,5 +1,7 @@
 # Finite qualification operator procedure — future execution only
 
+**Latest checkpoint:** [actual S-1/infrastructure review](PHASE-5-S1-RESULTS.md): exact752fcd1 S-1 completed with two normalized complete responses, zero retries and protected owner comparison; authority permanently spent. Additional7+3 host reads complete, no changes. R-1 remains accepted limited/spent; recurring quota/cache/provider activation and all remaining gates persist. Earlier evidence below remains historical.
+
 **R-1 authority status:** the maintainer separately authorized exact034e805 R-1, now [completed and permanently spent](PHASE-5-R1-RESULTS.md). Do not reuse its approval/ledger, create a replacement or infer S-1/A-1 authority. The generic future procedures below remain proposals for individually approved new purposes.
 
 This guide prepares S-1/R-1/A-1; it does not authorize a request. [Current review checkpoint](PHASE-5-FINAL-DISPATCH-PREPARATION.md) governs. Execute only after explicit maintainer approval of the final implementation and a distinct purpose/scope/runtime-bound private record. Never copy a fixture identity or turn an example into approval without that decision.

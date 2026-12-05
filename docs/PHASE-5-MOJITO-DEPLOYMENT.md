@@ -78,3 +78,7 @@ The [Docker/Compose infrastructure proposal](PHASE-5-MOJITO-DOCKER-PROPOSAL.md) 
 ## Current additional inspection and accepted infrastructure choice
 
 [Actual R-1/Mojito checkpoint](PHASE-5-R1-RESULTS.md) records the completed14 newly authorized reads in addition to the prior eight. Conventional Engine/operator-only sudo/nonroot containers and signed APT Compose5 are accepted architecture/version decisions only. [Exact five-package proposal and remaining gates](PHASE-5-MOJITO-DOCKER-PROPOSAL.md) supersede the manual-v2 option. Existing IPv4 forwarding, private routing/firewall compatibility, source/index/transaction review, protected destinations/backup failure domain and deployment/client acceptance remain unresolved. No new host change authority.
+
+## Operator firewall review before any installation
+
+[Current network review](PHASE-5-MOJITO-NETWORK-REVIEW.md) records the completed7+3 additional reads, existing forwarding/NAT/early native restrictions, candidate-only address pools, root-only Engine socket and bounded repo-prep/install/first-start/rollback decisions. The default install command is not authority to autostart Engine. No host state changed; effective ingress/private HTTPS/client/restore acceptance remains later.

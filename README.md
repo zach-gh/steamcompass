@@ -10,7 +10,7 @@ SteamCompass is a planned self-hosted gaming library intelligence dashboard for 
 
 ## Project status
 
-Current actual R-1 checkpoint: maintainer accepts `034e805` SC-5-04/05 finite-execution closure. Its separately authorized R-1 completed two anonymous aggregate requests/zero retries; authority permanently spent. Fourteen additional approved Mojito read-only commands completed. Conventional Engine/operator-only sudo/nonroot containers and signed APT Compose5 are accepted architecture/version choices only. See [actual results and remaining gates](docs/PHASE-5-R1-RESULTS.md). Preserve1179 prior cases/v1-v21/locks/contracts/historical evidence/security dispositions/E-3/E-6. S-1/A-1/C-1 remain separately gated; no provider activation, host modification/deployment, PR/merge/release. Full production/security/v1 HOLD.
+Current S-1 results checkpoint: accepted R-1 remains PASS_FINITE_AGGREGATE/spent. Exact approved `752fcd1` S-1 completed two normalized complete responses/zero retries and protected owner comparison; authority permanently spent. Seven additional nonprivileged plus three operator-admin firewall reads completed. See [S-1 results and infrastructure review](docs/PHASE-5-S1-RESULTS.md). Preserve1179 prior cases/v1-v21/locks/contracts/history/security decisions/E-3/E-6. No ongoing personal/provider access, A-1/C-1, activation, host change/deployment, PR/merge/release; full production/security/v1 HOLD.
 
 ## Phase 5 engineering checkpoint
 

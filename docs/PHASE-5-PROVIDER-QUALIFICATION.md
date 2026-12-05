@@ -1,5 +1,7 @@
 # Phase 5 provider qualification and activation preparation
 
+**Latest checkpoint:** [actual S-1/infrastructure review](PHASE-5-S1-RESULTS.md): exact752fcd1 S-1 completed with two normalized complete responses, zero retries and protected owner comparison; authority permanently spent. Additional7+3 host reads complete, no changes. R-1 remains accepted limited/spent; recurring quota/cache/provider activation and all remaining gates persist. Earlier evidence below remains historical.
+
 **Current disposition:** [actual R-1/Mojito results](PHASE-5-R1-RESULTS.md) supersede earlier pending R-1, SC-5-04/05 review and unresolved Compose-version statements. Exact034e805 R-1 completed two aggregate requests/zero retries with permanently spent authority;14 additional host reads completed. Signed APT Compose5/conventional Engine architecture accepted, installation unapproved. Other provider/security/production/v1 gates remain. Earlier measured evidence and proposals below are historical.
 
 **Current disposition:** [execution-readiness checkpoint](PHASE-5-EXECUTION-READINESS.md) supersedes current-state claims below. SC-5-01/02/03 and the bounded exact-image eleven-CVE applicability decision are accepted within their specified scope/expiry; narrow E-3/E-6 exceptions accepted, E-1/2/4/5 outstanding. Actual finite tools and offline operational importer are prepared; no actual dispatch/activation/deployment. Earlier proposals and measured evidence below remain historical.

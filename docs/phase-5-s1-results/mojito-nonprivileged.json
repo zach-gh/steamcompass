@@ -1,0 +1,27 @@
+{
+  "authorized_nonprivileged_reads": 7,
+  "attempted": 7,
+  "exit_codes": [
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0
+  ],
+  "runtime_command_names_returned": [],
+  "docker_source_file_exists": false,
+  "docker_signing_key_file_exists": false,
+  "manual_compose_plugin_file_exists": false,
+  "firewall_manager_service_states": {
+    "ufw.service": "active",
+    "firewalld.service": "inactive"
+  },
+  "iptables_version": "iptables v1.8.11 (nf_tables)",
+  "nft_version": "nftables v1.1.6",
+  "rule_contents_read": false,
+  "sudo_commands_run_by_agent": 0,
+  "host_changes": false,
+  "scope_limit": "Versions and service states alone do not prove effective firewall/NAT/forwarding rules or unrelated-workload compatibility"
+}

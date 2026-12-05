@@ -1,0 +1,45 @@
+{
+  "purpose": "S-1",
+  "disposition": "permanently_consumed_complete",
+  "actual_approval_records": 1,
+  "reviewed_runner_invocations": 1,
+  "dispatch_intents": 2,
+  "confirmed_normalized_responses": 2,
+  "retries": 0,
+  "resumptions": 0,
+  "original_private_persistent_approval_and_ledger_retained": true,
+  "root_mode": "0700",
+  "approval_and_ledger_modes": "0600",
+  "private_identity_runtime_fingerprints_authorization_ids_paths_omitted": true,
+  "sanitized_records": [
+    {
+      "purpose": "S-1",
+      "state": "consumed"
+    },
+    {
+      "number": 1,
+      "operation": "owned",
+      "state": "dispatch_intent"
+    },
+    {
+      "number": 1,
+      "operation": "owned",
+      "outcome": "complete",
+      "state": "complete"
+    },
+    {
+      "number": 2,
+      "operation": "recent",
+      "state": "dispatch_intent"
+    },
+    {
+      "number": 2,
+      "operation": "recent",
+      "outcome": "complete",
+      "state": "complete"
+    },
+    {
+      "state": "complete"
+    }
+  ]
+}

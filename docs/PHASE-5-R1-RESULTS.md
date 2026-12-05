@@ -1,5 +1,7 @@
 # Phase 5 actual R-1 results and Mojito prerequisites
 
+**Latest checkpoint:** [actual S-1/infrastructure review](PHASE-5-S1-RESULTS.md): exact752fcd1 S-1 completed with two normalized complete responses, zero retries and protected owner comparison; authority permanently spent. Additional7+3 host reads complete, no changes. R-1 remains accepted limited/spent; recurring quota/cache/provider activation and all remaining gates persist. Earlier evidence below remains historical.
+
 The maintainer independently accepts [034e805](https://github.com/zach-gh/steamcompass/commit/034e805d20769a822126cebc2f9b525837fe149d) and [hosted47561258787](https://github.com/zach-gh/steamcompass/actions/runs/47561258787),1179 tests per supported Python. SC-5-04/05 are accepted within reviewed finite-execution scope, including corrected TLS, independent watchdog, runtime preflight and approval architecture. This checkpoint contains actual R-1 evidence and the separately authorized fourteen additional read-only Mojito commands. **Full production/security and public v1 remain HOLD.**
 
 ## Actual R-1 outcome — PASS_FINITE_AGGREGATE

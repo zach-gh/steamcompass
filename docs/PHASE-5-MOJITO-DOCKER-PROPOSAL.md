@@ -1,5 +1,7 @@
 # Mojito Docker infrastructure proposal — inspected prerequisites, no installation authority
 
+**Current infrastructure review:** [operator firewall assessment and concrete next decisions](PHASE-5-MOJITO-NETWORK-REVIEW.md) supersede earlier unknown-rule and autostart assumptions. Additional seven source/backend reads and three exact operator-admin reads are complete, read-only. No installation or further read authority.
+
 The maintainer accepts conventional Engine, operator-only sudo administration, nonroot application containers and signed APT-managed Compose5 as the proposed architecture/version choice. The newly authorized fourteen read-only commands completed using existing strict SSH, in addition to the previously accepted eight reads. [Sanitized results](phase-5-r1-results/mojito-prerequisites.json) confirm Ubuntu26.04/resolute amd64, no queried runtime packages returned, inspected services inactive/not-found, ext4/rw storage with about205GiB available and cgroup v2. This is not global proof that no manually installed runtime or unrelated service exists. No sudo, apt update, installation, account/group/service/firewall/storage change or deployment occurred.
 
 ## Engine and Compose choice
@@ -65,7 +67,7 @@ Existing IPv4 forwarding makes the effect of Docker bridge/FORWARD/NAT policy a 
 sudo apt-get install --no-install-recommends docker-ce=5:29.10.1-1~ubuntu.26.04~resolute docker-ce-cli=5:29.10.1-1~ubuntu.26.04~resolute containerd.io=2.4.2-4~ubuntu.26.04~resolute docker-buildx-plugin=0.39.1-1~ubuntu.26.04~resolute docker-compose-plugin=5.8.1-1~ubuntu.26.04~resolute
 ```
 
-Package installation can create/start system docker/containerd services and a docker group, even with no containers. Approve that explicitly only after networking/unrelated-service review. No account is added to that group. Compose5 is part of that exact signed transaction; no separate manual plugin is selected. No Docker Desktop, rootless-extras/convenience script or host service replacement.
+Package installation can create/start system docker/containerd services and a docker group, even with no containers. Do not run this transaction until the exact network proposal, reviewed autostart inhibition, daemon configuration and root-only socket policy are approved; package creation and controlled first start are separate boundaries. No account is added to that group. Compose5 is part of that exact signed transaction; no separate manual plugin is selected. No Docker Desktop, rootless-extras/convenience script or host service replacement.
 
 4. Docker's default bridge management creates firewall/NAT rules and can enable IPv4/IPv6 forwarding and change forwarding policy. Published container ports can bypass ufw policy. Do not disable rule management, flush host rules or assume unchanged unrelated routing. Keep the reviewed backend unpublished/internal and proxy-only private ingress as a later deployment gate. Default iptables policy and any nftables migration must be reconciled explicitly; official installation/network pages describe different backend scope, so an existing ruleset needs actual review. No firewall edit is part of this installation proposal. [Docker networking implications](https://docs.docker.com/engine/network/packet-filtering-firewalls/).
 5. Review collision-free numeric nonroot UID/GID and private destinations before provisioning. Proposed role layout is separate config, data, keys, backups and licensed-cache directories,0700 service-owned with0600 files. An eventual `sudo install -d -m0700 -o <reviewed-uid> -g <reviewed-gid> -- <each-exact-new-role-path>` must name only approved new paths; no recursive chown, inherited home permissions or automatic Compose creation. Dedicated backup storage must establish an independent failure domain; same parent ext4/free space alone does not. Root-owned parent access, separate key recovery, read-only cache mount and recipient notices remain required. Actual paths/identities are private and not chosen here.
@@ -87,9 +89,9 @@ Confirm exact CLI plugin source/digest and no shadowing privately; do not dump r
 Mojito remains first host. Unraid portability retains the same Compose isolation/ownership/backup/HTTPS contracts; do not apply Ubuntu apt instructions to Unraid or assume its existing Docker state. Full production/security/v1 and exact deployment-candidate audit remain HOLD.
 
 
-## Remaining bounded prerequisites — proposals, not executed
+## Completed source/backend and administrator prerequisites
 
-Before repository writes, the following exact existence/binary checks may be authorized separately; they reveal no configuration contents and must stop on a collision rather than overwrite it:
+The maintainer separately authorized and completed the following seven checks; no returned runtime commands or proposed source/key/manual-plugin files, UFW active/firewalld inactive and nf_tables-compatible tooling. Expected absence is evidence, not permission to install:
 
 ```sh
 command -v docker dockerd containerd runc
@@ -101,7 +103,7 @@ iptables --version
 nft --version
 ```
 
-No result is claimed for these checks. Version/service presence alone does not establish effective firewall compatibility. A separately authorized administrator review may need exact read-only `sudo iptables-save`, `sudo ip6tables-save` and `sudo nft list ruleset`, with raw rules retained privately and no edits. Establish whether current IPv4 forwarding supports unrelated routing, choose explicit nonoverlapping Docker pools/private backend subnet, and bind the proposed forwarding/NAT/IPv6 effects and rollback to the existing host policy before Engine startup. No privileged rule read, sudo capability test or service change is authorized now.
+The operator also completed exactly `sudo iptables-save`, `sudo ip6tables-save` and `sudo nft list ruleset` in a secure terminal, all exit0, with raw rules protected privately and no edits. [Measured rules and proposed compatible startup](PHASE-5-MOJITO-NETWORK-REVIEW.md) show existing ACCEPT forwarding policies, non-Docker routing/NAT dependencies and early native network restrictions. Do not rerun these reads under old authority. Version/service presence alone does not prove manager ownership or every unrelated workload; no firewall/sysctl/service change follows.
 
 A later **repository-preparation** authority must specify source/key collision handling, fingerprint verification, supported candidate/advisory refresh, bounded index refresh and transaction preview. Once approved source/index data exists on the host, the intended read/preview forms are `apt-cache policy docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin` and `apt-get --simulate install --no-install-recommends` with all five exact version assignments above. Do not run apt update, add the source, install, substitute a version or accept new dependency/removal/service effects before that authority and transaction review. Existing prerequisite versions do not prove the future apt resolver plan.
 

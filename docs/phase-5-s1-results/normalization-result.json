@@ -1,0 +1,19 @@
+{
+  "attempts": [
+    {
+      "number": 1,
+      "operation": "owned",
+      "outcome": "complete",
+      "state": "complete"
+    },
+    {
+      "number": 2,
+      "operation": "recent",
+      "outcome": "complete",
+      "state": "complete"
+    }
+  ],
+  "format": "steamcompass-finite-result-v1",
+  "purpose": "S-1",
+  "state": "complete"
+}

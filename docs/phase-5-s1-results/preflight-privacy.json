@@ -1,0 +1,22 @@
+{
+  "implementation": "https://github.com/zach-gh/steamcompass/commit/752fcd1cb872a33a737112302b3847dccbc2fa04",
+  "python": "3.14.10",
+  "fresh_clean_approved_Git_tree": true,
+  "full_executable_lock_runtime_identity_regenerated": true,
+  "installed_source_equality_and_distribution_RECORD_checks": true,
+  "interpreter_stdlib_native_libraries_bound": true,
+  "protected_local_approval_ledger_root": true,
+  "core_dumps_disabled": true,
+  "preflight_network_requests_and_reservations": 0,
+  "owner_private_identity_preconfirmation": true,
+  "existing_key_handling": "Maintainer entry only through reviewed hidden prompt; never agent conversation/argv/environment/approval file",
+  "private_comparison_completed": true,
+  "provider_echo_identity_verified": false,
+  "all_private_artifacts_owner_only_single_link": true,
+  "raw_personal_responses_or_game_records_retained_or_imported": false,
+  "private_input_counts_ids_titles_playtime_response_hashes_in_public_result": false,
+  "observed_owned_outcome": "complete",
+  "observed_recent_outcome": "complete",
+  "valid_empty_missing_ambiguous_partial_private_unavailable_live_cases_induced": false,
+  "further_provider_or_cache_authority_inferred": false
+}

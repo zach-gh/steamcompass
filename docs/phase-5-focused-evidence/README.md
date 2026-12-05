@@ -5,6 +5,7 @@ All application/provider inputs and screenshots are authored synthetic fixtures.
 | Artifact | Executed scope |
 |---|---|
 |`quality-3.12.json`, `quality-3.13.json`, `quality-3.14.json`|Frozen implementation f929f01, locked noneditable equality,1,129 tests each/zero skips, installed CLI/config/guarded sync|
+|`backup-race-reproduction.json`|Executed deterministic old-function adverse interleaving: two success returns/zero surviving copies; corrected serialization retains one independently verified daily copy|
 |`preservation.json`|All1,094 prior case identities, one corrected health assertion's unchanged names/parametrization,604 historical evidence files unchanged, v1-v20 exact source prefix, dependency files and accepted tables unchanged|
 |`https-browser.json`, `https-*.png`|Actual disposable TLS/strict proxy/Chromium JS/no-JS at all three viewports;36 screenshots, zero external/errors; no global trust/DNS changes|
 |`phase4-browser/`|Representative prior normal/demo flows;54 screenshots/six groups, zero external/errors, separate from historical evidence|

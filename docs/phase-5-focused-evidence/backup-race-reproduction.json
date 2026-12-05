@@ -1,0 +1,12 @@
+{
+  "scope": "authored empty application DB; trusted prior functions on current additive schema",
+  "baseline": "https://github.com/zach-gh/steamcompass/commit/794d17e37eed130a3c531be17be74e440c50b116",
+  "legacy_completed_success": 2,
+  "legacy_returned_artifacts_still_exist": 0,
+  "legacy_usable_copies": 0,
+  "forced_order": "both published, both verified/inventoried, reciprocal same-day pruning",
+  "corrected_completed_success": 2,
+  "corrected_verified_daily_survivors": 1,
+  "corrected_retention": "later serialized same-day operation intentionally supersedes earlier",
+  "external_requests": 0
+}

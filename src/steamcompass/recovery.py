@@ -225,9 +225,18 @@ def backup(
                 except (RecoveryError, CredentialError):
                     continue  # never remove an unrecognized or corrupt directory
                 daily.setdefault(int(m["created"] // 86400), []).append((m["created"], candidate))
+            # A backward wall clock must not prune newer trusted snapshots. Keep
+            # the verified new copy too and defer pruning until chronology recovers.
+            if any(created > attempted for copies in daily.values() for created, _ in copies):
+                _backup_health(database, attempted, "successful")
+                return result
             keep_days = sorted(daily, reverse=True)[:retain]
             for day, copies in daily.items():
-                newest = max(copies, key=lambda item: (item[0], item[1].name))[1]
+                newest = (
+                    result
+                    if any(path == result for _, path in copies)
+                    else max(copies, key=lambda item: (item[0], item[1].name))[1]
+                )
                 for _, candidate in copies:
                     if day not in keep_days or candidate != newest:
                         shutil.rmtree(candidate)

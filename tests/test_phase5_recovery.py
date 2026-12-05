@@ -283,3 +283,14 @@ def test_offline_explicit_lost_key_discard_never_overwrites_material(ready, tmp_
         assert not c.execute(
             "SELECT 1 FROM provider_credentials WHERE ciphertext IS NOT NULL"
         ).fetchone()
+
+
+def test_same_timestamp_and_backward_clock_preserve_verified_copy(ready):
+    db, copies = ready
+    backup(db, copies, now=1800000000)
+    current = backup(db, copies, now=1800000000)
+    verify(current)
+    assert len(list(copies.glob("backup-*"))) == 1
+    backward = backup(db, copies, retain=1, now=1799000000)
+    verify(backward)
+    verify(current)

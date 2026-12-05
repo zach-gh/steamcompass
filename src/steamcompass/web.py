@@ -1164,13 +1164,14 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
                 [
                     dict(r)
                     for r in c.execute(
-                        "SELECT kind,enabled,due,last_attempt,last_success,outcome "
+                        "SELECT kind,enabled,cadence,due,last_attempt,last_success,outcome "
                         "FROM maintenance_schedules"
                     )
                 ]
                 if data["s"].role == "admin"
                 else []
             )
+        data["backup_copies"] = settings.backup_copies
         return page(request, "settings", **data, profile_page=request.url.path == "/profiles")
 
     @app.post("/profiles")

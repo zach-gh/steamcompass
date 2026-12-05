@@ -27,12 +27,15 @@ class Settings:
     itad_key_file: Path | None = None
     ntfy_token_file: Path | None = None
     backup_directory: Path | None = None
+    backup_copies: int = 14
     runtime_mode: str = "development"
     canonical_origin: str | None = None
     trusted_proxy: str | None = None
     backend_bind: str = "127.0.0.1"
 
     def __post_init__(self) -> None:
+        if type(self.backup_copies) is not int or not 1 <= self.backup_copies <= 365:
+            raise ConfigError("backup copies must be an integer between 1 and 365")
         if self.runtime_mode not in ("development", "production"):
             raise ConfigError("unsupported runtime mode")
         if self.runtime_mode == "development":
@@ -184,7 +187,7 @@ def load_config(path: Path | None = None) -> LoadedConfig:
             raise ConfigError("invalid protected credential reference")
         references["credential_directory" if k == "directory" else k] = Path(v)
     operations = data.get("operations", {})
-    if not isinstance(operations, dict) or set(operations) - {"backup_directory"}:
+    if not isinstance(operations, dict) or set(operations) - {"backup_directory", "backup_copies"}:
         raise ConfigError("unsupported operations configuration")
     backup_path = operations.get("backup_directory")
     if backup_path is not None and (not isinstance(backup_path, str) or not backup_path):
@@ -198,6 +201,7 @@ def load_config(path: Path | None = None) -> LoadedConfig:
             backend_bind=server.get("backend_bind", "127.0.0.1"),
             database_path=selected,
             backup_directory=Path(backup_path) if backup_path else None,
+            backup_copies=operations.get("backup_copies", 14),
             steam_enabled=steam.get("enabled", False),
             owned_hours=steam.get("owned_hours", 12),
             recent_hours=steam.get("recent_hours", 12),

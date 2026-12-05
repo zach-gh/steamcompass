@@ -141,7 +141,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         }
         try:
             with worker_lock(operation_db.path):
-                operations = Operations(operation_db, config.settings.backup_directory)
+                operations = Operations(
+                    operation_db,
+                    config.settings.backup_directory,
+                    backup_copies=config.settings.backup_copies,
+                )
                 while not stopped.is_set():
                     operations.tick()
                     if args.once:
@@ -163,7 +167,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         try:
             if args.command == "backup":
                 if args.operation == "create" and args.destination:
-                    bundle = backup(operation_db, args.destination)
+                    bundle = backup(
+                        operation_db, args.destination, retain=config.settings.backup_copies
+                    )
                     print("Verified private backup published: " + bundle.name)
                     print(
                         "Same-disk backups do not protect against disk loss. Keep keys separately."

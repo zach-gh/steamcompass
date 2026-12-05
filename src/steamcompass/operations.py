@@ -48,9 +48,12 @@ class Operations:
         *,
         clock: Callable[[], float] = time.time,
         synthetic_pumps: tuple[Callable[[], int], ...] = (),
+        backup_copies: int = 14,
     ) -> None:
         self.database, self.backup_directory, self.clock = database, backup_directory, clock
         self.synthetic_pumps = synthetic_pumps
+        integer(backup_copies, 365)
+        self.backup_copies = backup_copies
 
     def configure(self, token: str, kind: str, enabled: bool, hours: int) -> None:
         integer(hours, 168)
@@ -96,7 +99,12 @@ class Operations:
                     if self.backup_directory is None:
                         outcome = "unconfigured"
                     else:
-                        backup(self.database, self.backup_directory, now=self.clock())
+                        backup(
+                            self.database,
+                            self.backup_directory,
+                            retain=self.backup_copies,
+                            now=self.clock(),
+                        )
                 else:
                     retain(self.database, self.clock())
             except (RecoveryError, AccessDenied):

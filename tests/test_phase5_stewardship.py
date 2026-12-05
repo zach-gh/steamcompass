@@ -202,3 +202,48 @@ def test_legacy_unassigned_private_recovery_blocks_purge_without_partial_changes
         assert c.execute("SELECT 1 FROM steam_profiles WHERE id=1").fetchone()
         assert c.execute("SELECT 1 FROM private_metadata_quarantine").fetchone()
         assert not c.execute("SELECT 1 FROM deletion_events").fetchone()
+
+
+def test_schedule_form_persists_interval_and_requires_recent_admin(ready):
+    from fastapi.testclient import TestClient
+
+    from steamcompass.config import Settings
+    from steamcompass.web import create_app
+
+    db, auth, _, _ = ready
+    token, csrf = auth.login("explorer", SECRET, "invented-schedule")
+    with TestClient(
+        create_app(Settings(database_path=db.path)), base_url="http://127.0.0.1:8000"
+    ) as c:
+        c.cookies.set("sc_session", token)
+        c.cookies.set("sc_csrf", csrf)
+        r = c.post(
+            "/operations",
+            data={"csrf": csrf, "kind": "backup", "hours": "6", "enabled": "yes"},
+            headers={"origin": "http://127.0.0.1:8000"},
+            follow_redirects=False,
+        )
+        assert r.status_code == 303
+        assert 'value="6" required' in c.get("/settings").text
+        with db.transaction(write=True) as connection:
+            assert (
+                connection.execute(
+                    "SELECT cadence FROM maintenance_schedules WHERE kind='backup'"
+                ).fetchone()[0]
+                == 21600
+            )
+            connection.execute("UPDATE sessions SET reauthenticated=0")
+        r = c.post(
+            "/operations",
+            data={"csrf": csrf, "kind": "backup", "hours": "2"},
+            headers={"origin": "http://127.0.0.1:8000"},
+            follow_redirects=False,
+        )
+        assert r.status_code == 303 and r.headers["location"] == "/reauth"
+        with db.transaction() as connection:
+            assert (
+                connection.execute(
+                    "SELECT cadence FROM maintenance_schedules WHERE kind='backup'"
+                ).fetchone()[0]
+                == 21600
+            )

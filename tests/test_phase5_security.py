@@ -161,6 +161,8 @@ def test_direct_backend_and_demo_refused(production):
         {"trusted_proxy": "fe80::1%eth0"},
         {"trusted_proxy": "0.0.0.0"},
         {"trusted_proxy": "127.0.0.0/8"},
+        {"backup_copies": 0},
+        {"backup_copies": True},
         {"credential_directory": None},
         {"database_path": None},
         {"runtime_mode": "development"},

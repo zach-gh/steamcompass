@@ -1,5 +1,7 @@
 # Phase 5 provider qualification and activation preparation
 
+**Current disposition:** [execution-readiness checkpoint](PHASE-5-EXECUTION-READINESS.md) supersedes current-state claims below. SC-5-01/02/03 and the bounded exact-image eleven-CVE applicability decision are accepted within their specified scope/expiry; narrow E-3/E-6 exceptions accepted, E-1/2/4/5 outstanding. Actual finite tools and offline operational importer are prepared; no actual dispatch/activation/deployment. Earlier proposals and measured evidence below remain historical.
+
 ## Authority and evidence discipline
 
 Initial Checkpoint 1 is synthetic engineering plus public documentation/source/terms research. No actual API request, archive acquisition, credential entry, personal access, DNS/probe/message or correspondence is authorized. Historical Steam/review/ITAD evidence and November qualification remain unchanged; every consumed ledger remains spent. The ITAD inquiry is **unsent**. This register creates no live request budget. Actual exercises require independent exact-code/input review and finite approval after their prerequisites pass.

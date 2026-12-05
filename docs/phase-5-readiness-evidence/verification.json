@@ -1,0 +1,26 @@
+{
+  "focused_authored_tests": {
+    "passed": 38,
+    "skipped": 0,
+    "warning": "CPython forkpty in multithreaded test fixture; immediate exec and bounded wait/kill; actual runner never forks"
+  },
+  "ruff_check": "passed",
+  "ruff_format": {
+    "passed": true,
+    "files": 244
+  },
+  "strict_mypy": {
+    "passed": true,
+    "source_files": 61
+  },
+  "locked_sdist_wheel_build": "passed",
+  "offline_secret_scan": {
+    "passed": true,
+    "source_files": 1018
+  },
+  "locked_python_advisory_audit": "No known vulnerabilities found; OS image findings are retained separately",
+  "initial_sandbox_check": "Failed owner and local socket permissions in sandbox; reran in authorized host context without relaxing guards",
+  "actual_provider_requests": 0,
+  "archive_acquisitions": 0,
+  "host_changes": 0
+}

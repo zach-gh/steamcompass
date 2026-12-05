@@ -1,0 +1,28 @@
+{
+  "format": "steamcompass-finite-approval-v1",
+  "authorization_id": "<fresh 32 lowercase hex>",
+  "purpose": "R-1",
+  "issued": 0,
+  "expires": 0,
+  "identity": {
+    "format": "steamcompass-executable-v1",
+    "commit": "<reviewed final commit>",
+    "tree": "<reviewed final tree>",
+    "implementation": "<exact emitted sha256>",
+    "dependencies": "<exact emitted sha256>",
+    "runtime": "<exact emitted sha256>",
+    "lock": "<exact emitted sha256>",
+    "python": "<exact emitted version>",
+    "openssl": "<exact emitted version>",
+    "platform": "<exact emitted platform>"
+  },
+  "scope": {
+    "appids": [
+      620,
+      440
+    ]
+  },
+  "approved": false,
+  "approval_file": "<absolute private approval path>",
+  "ledger_root": "<same protected approval parent>"
+}

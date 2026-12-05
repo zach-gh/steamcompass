@@ -1,5 +1,7 @@
 # Phase 5 — consolidated engineering Checkpoint 1
 
+**Current disposition:** [execution-readiness checkpoint](PHASE-5-EXECUTION-READINESS.md) supersedes current-state claims below. SC-5-01/02/03 and the bounded exact-image eleven-CVE applicability decision are accepted within their specified scope/expiry; narrow E-3/E-6 exceptions accepted, E-1/2/4/5 outstanding. Actual finite tools and offline operational importer are prepared; no actual dispatch/activation/deployment. Earlier proposals and measured evidence below remain historical.
+
 Checkpoint 1 record retained below. The maintainer accepted its foundations for continued development; current focused corrections, exact evidence and outstanding gates are in [the focused continuation](PHASE-5-FOCUSED-CLOSURE.md).
 
 ## Authority and disposition

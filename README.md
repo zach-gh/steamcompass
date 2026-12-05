@@ -10,11 +10,11 @@ SteamCompass is a planned self-hosted gaming library intelligence dashboard for 
 
 ## Project status
 
-Current focused continuation: Checkpoint 1 foundations at `794d17e37eed130a3c531be17be74e440c50b116` are accepted for continued engineering. Authorized SC-5-01/02/03 corrections, image remediation/applicability review, synthetic finite qualification preparation, public research and only the eight approved read-only Mojito prerequisite commands. See [focused closure report](docs/PHASE-5-FOCUSED-CLOSURE.md). Full production/security and v1 remain HOLD; no actual gaming-provider/archive requests, real credentials/personal Steam access, correspondence/delivery, ordinary cache activation, host modification/deployment, final PR/merge/release. Prior budgets remain spent.
+Current execution-readiness continuation: maintainer accepted `dba910a` SC-5-01/02/03 engineering closure, the bounded exact-image eleven-CVE applicability decision and narrow conditional E-3/E-6 exceptions. Actual fixed-origin S-1/R-1/A-1 transport/terminal tools and offline C-1 operational build/retention are prepared with authored fixtures. All eight approved strict-SSH Mojito reads completed; Docker/Compose commands were unavailable in the approved shell. See [consolidated readiness and requirement register](docs/PHASE-5-EXECUTION-READINESS.md). Full production/security and v1 remain HOLD. No actual provider/archive/key/personal access, correspondence/delivery, ordinary cache activation, host changes/deployment, final PR/merge/release. Prior budgets remain permanently spent.
 
 ## Phase 5 engineering checkpoint
 
-[Implementation and measured evidence](docs/PHASE-5-IMPLEMENTATION.md) · [Release-readiness register](docs/PHASE-5-RELEASE-READINESS.md) · [Operator guide](docs/PHASE-5-OPERATIONS.md) · [Provider qualification proposals](docs/PHASE-5-PROVIDER-QUALIFICATION.md) · [Prepare-only Mojito plan](docs/PHASE-5-MOJITO-DEPLOYMENT.md). Actual provider activation, deployment and full v1 release remain gated.
+[Implementation and measured evidence](docs/PHASE-5-IMPLEMENTATION.md) · [Release-readiness register](docs/PHASE-5-RELEASE-READINESS.md) · [Operator guide](docs/PHASE-5-OPERATIONS.md) · [Provider qualification proposals](docs/PHASE-5-PROVIDER-QUALIFICATION.md) · [Mojito prerequisite findings and plan](docs/PHASE-5-MOJITO-DEPLOYMENT.md). Actual provider activation, deployment and full v1 release remain gated.
 
 ## Development
 

@@ -1,5 +1,7 @@
 # Phase 5 image supply-chain and vulnerability review
 
+**Current disposition:** [execution-readiness checkpoint](PHASE-5-EXECUTION-READINESS.md) supersedes current-state claims below. SC-5-01/02/03 and the bounded exact-image eleven-CVE applicability decision are accepted within their specified scope/expiry; narrow E-3/E-6 exceptions accepted, E-1/2/4/5 outstanding. Actual finite tools and offline operational importer are prepared; no actual dispatch/activation/deployment. Earlier proposals and measured evidence below remain historical.
+
 The original Checkpoint 1 analysis below is retained. Current remediation, final image, complete raw old/new scans and all47-package/11-CVE proposed dispositions with owner/expiry are in the [focused closure report](PHASE-5-FOCUSED-CLOSURE.md#container-remediation-and-proposed-applicability-sec-07). Security remains HOLD; no disposition is accepted here.
 
 ## Result and reproducible scope

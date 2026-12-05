@@ -85,7 +85,7 @@ def test_current_rollback_retention_and_old_reader(prepared):
             old_reader.close()
 
 
-@pytest.mark.parametrize("phase", ["before_build", "after_build", "before_publish"])
+@pytest.mark.parametrize("phase", ["before_build", "after_build", "before_publish", "sigterm"])
 def test_faults_preserve_current_and_consume_build_ledger(prepared, phase):
     store, make = prepared
     approval, archive, identity = make(1)
@@ -94,6 +94,11 @@ def test_faults_preserve_current_and_consume_build_ledger(prepared, phase):
     approval, archive, identity = make(2)
 
     def interrupted(current):
+        if phase == "sigterm" and current == "after_build":
+            import os
+            import signal
+
+            os.kill(os.getpid(), signal.SIGTERM)
         if current == phase:
             raise KeyboardInterrupt
 

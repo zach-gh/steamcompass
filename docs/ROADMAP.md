@@ -1,6 +1,6 @@
 # Roadmap
 
-Current focused continuation: Checkpoint 1 foundations at `794d17e37eed130a3c531be17be74e440c50b116` are accepted for continued engineering. Authorized SC-5-01/02/03 corrections, image remediation/applicability review, synthetic finite qualification preparation, public research and only the eight approved read-only Mojito prerequisite commands. See [focused closure report](PHASE-5-FOCUSED-CLOSURE.md). Full production/security and v1 remain HOLD; no actual gaming-provider/archive requests, real credentials/personal Steam access, correspondence/delivery, ordinary cache activation, host modification/deployment, final PR/merge/release. Prior budgets remain spent.
+Current execution-readiness continuation: maintainer accepted `dba910a` SC-5-01/02/03 engineering closure, the bounded exact-image eleven-CVE applicability decision and narrow conditional E-3/E-6 exceptions. Actual fixed-origin S-1/R-1/A-1 transport/terminal tools and offline C-1 operational build/retention are prepared with authored fixtures. All eight approved strict-SSH Mojito reads completed; Docker/Compose commands were unavailable in the approved shell. See [consolidated readiness and requirement register](PHASE-5-EXECUTION-READINESS.md). Full production/security and v1 remain HOLD. No actual provider/archive/key/personal access, correspondence/delivery, ordinary cache activation, host changes/deployment, final PR/merge/release. Prior budgets remain permanently spent.
 
 The architecture, security and operating defaults are approved. See the [v1.0 acceptance specification](V1-ACCEPTANCE-SPEC.md) for accepted detailed phase subdivisions, acceptance IDs and release gates. Phase execution requires explicit authorization; specification approval alone does not start Phase 1. No dates or implementation claims are implied.
 
@@ -44,3 +44,7 @@ Bounded Phase4 accepted/PR#18 merged; initial Phase5 production engineering and 
 ## Focused Phase5 continuation
 
 Checkpoint1 foundations accepted for continued development. SC-5-01/02/03 corrections, supported image remediation and per-CVE applicability, exact finite synthetic preparation and current public research are consolidated in [focused closure](PHASE-5-FOCUSED-CLOSURE.md). Stop for independent review after exact-head hosted verification. Actual provider, cache, credentials, deployment and release remain independently gated; bounded Mojito prerequisite reads alone are authorized, currently awaiting a resolvable established connection target.
+
+## Execution-readiness checkpoint, 2026-12-05
+
+[Consolidated readiness](PHASE-5-EXECUTION-READINESS.md) completes execution-ready standalone finite transport/terminal paths and offline operational cache publication/retention.38 new cases plus1129 preserved cases pass all three locked supported runtimes. Eight approved Mojito reads completed; Docker/Compose command availability is the next separately reviewed host prerequisite. Independent review and purpose-specific authority precede actual qualification/acquisition; full production/security/v1 HOLD.

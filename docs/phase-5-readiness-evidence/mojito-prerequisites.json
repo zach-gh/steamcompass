@@ -1,0 +1,35 @@
+{
+  "scope": "Only eight explicitly authorized read-only SSH prerequisite commands; raw outputs private",
+  "strict_host_key_and_supplied_alias": true,
+  "ipv4": true,
+  "existing_authentication_only": true,
+  "agent_forwarding": false,
+  "commands_completed": 8,
+  "command_exit_codes": [
+    0,
+    0,
+    0,
+    127,
+    127,
+    0,
+    0,
+    0
+  ],
+  "os": "Linux",
+  "architecture": "x86_64",
+  "nonroot_account": true,
+  "docker_version": "command_not_found_in_approved_shell",
+  "compose_version": "command_not_found_in_approved_shell",
+  "candidate_filesystem": "ext4",
+  "candidate_mount_writable": true,
+  "available_space_at_least_6GiB": true,
+  "candidate_parent_mode": "751",
+  "candidate_parent_owned_by_inspected_account": true,
+  "deployment_destination_approved": false,
+  "host_changes": false,
+  "remaining": [
+    "Docker/Compose installation and privilege access require separate host-change approval",
+    "Dedicated owner-only child storage and independent backup failure domain not established",
+    "No proxy/DNS/firewall/client/production readiness inspected"
+  ]
+}

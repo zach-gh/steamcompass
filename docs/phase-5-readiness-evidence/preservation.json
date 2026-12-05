@@ -1,0 +1,32 @@
+{
+  "baseline": "https://github.com/zach-gh/steamcompass/commit/dba910a4ed865b0ffbea801b59103923d945c125",
+  "groups": {
+    "prior_tests": {
+      "files": 63,
+      "unchanged": true,
+      "changed": []
+    },
+    "application_and_assets": {
+      "files": 95,
+      "unchanged": true,
+      "changed": []
+    },
+    "dependency_inputs": {
+      "files": 4,
+      "unchanged": true,
+      "changed": []
+    },
+    "historical_evidence_and_ledgers": {
+      "files": 646,
+      "unchanged": true,
+      "changed": []
+    },
+    "historical_qualification_tools": {
+      "files": 2,
+      "unchanged": true,
+      "changed": []
+    }
+  },
+  "migrations": "v1-v21 unchanged within preserved application source",
+  "scope": "Documentation current dispositions updated; normative classifications/semantic/pricing contracts unchanged"
+}

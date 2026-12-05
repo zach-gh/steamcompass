@@ -961,3 +961,60 @@ MIGRATIONS = (
         ),
     ),
 )
+
+# Phase 5: immutable v1-v19 are preserved. Upgrades never grant provider permission.
+MIGRATIONS = (
+    *MIGRATIONS,
+    Migration(
+        20,
+        (
+            """CREATE TABLE operation_state (
+                id INTEGER PRIMARY KEY CHECK(id=1), maintenance INTEGER NOT NULL
+                    CHECK(maintenance IN (0,1)), epoch INTEGER NOT NULL CHECK(epoch>0),
+                restored REAL, reconciled REAL
+            ) STRICT""",
+            "INSERT INTO operation_state VALUES(1,0,1,NULL,NULL)",
+            """CREATE TABLE maintenance_schedules (
+                kind TEXT PRIMARY KEY CHECK(kind IN ('backup','retention')),
+                enabled INTEGER NOT NULL CHECK(enabled IN (0,1)),
+                cadence INTEGER NOT NULL CHECK(cadence BETWEEN 3600 AND 604800),
+                due REAL NOT NULL, lease REAL, fence INTEGER NOT NULL DEFAULT 0,
+                last_attempt REAL, last_success REAL, outcome TEXT NOT NULL
+            ) STRICT""",
+            "INSERT INTO maintenance_schedules "
+            "VALUES('backup',1,86400,0,NULL,0,NULL,NULL,'unconfigured')",
+            "INSERT INTO maintenance_schedules "
+            "VALUES('retention',1,86400,0,NULL,0,NULL,NULL,'pending')",
+            """CREATE TABLE provider_contracts (
+                provider TEXT NOT NULL, operation TEXT NOT NULL, revision INTEGER NOT NULL,
+                evidence TEXT NOT NULL, expires REAL NOT NULL,
+                synthetic INTEGER NOT NULL CHECK(synthetic IN (0,1)),
+                permission INTEGER NOT NULL CHECK(permission IN (0,1)),
+                retention INTEGER NOT NULL CHECK(retention IN (0,1)),
+                quota INTEGER NOT NULL CHECK(quota>0), window INTEGER NOT NULL CHECK(window>0),
+                PRIMARY KEY(provider,operation)
+            ) STRICT""",
+            """CREATE TABLE provider_activations (
+                provider TEXT NOT NULL, operation TEXT NOT NULL,
+                principal INTEGER NOT NULL REFERENCES app_users(id),
+                profile_id INTEGER NOT NULL REFERENCES steam_profiles(id),
+                contract_revision INTEGER NOT NULL, credential_stamp TEXT NOT NULL,
+                authority TEXT NOT NULL, epoch INTEGER NOT NULL, revision INTEGER NOT NULL,
+                enabled INTEGER NOT NULL CHECK(enabled IN (0,1)), changed REAL NOT NULL,
+                PRIMARY KEY(provider,operation,profile_id)
+            ) STRICT""",
+            """CREATE TABLE deletion_events (
+                id TEXT PRIMARY KEY, occurred REAL NOT NULL,
+                kind TEXT NOT NULL CHECK(kind IN ('profile','user'))
+            ) STRICT""",
+            """CREATE TABLE activation_budgets (
+                provider TEXT PRIMARY KEY, window_started REAL NOT NULL,
+                used INTEGER NOT NULL CHECK(used>=0), next_attempt REAL NOT NULL
+            ) STRICT""",
+            """CREATE TRIGGER provider_contract_revision AFTER UPDATE ON provider_contracts
+                WHEN NEW.revision<=OLD.revision
+                BEGIN UPDATE provider_contracts SET revision=OLD.revision+1
+                WHERE provider=NEW.provider AND operation=NEW.operation; END""",
+        ),
+    ),
+)

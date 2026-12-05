@@ -1,9 +1,12 @@
 """Strict loopback origin, bounded requests and browser response protections."""
 
+import ipaddress
 from collections.abc import Awaitable, Callable
 
 from fastapi import Request, Response
 from starlette.responses import PlainTextResponse
+
+from steamcompass.config import Settings
 
 CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; "
@@ -13,8 +16,69 @@ CSP = (
 
 
 async def protect(
-    request: Request, call_next: Callable[[Request], Awaitable[Response]], *, port: int
+    request: Request,
+    call_next: Callable[[Request], Awaitable[Response]],
+    *,
+    port: int,
+    settings: Settings | None = None,
 ) -> Response:
+    production = settings is not None and settings.runtime_mode == "production"
+    origin = f"http://{request.headers.get('host', '')}"
+    forwarding = {"forwarded", "x-forwarded-host", "x-forwarded-proto", "x-forwarded-for"}
+    if (
+        production
+        and request.method == "GET"
+        and request.scope["path"] == "/health"
+        and request.client is not None
+        and request.client.host == "127.0.0.1"
+        and request.headers.getlist("host") == [f"127.0.0.1:{port}"]
+        and not any(h in request.headers for h in forwarding)
+    ):
+        # Container-local liveness only: no database, setup, user or provider state.
+        return secured(PlainTextResponse("ok"))
+    if production:
+        assert settings is not None and settings.canonical_origin is not None
+        origin = settings.canonical_origin
+        expected = {
+            "x-forwarded-host": origin.removeprefix("https://"),
+            "x-forwarded-proto": "https",
+        }
+        try:
+            address = request.headers.getlist("x-forwarded-for")
+            if len(address) != 1 or str(ipaddress.ip_address(address[0])) != address[0]:
+                raise ValueError
+            valid_peer = (
+                request.client is not None and request.client.host == settings.trusted_proxy
+            )
+            if (
+                not valid_peer
+                or request.scope["scheme"] != "http"
+                or request.headers.get("host") != expected["x-forwarded-host"]
+                or "forwarded" in request.headers
+                or any(request.headers.getlist(k) != [v] for k, v in expected.items())
+                or any(
+                    k.startswith("x-forwarded-") and k not in expected and k != "x-forwarded-for"
+                    for k in request.headers
+                )
+                or any(
+                    k in request.headers
+                    for k in (
+                        "remote-user",
+                        "x-remote-user",
+                        "x-auth-request-user",
+                        "x-forwarded-user",
+                        "x-authenticated-user",
+                        "x-real-ip",
+                    )
+                )
+            ):
+                raise ValueError
+        except ValueError:
+            return secured(PlainTextResponse("Invalid proxy contract", 400))
+        # Validate the immediate peer before changing the externally visible URL. Uvicorn's
+        # own proxy-header middleware stays disabled. The client is not an identity input.
+        request.scope["scheme"] = "https"
+        request.scope["client"] = (address[0], 0)
     authority = request.headers.get("host", "")
     allowed = {f"127.0.0.1:{port}", f"localhost:{port}"}
     if port == 80:
@@ -23,6 +87,8 @@ async def protect(
     valid = authority in allowed or (
         request.url.path == "/health" and authority in {"127.0.0.1", "localhost"}
     )
+    if production:
+        valid = authority == origin.removeprefix("https://")
     # Chromium suppresses Origin on ordinary POST navigation under no-referrer.
     # Accept only its explicit opaque-origin, same-origin document-navigation case;
     # session-bound CSRF remains mandatory in every form handler. Cross-site/same-site,
@@ -74,26 +140,23 @@ async def protect(
     if (
         ambiguous
         or not valid
-        or request.url.scheme != "http"
+        or request.url.scheme != ("https" if production else "http")
         or sum(k == b"host" for k, v in request.scope["headers"]) != 1
         or sum(k == b"origin" for k, v in request.scope["headers"]) > 1
     ):
         response = PlainTextResponse("Invalid host or transport", 400)
-    elif any(
-        h in request.headers
-        for h in ("forwarded", "x-forwarded-host", "x-forwarded-proto", "x-forwarded-for")
-    ):
+    elif not production and any(h in request.headers for h in forwarding):
         response = PlainTextResponse("Forwarded headers are not accepted", 400)
     elif request.headers.get("sec-fetch-site") in ("cross-site", "same-site"):
         response = PlainTextResponse("Same-origin access required", 403)
     elif (
         request.headers.get("origin")
-        and request.headers["origin"] != f"http://{authority}"
+        and request.headers["origin"] != origin
         and not navigation_origin
     ):
         response = PlainTextResponse("Same-origin access required", 403)
     elif request.method not in ("GET", "HEAD", "OPTIONS") and request.url.path != "/health":
-        if request.headers.get("origin") != f"http://{authority}" and not navigation_origin:
+        if request.headers.get("origin") != origin and not navigation_origin:
             response = PlainTextResponse("Same-origin access required", 403)
         elif (
             request.headers.get("content-type", "").split(";")[0]
@@ -122,6 +185,8 @@ async def protect(
         response.headers["HX-Redirect"] = response.headers["location"]
         del response.headers["location"]
         response.status_code = 200
+    if production:
+        response.headers["Strict-Transport-Security"] = "max-age=31536000"
     return secured(response)
 
 

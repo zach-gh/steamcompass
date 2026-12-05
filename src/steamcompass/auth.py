@@ -420,6 +420,9 @@ class Auth:
             if row["role"] == "admin":
                 c.execute("UPDATE auth_state SET initialized=1")
                 c.execute("DELETE FROM auth_tokens WHERE purpose='bootstrap'")
+            # Advance the existing identity fence: pending and in-flight jobs from before
+            # local recovery may not commit even if access/consent were unchanged.
+            c.execute("UPDATE app_users SET enabled=enabled WHERE id=?", (row["id"],))
             self._event(c, self.clock(), "recovery")
 
     def invite(self, token: str, name: str, role: str) -> str:

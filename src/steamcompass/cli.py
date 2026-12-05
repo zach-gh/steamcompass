@@ -30,13 +30,33 @@ class SafeParser(argparse.ArgumentParser):
 
 
 def main(argv: Sequence[str] | None = None) -> int:
-    parser = SafeParser(prog="steamcompass", description="SteamCompass foundation CLI")
+    parser = SafeParser(prog="steamcompass", description="SteamCompass local operator CLI")
     parser.add_argument("--version", action="version", version=f"SteamCompass {__version__}")
     parser.add_argument("--config", type=Path, help="select a non-secret TOML file")
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("config-check", help="validate non-secret configuration")
-    commands.add_parser("status", help="show local foundation status (no server probe)")
-    commands.add_parser("serve", help="run protected development application on loopback only")
+    commands.add_parser("status", help="redacted local status (no server probe)")
+    commands.add_parser("serve", help="run the explicitly configured protected web application")
+    commands.add_parser(
+        "credential-recovery", help="offline explicit lost-key discard; protected terminal"
+    )
+    worker_parser = commands.add_parser(
+        "worker", help="explicit supervised local maintenance process"
+    )
+    worker_parser.add_argument("--once", action="store_true", help="one bounded maintenance tick")
+    snapshots = commands.add_parser("backup", help="protected local consistent SQLite snapshots")
+    snapshots.add_argument("operation", choices=["create", "verify"])
+    snapshots.add_argument("--destination", type=Path)
+    snapshots.add_argument("--bundle", type=Path)
+    restore_parser = commands.add_parser(
+        "restore", help="offline restore; starts in maintenance review"
+    )
+    restore_parser.add_argument("--bundle", type=Path, required=True)
+    restore_parser.add_argument("--rollback-directory", type=Path, required=True)
+    maintenance = commands.add_parser("maintenance", help="offline deletion/consent reconciliation")
+    maintenance.add_argument("operation", choices=["status", "review"])
+    maintenance.add_argument("--purge-profile", type=int, action="append", default=[])
+    maintenance.add_argument("--purge-user", type=int, action="append", default=[])
     auth_parser = commands.add_parser("auth", help="trusted terminal bootstrap and recovery")
     auth_parser.add_argument("operation", choices=["bootstrap", "recover"])
     demo = commands.add_parser("design-demo", help="foreground isolated synthetic design concept")
@@ -82,6 +102,127 @@ def main(argv: Sequence[str] | None = None) -> int:
     except ConfigError as exc:
         print(f"Configuration error: {exc}", file=sys.stderr)
         return 2
+    if args.command == "credential-recovery":
+        from steamcompass.credentials import CredentialError, discard_unrecoverable
+        from steamcompass.maintenance import MaintenanceError
+
+        if not sys.stdin.isatty() or not sys.stdout.isatty():
+            print("Protected interactive terminal required", file=sys.stderr)
+            return 2
+        if config.settings.credential_directory is None:
+            print("Explicit protected credential directory required", file=sys.stderr)
+            return 2
+        print("Stop web and worker. Prefer restoring the correct separate key recovery copy.")
+        print("Discard clears inaccessible ciphertext; existing key files are kept unchanged.")
+        confirmation = input("Type DISCARD UNRECOVERABLE CREDENTIALS to explicitly discard: ")
+        try:
+            discard_unrecoverable(
+                Database(database_path(config.settings)),
+                config.settings.credential_directory,
+                confirmation,
+            )
+        except (CredentialError, MaintenanceError, DatabaseError):
+            print("Protected credential recovery refused", file=sys.stderr)
+            return 3
+        print("Ciphertext revoked. Restore or quarantine old material before explicit re-entry.")
+        return 0
+    if args.command == "worker":
+        import signal
+        import threading
+
+        from steamcompass.maintenance import MaintenanceError
+        from steamcompass.operations import Operations, worker_lock
+
+        operation_db = Database(database_path(config.settings))
+        stopped = threading.Event()
+        previous = {
+            sig: signal.signal(sig, lambda *_: stopped.set())
+            for sig in (signal.SIGINT, signal.SIGTERM)
+        }
+        try:
+            with worker_lock(operation_db.path):
+                operations = Operations(operation_db, config.settings.backup_directory)
+                while not stopped.is_set():
+                    operations.tick()
+                    if args.once:
+                        break
+                    stopped.wait(5)
+            return 0
+        except (MaintenanceError, DatabaseError):
+            print("Worker refused; check protected state and existing worker", file=sys.stderr)
+            return 3
+        finally:
+            for sig, handler in previous.items():
+                signal.signal(sig, handler)
+    if args.command in ("backup", "restore", "maintenance"):
+        from steamcompass.maintenance import MaintenanceError, service_lock
+        from steamcompass.recovery import RecoveryError, backup, restore, verify
+        from steamcompass.stewardship import purge
+
+        operation_db = Database(database_path(config.settings))
+        try:
+            if args.command == "backup":
+                if args.operation == "create" and args.destination:
+                    bundle = backup(operation_db, args.destination)
+                    print("Verified private backup published: " + bundle.name)
+                    print(
+                        "Same-disk backups do not protect against disk loss. Keep keys separately."
+                    )
+                elif args.operation == "verify" and args.bundle:
+                    manifest = verify(args.bundle)
+                    print(
+                        f"Backup verified; schema {manifest['schema']}; no keys or active sessions"
+                    )
+                else:
+                    return 2
+                return 0
+            if args.command == "maintenance" and args.operation == "status":
+                with operation_db.transaction() as c:
+                    held = c.execute("SELECT maintenance FROM operation_state").fetchone()[0]
+                print("Maintenance: " + ("review required" if held else "released"))
+                return 0
+            if not sys.stdin.isatty() or not sys.stdout.isatty():
+                print("Protected interactive terminal required", file=sys.stderr)
+                return 2
+            if args.command == "restore":
+                print(
+                    "Stop web and worker. Restore revokes sessions/consent and holds outbound work."
+                )
+                if (
+                    input("Type RESTORE to replace local state with this verified snapshot: ")
+                    != "RESTORE"
+                ):
+                    return 2
+                restore(operation_db, args.bundle, args.rollback_directory)
+                print("Restored under HOLD. Reconcile later deletion and consent before access.")
+                return 0
+            print("Compare this snapshot with later operator-held deletion and consent records.")
+            print("Purge identities/profiles that must stay deleted. Backups may retain remnants.")
+            print("Restored consent stays revoked. Providers need fresh reviewed activation.")
+            if input("Type RECONCILED only after completing that review: ") != "RECONCILED":
+                return 2
+            with (
+                service_lock(operation_db.path, exclusive=True),
+                operation_db.transaction(write=True) as c,
+            ):
+                if not c.execute("SELECT maintenance FROM operation_state").fetchone()[0]:
+                    raise RecoveryError()
+                for pid in args.purge_profile:
+                    purge(c, "profile", pid, time.time())
+                for uid in args.purge_user:
+                    purge(c, "user", uid, time.time())
+                c.execute(
+                    "UPDATE operation_state SET maintenance=0,epoch=epoch+1,reconciled=?",
+                    (time.time(),),
+                )
+            print("Local review completed; all provider/delivery activation remains disabled.")
+            return 0
+        except (RecoveryError, MaintenanceError, DatabaseError, AccessDenied, ValidationError):
+            print(
+                "Protected maintenance operation refused; live state was not accepted",
+                file=sys.stderr,
+            )
+            return 3
     if args.command in ("auth", "design-demo"):
         if not sys.stdin.isatty() or not sys.stdout.isatty():
             print("Protected interactive terminal required", file=sys.stderr)
@@ -233,12 +374,28 @@ def main(argv: Sequence[str] | None = None) -> int:
     elif args.command == "config-check":
         print(f"Configuration valid (source: {config.source})")
     elif args.command == "status":
-        print(f"SteamCompass {__version__}; foundation only; configuration: {config.source}")
-        print("Providers: live dispatch disabled in Phase 1C; service readiness: not probed")
+        print(f"SteamCompass {__version__}; configuration: {config.source}")
+        print("Runtime mode: " + config.settings.runtime_mode)
+        print("Providers: actual transport closed; service readiness: not probed")
+        operation_db = Database(database_path(config.settings))
+        state = operation_db.status()
+        print("Database: " + state.value)
+        if state == DatabaseState.INITIALIZED:
+            with operation_db.transaction() as c:
+                held = c.execute("SELECT maintenance FROM operation_state").fetchone()[0]
+                print("Maintenance: " + ("review required" if held else "released"))
+                for row in c.execute("SELECT kind,outcome,last_success FROM maintenance_schedules"):
+                    print(
+                        row["kind"]
+                        + ": "
+                        + row["outcome"]
+                        + "; verified success: "
+                        + ("recorded" if row["last_success"] is not None else "none")
+                    )
     else:
         uvicorn.run(
             create_app(config.settings),
-            host="127.0.0.1",
+            host=config.settings.backend_bind,
             port=config.settings.port,
             proxy_headers=False,
             server_header=False,

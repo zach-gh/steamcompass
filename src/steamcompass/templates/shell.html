@@ -37,11 +37,11 @@
 <a class="mobile-brand" href="/">
 <img src="/static/steamcompass.svg" width="32" height="32" alt="SteamCompass">
 </a>
-<span class="breadcrumb">Your compass <span>/</span> <strong>{{ 'Overview' if request.url.path=='/' else 'Library' if request.url.path.startswith('/library') else 'Wishlist' if request.url.path.startswith('/wishlist') else 'Alerts' if request.url.path.startswith('/alerts') else 'Discover' if request.url.path=='/discover' else 'Backlog' if request.url.path=='/backlog' else 'Devices' if request.url.path=='/devices' else 'Credentials' if request.url.path=='/credentials' else 'Setup' if request.url.path=='/onboarding' else 'Settings / health' if request.url.path=='/settings' else 'Profiles & consent' if request.url.path=='/profiles' else 'Account & access' }}</strong>
+<span class="breadcrumb">Your compass <span>/</span> <strong>{{ 'Overview' if request.url.path=='/' else 'Library' if request.url.path.startswith('/library') else 'Wishlist' if request.url.path.startswith('/wishlist') else 'Alerts' if request.url.path.startswith('/alerts') else 'Discover' if request.url.path=='/discover' else 'Backlog' if request.url.path=='/backlog' else 'Devices' if request.url.path=='/devices' else 'Privacy' if request.url.path=='/privacy' else 'Credentials' if request.url.path=='/credentials' else 'Setup' if request.url.path=='/onboarding' else 'Settings / health' if request.url.path=='/settings' else 'Profiles & consent' if request.url.path=='/profiles' else 'Account & access' }}</strong>
 </span>
 <span class="environment">
 <span class="status-dot">
-</span>{{ 'Synthetic design concept' if concept else 'Local development' }}</span>
+</span>{{ 'Synthetic design concept' if concept else 'Protected HTTPS' if production else 'Local development' }}</span>
 <details class="mobile-menu">
 <summary aria-label="Account menu">•••</summary>
 <div>

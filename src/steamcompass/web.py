@@ -1,9 +1,11 @@
 "Protected local browser foundation; no provider dispatch or automatic migration."
 
 import secrets
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from fastapi import FastAPI, Request
 from fastapi.responses import PlainTextResponse, RedirectResponse
@@ -28,8 +30,8 @@ from steamcompass.backlog import STATUSES, Backlog, personal
 from steamcompass.backlog import Query as BacklogQuery
 from steamcompass.browser_security import protect
 from steamcompass.compatibility_alerts import CompatibilityAlerts
-from steamcompass.config import Settings, database_path
-from steamcompass.credentials import CredentialError, Vault
+from steamcompass.config import ConfigError, Settings, database_path
+from steamcompass.credentials import CredentialError, ProtectedVault, Vault
 from steamcompass.dashboard import create_local_profile, overview_data
 from steamcompass.database import Database, DatabaseError, DatabaseState
 from steamcompass.devices import (
@@ -46,25 +48,54 @@ from steamcompass.devices import (
 from steamcompass.library import Browse, GameMissing, browse_data, detail_data, save_note
 from steamcompass.notification_settings import NotificationSettings
 from steamcompass.ntfy import Destination
+from steamcompass.operations import Operations
 from steamcompass.price_jobs import PriceJobs
 from steamcompass.price_store import detail as price_detail
 from steamcompass.recommendations import Query as DiscoverQuery
 from steamcompass.recommendations import Recommendations
 from steamcompass.records import ValidationError
 from steamcompass.repository import AccessDenied, Actor, Store
+from steamcompass.stewardship import CONSENT_SCOPES, NOTICE_VERSION, Stewardship
 from steamcompass.wishlist import Query, Wishlist, app_id, parse_import, target
 
 ROOT = Path(__file__).parent
-COOKIE = "sc_session"  # Only verified loopback HTTP is implemented; HTTPS remains gated.
+COOKIE = "sc_session"  # Explicit production mode selects __Host- names below.
 CSRF = "sc_csrf"
 
 
 def create_app(settings: Settings | None = None, *, _concept: bool = False) -> FastAPI:
     settings = settings or Settings()
-    app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None)
+    production = settings.runtime_mode == "production"
+    if production:
+        if _concept:
+            raise ConfigError("synthetic demo cannot run in production mode")
+        from steamcompass.credentials import directory
+
+        try:
+            assert settings.credential_directory is not None
+            with (
+                directory(settings.credential_directory),
+                directory(database_path(settings).parent),
+            ):
+                pass
+        except CredentialError:
+            raise ConfigError("production protected storage unavailable") from None
+
+    @asynccontextmanager
+    async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        from steamcompass.maintenance import service_lock
+
+        # No schema creation/migration. Every serving process participates in the
+        # offline replacement boundary, including an initially empty development app.
+        database_path(settings).parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        with service_lock(database_path(settings)):
+            yield
+
+    app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None, lifespan=lifespan)
     database = Database(database_path(settings))
     auth = Auth(database)
     store = Store(database)
+    stewardship = Stewardship(store, auth)
     templates = Jinja2Templates(directory=ROOT / "templates")
 
     def utc_date(value: Any) -> str:
@@ -81,13 +112,27 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
     # Names prevent accidental demo/normal collisions, not malicious same-host services.
     cookie = f"sc_demo_{settings.port}_session" if _concept else COOKIE
     csrf_cookie = f"sc_demo_{settings.port}_csrf" if _concept else CSRF
+    if production:
+        cookie, csrf_cookie = "__Host-sc_session", "__Host-sc_csrf"
     app.state.session_cookie = cookie
     app.state.csrf_cookie = csrf_cookie
     app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
 
     @app.middleware("http")
     async def security(request: Request, call_next: Any) -> Response:
-        return await protect(request, call_next, port=settings.port)
+        async def available(current: Request) -> Response:
+            try:
+                with database.transaction() as c:
+                    held = c.execute("SELECT maintenance FROM operation_state").fetchone()[0]
+                if held and current.url.path != "/health":
+                    return PlainTextResponse(
+                        "Maintenance review required; local operator action", 503
+                    )
+            except DatabaseError:
+                pass  # Routes retain their initialization/status responses.
+            return cast(Response, await call_next(current))
+
+        return await protect(request, available, port=settings.port, settings=settings)
 
     @app.exception_handler(DatabaseError)
     async def database_error(request: Request, exc: DatabaseError) -> Response:
@@ -119,8 +164,8 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
     async def expired(request: Request, exc: SessionRequired) -> Response:
         reason = exc.reason if exc.reason in ("revoked", "missing", "expired") else "expired"
         response = RedirectResponse("/login?state=" + reason, 303)
-        response.delete_cookie(cookie)
-        response.delete_cookie(csrf_cookie)
+        response.delete_cookie(cookie, secure=production, httponly=True, samesite="lax")
+        response.delete_cookie(csrf_cookie, secure=production, httponly=True, samesite="lax")
         return response
 
     @app.exception_handler(ReauthenticationRequired)
@@ -207,12 +252,25 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
         response = templates.TemplateResponse(
             request,
             view + ".html",
-            {"csrf": csrf, "s": s, "error": error, "concept": _concept, **data},
+            {
+                "csrf": csrf,
+                "s": s,
+                "error": error,
+                "concept": _concept,
+                "production": production,
+                **data,
+            },
             status_code=status,
         )
         if issue:
             response.set_cookie(
-                csrf_cookie, csrf, httponly=True, samesite="lax", path="/", max_age=1800
+                csrf_cookie,
+                csrf,
+                httponly=True,
+                secure=production,
+                samesite="lax",
+                path="/",
+                max_age=1800,
             )
         return response
 
@@ -309,10 +367,22 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
             )
             response = RedirectResponse("/", 303)
             response.set_cookie(
-                cookie, token, httponly=True, samesite="lax", path="/", max_age=604800
+                cookie,
+                token,
+                httponly=True,
+                secure=production,
+                samesite="lax",
+                path="/",
+                max_age=604800,
             )
             response.set_cookie(
-                csrf_cookie, csrf, httponly=True, samesite="lax", path="/", max_age=604800
+                csrf_cookie,
+                csrf,
+                httponly=True,
+                secure=production,
+                samesite="lax",
+                path="/",
+                max_age=604800,
             )
             return response
         except AuthBusy:
@@ -332,8 +402,8 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
         await form(request, private=True)
         await run_in_threadpool(auth.logout, request.cookies.get(cookie, ""))
         response = RedirectResponse("/login", 303)
-        response.delete_cookie(cookie)
-        response.delete_cookie(csrf_cookie)
+        response.delete_cookie(cookie, secure=production, httponly=True, samesite="lax")
+        response.delete_cookie(csrf_cookie, secure=production, httponly=True, samesite="lax")
         return response
 
     def overview(request: Request) -> Response:
@@ -849,7 +919,8 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
     ]:
         if path is not None:
             credential_files[provider, slot] = path
-    vault = Vault(
+    vault_type = ProtectedVault if production else Vault
+    vault = vault_type(
         database,
         auth,
         settings.credential_directory or database.path.with_suffix(".synthetic-keys"),
@@ -955,9 +1026,10 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
     @app.post("/credentials")
     async def credentials_change(request: Request) -> Response:
         data, _ = await form(request, private=True)
-        # Only the isolated synthetic demo offers entry. Ordinary loopback remains closed.
-        if not _concept:
-            raise CredentialError("entry disabled outside synthetic demo")
+        # Real entry is never exercised by initial engineering verification. Storage
+        # capability is restricted to the explicit HTTPS deployment boundary.
+        if not (_concept or production):
+            raise CredentialError("entry requires explicit protected HTTPS mode")
         token = request.cookies.get(cookie, "")
         if data.get("intent") == "initialize":
             await run_in_threadpool(vault.initialize, token, data.get("csrf", ""))
@@ -984,6 +1056,96 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
             raise CredentialError("unsupported operation")
         return RedirectResponse("/credentials", 303)
 
+    def _privacy_accounts(token: str) -> list[Any]:
+        with database.transaction() as c:
+            current = auth._session(c, token)
+            if current.role != "admin":
+                return []
+            return list(c.execute("SELECT id,username FROM app_users ORDER BY username LIMIT 1000"))
+
+    @app.get("/privacy")
+    def privacy_page(request: Request) -> Response:
+        token = request.cookies.get(cookie, "")
+        data = overview_data(store, auth, token, request.query_params.get("profile"))
+        data.pop("onboarding")
+        with database.transaction() as c:
+            consent = (
+                [
+                    dict(r)
+                    for r in c.execute(
+                        "SELECT scope,status,changed_at,notice_version FROM profile_consent "
+                        "WHERE profile_id=?",
+                        (data["pid"],),
+                    )
+                ]
+                if data["pid"]
+                else []
+            )
+        data["consent_scopes"] = CONSENT_SCOPES
+        return page(
+            request,
+            "privacy",
+            **data,
+            consents=consent,
+            notice_version=NOTICE_VERSION,
+            account_choices=[dict(r) for r in _privacy_accounts(token)],
+        )
+
+    @app.post("/privacy/export")
+    async def export_personal(request: Request) -> Response:
+        data, _ = await form(request, private=True)
+        pid = app_id(data.get("profile", ""))
+        kind = data.get("format", "json")
+        body = await run_in_threadpool(
+            stewardship.export, request.cookies.get(cookie, ""), pid, kind
+        )
+        return Response(
+            body,
+            media_type="application/json" if kind == "json" else "text/csv",
+            headers={"Content-Disposition": 'attachment; filename="personal-data.' + kind + '"'},
+        )
+
+    @app.post("/privacy/consent")
+    async def consent_personal(request: Request) -> Response:
+        data, _ = await form(request, private=True)
+        pid = app_id(data.get("profile", ""))
+        await run_in_threadpool(
+            stewardship.consent,
+            request.cookies.get(cookie, ""),
+            pid,
+            data.get("scope", ""),
+            data.get("grant") == "yes",
+            data.get("owner") == "yes",
+        )
+        return RedirectResponse(f"/privacy?profile={pid}", 303)
+
+    @app.post("/privacy/delete")
+    async def delete_personal(request: Request) -> Response:
+        data, _ = await form(request, private=True)
+        target_id = app_id(data.get("target", ""))
+        await run_in_threadpool(
+            stewardship.delete,
+            request.cookies.get(cookie, ""),
+            data.get("kind", ""),
+            target_id,
+            data.get("confirmation", ""),
+        )
+        return RedirectResponse("/privacy", 303)
+
+    @app.post("/operations")
+    async def configure_operations(request: Request) -> Response:
+        data, _ = await form(request, private=True)
+        hours = app_id(data.get("hours", ""))
+        operations = Operations(database, settings.backup_directory)
+        await run_in_threadpool(
+            operations.configure,
+            request.cookies.get(cookie, ""),
+            data.get("kind", ""),
+            data.get("enabled") == "yes",
+            hours,
+        )
+        return RedirectResponse("/settings", 303)
+
     @app.get("/settings")
     @app.get("/profiles")
     def settings_page(request: Request) -> Response:
@@ -997,6 +1159,18 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
             if data["pid"]
             else []
         )
+        with database.transaction() as c:
+            data["maintenance_jobs"] = (
+                [
+                    dict(r)
+                    for r in c.execute(
+                        "SELECT kind,enabled,due,last_attempt,last_success,outcome "
+                        "FROM maintenance_schedules"
+                    )
+                ]
+                if data["s"].role == "admin"
+                else []
+            )
         return page(request, "settings", **data, profile_page=request.url.path == "/profiles")
 
     @app.post("/profiles")

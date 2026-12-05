@@ -1,4 +1,4 @@
-"""Synthetic-only SEC-05 vault. No live credential acquisition or provider activation.
+"""SEC-05 protected storage; default development vault remains synthetic-only.
 
 Keyring is published durably BEFORE SQLite switches its active key. Old keys are
 retained, so either database transaction outcome remains decryptable after interruption.
@@ -11,7 +11,7 @@ import os
 import re
 import sqlite3
 import stat
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -188,7 +188,9 @@ def encrypt(key: str, kid: str, provider: str, slot: str, value: str) -> str:
     return Fernet(key.encode()).encrypt(body).decode()
 
 
-def decrypt(row: sqlite3.Row, keys: dict[str, str]) -> Secret:
+def decrypt(
+    row: sqlite3.Row, keys: dict[str, str], *, validator: Callable[[str], None] = synthetic
+) -> Secret:
     try:
         if row["version"] != 1 or row["key_id"] not in keys:
             raise ValueError()
@@ -203,7 +205,7 @@ def decrypt(row: sqlite3.Row, keys: dict[str, str]) -> Secret:
             or data["key"] != row["key_id"]
         ):
             raise ValueError()
-        synthetic(data["value"])
+        validator(data["value"])
         return Secret(data["value"])
     except (InvalidToken, ValueError, TypeError, KeyError, AttributeError, UnicodeError):
         raise CredentialError("ciphertext invalid or wrong key") from None
@@ -248,6 +250,9 @@ class Vault:
             }
             if not file.is_absolute() or file in reserved:
                 raise CredentialError("unsafe credential reference")
+
+    def _validate(self, value: str) -> None:
+        synthetic(value)
 
     @contextmanager
     def _lock(self, path: Path | None = None) -> Iterator[int]:
@@ -303,14 +308,14 @@ class Vault:
 
     def replace(self, token: str, csrf: str, provider: str, slot: str, value: str) -> None:
         identity(provider, slot)
-        synthetic(value)
+        self._validate(value)
         with self._lock() as parent, self.db.transaction(write=True) as c:
             self._admin(c, token, csrf)
             keys = keyring(parent)
             current = active(c, keys)
             # Verify existing ciphertext before replacement; wrong substituted keys fail closed.
             for row in c.execute("SELECT * FROM provider_credentials WHERE ciphertext IS NOT NULL"):
-                decrypt(row, keys)
+                decrypt(row, keys, validator=self._validate)
             kid = current
             encrypted = encrypt(keys[kid], kid, provider, slot, value)
             c.execute(
@@ -324,7 +329,7 @@ class Vault:
     def replace_file(self, token: str, csrf: str, provider: str, slot: str, value: str) -> None:
         """Atomically replace a synthetic file without importing its value into SQLite."""
         identity(provider, slot)
-        synthetic(value)
+        self._validate(value)
         if (provider, slot) not in self.files:
             raise CredentialError("protected file source not configured")
         path = self.files[provider, slot]
@@ -363,7 +368,7 @@ class Vault:
             if len(keys) >= 32:
                 raise CredentialError("rotation key capacity reached")
             values = [
-                (r, decrypt(r, keys))
+                (r, decrypt(r, keys, validator=self._validate))
                 for r in c.execute(
                     "SELECT * FROM provider_credentials WHERE ciphertext IS NOT NULL"
                 )
@@ -519,6 +524,35 @@ class Vault:
             raise CredentialError("not configured")
         return json.dumps([list(state) if state else None, list(row) if row else None, file_state])
 
+    def validate_available(self, c: sqlite3.Connection, provider: str, slot: str) -> None:
+        """Verify protected material under the caller's consistent authorization snapshot.
+
+        Retained rotation keys permit read-only verification without reversing the
+        vault-lock/database-lock order. No value is returned to status or callers.
+        """
+        before = self.stamp(c, provider, slot)
+        if (provider, slot) in self.files:
+            path = self.files[provider, slot]
+            with directory(path.parent) as parent:
+                try:
+                    self._validate(read_file(parent, path.name).decode("ascii").removesuffix("\n"))
+                except UnicodeError:
+                    raise CredentialError("secret file invalid") from None
+        else:
+            with directory(self.path) as parent:
+                keys = keyring(parent)
+                current = active(c, keys)
+                row = c.execute(
+                    "SELECT * FROM provider_credentials WHERE provider=? "
+                    "AND identity=? AND ciphertext IS NOT NULL",
+                    (provider, slot),
+                ).fetchone()
+                if not row or row["key_id"] != current:
+                    raise CredentialError("credential unavailable")
+                decrypt(row, keys, validator=self._validate)
+        if self.stamp(c, provider, slot) != before:
+            raise CredentialError("credential generation changed")
+
     def dispatch_secret(
         self, provider: str, slot: str, *, mock: bool = False, expected_stamp: str | None = None
     ) -> Secret:
@@ -536,7 +570,7 @@ class Vault:
                     ):
                         raise CredentialError("credential generation changed")
                     value = read_file(parent, path.name).decode("ascii").removesuffix("\n")
-                    synthetic(value)
+                    self._validate(value)
                     if (
                         expected_stamp is not None
                         and self.stamp(c, provider, slot) != expected_stamp
@@ -559,4 +593,57 @@ class Vault:
             current = active(c, keys)
             if row["key_id"] != current:
                 raise CredentialError("key version mismatch")
-            return decrypt(row, keys)
+            return decrypt(row, keys, validator=self._validate)
+
+
+class ProtectedVault(Vault):
+    """Production-capable storage, independent of operational provider authority.
+
+    No route exposes secret readback and dispatch still requires the explicit mock
+    boundary. Initial Phase5 verification uses invented inputs exclusively.
+    """
+
+    def _validate(self, value: str) -> None:
+        if (
+            not isinstance(value, str)
+            or not 1 <= len(value) <= 2048
+            or not value.isascii()
+            or any(ord(c) < 33 or ord(c) > 126 for c in value)
+        ):
+            raise CredentialError("invalid protected value")
+
+    def replace(self, token: str, csrf: str, provider: str, slot: str, value: str) -> None:
+        if (provider, slot) == ("steam", "share-token"):
+            raise CredentialError("unqualified credential identity")
+        super().replace(token, csrf, provider, slot, value)
+
+
+def discard_unrecoverable(database: Database, path: Path, confirmation: str) -> None:
+    """Trusted offline operator recovery; never called from a web route.
+
+    Keep all key files untouched. The operator must restore or quarantine material
+    before an explicitly requested initialization/re-entry. No new key is generated.
+    """
+    if confirmation != "DISCARD UNRECOVERABLE CREDENTIALS":
+        raise CredentialError("explicit recovery confirmation required")
+    from steamcompass.maintenance import service_lock
+
+    vault = ProtectedVault(database, Auth(database), path)
+    with service_lock(database.path, exclusive=True), vault._lock() as parent:
+        with database.transaction(write=True) as c:
+            if not c.execute("SELECT 1 FROM credential_state").fetchone():
+                raise CredentialError("vault is not initialized")
+            try:
+                active(c, keyring(parent))
+            except CredentialError:
+                pass
+            else:
+                raise CredentialError("usable key must not be discarded")
+            c.execute(
+                "UPDATE provider_credentials SET ciphertext=NULL,revision=revision+1,changed=?",
+                (vault.auth.clock(),),
+            )
+            c.execute("DELETE FROM credential_state")
+            c.execute("UPDATE provider_activations SET enabled=0,revision=revision+1")
+            c.execute("UPDATE operation_state SET epoch=epoch+1")
+            c.execute("UPDATE notification_configuration SET enabled=0,revision=revision+1")

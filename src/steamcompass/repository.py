@@ -70,6 +70,8 @@ class Store:
     def _identity(self, connection: sqlite3.Connection, actor: Actor) -> User:
         if not isinstance(actor, Actor) or actor._authority is not self._authority:
             raise AccessDenied()
+        if connection.execute("SELECT maintenance FROM operation_state").fetchone()[0]:
+            raise AccessDenied()
         row = connection.execute(
             "SELECT * FROM app_users WHERE id=? AND enabled=1", (actor.user_id,)
         ).fetchone()

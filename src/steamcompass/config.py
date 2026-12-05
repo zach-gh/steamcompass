@@ -1,9 +1,12 @@
 """Non-secret TOML settings. No provider or credential configuration."""
 
+import ipaddress
 import os
+import re
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
+from urllib.parse import urlsplit
 
 MAX_CONFIG_BYTES = 65_536
 
@@ -23,8 +26,50 @@ class Settings:
     steam_key_file: Path | None = None
     itad_key_file: Path | None = None
     ntfy_token_file: Path | None = None
+    backup_directory: Path | None = None
+    runtime_mode: str = "development"
+    canonical_origin: str | None = None
+    trusted_proxy: str | None = None
+    backend_bind: str = "127.0.0.1"
 
     def __post_init__(self) -> None:
+        if self.runtime_mode not in ("development", "production"):
+            raise ConfigError("unsupported runtime mode")
+        if self.runtime_mode == "development":
+            if self.canonical_origin is not None or self.trusted_proxy is not None:
+                raise ConfigError("proxy settings require explicit production mode")
+            if self.backend_bind != "127.0.0.1":
+                raise ConfigError("development requires loopback binding")
+        else:
+            if not isinstance(self.canonical_origin, str):
+                raise ConfigError("production requires a canonical HTTPS origin")
+            try:
+                origin = urlsplit(self.canonical_origin)
+            except ValueError:
+                raise ConfigError("invalid canonical HTTPS origin") from None
+            if (
+                origin.scheme != "https"
+                or not re.fullmatch(
+                    r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+                    r"(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+",
+                    origin.netloc,
+                )
+                or origin.path
+                or origin.query
+                or origin.fragment
+                or self.canonical_origin != "https://" + origin.netloc
+            ):
+                raise ConfigError("production requires an exact dedicated HTTPS hostname")
+            try:
+                peer = ipaddress.ip_address(self.trusted_proxy or "")
+                if peer.is_unspecified or peer.is_multicast or str(peer) != self.trusted_proxy:
+                    raise ValueError
+            except ValueError:
+                raise ConfigError("production requires one exact trusted proxy address") from None
+            if self.backend_bind not in ("127.0.0.1", "0.0.0.0"):
+                raise ConfigError("unsupported backend bind")
+            if self.database_path is None or self.credential_directory is None:
+                raise ConfigError("production requires explicit database and protected storage")
         if type(self.steam_enabled) is not bool:
             raise ConfigError("steam.enabled must be a boolean")
         for cadence in (self.owned_hours, self.recent_hours):
@@ -37,6 +82,7 @@ class Settings:
                 raise ConfigError("database.path must be an absolute file path")
         for path in (
             self.credential_directory,
+            self.backup_directory,
             self.steam_key_file,
             self.itad_key_file,
             self.ntfy_token_file,
@@ -91,11 +137,17 @@ def load_config(path: Path | None = None) -> LoadedConfig:
         data = tomllib.loads(raw.decode("utf-8"))
     except (UnicodeDecodeError, tomllib.TOMLDecodeError):
         raise ConfigError("configuration must be valid UTF-8 TOML") from None
-    if set(data) - {"server", "database", "steam", "credentials"}:
+    if set(data) - {"server", "database", "steam", "credentials", "operations"}:
         raise ConfigError("unsupported configuration field; unsupported section")
     server = data.get("server", {})
-    if not isinstance(server, dict) or set(server) - {"port"}:
-        raise ConfigError("server must be a table containing only port")
+    if not isinstance(server, dict) or set(server) - {
+        "port",
+        "runtime_mode",
+        "canonical_origin",
+        "trusted_proxy",
+        "backend_bind",
+    }:
+        raise ConfigError("unsupported server configuration")
     database = data.get("database", {})
     if not isinstance(database, dict) or set(database) - {"path"}:
         raise ConfigError("database must be a table containing only path")
@@ -119,10 +171,21 @@ def load_config(path: Path | None = None) -> LoadedConfig:
         if not isinstance(v, str) or not v:
             raise ConfigError("invalid protected credential reference")
         references["credential_directory" if k == "directory" else k] = Path(v)
+    operations = data.get("operations", {})
+    if not isinstance(operations, dict) or set(operations) - {"backup_directory"}:
+        raise ConfigError("unsupported operations configuration")
+    backup_path = operations.get("backup_directory")
+    if backup_path is not None and (not isinstance(backup_path, str) or not backup_path):
+        raise ConfigError("invalid protected backup destination")
     return LoadedConfig(
         Settings(
             port=server.get("port", 8000),
+            runtime_mode=server.get("runtime_mode", "development"),
+            canonical_origin=server.get("canonical_origin"),
+            trusted_proxy=server.get("trusted_proxy"),
+            backend_bind=server.get("backend_bind", "127.0.0.1"),
             database_path=selected,
+            backup_directory=Path(backup_path) if backup_path else None,
             steam_enabled=steam.get("enabled", False),
             owned_hours=steam.get("owned_hours", 12),
             recent_hours=steam.get("recent_hours", 12),

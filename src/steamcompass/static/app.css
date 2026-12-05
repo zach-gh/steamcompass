@@ -650,8 +650,8 @@ hr {
   margin:20px 0 0
 }
 .health dl div {
-  display:flex;
-  justify-content:space-between;
+  display:grid;
+  grid-template-columns:minmax(6.2rem,1fr) minmax(0,1.4fr);
   padding:7px 0;
   gap:5px
 }

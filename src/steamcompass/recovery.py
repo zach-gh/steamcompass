@@ -1,0 +1,330 @@
+"""Online SQLite snapshots and offline atomic restore; never provider or key acquisition.
+
+Bundles are private local directories, not user exports. Master keys and licensed
+cache files are never included. A restored snapshot stays inaccessible pending review.
+"""
+
+import hashlib
+import json
+import math
+import os
+import re
+import shutil
+import sqlite3
+import time
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any
+from uuid import uuid4
+
+from steamcompass import __version__
+from steamcompass.credentials import CredentialError, directory, regular
+from steamcompass.database import Database, DatabaseError, DatabaseState
+from steamcompass.filesystem import local_filesystem
+from steamcompass.maintenance import MaintenanceError, service_lock
+from steamcompass.migrations import MIGRATIONS
+
+MAX_DATABASE = 2 * 1024**3
+MAX_SECONDS = 120
+
+
+class RecoveryError(Exception):
+    def __init__(self) -> None:
+        super().__init__("Recovery operation refused; inspect protected local state")
+
+
+@contextmanager
+def protected_file(path: Path) -> Iterator[int]:
+    fd = -1
+    try:
+        with directory(path.parent) as parent:
+            fd = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=parent)
+            regular(fd)
+            if not 0 < os.fstat(fd).st_size <= MAX_DATABASE:
+                raise RecoveryError()
+            yield fd
+    finally:
+        if fd >= 0:
+            os.close(fd)
+
+
+def checksum(fd: int) -> str:
+    digest = hashlib.sha256()
+    os.lseek(fd, 0, os.SEEK_SET)
+    while chunk := os.read(fd, 1024 * 1024):
+        digest.update(chunk)
+    return digest.hexdigest()
+
+
+def integrity(c: sqlite3.Connection) -> None:
+    if c.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+        raise RecoveryError()
+    if c.execute("PRAGMA foreign_key_check").fetchone() is not None:
+        raise RecoveryError()
+
+
+def _snapshot(source: Database, target: Path) -> None:
+    start = time.monotonic()
+    fd = os.open(target, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    os.close(fd)
+    try:
+        with source._connection(readonly=True) as src:
+            if source._version(src, MIGRATIONS) < 1:
+                raise RecoveryError()
+            size = (
+                src.execute("PRAGMA page_count").fetchone()[0]
+                * src.execute("PRAGMA page_size").fetchone()[0]
+            )
+            if size > MAX_DATABASE or shutil.disk_usage(target.parent).free < size * 2 + 1048576:
+                raise RecoveryError()
+            dest = sqlite3.connect(target, autocommit=True)
+            try:
+
+                def progress(status: int, remaining: int, total: int) -> None:
+                    if time.monotonic() - start > MAX_SECONDS:
+                        raise RecoveryError()
+
+                src.backup(dest, pages=128, progress=progress, sleep=0.01)
+                dest.execute("PRAGMA secure_delete=ON")
+                # Do not retain session/activation/CSRF digests in portable snapshots.
+                for table in ("sessions", "browser_csrf", "auth_tokens", "hash_slots"):
+                    dest.execute(f"DELETE FROM {table}")
+                integrity(dest)
+            finally:
+                dest.close()
+        with protected_file(target) as out:
+            os.fsync(out)
+    except BaseException:
+        target.unlink(missing_ok=True)
+        raise
+
+
+def _backup(database: Database, destination: Path, *, now: float) -> Path:
+    """Caller holds the service or maintenance lock. Atomically publish one bundle."""
+    staging = destination / (".pending-" + uuid4().hex)
+    published = destination / ("backup-" + uuid4().hex)
+    local_filesystem(destination)
+    local_filesystem(database.path)
+    with directory(destination) as parent, protected_file(database.path):
+        if destination.is_relative_to(database.path.parent) or database.path.parent.is_relative_to(
+            destination
+        ):
+            raise RecoveryError()
+        staging.mkdir(mode=0o700)
+        try:
+            snapshot = staging / "database.sqlite3"
+            _snapshot(database, snapshot)
+            with protected_file(snapshot) as fd:
+                st = os.fstat(fd)
+                with Database(snapshot)._connection(readonly=True) as c:
+                    version = c.execute("PRAGMA user_version").fetchone()[0]
+                manifest = {
+                    "format": "steamcompass-private-backup-v1",
+                    "app_version": __version__,
+                    "schema": version,
+                    "created": now,
+                    "size": st.st_size,
+                    "sha256": checksum(fd),
+                    "keys_included": False,
+                    "sessions_sanitized": True,
+                }
+            descriptor = os.open(
+                staging / "manifest.json", os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600
+            )
+            with os.fdopen(descriptor, "w") as stream:
+                stream.write(json.dumps(manifest, sort_keys=True) + "\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+            with directory(staging) as staged:
+                os.fsync(staged)
+            os.rename(staging, published)
+            os.fsync(parent)
+            return published
+        finally:
+            if staging.exists():
+                shutil.rmtree(staging)
+
+
+def verify(bundle: Path) -> dict[str, Any]:
+    try:
+        with directory(bundle), protected_file(bundle / "manifest.json") as fd:
+            if os.fstat(fd).st_size > 4096:
+                raise RecoveryError()
+            manifest = json.loads(os.read(fd, 4097))
+        if (
+            not isinstance(manifest, dict)
+            or set(manifest)
+            != {
+                "format",
+                "app_version",
+                "schema",
+                "created",
+                "size",
+                "sha256",
+                "keys_included",
+                "sessions_sanitized",
+            }
+            or manifest["format"] != "steamcompass-private-backup-v1"
+            or manifest["app_version"] != __version__
+            or type(manifest["schema"]) is not int
+            or not 4 <= manifest["schema"] <= len(MIGRATIONS)
+            or manifest["keys_included"] is not False
+            or manifest["sessions_sanitized"] is not True
+            or type(manifest["created"]) not in (int, float)
+            or not math.isfinite(manifest["created"])
+            or not 0 <= manifest["created"] <= 253402300799
+            or not isinstance(manifest["sha256"], str)
+            or re.fullmatch(r"[0-9a-f]{64}", manifest["sha256"]) is None
+            or type(manifest["size"]) is not int
+        ):
+            raise RecoveryError()
+        with protected_file(bundle / "database.sqlite3") as fd:
+            if os.fstat(fd).st_size != manifest["size"] or checksum(fd) != manifest["sha256"]:
+                raise RecoveryError()
+            db = Database(bundle / "database.sqlite3")
+            with db._connection(readonly=True) as c:
+                if db._version(c, MIGRATIONS) != manifest["schema"]:
+                    raise RecoveryError()
+                # Row factory would make equality with tuples misleading.
+                c.row_factory = None
+                integrity(c)
+        return manifest
+    except (OSError, ValueError, TypeError, CredentialError, DatabaseError):
+        raise RecoveryError() from None
+
+
+def _backup_health(database: Database, now: float, outcome: str) -> None:
+    if database.status() != DatabaseState.INITIALIZED:
+        return
+    with database.transaction(write=True) as c:
+        c.execute(
+            "UPDATE maintenance_schedules SET last_attempt=?,outcome=?,"
+            "last_success=CASE WHEN ?='successful' THEN ? ELSE last_success END "
+            "WHERE kind='backup'",
+            (now, outcome, outcome, now),
+        )
+
+
+def backup(
+    database: Database, destination: Path, *, retain: int = 14, now: float | None = None
+) -> Path:
+    if type(retain) is not int or not 1 <= retain <= 365:
+        raise RecoveryError()
+    try:
+        with service_lock(database.path):
+            attempted = time.time() if now is None else now
+            _backup_health(database, attempted, "running")
+            result = _backup(database, destination, now=attempted)
+            verify(result)  # prune only after publication and independent verification
+            # Retain daily copies: multiple backups today do not evict yesterday's copy.
+            daily: dict[int, list[tuple[float, Path]]] = {}
+            for candidate in destination.glob("backup-*"):
+                try:
+                    m = verify(candidate)
+                except (RecoveryError, CredentialError):
+                    continue  # never remove an unrecognized or corrupt directory
+                daily.setdefault(int(m["created"] // 86400), []).append((m["created"], candidate))
+            keep_days = sorted(daily, reverse=True)[:retain]
+            for day, copies in daily.items():
+                newest = max(copies, key=lambda item: (item[0], item[1].name))[1]
+                for _, candidate in copies:
+                    if day not in keep_days or candidate != newest:
+                        shutil.rmtree(candidate)
+            _backup_health(database, attempted, "successful")
+            return result
+    except BaseException as exc:
+        try:
+            _backup_health(database, time.time() if now is None else now, "failed")
+        except DatabaseError:
+            pass  # An unavailable database cannot promise durable health reporting.
+        if isinstance(
+            exc, (OSError, sqlite3.Error, CredentialError, DatabaseError, MaintenanceError)
+        ):
+            raise RecoveryError() from None
+        raise
+
+
+def quarantine(c: sqlite3.Connection, now: float) -> None:
+    c.execute(
+        "UPDATE operation_state SET maintenance=1,epoch=epoch+1,restored=?,reconciled=NULL", (now,)
+    )
+    for table in (
+        "sessions",
+        "browser_csrf",
+        "auth_tokens",
+        "hash_slots",
+        "sync_schedules",
+        "price_schedules",
+    ):
+        c.execute(f"DELETE FROM {table}")
+    c.execute("UPDATE provider_activations SET enabled=0,revision=revision+1")
+    c.execute("UPDATE profile_consent SET status='revoked'")
+    c.execute("UPDATE app_users SET enabled=enabled")  # identity and pending-job fences
+    c.execute("UPDATE notification_configuration SET enabled=0,revision=revision+1")
+    c.execute("UPDATE delivery_outbox SET state='cancelled',lease=NULL,outcome='restored'")
+    c.execute("UPDATE sync_jobs SET state='cancelled',lease=NULL,fence=fence+1,outcome='cancelled'")
+    c.execute("UPDATE enrichment_jobs SET state='cancelled',lease=NULL,outcome='cancelled'")
+    c.execute(
+        "UPDATE price_jobs SET state='cancelled',lease=NULL,fence=fence+1,outcome='cancelled'"
+    )
+    c.execute(
+        "UPDATE maintenance_schedules SET lease=NULL,fence=fence+1,due=?,outcome='restored'",
+        (now + 86400,),
+    )
+
+
+def restore(database: Database, bundle: Path, rollback_directory: Path) -> None:
+    """Offline only. Existing current state must be valid and is snapshotted first."""
+    staged = database.path.with_name(".restore-" + uuid4().hex)
+    prior = database.path.with_name(".rollback-" + uuid4().hex)
+    published = False
+    try:
+        local_filesystem(database.path)
+        local_filesystem(bundle)
+        with service_lock(database.path, exclusive=True), directory(database.path.parent) as parent:
+            verify(bundle)
+            # A fresh isolated host may have no current DB; invalid existing state needs
+            # separate operator salvage, not silent overwrite.
+            if database.path.exists():
+                if database.status() not in (DatabaseState.INITIALIZED, DatabaseState.OUTDATED):
+                    raise RecoveryError()
+                _backup(database, rollback_directory, now=time.time())
+            _snapshot(Database(bundle / "database.sqlite3"), staged)
+            candidate = Database(staged)
+            candidate.migrate()  # migration failure cannot touch the current file
+            with candidate.transaction(write=True) as c:
+                quarantine(c, time.time())
+            if candidate.status() != DatabaseState.INITIALIZED:
+                raise RecoveryError()
+            with protected_file(staged) as fd:
+                os.fsync(fd)
+            # Reject outstanding SQLite sidecars; service/worker lock is already exclusive.
+            if any(
+                database.path.with_name(database.path.name + suffix).exists()
+                for suffix in ("-wal", "-shm", "-journal")
+            ):
+                raise RecoveryError()
+            if database.path.exists():
+                os.link(database.path, prior)  # same filesystem rollback inode
+            try:
+                os.replace(staged, database.path)
+                published = True
+                os.fsync(parent)
+                if database.status() != DatabaseState.INITIALIZED:
+                    raise RecoveryError()
+            except BaseException:
+                if prior.exists():
+                    os.replace(prior, database.path)
+                    os.fsync(parent)
+                elif published:
+                    database.path.unlink()
+                    os.fsync(parent)
+                raise
+            prior.unlink(missing_ok=True)
+            os.fsync(parent)
+    except (OSError, sqlite3.Error, CredentialError, DatabaseError, MaintenanceError):
+        raise RecoveryError() from None
+    finally:
+        staged.unlink(missing_ok=True)
+        # Preserve prior if rollback itself failed: never remove last recoverable state.

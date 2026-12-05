@@ -3,12 +3,7 @@
 <p class="eyebrow">GET YOUR BEARINGS · INITIAL SETUP</p>
 <h1>Your data. A clear course.</h1>
 <p class="muted">Start locally. Every external connection can wait.</p>
-<section class="notice">
-<h2>Who can see your data?</h2>
-<p>SteamCompass stores records on this installation. Administrators can access all profiles; host operators can access its database and reset local accounts. Standard accounts can access only explicitly assigned profiles.</p>
-<p>No telemetry. No external requests are enabled here. Future Steam requests disclose the selected SteamID and API key to Steam; pricing and other integrations have separate disclosures and consent gates.</p>
-<p>Local records remain until explicitly removed. Scoped export, deletion and automated backup controls are later privacy gates. Do not use personal data in this development preview.</p>
-</section>
+{% include 'privacy_notice.html' %}
 <form hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" method="post" action="/onboarding">
 <input type="hidden" name="csrf" value="{{ csrf }}">
 <label class="check">
@@ -25,7 +20,7 @@
 </details>
 <section class="notice">
 <h3>Review your starting point</h3>
-<p>Steam, ProtonDB, ITAD, IGDB and ntfy: disabled and skippable. Credentials: unconfigured; storage lifecycle unqualified. No credential entry is offered. Device, pricing and notification setup are deferred.</p>
+<p>Steam, ProtonDB, ITAD, IGDB and ntfy: disabled and skippable. Credentials: unconfigured; storage lifecycle unqualified. No credential entry is offered. Device preferences and local in-app alerts work independently. External connections require separate qualification and consent.</p>
 </section>
 <button class="primary">Finish local setup</button>
 </form>

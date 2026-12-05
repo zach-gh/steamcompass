@@ -12,7 +12,7 @@
 <p class="help">{{ community_health.transform }} · <a href="{{ community_health.method_url }}" target="_blank" rel="noreferrer noopener">Source, licenses and reproduction method</a></p>
 </details>
 {% endif %}
-<hr><h3>Providers at rest</h3><p class="help">Connections are unavailable in this phase. Nothing is requested in the background.</p>
+<hr><h3>Providers at rest</h3><p class="help">External connections require reviewed permission, current profile consent and explicit activation. No actual transport is enabled.</p>
   <ul class="providers">{% for provider in ['Steam','ProtonDB','IsThereAnyDeal','IGDB','ntfy'] %}<li>{{ provider }}<span>Disabled</span></li>{% endfor %}</ul>
-  <div class="quiet-note">Library compatibility shows local evidence only. Prices, Backlog, Alerts and recommendations remain future work.</div>
+  <div class="quiet-note">Local backlog, devices and recommendations remain available. Actual prices and external delivery still need qualification.</div>
 </aside>

@@ -42,6 +42,7 @@ for release_fixture, count in (
     ("tests/fixtures/phase3-reviewed-migrations.json", 12),
     ("tests/fixtures/phase3-bounded-migrations.json", 15),
     ("tests/fixtures/phase3-final-migrations.json", 16),
+    ("tests/fixtures/phase4-final-migrations.json", 19),
 ):
     if release_fixture in findings:
         released = {

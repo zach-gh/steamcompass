@@ -1,0 +1,32 @@
+{
+  "baseline": "https://github.com/zach-gh/steamcompass/commit/034e805d20769a822126cebc2f9b525837fe149d",
+  "prior_regression_identities_preserved": 1179,
+  "groups": {
+    "all_prior_tests": {
+      "files": 66,
+      "unchanged": true,
+      "changed": []
+    },
+    "application_assets_migrations": {
+      "files": 95,
+      "unchanged": true,
+      "changed": []
+    },
+    "complete_reviewed_tools": {
+      "files": 52,
+      "unchanged": true,
+      "changed": []
+    },
+    "dependencies_container_workflow": {
+      "files": 6,
+      "unchanged": true,
+      "changed": []
+    },
+    "historical_evidence_and_ledgers": {
+      "files": 660,
+      "unchanged": true,
+      "changed": []
+    }
+  },
+  "change_type": "documentation and sanitized evidence only; approved implementing code unchanged"
+}

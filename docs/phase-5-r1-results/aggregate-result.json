@@ -1,0 +1,35 @@
+{
+  "attempts": [
+    {
+      "aggregate": {
+        "review_negative": 5012,
+        "review_positive": 388543,
+        "review_scope": "languages=all:review_type=0:purchase_type=0:offtopic=excluded",
+        "review_total": 393555
+      },
+      "appid": 620,
+      "cache_uncertainty_seconds": 600,
+      "number": 1,
+      "observed": 1796503410.3897731,
+      "operation": "reviews",
+      "state": "complete"
+    },
+    {
+      "aggregate": {
+        "review_negative": 8973,
+        "review_positive": 39915,
+        "review_scope": "languages=all:review_type=0:purchase_type=0:offtopic=excluded",
+        "review_total": 48888
+      },
+      "appid": 440,
+      "cache_uncertainty_seconds": 600,
+      "number": 2,
+      "observed": 1796503415.7058961,
+      "operation": "reviews",
+      "state": "complete"
+    }
+  ],
+  "format": "steamcompass-finite-result-v1",
+  "purpose": "R-1",
+  "state": "complete"
+}

@@ -1,5 +1,7 @@
 # Phase 0A — Public technical validation and integration contracts
 
+**Latest finite evidence:** [Phase5 actual R-1](PHASE-5-R1-RESULTS.md) completed exactly two anonymous aggregate responses on approved034e805 with zero retries and permanently consumed authority. This adds limited current request/normalization evidence for REV-01, without recurring quota/cache permission or operational activation. Other provider contracts and gates below remain unchanged.
+
 Current scope: Phase 4 bounded engineering accepted and PR #18 merged at `9f3ec86a367e0d14f4cb00d73a04ad06ddfed402` (reviewed head `8cab98d5e278b255bd8b8f3480de7fdfc3f03179`). Phase 5 production engineering, synthetic verification, public documentation research and disposable local testing are authorized; see [Phase 5 implementation](PHASE-5-IMPLEMENTATION.md). Initial checkpoint excludes actual provider/archive access, real credential entry, personal access, correspondence, external delivery, real-cache activation, host changes, deployment, final PR, merge and release. Prior qualification budgets remain permanently spent. Every mandatory v1 requirement and conditional/provider/security/licensing gate remains in force; full v1 release is HOLD.
 
 Date: 2026-11-29. Scope authorized: public, read-only research and public technical validation, no personal account access, registration, credential acquisition, application implementation or deployment. Status: public contract review complete with blocked empirical checks; Phase 0B pending separate authorization. This is not live integration qualification.

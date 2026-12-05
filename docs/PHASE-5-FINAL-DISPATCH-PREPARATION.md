@@ -1,5 +1,7 @@
 # Phase 5 final finite-dispatch preparation — independent review
 
+**Current disposition:** [actual R-1/Mojito results](PHASE-5-R1-RESULTS.md) supersede earlier pending R-1, SC-5-04/05 review and unresolved Compose-version statements. Exact034e805 R-1 completed two aggregate requests/zero retries with permanently spent authority;14 additional host reads completed. Signed APT Compose5/conventional Engine architecture accepted, installation unapproved. Other provider/security/production/v1 gates remain. Earlier measured evidence and proposals below are historical.
+
 Maintainer accepts [ca60c2d](https://github.com/zach-gh/steamcompass/commit/ca60c2d0c2be41c72206482aa8192e098bdbc8bf) and [hosted47554350017](https://github.com/zach-gh/steamcompass/actions/runs/47554350017),1167 cases per supported Python, for continued engineering. Finite architecture, offline operational builder and completed eight-command Mojito inspection are accepted. This focused continuation closes SC-5-04/05, prepares executable November acquisition and exact separate approval procedures, and proposes host infrastructure. Full production/security and public v1 remain **HOLD**. No actual provider/archive/key/personal access, correspondence/delivery, host change, deployment, PR/merge/release.
 
 ## SC-5-04 — TLS session-key logging

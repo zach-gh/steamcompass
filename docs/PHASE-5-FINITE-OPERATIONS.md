@@ -1,5 +1,7 @@
 # Finite qualification operator procedure — future execution only
 
+**R-1 authority status:** the maintainer separately authorized exact034e805 R-1, now [completed and permanently spent](PHASE-5-R1-RESULTS.md). Do not reuse its approval/ledger, create a replacement or infer S-1/A-1 authority. The generic future procedures below remain proposals for individually approved new purposes.
+
 This guide prepares S-1/R-1/A-1; it does not authorize a request. [Current review checkpoint](PHASE-5-FINAL-DISPATCH-PREPARATION.md) governs. Execute only after explicit maintainer approval of the final implementation and a distinct purpose/scope/runtime-bound private record. Never copy a fixture identity or turn an example into approval without that decision.
 
 ## Prepare the exact executable identity

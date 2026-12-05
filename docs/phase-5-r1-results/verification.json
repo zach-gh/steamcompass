@@ -1,0 +1,16 @@
+{
+  "change_type": "evidence/documentation only",
+  "aggregate_count_sums_and_allowlists": "passed",
+  "ledger_execution_count_consistency": "passed",
+  "observation_timestamps_within_invocation": "passed",
+  "Mojito_exact_read_count_exit_classification": "passed",
+  "changed_document_local_links": {
+    "checked": 126,
+    "missing": 0
+  },
+  "private_host_identifier_exclusion": "passed",
+  "accepted_implementation_regression_cases": 1179,
+  "local_full_regression_browser_container_rerun": false,
+  "reason": "Unchanged reviewed implementation; maintainer requested no repeat of full synthetic cycle",
+  "unchanged_branch_push_workflow": "automatic normal hosted checks; no manual live operation or bypass"
+}

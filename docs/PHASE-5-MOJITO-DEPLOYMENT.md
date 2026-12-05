@@ -14,7 +14,7 @@ A dedicated canonical HTTPS hostname terminates at an operator-reviewed reverse 
 
 The worker has no network in initial maintenance-only configuration. Future actual provider networking is a separately reviewed change after exact provider activation gates. No renderer performs provider requests. No multi-worker web startup, host networking/PID, Docker socket, privileged container or automatic updater.
 
-Proxy ingress must bind only approved private interfaces, authenticate application users and enforce the approved client/subnet policy for both IPv4 and IPv6. Review routing and Docker firewall interactions; port binding alone is not proof of isolation. Require supported patched Docker Engine >=28 and Compose v2; [Docker's documented pre-28 L2 caveat](https://docs.docker.com/engine/network/port-publishing/) remains relevant to any loopback publication. No public DNS forwarding, router port forwarding or automatic firewall edit is proposed.
+Proxy ingress must bind only approved private interfaces, authenticate application users and enforce the approved client/subnet policy for both IPv4 and IPv6. Review routing and Docker firewall interactions; port binding alone is not proof of isolation. Require supported patched Docker Engine >=28 and Compose v2 or a supported functionally compatible successor; the maintainer accepts signed APT Compose5 for Mojito, preserving every isolation/portability requirement; [Docker's documented pre-28 L2 caveat](https://docs.docker.com/engine/network/port-publishing/) remains relevant to any loopback publication. No public DNS forwarding, router port forwarding or automatic firewall edit is proposed.
 
 Certificates must match the dedicated hostname, have a reviewed trust chain and renew under operator control. Client trust, if a private CA is chosen, requires separate explicit operator/client review. Do not bypass certificate warnings. Disposable test trust is process-scoped and never installed globally. Do not share the hostname with unrelated services: cookies are hostname-scoped across ports.
 
@@ -74,3 +74,7 @@ The previously unresolved target is resolved and all eight approved reads are co
 ## Infrastructure proposal before deployment
 
 The [Docker/Compose infrastructure proposal](PHASE-5-MOJITO-DOCKER-PROPOSAL.md) now names exact official candidates, literal v2/manual versus current v5/apt distinction, conventional/rootless tradeoffs, privilege/service/network/storage impacts, proposed additional bounded reads and rollback. No proposed read/change was executed; the accepted eight-command inspection remains the only remote evidence. No deployment authority.
+
+## Current additional inspection and accepted infrastructure choice
+
+[Actual R-1/Mojito checkpoint](PHASE-5-R1-RESULTS.md) records the completed14 newly authorized reads in addition to the prior eight. Conventional Engine/operator-only sudo/nonroot containers and signed APT Compose5 are accepted architecture/version decisions only. [Exact five-package proposal and remaining gates](PHASE-5-MOJITO-DOCKER-PROPOSAL.md) supersede the manual-v2 option. Existing IPv4 forwarding, private routing/firewall compatibility, source/index/transaction review, protected destinations/backup failure domain and deployment/client acceptance remain unresolved. No new host change authority.

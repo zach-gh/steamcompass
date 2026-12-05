@@ -1,0 +1,101 @@
+{
+  "authorized_read_commands": 14,
+  "attempted": 14,
+  "exit_codes": [
+    0,
+    0,
+    1,
+    4,
+    4,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    2,
+    2
+  ],
+  "strict_host_key_existing_authentication": true,
+  "sudo_agent_forwarding_or_host_changes": false,
+  "os": {
+    "ID": "ubuntu",
+    "VERSION_ID": "26.04",
+    "VERSION_CODENAME": "resolute"
+  },
+  "architecture": "amd64",
+  "packages_returned": {
+    "ca-certificates": {
+      "version": "20261130ubuntu0.26.04.1",
+      "state": "installed"
+    },
+    "curl": {
+      "version": "8.18.0-1ubuntu2.8",
+      "state": "installed"
+    },
+    "gnupg": {
+      "version": "2.4.8-4ubuntu3.1",
+      "state": "installed"
+    }
+  },
+  "not_returned_by_dpkg_query": [
+    "docker.io",
+    "docker-ce",
+    "docker-ce-cli",
+    "containerd",
+    "containerd.io",
+    "runc",
+    "podman-docker",
+    "docker-compose",
+    "docker-compose-v2",
+    "docker-compose-plugin",
+    "docker-buildx-plugin"
+  ],
+  "services": {
+    "docker.service": {
+      "active": "inactive",
+      "enabled": "not-found",
+      "unit_missing_reported": true
+    },
+    "docker.socket": {
+      "active": "inactive",
+      "enabled": "not-found",
+      "unit_missing_reported": true
+    },
+    "containerd.service": {
+      "active": "inactive",
+      "enabled": "not-found",
+      "unit_missing_reported": true
+    }
+  },
+  "candidate_engine_storage": {
+    "filesystem": "ext4",
+    "writable": true,
+    "available_GiB_rounded": 205
+  },
+  "cgroup_filesystem": "cgroup2fs",
+  "forwarding": {
+    "ipv4": "1",
+    "ipv6": "0"
+  },
+  "routes": {
+    "ipv4_default_present": true,
+    "ipv6_default_present": true,
+    "ipv4_nondefault_routes": 2,
+    "ipv6_nondefault_routes": 8,
+    "default_docker_bridge_overlaps_inspected_route": false,
+    "actual_subnets_and_interfaces": "private; no final container address plan selected"
+  },
+  "tcp_listeners": {
+    "443": false,
+    "2375": false,
+    "2376": false
+  },
+  "proposed_numeric_service_identity": {
+    "passwd_lookup_returned_entry": false,
+    "group_lookup_returned_entry": false,
+    "not_a_reservation_or_full_collision_review": true
+  },
+  "scope_limit": "No full firewall, service-dependency, package transaction, endpoint reachability or deployment compatibility proof; no extra host read"
+}

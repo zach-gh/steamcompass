@@ -1,6 +1,6 @@
 {
   "result": "passed",
-  "source_checkpoint": "87df1ba6257842b168fa961444a41d0797d084ba",
+  "source_checkpoint": "https://github.com/zach-gh/steamcompass/commit/87df1ba6257842b168fa961444a41d0797d084ba",
   "python": "3.14.10",
   "isolated_locked_noneditable_runtime": true,
   "clean_Git_tree": true,

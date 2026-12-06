@@ -1,0 +1,38 @@
+{
+  "owner": "maintainer independent acceptance after6253b34",
+  "scope": "Exact accepted package/binary bytes, installation without execution/startup only",
+  "package_provenance": "../phase-5-c1-i1a-results/package-provenance.json",
+  "binary_function_evidence": "compose-functions.json",
+  "findings": [
+    {
+      "CVE": "CVE-2026-121522",
+      "GHSA": "GHSA-2fqp-xg6f-v7gj",
+      "module": "BuildKit0.33.1 in Compose5.8.1",
+      "patched_module_claim": false
+    },
+    {
+      "CVE": "CVE-2026-121520",
+      "GHSA": "GHSA-w26x-xg27-7qjc",
+      "module": "BuildKit0.33.1/fsutil83cac42c1c52 in Compose5.8.1",
+      "patched_module_claim": false
+    }
+  ],
+  "exact_installed_payload_SHA256_matches_reviewed_binary": true,
+  "static_source_function_namespace_absence_supports_bounded_nonreachability_interpretation": true,
+  "full_compiler_provenance_and_runtime_reachability_proof": false,
+  "primary_xattr_advisory_vs_vendor_release_fix_boundary_discrepancy_retained": true,
+  "generic_unaffected_or_SEC07_claim": false,
+  "expires_Eastern": "2026-12-12T00:00:00-05:00",
+  "earlier_invalidation": [
+    "material package/runtime/privilege/use change",
+    "before operational use"
+  ],
+  "operational_restrictions": [
+    "trusted local Compose/build definitions only",
+    "reviewed patched local Engine/BuildKit route only",
+    "no remote/untrusted builders or Git contexts",
+    "no public build service or arbitrary client access"
+  ],
+  "operational_use_approval": false,
+  "suppression_or_package_substitution": false
+}

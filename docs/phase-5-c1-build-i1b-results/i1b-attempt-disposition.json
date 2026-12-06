@@ -1,0 +1,27 @@
+{
+  "operator_procedure_attempts": 3,
+  "actual_package_install_transactions": 1,
+  "pre_install_stops": [
+    {
+      "attempt": 1,
+      "phase": "read-only privileged preflight",
+      "specific_original_failure_not_captured": true,
+      "demonstrated_procedure_defect": "Version dry run combined simulate/no-download before archives were cached; independently reproduced exit100",
+      "transfer_or_install": false
+    },
+    {
+      "attempt": 2,
+      "phase": "verified protected staging before inhibition/install",
+      "reason": "Local-file simulate/no-download required correctly named APT archive-cache entries",
+      "masks_created": 0,
+      "policy_created": false,
+      "package_install_attempted": false,
+      "verified_five_package_host_stages_retained": true
+    }
+  ],
+  "resolution": "APT URI-print-only metadata established canonical archive names including5%3a epoch prefix. Exact five-file task-local cache/readback made both version/local --simulate --no-download previews pass; staged continuation reused verified root files without retransfer, overwriting stopped records or relaxing real no-download.",
+  "new_or_automatic_package_downloads": 0,
+  "automatic_install_retries": 0,
+  "all_prior_operator_records_retained": true,
+  "continuation_required_fresh_maintenance_window_path_and_install_confirmation": true
+}

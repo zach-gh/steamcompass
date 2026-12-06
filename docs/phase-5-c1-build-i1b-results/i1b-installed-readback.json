@@ -1,0 +1,154 @@
+{
+  "method": "Bounded nonprivileged existing strict-SSH readback; SHA256 of reviewed installed payload files, no binary execution",
+  "reviewed_installed_files": [
+    {
+      "package": "docker-ce",
+      "path": "/etc/default/docker",
+      "sha256_matches": true,
+      "root_owned": true,
+      "bytes": 642
+    },
+    {
+      "package": "docker-ce",
+      "path": "/etc/init.d/docker",
+      "sha256_matches": true,
+      "root_owned": true,
+      "bytes": 2946
+    },
+    {
+      "package": "docker-ce",
+      "path": "/usr/bin/docker-proxy",
+      "sha256_matches": true,
+      "root_owned": true,
+      "bytes": 3145214
+    },
+    {
+      "package": "docker-ce",
+      "path": "/usr/bin/dockerd",
+      "sha256_matches": true,
+      "root_owned": true,
+      "bytes": 111532304
+    },
+    {
+      "package": "docker-ce",
+      "path": "/usr/lib/systemd/system/docker.service",
+      "sha256_matches": true,
+      "root_owned": true,
+      "bytes": 1268
+    },
+    {
+      "package": "docker-ce",
+      "path": "/usr/lib/systemd/system/docker.socket",
+      "sha256_matches": true,
+      "root_owned": true,
+      "bytes": 295
+    },
+    {
+      "package": "docker-ce",
+      "path": "/usr/libexec/docker/docker-init",
+      "sha256_matches": true,
+      "root_owned": true,
+      "bytes": 806384
+    },
+    {
+      "package": "docker-ce-cli",
+      "path": "/usr/bin/docker",
+      "sha256_matches": true,
+      "root_owned": true,
+      "bytes": 37920378
+    },
+    {
+      "package": "docker-ce-cli",
+      "path": "/usr/share/bash-completion/completions/docker",
+      "sha256_matches": true,
+      "root_owned": true,
+      "bytes": 16153
+    },
+    {
+      "package": "containerd.io",
+      "path": "/lib/systemd/system/containerd.service",
+      "sha256_matches": true,
+      "root_owned": true,
+      "bytes": 1242
+    },
+    {
+      "package": "containerd.io",
+      "path": "/usr/bin/containerd",
+      "sha256_matches": true,
+      "root_owned": true,
+      "bytes": 44299096
+    },
+    {
+      "package": "containerd.io",
+      "path": "/usr/bin/containerd-shim-runc-v2",
+      "sha256_matches": true,
+      "root_owned": true,
+      "bytes": 8483416
+    },
+    {
+      "package": "containerd.io",
+      "path": "/usr/bin/ctr",
+      "sha256_matches": true,
+      "root_owned": true,
+      "bytes": 26477664
+    },
+    {
+      "package": "containerd.io",
+      "path": "/usr/bin/runc",
+      "sha256_matches": true,
+      "root_owned": true,
+      "bytes": 9723416
+    },
+    {
+      "package": "docker-buildx-plugin",
+      "path": "/usr/libexec/docker/cli-plugins/docker-buildx",
+      "sha256_matches": true,
+      "root_owned": true,
+      "bytes": 75252797
+    },
+    {
+      "package": "docker-compose-plugin",
+      "path": "/usr/libexec/docker/cli-plugins/docker-compose",
+      "sha256_matches": true,
+      "root_owned": true,
+      "bytes": 33692701
+    }
+  ],
+  "all_16_payload_files_match_accepted_hashes": true,
+  "exact_package_status": [
+    "containerd.io\t2.4.2-4~ubuntu.26.04~resolute\tii ",
+    "docker-buildx-plugin\t0.39.1-1~ubuntu.26.04~resolute\tii ",
+    "docker-ce\t5:29.10.1-1~ubuntu.26.04~resolute\tii ",
+    "docker-ce-cli\t5:29.10.1-1~ubuntu.26.04~resolute\tii ",
+    "docker-compose-plugin\t5.8.1-1~ubuntu.26.04~resolute\tii "
+  ],
+  "units": [
+    {
+      "unit": "docker.service",
+      "mask_target": "/dev/null",
+      "LoadState": "masked",
+      "ActiveState": "inactive",
+      "UnitFileState": "masked"
+    },
+    {
+      "unit": "docker.socket",
+      "mask_target": "/dev/null",
+      "LoadState": "masked",
+      "ActiveState": "inactive",
+      "UnitFileState": "masked"
+    },
+    {
+      "unit": "containerd.service",
+      "mask_target": "/dev/null",
+      "LoadState": "masked",
+      "ActiveState": "inactive",
+      "UnitFileState": "masked"
+    }
+  ],
+  "policy_absent": true,
+  "socket_absent": true,
+  "daemon_json_absent": true,
+  "socket_dropin_absent": true,
+  "docker_group_exists": true,
+  "operator_docker_member": false
+}

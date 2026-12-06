@@ -1,0 +1,372 @@
+{
+  "materialized": {
+    "configured": {
+      "missing": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "no": {
+        "canonical": 75848,
+        "occurrences": 75877
+      },
+      "unexpected": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "yes": {
+        "canonical": 324888,
+        "occurrences": 325026
+      }
+    },
+    "install": {
+      "missing": {
+        "canonical": 172,
+        "occurrences": 172
+      },
+      "no": {
+        "canonical": 972,
+        "occurrences": 972
+      },
+      "unexpected": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "yes": {
+        "canonical": 399592,
+        "occurrences": 399759
+      }
+    },
+    "menu": {
+      "missing": {
+        "canonical": 1144,
+        "occurrences": 1144
+      },
+      "no": {
+        "canonical": 32877,
+        "occurrences": 32888
+      },
+      "unexpected": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "yes": {
+        "canonical": 366715,
+        "occurrences": 366871
+      }
+    },
+    "start": {
+      "missing": {
+        "canonical": 33817,
+        "occurrences": 33828
+      },
+      "no": {
+        "canonical": 13977,
+        "occurrences": 13985
+      },
+      "unexpected": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "yes": {
+        "canonical": 352942,
+        "occurrences": 353090
+      }
+    },
+    "untinkered": {
+      "missing": {
+        "canonical": 315635,
+        "occurrences": 315783
+      },
+      "no": {
+        "canonical": 37107,
+        "occurrences": 37117
+      },
+      "unexpected": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "yes": {
+        "canonical": 47994,
+        "occurrences": 48003
+      }
+    }
+  },
+  "by_generation": {
+    "questionnaire_2019": {
+      "configured": {
+        "missing": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "no": {
+          "canonical": 26615,
+          "occurrences": 26627
+        },
+        "unexpected": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "yes": {
+          "canonical": 76379,
+          "occurrences": 76431
+        }
+      },
+      "install": {
+        "missing": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "no": {
+          "canonical": 423,
+          "occurrences": 423
+        },
+        "unexpected": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "yes": {
+          "canonical": 102571,
+          "occurrences": 102635
+        }
+      },
+      "menu": {
+        "missing": {
+          "canonical": 423,
+          "occurrences": 423
+        },
+        "no": {
+          "canonical": 12907,
+          "occurrences": 12913
+        },
+        "unexpected": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "yes": {
+          "canonical": 89664,
+          "occurrences": 89722
+        }
+      },
+      "start": {
+        "missing": {
+          "canonical": 13131,
+          "occurrences": 13137
+        },
+        "no": {
+          "canonical": 4741,
+          "occurrences": 4744
+        },
+        "unexpected": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "yes": {
+          "canonical": 85122,
+          "occurrences": 85177
+        }
+      },
+      "untinkered": {
+        "missing": {
+          "canonical": 102994,
+          "occurrences": 103058
+        },
+        "no": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "unexpected": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "yes": {
+          "canonical": 0,
+          "occurrences": 0
+        }
+      }
+    },
+    "questionnaire_2022": {
+      "configured": {
+        "missing": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "no": {
+          "canonical": 49061,
+          "occurrences": 49078
+        },
+        "unexpected": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "yes": {
+          "canonical": 248509,
+          "occurrences": 248595
+        }
+      },
+      "install": {
+        "missing": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "no": {
+          "canonical": 549,
+          "occurrences": 549
+        },
+        "unexpected": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "yes": {
+          "canonical": 297021,
+          "occurrences": 297124
+        }
+      },
+      "menu": {
+        "missing": {
+          "canonical": 549,
+          "occurrences": 549
+        },
+        "no": {
+          "canonical": 19970,
+          "occurrences": 19975
+        },
+        "unexpected": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "yes": {
+          "canonical": 277051,
+          "occurrences": 277149
+        }
+      },
+      "start": {
+        "missing": {
+          "canonical": 20514,
+          "occurrences": 20519
+        },
+        "no": {
+          "canonical": 9236,
+          "occurrences": 9241
+        },
+        "unexpected": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "yes": {
+          "canonical": 267820,
+          "occurrences": 267913
+        }
+      },
+      "untinkered": {
+        "missing": {
+          "canonical": 212469,
+          "occurrences": 212553
+        },
+        "no": {
+          "canonical": 37107,
+          "occurrences": 37117
+        },
+        "unexpected": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "yes": {
+          "canonical": 47994,
+          "occurrences": 48003
+        }
+      }
+    },
+    "unresolved": {
+      "configured": {
+        "missing": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "no": {
+          "canonical": 172,
+          "occurrences": 172
+        },
+        "unexpected": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "yes": {
+          "canonical": 0,
+          "occurrences": 0
+        }
+      },
+      "install": {
+        "missing": {
+          "canonical": 172,
+          "occurrences": 172
+        },
+        "no": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "unexpected": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "yes": {
+          "canonical": 0,
+          "occurrences": 0
+        }
+      },
+      "menu": {
+        "missing": {
+          "canonical": 172,
+          "occurrences": 172
+        },
+        "no": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "unexpected": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "yes": {
+          "canonical": 0,
+          "occurrences": 0
+        }
+      },
+      "start": {
+        "missing": {
+          "canonical": 172,
+          "occurrences": 172
+        },
+        "no": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "unexpected": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "yes": {
+          "canonical": 0,
+          "occurrences": 0
+        }
+      },
+      "untinkered": {
+        "missing": {
+          "canonical": 172,
+          "occurrences": 172
+        },
+        "no": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "unexpected": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "yes": {
+          "canonical": 0,
+          "occurrences": 0
+        }
+      }
+    }
+  }
+}

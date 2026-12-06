@@ -1,0 +1,14 @@
+{
+  "full_saved_manifest_catalog_domain_checksums": true,
+  "independent_full_validation_and_reopened_coverage": true,
+  "integrity_check": "ok",
+  "receipt_source_license_recipient_and_implementation_verified": true,
+  "source_cleanup_verified": true,
+  "temporary_and_pending_remnants": 0,
+  "retained_generations": 1,
+  "rollback_generations": 0,
+  "database_bytes": 90644480,
+  "receipt_bytes": 1018,
+  "selection_enabled": false,
+  "database_sha256_hex_groups_of_8": "be738108 16ba8178 be80fa8c 689625fb fe61a63d 07c982d3 af683edb 14b158fb"
+}

@@ -1,5 +1,7 @@
 # Next C-1-build decision — retained source, no build authority
 
+**Latest continuation (December6,2026 Eastern):** [Actual C-1-build/I-1B results](PHASE-5-C1-BUILD-I1B-RESULTS.md): exact6253b34 offline derivative verified/retained with selection=false, source cleaned and ledger spent; five exact packages installed under persistent masks with inactive units/policy cleanup and no startup. Two pre-install stops and verified staged-cache continuation preserved. [Targeted Compose scope/expiry](PHASE-5-COMPOSE-TARGETED-REVIEW.md) remains installation-only; [selection/config/start decisions](PHASE-5-NEXT-SELECTION-CONFIG-START.md) are unexecuted. All further operational/provider/security/production/v1 gates remain HOLD; older stage descriptions below are historical.
+
 The [actual acquisition](PHASE-5-C1-I1A-RESULTS.md) completed at exact2cc4f48. One verified72,586,929-byte archive remains in the original protected local acquisition slot, with independent compressed length/SHA256/Git-blob readback. Acquisition authority is permanently spent; never reacquire, resume or reuse the old November qualifier. No report population has been parsed or derivative built in this continuation.
 
 ## Exact proposed approval

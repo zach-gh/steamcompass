@@ -1,0 +1,106 @@
+{
+  "schema": 5,
+  "interval": [
+    1646092800,
+    1793491200
+  ],
+  "transform": "sc-proton-restricted-2022-v1",
+  "policy": "sc-configured-prerequisites-v1",
+  "validation_contract": "sc-source-reconciliation-v1",
+  "inferred_interpretation": true,
+  "producer_confirmation": false,
+  "source_pin_template": "../../examples/qualification/c-1-build.approval.json.template",
+  "retrieval_completed": "2026-12-06T00:17:57.932652+00:00",
+  "imported": "2026-12-06T03:32:56.990805+00:00",
+  "structural": {
+    "counts": {
+      "base_structure_rejected": 0,
+      "coarse_distinct": 400498,
+      "conflicting": 65,
+      "context_excluded": 237,
+      "distinct_content": 400736,
+      "generation_unqualified": 172,
+      "materialized": 400903,
+      "oversized": 3,
+      "partial_fields": 400731,
+      "repeated_content": 167,
+      "semantic_unqualified": 172,
+      "semantically_usable_outcome": 0,
+      "total": 400906,
+      "unsupported_contracts": 172,
+      "usable_context": 400666
+    },
+    "appid_coverage": 34767,
+    "distinct_eligible_canonical": 400499,
+    "conflict_reasons": {
+      "launch_chain_conflict": 40,
+      "version_outside_contract": 25
+    },
+    "field_unknown_counts": {
+      "cpu": 852,
+      "driver": 2469,
+      "gpu": 12545,
+      "oob": 316169,
+      "opens": 972,
+      "os": 85874,
+      "outcome": 400666,
+      "setup": 297648,
+      "starts": 33651,
+      "variant": 103018,
+      "version": 381122
+    },
+    "partial_field_unknown_counts": {
+      "cpu": 853,
+      "driver": 2470,
+      "gpu": 12550,
+      "oob": 316230,
+      "opens": 972,
+      "os": 85886,
+      "outcome": 400731,
+      "setup": 297673,
+      "starts": 33656,
+      "variant": 103058,
+      "version": 381187
+    },
+    "quarantine": {
+      "encountered": 400906,
+      "largest_ordinary_bytes": 80962,
+      "materialized": 400903,
+      "numeric_failures": 0,
+      "oversized": 3,
+      "oversized_max_bytes": 1054087,
+      "oversized_min_bytes": 283423,
+      "syntax_failures": 0
+    },
+    "supported_generations": {
+      "questionnaire_2019": 103058,
+      "questionnaire_2022": 297673
+    },
+    "candidate_generations": {
+      "legacy_candidate": 103116,
+      "unresolved": 114,
+      "variant_candidate": 297673
+    },
+    "usable_generations": {
+      "questionnaire_2019": 103018,
+      "questionnaire_2022": 297648
+    },
+    "publication_eligible": true,
+    "readback": {
+      "app_population_reconciles": true,
+      "group_population_reconciles": true,
+      "integrity_ok": true,
+      "license_manifest_present": true,
+      "private_tables_absent": true,
+      "representative_app_queries": 3
+    },
+    "staging_high_water_bytes": 115015680
+  },
+  "resource_readback": {
+    "context_stage_bytes": 33480704,
+    "derivative_cache_bytes": 90644480,
+    "ephemeral_bytes": 33157120,
+    "process_peak_bytes": 129961984
+  },
+  "selection_enabled": false
+}

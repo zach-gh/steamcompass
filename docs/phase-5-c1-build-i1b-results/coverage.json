@@ -1,0 +1,2099 @@
+{
+  "blocked_configured_by_prerequisites": [
+    21634,
+    21625
+  ],
+  "context_only_or_subjective_unqualified": 206218,
+  "contexts": [
+    {
+      "adverse": 2447,
+      "appids": 5046,
+      "canonical": 17912,
+      "conflicts": 0,
+      "favorable": 11258,
+      "gpu": "amd",
+      "occurrences": 17921,
+      "qualified": 12695,
+      "recent": 0,
+      "unfavorable": 1437,
+      "variant": "experimental"
+    },
+    {
+      "adverse": 345,
+      "appids": 1799,
+      "canonical": 3886,
+      "conflicts": 1,
+      "favorable": 2077,
+      "gpu": "amd",
+      "occurrences": 3889,
+      "qualified": 2303,
+      "recent": 1,
+      "unfavorable": 226,
+      "variant": "experimental"
+    },
+    {
+      "adverse": 1642,
+      "appids": 5022,
+      "canonical": 19268,
+      "conflicts": 0,
+      "favorable": 13544,
+      "gpu": "amd",
+      "occurrences": 19271,
+      "qualified": 14881,
+      "recent": 0,
+      "unfavorable": 1337,
+      "variant": "ge"
+    },
+    {
+      "adverse": 265,
+      "appids": 2331,
+      "canonical": 6025,
+      "conflicts": 0,
+      "favorable": 3511,
+      "gpu": "amd",
+      "occurrences": 6025,
+      "qualified": 3769,
+      "recent": 1,
+      "unfavorable": 258,
+      "variant": "ge"
+    },
+    {
+      "adverse": 353,
+      "appids": 1769,
+      "canonical": 6266,
+      "conflicts": 0,
+      "favorable": 4649,
+      "gpu": "amd",
+      "occurrences": 6273,
+      "qualified": 4967,
+      "recent": 0,
+      "unfavorable": 318,
+      "variant": "native"
+    },
+    {
+      "adverse": 30,
+      "appids": 741,
+      "canonical": 1599,
+      "conflicts": 0,
+      "favorable": 1083,
+      "gpu": "amd",
+      "occurrences": 1599,
+      "qualified": 1139,
+      "recent": 1,
+      "unfavorable": 56,
+      "variant": "native"
+    },
+    {
+      "adverse": 0,
+      "appids": 2201,
+      "canonical": 4828,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "amd",
+      "occurrences": 4829,
+      "qualified": 0,
+      "recent": 0,
+      "unfavorable": 0,
+      "variant": "notListed"
+    },
+    {
+      "adverse": 0,
+      "appids": 1645,
+      "canonical": 4489,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "amd",
+      "occurrences": 4489,
+      "qualified": 0,
+      "recent": 1,
+      "unfavorable": 0,
+      "variant": "notListed"
+    },
+    {
+      "adverse": 4746,
+      "appids": 16233,
+      "canonical": 69979,
+      "conflicts": 4,
+      "favorable": 53287,
+      "gpu": "amd",
+      "occurrences": 70002,
+      "qualified": 56860,
+      "recent": 0,
+      "unfavorable": 3573,
+      "variant": "official"
+    },
+    {
+      "adverse": 845,
+      "appids": 7854,
+      "canonical": 20273,
+      "conflicts": 2,
+      "favorable": 13382,
+      "gpu": "amd",
+      "occurrences": 20280,
+      "qualified": 14093,
+      "recent": 1,
+      "unfavorable": 711,
+      "variant": "official"
+    },
+    {
+      "adverse": 334,
+      "appids": 2121,
+      "canonical": 3940,
+      "conflicts": 0,
+      "favorable": 2743,
+      "gpu": "amd",
+      "occurrences": 3940,
+      "qualified": 2994,
+      "recent": 0,
+      "unfavorable": 251,
+      "variant": "older"
+    },
+    {
+      "adverse": 46,
+      "appids": 767,
+      "canonical": 1134,
+      "conflicts": 0,
+      "favorable": 709,
+      "gpu": "amd",
+      "occurrences": 1134,
+      "qualified": 753,
+      "recent": 1,
+      "unfavorable": 44,
+      "variant": "older"
+    },
+    {
+      "adverse": 0,
+      "appids": 6871,
+      "canonical": 27227,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "amd",
+      "occurrences": 27245,
+      "qualified": 0,
+      "recent": 0,
+      "unfavorable": 0,
+      "variant": "unknown"
+    },
+    {
+      "adverse": 0,
+      "appids": 3,
+      "canonical": 3,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "apple",
+      "occurrences": 3,
+      "qualified": 0,
+      "recent": 0,
+      "unfavorable": 0,
+      "variant": "experimental"
+    },
+    {
+      "adverse": 0,
+      "appids": 3,
+      "canonical": 3,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "apple",
+      "occurrences": 3,
+      "qualified": 0,
+      "recent": 1,
+      "unfavorable": 0,
+      "variant": "experimental"
+    },
+    {
+      "adverse": 0,
+      "appids": 1,
+      "canonical": 1,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "apple",
+      "occurrences": 1,
+      "qualified": 0,
+      "recent": 1,
+      "unfavorable": 0,
+      "variant": "ge"
+    },
+    {
+      "adverse": 0,
+      "appids": 1,
+      "canonical": 1,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "apple",
+      "occurrences": 1,
+      "qualified": 0,
+      "recent": 0,
+      "unfavorable": 0,
+      "variant": "native"
+    },
+    {
+      "adverse": 0,
+      "appids": 1,
+      "canonical": 1,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "apple",
+      "occurrences": 1,
+      "qualified": 0,
+      "recent": 1,
+      "unfavorable": 0,
+      "variant": "notListed"
+    },
+    {
+      "adverse": 0,
+      "appids": 11,
+      "canonical": 11,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "apple",
+      "occurrences": 11,
+      "qualified": 0,
+      "recent": 0,
+      "unfavorable": 0,
+      "variant": "official"
+    },
+    {
+      "adverse": 0,
+      "appids": 7,
+      "canonical": 7,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "apple",
+      "occurrences": 7,
+      "qualified": 0,
+      "recent": 1,
+      "unfavorable": 0,
+      "variant": "official"
+    },
+    {
+      "adverse": 0,
+      "appids": 3,
+      "canonical": 3,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "apple",
+      "occurrences": 3,
+      "qualified": 0,
+      "recent": 0,
+      "unfavorable": 0,
+      "variant": "older"
+    },
+    {
+      "adverse": 0,
+      "appids": 1,
+      "canonical": 1,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "apple",
+      "occurrences": 1,
+      "qualified": 0,
+      "recent": 1,
+      "unfavorable": 0,
+      "variant": "older"
+    },
+    {
+      "adverse": 0,
+      "appids": 1,
+      "canonical": 1,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "apple",
+      "occurrences": 1,
+      "qualified": 0,
+      "recent": 0,
+      "unfavorable": 0,
+      "variant": "unknown"
+    },
+    {
+      "adverse": 392,
+      "appids": 1188,
+      "canonical": 1856,
+      "conflicts": 0,
+      "favorable": 988,
+      "gpu": "intel",
+      "occurrences": 1856,
+      "qualified": 1094,
+      "recent": 0,
+      "unfavorable": 106,
+      "variant": "experimental"
+    },
+    {
+      "adverse": 54,
+      "appids": 305,
+      "canonical": 371,
+      "conflicts": 0,
+      "favorable": 169,
+      "gpu": "intel",
+      "occurrences": 371,
+      "qualified": 186,
+      "recent": 1,
+      "unfavorable": 17,
+      "variant": "experimental"
+    },
+    {
+      "adverse": 215,
+      "appids": 913,
+      "canonical": 1474,
+      "conflicts": 1,
+      "favorable": 857,
+      "gpu": "intel",
+      "occurrences": 1474,
+      "qualified": 951,
+      "recent": 0,
+      "unfavorable": 94,
+      "variant": "ge"
+    },
+    {
+      "adverse": 40,
+      "appids": 382,
+      "canonical": 469,
+      "conflicts": 0,
+      "favorable": 258,
+      "gpu": "intel",
+      "occurrences": 469,
+      "qualified": 286,
+      "recent": 1,
+      "unfavorable": 28,
+      "variant": "ge"
+    },
+    {
+      "adverse": 63,
+      "appids": 408,
+      "canonical": 822,
+      "conflicts": 0,
+      "favorable": 567,
+      "gpu": "intel",
+      "occurrences": 822,
+      "qualified": 601,
+      "recent": 0,
+      "unfavorable": 34,
+      "variant": "native"
+    },
+    {
+      "adverse": 9,
+      "appids": 137,
+      "canonical": 200,
+      "conflicts": 0,
+      "favorable": 140,
+      "gpu": "intel",
+      "occurrences": 200,
+      "qualified": 154,
+      "recent": 1,
+      "unfavorable": 14,
+      "variant": "native"
+    },
+    {
+      "adverse": 0,
+      "appids": 454,
+      "canonical": 534,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "intel",
+      "occurrences": 534,
+      "qualified": 0,
+      "recent": 0,
+      "unfavorable": 0,
+      "variant": "notListed"
+    },
+    {
+      "adverse": 0,
+      "appids": 305,
+      "canonical": 373,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "intel",
+      "occurrences": 373,
+      "qualified": 0,
+      "recent": 1,
+      "unfavorable": 0,
+      "variant": "notListed"
+    },
+    {
+      "adverse": 699,
+      "appids": 3046,
+      "canonical": 5376,
+      "conflicts": 2,
+      "favorable": 3298,
+      "gpu": "intel",
+      "occurrences": 5377,
+      "qualified": 3554,
+      "recent": 0,
+      "unfavorable": 256,
+      "variant": "official"
+    },
+    {
+      "adverse": 107,
+      "appids": 971,
+      "canonical": 1264,
+      "conflicts": 0,
+      "favorable": 714,
+      "gpu": "intel",
+      "occurrences": 1264,
+      "qualified": 777,
+      "recent": 1,
+      "unfavorable": 63,
+      "variant": "official"
+    },
+    {
+      "adverse": 107,
+      "appids": 681,
+      "canonical": 892,
+      "conflicts": 0,
+      "favorable": 565,
+      "gpu": "intel",
+      "occurrences": 892,
+      "qualified": 626,
+      "recent": 0,
+      "unfavorable": 61,
+      "variant": "older"
+    },
+    {
+      "adverse": 11,
+      "appids": 197,
+      "canonical": 217,
+      "conflicts": 0,
+      "favorable": 140,
+      "gpu": "intel",
+      "occurrences": 217,
+      "qualified": 151,
+      "recent": 1,
+      "unfavorable": 11,
+      "variant": "older"
+    },
+    {
+      "adverse": 0,
+      "appids": 3114,
+      "canonical": 6711,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "intel",
+      "occurrences": 6720,
+      "qualified": 0,
+      "recent": 0,
+      "unfavorable": 0,
+      "variant": "unknown"
+    },
+    {
+      "adverse": 2174,
+      "appids": 4216,
+      "canonical": 16793,
+      "conflicts": 3,
+      "favorable": 9714,
+      "gpu": "nvidia",
+      "occurrences": 16805,
+      "qualified": 10890,
+      "recent": 0,
+      "unfavorable": 1176,
+      "variant": "experimental"
+    },
+    {
+      "adverse": 346,
+      "appids": 1661,
+      "canonical": 3946,
+      "conflicts": 0,
+      "favorable": 1798,
+      "gpu": "nvidia",
+      "occurrences": 3946,
+      "qualified": 2017,
+      "recent": 1,
+      "unfavorable": 219,
+      "variant": "experimental"
+    },
+    {
+      "adverse": 1501,
+      "appids": 4429,
+      "canonical": 17064,
+      "conflicts": 0,
+      "favorable": 10740,
+      "gpu": "nvidia",
+      "occurrences": 17071,
+      "qualified": 11947,
+      "recent": 0,
+      "unfavorable": 1207,
+      "variant": "ge"
+    },
+    {
+      "adverse": 300,
+      "appids": 2057,
+      "canonical": 5443,
+      "conflicts": 0,
+      "favorable": 2810,
+      "gpu": "nvidia",
+      "occurrences": 5444,
+      "qualified": 3067,
+      "recent": 1,
+      "unfavorable": 257,
+      "variant": "ge"
+    },
+    {
+      "adverse": 243,
+      "appids": 1395,
+      "canonical": 5333,
+      "conflicts": 1,
+      "favorable": 3773,
+      "gpu": "nvidia",
+      "occurrences": 5334,
+      "qualified": 4033,
+      "recent": 0,
+      "unfavorable": 260,
+      "variant": "native"
+    },
+    {
+      "adverse": 31,
+      "appids": 547,
+      "canonical": 1461,
+      "conflicts": 0,
+      "favorable": 824,
+      "gpu": "nvidia",
+      "occurrences": 1462,
+      "qualified": 868,
+      "recent": 1,
+      "unfavorable": 44,
+      "variant": "native"
+    },
+    {
+      "adverse": 0,
+      "appids": 2008,
+      "canonical": 4694,
+      "conflicts": 1,
+      "favorable": 0,
+      "gpu": "nvidia",
+      "occurrences": 4694,
+      "qualified": 0,
+      "recent": 0,
+      "unfavorable": 0,
+      "variant": "notListed"
+    },
+    {
+      "adverse": 0,
+      "appids": 1880,
+      "canonical": 5756,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "nvidia",
+      "occurrences": 5760,
+      "qualified": 0,
+      "recent": 1,
+      "unfavorable": 0,
+      "variant": "notListed"
+    },
+    {
+      "adverse": 3248,
+      "appids": 10642,
+      "canonical": 40314,
+      "conflicts": 8,
+      "favorable": 26580,
+      "gpu": "nvidia",
+      "occurrences": 40329,
+      "qualified": 28190,
+      "recent": 0,
+      "unfavorable": 1610,
+      "variant": "official"
+    },
+    {
+      "adverse": 698,
+      "appids": 5095,
+      "canonical": 14172,
+      "conflicts": 0,
+      "favorable": 6654,
+      "gpu": "nvidia",
+      "occurrences": 14176,
+      "qualified": 6982,
+      "recent": 1,
+      "unfavorable": 328,
+      "variant": "official"
+    },
+    {
+      "adverse": 286,
+      "appids": 2033,
+      "canonical": 4030,
+      "conflicts": 0,
+      "favorable": 2631,
+      "gpu": "nvidia",
+      "occurrences": 4032,
+      "qualified": 2878,
+      "recent": 0,
+      "unfavorable": 247,
+      "variant": "older"
+    },
+    {
+      "adverse": 57,
+      "appids": 843,
+      "canonical": 1328,
+      "conflicts": 0,
+      "favorable": 753,
+      "gpu": "nvidia",
+      "occurrences": 1328,
+      "qualified": 807,
+      "recent": 1,
+      "unfavorable": 54,
+      "variant": "older"
+    },
+    {
+      "adverse": 0,
+      "appids": 11038,
+      "canonical": 60267,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "nvidia",
+      "occurrences": 60302,
+      "qualified": 0,
+      "recent": 0,
+      "unfavorable": 0,
+      "variant": "unknown"
+    },
+    {
+      "adverse": 0,
+      "appids": 421,
+      "canonical": 601,
+      "conflicts": 1,
+      "favorable": 0,
+      "gpu": "unknown",
+      "occurrences": 601,
+      "qualified": 0,
+      "recent": 0,
+      "unfavorable": 0,
+      "variant": "experimental"
+    },
+    {
+      "adverse": 0,
+      "appids": 110,
+      "canonical": 128,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "unknown",
+      "occurrences": 128,
+      "qualified": 0,
+      "recent": 1,
+      "unfavorable": 0,
+      "variant": "experimental"
+    },
+    {
+      "adverse": 0,
+      "appids": 331,
+      "canonical": 438,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "unknown",
+      "occurrences": 438,
+      "qualified": 0,
+      "recent": 0,
+      "unfavorable": 0,
+      "variant": "ge"
+    },
+    {
+      "adverse": 0,
+      "appids": 124,
+      "canonical": 140,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "unknown",
+      "occurrences": 140,
+      "qualified": 0,
+      "recent": 1,
+      "unfavorable": 0,
+      "variant": "ge"
+    },
+    {
+      "adverse": 0,
+      "appids": 112,
+      "canonical": 176,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "unknown",
+      "occurrences": 177,
+      "qualified": 0,
+      "recent": 0,
+      "unfavorable": 0,
+      "variant": "native"
+    },
+    {
+      "adverse": 0,
+      "appids": 27,
+      "canonical": 31,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "unknown",
+      "occurrences": 31,
+      "qualified": 0,
+      "recent": 1,
+      "unfavorable": 0,
+      "variant": "native"
+    },
+    {
+      "adverse": 0,
+      "appids": 159,
+      "canonical": 178,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "unknown",
+      "occurrences": 178,
+      "qualified": 0,
+      "recent": 0,
+      "unfavorable": 0,
+      "variant": "notListed"
+    },
+    {
+      "adverse": 0,
+      "appids": 84,
+      "canonical": 97,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "unknown",
+      "occurrences": 97,
+      "qualified": 0,
+      "recent": 1,
+      "unfavorable": 0,
+      "variant": "notListed"
+    },
+    {
+      "adverse": 0,
+      "appids": 940,
+      "canonical": 1327,
+      "conflicts": 1,
+      "favorable": 0,
+      "gpu": "unknown",
+      "occurrences": 1328,
+      "qualified": 0,
+      "recent": 0,
+      "unfavorable": 0,
+      "variant": "official"
+    },
+    {
+      "adverse": 0,
+      "appids": 335,
+      "canonical": 398,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "unknown",
+      "occurrences": 398,
+      "qualified": 0,
+      "recent": 1,
+      "unfavorable": 0,
+      "variant": "official"
+    },
+    {
+      "adverse": 0,
+      "appids": 164,
+      "canonical": 182,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "unknown",
+      "occurrences": 182,
+      "qualified": 0,
+      "recent": 0,
+      "unfavorable": 0,
+      "variant": "older"
+    },
+    {
+      "adverse": 0,
+      "appids": 60,
+      "canonical": 62,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "unknown",
+      "occurrences": 62,
+      "qualified": 0,
+      "recent": 1,
+      "unfavorable": 0,
+      "variant": "older"
+    },
+    {
+      "adverse": 0,
+      "appids": 3392,
+      "canonical": 8788,
+      "conflicts": 0,
+      "favorable": 0,
+      "gpu": "unknown",
+      "occurrences": 8790,
+      "qualified": 0,
+      "recent": 0,
+      "unfavorable": 0,
+      "variant": "unknown"
+    }
+  ],
+  "generation_questions": {
+    "questionnaire_2019": {
+      "configured": {
+        "literal": {
+          "conflict": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "inapplicable": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "no": {
+            "canonical": 26615,
+            "occurrences": 26627
+          },
+          "unknown": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "yes": {
+            "canonical": 76379,
+            "occurrences": 76431
+          }
+        },
+        "qualified": {
+          "no": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "yes": {
+            "canonical": 0,
+            "occurrences": 0
+          }
+        }
+      },
+      "install": {
+        "literal": {
+          "conflict": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "inapplicable": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "no": {
+            "canonical": 423,
+            "occurrences": 423
+          },
+          "unknown": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "yes": {
+            "canonical": 102571,
+            "occurrences": 102635
+          }
+        },
+        "qualified": {
+          "no": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "yes": {
+            "canonical": 0,
+            "occurrences": 0
+          }
+        }
+      },
+      "menu": {
+        "literal": {
+          "conflict": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "inapplicable": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "no": {
+            "canonical": 12907,
+            "occurrences": 12913
+          },
+          "unknown": {
+            "canonical": 423,
+            "occurrences": 423
+          },
+          "yes": {
+            "canonical": 89664,
+            "occurrences": 89722
+          }
+        },
+        "qualified": {
+          "no": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "yes": {
+            "canonical": 0,
+            "occurrences": 0
+          }
+        }
+      },
+      "start": {
+        "literal": {
+          "conflict": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "inapplicable": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "no": {
+            "canonical": 4741,
+            "occurrences": 4744
+          },
+          "unknown": {
+            "canonical": 13131,
+            "occurrences": 13137
+          },
+          "yes": {
+            "canonical": 85122,
+            "occurrences": 85177
+          }
+        },
+        "qualified": {
+          "no": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "yes": {
+            "canonical": 0,
+            "occurrences": 0
+          }
+        }
+      },
+      "untinkered": {
+        "literal": {
+          "conflict": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "inapplicable": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "no": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "unknown": {
+            "canonical": 102994,
+            "occurrences": 103058
+          },
+          "yes": {
+            "canonical": 0,
+            "occurrences": 0
+          }
+        },
+        "qualified": {
+          "no": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "yes": {
+            "canonical": 0,
+            "occurrences": 0
+          }
+        }
+      }
+    },
+    "questionnaire_2022": {
+      "configured": {
+        "literal": {
+          "conflict": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "inapplicable": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "no": {
+            "canonical": 49061,
+            "occurrences": 49078
+          },
+          "unknown": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "yes": {
+            "canonical": 248509,
+            "occurrences": 248595
+          }
+        },
+        "qualified": {
+          "no": {
+            "canonical": 14291,
+            "occurrences": 14297
+          },
+          "yes": {
+            "canonical": 180151,
+            "occurrences": 180216
+          }
+        }
+      },
+      "install": {
+        "literal": {
+          "conflict": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "inapplicable": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "no": {
+            "canonical": 549,
+            "occurrences": 549
+          },
+          "unknown": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "yes": {
+            "canonical": 297021,
+            "occurrences": 297124
+          }
+        },
+        "qualified": {
+          "no": {
+            "canonical": 390,
+            "occurrences": 390
+          },
+          "yes": {
+            "canonical": 215677,
+            "occurrences": 215757
+          }
+        }
+      },
+      "menu": {
+        "literal": {
+          "conflict": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "inapplicable": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "no": {
+            "canonical": 19970,
+            "occurrences": 19975
+          },
+          "unknown": {
+            "canonical": 549,
+            "occurrences": 549
+          },
+          "yes": {
+            "canonical": 277051,
+            "occurrences": 277149
+          }
+        },
+        "qualified": {
+          "no": {
+            "canonical": 14522,
+            "occurrences": 14526
+          },
+          "yes": {
+            "canonical": 201155,
+            "occurrences": 201231
+          }
+        }
+      },
+      "start": {
+        "literal": {
+          "conflict": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "inapplicable": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "no": {
+            "canonical": 9236,
+            "occurrences": 9241
+          },
+          "unknown": {
+            "canonical": 20514,
+            "occurrences": 20519
+          },
+          "yes": {
+            "canonical": 267820,
+            "occurrences": 267913
+          }
+        },
+        "qualified": {
+          "no": {
+            "canonical": 6713,
+            "occurrences": 6718
+          },
+          "yes": {
+            "canonical": 194442,
+            "occurrences": 194513
+          }
+        }
+      },
+      "untinkered": {
+        "literal": {
+          "conflict": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "inapplicable": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "no": {
+            "canonical": 37107,
+            "occurrences": 37117
+          },
+          "unknown": {
+            "canonical": 212469,
+            "occurrences": 212553
+          },
+          "yes": {
+            "canonical": 47994,
+            "occurrences": 48003
+          }
+        },
+        "qualified": {
+          "no": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "yes": {
+            "canonical": 0,
+            "occurrences": 0
+          }
+        }
+      }
+    }
+  },
+  "generations": {
+    "questionnaire_2019": {
+      "adverse_prerequisites": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "context_only_or_unqualified": {
+        "canonical": 102994,
+        "occurrences": 103058
+      },
+      "contradictory_evidence": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "qualified_favorable": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "qualified_unfavorable": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "recent_adverse_prerequisites": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "recent_qualified_favorable": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "recent_qualified_unfavorable": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "recent_supported_context": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "recognized": {
+        "canonical": 102994,
+        "occurrences": 103058
+      },
+      "semantic_contradictions": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "structural_conflicts": {
+        "canonical": 40,
+        "occurrences": 40
+      },
+      "supported_semantic_context": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "usable_context": {
+        "canonical": 102954,
+        "occurrences": 103018
+      }
+    },
+    "questionnaire_2022": {
+      "adverse_prerequisites": {
+        "canonical": 21625,
+        "occurrences": 21634
+      },
+      "context_only_or_unqualified": {
+        "canonical": 103128,
+        "occurrences": 103160
+      },
+      "contradictory_evidence": {
+        "canonical": 25,
+        "occurrences": 25
+      },
+      "qualified_favorable": {
+        "canonical": 180151,
+        "occurrences": 180216
+      },
+      "qualified_unfavorable": {
+        "canonical": 14291,
+        "occurrences": 14297
+      },
+      "recent_adverse_prerequisites": {
+        "canonical": 3183,
+        "occurrences": 3184
+      },
+      "recent_qualified_favorable": {
+        "canonical": 35015,
+        "occurrences": 35022
+      },
+      "recent_qualified_unfavorable": {
+        "canonical": 2329,
+        "occurrences": 2330
+      },
+      "recent_supported_context": {
+        "canonical": 40527,
+        "occurrences": 40536
+      },
+      "recognized": {
+        "canonical": 297570,
+        "occurrences": 297673
+      },
+      "semantic_contradictions": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "structural_conflicts": {
+        "canonical": 25,
+        "occurrences": 25
+      },
+      "supported_semantic_context": {
+        "canonical": 216067,
+        "occurrences": 216147
+      },
+      "usable_context": {
+        "canonical": 297545,
+        "occurrences": 297648
+      }
+    }
+  },
+  "populations": {
+    "all": {
+      "adverse_prerequisite": 21634,
+      "appids": 34767,
+      "canonical": 400564,
+      "contradictory": 25,
+      "favorable_subjective": 180216,
+      "occurrences": 400731,
+      "unfavorable_subjective": 14297
+    },
+    "recent_supported": {
+      "adverse_prerequisite": 3184,
+      "appids": 10923,
+      "canonical": 40527,
+      "contradictory": 0,
+      "favorable_subjective": 35022,
+      "occurrences": 40536,
+      "unfavorable_subjective": 2330
+    },
+    "supported": {
+      "adverse_prerequisite": 21634,
+      "appids": 26903,
+      "canonical": 216067,
+      "contradictory": 0,
+      "favorable_subjective": 180216,
+      "occurrences": 216147,
+      "unfavorable_subjective": 14297
+    }
+  },
+  "questions": {
+    "configured": {
+      "conflict": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "inapplicable": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "no": {
+        "canonical": 75676,
+        "occurrences": 75705
+      },
+      "qualified": {
+        "canonical": 194442,
+        "occurrences": 194513
+      },
+      "qualified_answers": {
+        "no": {
+          "canonical": 14291,
+          "occurrences": 14297
+        },
+        "yes": {
+          "canonical": 180151,
+          "occurrences": 180216
+        }
+      },
+      "unknown": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "yes": {
+        "canonical": 324888,
+        "occurrences": 325026
+      }
+    },
+    "install": {
+      "conflict": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "inapplicable": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "no": {
+        "canonical": 972,
+        "occurrences": 972
+      },
+      "qualified": {
+        "canonical": 216067,
+        "occurrences": 216147
+      },
+      "qualified_answers": {
+        "no": {
+          "canonical": 390,
+          "occurrences": 390
+        },
+        "yes": {
+          "canonical": 215677,
+          "occurrences": 215757
+        }
+      },
+      "unknown": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "yes": {
+        "canonical": 399592,
+        "occurrences": 399759
+      }
+    },
+    "menu": {
+      "conflict": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "inapplicable": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "no": {
+        "canonical": 32877,
+        "occurrences": 32888
+      },
+      "qualified": {
+        "canonical": 215677,
+        "occurrences": 215757
+      },
+      "qualified_answers": {
+        "no": {
+          "canonical": 14522,
+          "occurrences": 14526
+        },
+        "yes": {
+          "canonical": 201155,
+          "occurrences": 201231
+        }
+      },
+      "unknown": {
+        "canonical": 972,
+        "occurrences": 972
+      },
+      "yes": {
+        "canonical": 366715,
+        "occurrences": 366871
+      }
+    },
+    "start": {
+      "conflict": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "inapplicable": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "no": {
+        "canonical": 13977,
+        "occurrences": 13985
+      },
+      "qualified": {
+        "canonical": 201155,
+        "occurrences": 201231
+      },
+      "qualified_answers": {
+        "no": {
+          "canonical": 6713,
+          "occurrences": 6718
+        },
+        "yes": {
+          "canonical": 194442,
+          "occurrences": 194513
+        }
+      },
+      "unknown": {
+        "canonical": 33645,
+        "occurrences": 33656
+      },
+      "yes": {
+        "canonical": 352942,
+        "occurrences": 353090
+      }
+    },
+    "untinkered": {
+      "conflict": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "inapplicable": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "no": {
+        "canonical": 37107,
+        "occurrences": 37117
+      },
+      "qualified": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "qualified_answers": {
+        "no": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "yes": {
+          "canonical": 0,
+          "occurrences": 0
+        }
+      },
+      "unknown": {
+        "canonical": 315463,
+        "occurrences": 315611
+      },
+      "yes": {
+        "canonical": 47994,
+        "occurrences": 48003
+      }
+    }
+  },
+  "untinkered_suitability_qualified": 0,
+  "usefulness": [
+    {
+      "contextual_appids": 1737,
+      "gpu": "amd",
+      "state": "context-only",
+      "variant": "experimental"
+    },
+    {
+      "contextual_appids": 1,
+      "gpu": "amd",
+      "state": "contradictory",
+      "variant": "experimental"
+    },
+    {
+      "contextual_appids": 87,
+      "gpu": "amd",
+      "state": "favorable",
+      "variant": "experimental"
+    },
+    {
+      "contextual_appids": 1247,
+      "gpu": "amd",
+      "state": "limited-or-unknown",
+      "variant": "experimental"
+    },
+    {
+      "contextual_appids": 98,
+      "gpu": "amd",
+      "state": "mixed",
+      "variant": "experimental"
+    },
+    {
+      "contextual_appids": 3956,
+      "gpu": "amd",
+      "state": "obsolete",
+      "variant": "experimental"
+    },
+    {
+      "contextual_appids": 4,
+      "gpu": "amd",
+      "state": "unfavorable-or-adverse",
+      "variant": "experimental"
+    },
+    {
+      "contextual_appids": 1930,
+      "gpu": "amd",
+      "state": "context-only",
+      "variant": "ge"
+    },
+    {
+      "contextual_appids": 185,
+      "gpu": "amd",
+      "state": "favorable",
+      "variant": "ge"
+    },
+    {
+      "contextual_appids": 1527,
+      "gpu": "amd",
+      "state": "limited-or-unknown",
+      "variant": "ge"
+    },
+    {
+      "contextual_appids": 155,
+      "gpu": "amd",
+      "state": "mixed",
+      "variant": "ge"
+    },
+    {
+      "contextual_appids": 3673,
+      "gpu": "amd",
+      "state": "obsolete",
+      "variant": "ge"
+    },
+    {
+      "contextual_appids": 7,
+      "gpu": "amd",
+      "state": "unfavorable-or-adverse",
+      "variant": "ge"
+    },
+    {
+      "contextual_appids": 651,
+      "gpu": "amd",
+      "state": "context-only",
+      "variant": "native"
+    },
+    {
+      "contextual_appids": 55,
+      "gpu": "amd",
+      "state": "favorable",
+      "variant": "native"
+    },
+    {
+      "contextual_appids": 550,
+      "gpu": "amd",
+      "state": "limited-or-unknown",
+      "variant": "native"
+    },
+    {
+      "contextual_appids": 20,
+      "gpu": "amd",
+      "state": "mixed",
+      "variant": "native"
+    },
+    {
+      "contextual_appids": 1280,
+      "gpu": "amd",
+      "state": "obsolete",
+      "variant": "native"
+    },
+    {
+      "contextual_appids": 3998,
+      "gpu": "amd",
+      "state": "context-only",
+      "variant": "notListed"
+    },
+    {
+      "contextual_appids": 5477,
+      "gpu": "amd",
+      "state": "context-only",
+      "variant": "official"
+    },
+    {
+      "contextual_appids": 1,
+      "gpu": "amd",
+      "state": "contradictory",
+      "variant": "official"
+    },
+    {
+      "contextual_appids": 785,
+      "gpu": "amd",
+      "state": "favorable",
+      "variant": "official"
+    },
+    {
+      "contextual_appids": 5544,
+      "gpu": "amd",
+      "state": "limited-or-unknown",
+      "variant": "official"
+    },
+    {
+      "contextual_appids": 390,
+      "gpu": "amd",
+      "state": "mixed",
+      "variant": "official"
+    },
+    {
+      "contextual_appids": 12049,
+      "gpu": "amd",
+      "state": "obsolete",
+      "variant": "official"
+    },
+    {
+      "contextual_appids": 18,
+      "gpu": "amd",
+      "state": "unfavorable-or-adverse",
+      "variant": "official"
+    },
+    {
+      "contextual_appids": 828,
+      "gpu": "amd",
+      "state": "context-only",
+      "variant": "older"
+    },
+    {
+      "contextual_appids": 23,
+      "gpu": "amd",
+      "state": "favorable",
+      "variant": "older"
+    },
+    {
+      "contextual_appids": 607,
+      "gpu": "amd",
+      "state": "limited-or-unknown",
+      "variant": "older"
+    },
+    {
+      "contextual_appids": 9,
+      "gpu": "amd",
+      "state": "mixed",
+      "variant": "older"
+    },
+    {
+      "contextual_appids": 2396,
+      "gpu": "amd",
+      "state": "obsolete",
+      "variant": "older"
+    },
+    {
+      "contextual_appids": 9785,
+      "gpu": "amd",
+      "state": "context-only",
+      "variant": "unknown"
+    },
+    {
+      "contextual_appids": 6,
+      "gpu": "apple",
+      "state": "context-only",
+      "variant": "experimental"
+    },
+    {
+      "contextual_appids": 1,
+      "gpu": "apple",
+      "state": "context-only",
+      "variant": "ge"
+    },
+    {
+      "contextual_appids": 1,
+      "gpu": "apple",
+      "state": "context-only",
+      "variant": "native"
+    },
+    {
+      "contextual_appids": 1,
+      "gpu": "apple",
+      "state": "context-only",
+      "variant": "notListed"
+    },
+    {
+      "contextual_appids": 18,
+      "gpu": "apple",
+      "state": "context-only",
+      "variant": "official"
+    },
+    {
+      "contextual_appids": 4,
+      "gpu": "apple",
+      "state": "context-only",
+      "variant": "older"
+    },
+    {
+      "contextual_appids": 1,
+      "gpu": "apple",
+      "state": "context-only",
+      "variant": "unknown"
+    },
+    {
+      "contextual_appids": 411,
+      "gpu": "intel",
+      "state": "context-only",
+      "variant": "experimental"
+    },
+    {
+      "contextual_appids": 3,
+      "gpu": "intel",
+      "state": "favorable",
+      "variant": "experimental"
+    },
+    {
+      "contextual_appids": 209,
+      "gpu": "intel",
+      "state": "limited-or-unknown",
+      "variant": "experimental"
+    },
+    {
+      "contextual_appids": 926,
+      "gpu": "intel",
+      "state": "obsolete",
+      "variant": "experimental"
+    },
+    {
+      "contextual_appids": 358,
+      "gpu": "intel",
+      "state": "context-only",
+      "variant": "ge"
+    },
+    {
+      "contextual_appids": 8,
+      "gpu": "intel",
+      "state": "favorable",
+      "variant": "ge"
+    },
+    {
+      "contextual_appids": 256,
+      "gpu": "intel",
+      "state": "limited-or-unknown",
+      "variant": "ge"
+    },
+    {
+      "contextual_appids": 6,
+      "gpu": "intel",
+      "state": "mixed",
+      "variant": "ge"
+    },
+    {
+      "contextual_appids": 684,
+      "gpu": "intel",
+      "state": "obsolete",
+      "variant": "ge"
+    },
+    {
+      "contextual_appids": 150,
+      "gpu": "intel",
+      "state": "context-only",
+      "variant": "native"
+    },
+    {
+      "contextual_appids": 3,
+      "gpu": "intel",
+      "state": "favorable",
+      "variant": "native"
+    },
+    {
+      "contextual_appids": 107,
+      "gpu": "intel",
+      "state": "limited-or-unknown",
+      "variant": "native"
+    },
+    {
+      "contextual_appids": 5,
+      "gpu": "intel",
+      "state": "mixed",
+      "variant": "native"
+    },
+    {
+      "contextual_appids": 282,
+      "gpu": "intel",
+      "state": "obsolete",
+      "variant": "native"
+    },
+    {
+      "contextual_appids": 769,
+      "gpu": "intel",
+      "state": "context-only",
+      "variant": "notListed"
+    },
+    {
+      "contextual_appids": 1103,
+      "gpu": "intel",
+      "state": "context-only",
+      "variant": "official"
+    },
+    {
+      "contextual_appids": 19,
+      "gpu": "intel",
+      "state": "favorable",
+      "variant": "official"
+    },
+    {
+      "contextual_appids": 677,
+      "gpu": "intel",
+      "state": "limited-or-unknown",
+      "variant": "official"
+    },
+    {
+      "contextual_appids": 13,
+      "gpu": "intel",
+      "state": "mixed",
+      "variant": "official"
+    },
+    {
+      "contextual_appids": 2355,
+      "gpu": "intel",
+      "state": "obsolete",
+      "variant": "official"
+    },
+    {
+      "contextual_appids": 2,
+      "gpu": "intel",
+      "state": "unfavorable-or-adverse",
+      "variant": "official"
+    },
+    {
+      "contextual_appids": 205,
+      "gpu": "intel",
+      "state": "context-only",
+      "variant": "older"
+    },
+    {
+      "contextual_appids": 154,
+      "gpu": "intel",
+      "state": "limited-or-unknown",
+      "variant": "older"
+    },
+    {
+      "contextual_appids": 652,
+      "gpu": "intel",
+      "state": "obsolete",
+      "variant": "older"
+    },
+    {
+      "contextual_appids": 3948,
+      "gpu": "intel",
+      "state": "context-only",
+      "variant": "unknown"
+    },
+    {
+      "contextual_appids": 2094,
+      "gpu": "nvidia",
+      "state": "context-only",
+      "variant": "experimental"
+    },
+    {
+      "contextual_appids": 78,
+      "gpu": "nvidia",
+      "state": "favorable",
+      "variant": "experimental"
+    },
+    {
+      "contextual_appids": 1020,
+      "gpu": "nvidia",
+      "state": "limited-or-unknown",
+      "variant": "experimental"
+    },
+    {
+      "contextual_appids": 103,
+      "gpu": "nvidia",
+      "state": "mixed",
+      "variant": "experimental"
+    },
+    {
+      "contextual_appids": 2970,
+      "gpu": "nvidia",
+      "state": "obsolete",
+      "variant": "experimental"
+    },
+    {
+      "contextual_appids": 2,
+      "gpu": "nvidia",
+      "state": "unfavorable-or-adverse",
+      "variant": "experimental"
+    },
+    {
+      "contextual_appids": 2214,
+      "gpu": "nvidia",
+      "state": "context-only",
+      "variant": "ge"
+    },
+    {
+      "contextual_appids": 127,
+      "gpu": "nvidia",
+      "state": "favorable",
+      "variant": "ge"
+    },
+    {
+      "contextual_appids": 1287,
+      "gpu": "nvidia",
+      "state": "limited-or-unknown",
+      "variant": "ge"
+    },
+    {
+      "contextual_appids": 130,
+      "gpu": "nvidia",
+      "state": "mixed",
+      "variant": "ge"
+    },
+    {
+      "contextual_appids": 3031,
+      "gpu": "nvidia",
+      "state": "obsolete",
+      "variant": "ge"
+    },
+    {
+      "contextual_appids": 6,
+      "gpu": "nvidia",
+      "state": "unfavorable-or-adverse",
+      "variant": "ge"
+    },
+    {
+      "contextual_appids": 646,
+      "gpu": "nvidia",
+      "state": "context-only",
+      "variant": "native"
+    },
+    {
+      "contextual_appids": 43,
+      "gpu": "nvidia",
+      "state": "favorable",
+      "variant": "native"
+    },
+    {
+      "contextual_appids": 343,
+      "gpu": "nvidia",
+      "state": "limited-or-unknown",
+      "variant": "native"
+    },
+    {
+      "contextual_appids": 18,
+      "gpu": "nvidia",
+      "state": "mixed",
+      "variant": "native"
+    },
+    {
+      "contextual_appids": 953,
+      "gpu": "nvidia",
+      "state": "obsolete",
+      "variant": "native"
+    },
+    {
+      "contextual_appids": 3986,
+      "gpu": "nvidia",
+      "state": "context-only",
+      "variant": "notListed"
+    },
+    {
+      "contextual_appids": 5736,
+      "gpu": "nvidia",
+      "state": "context-only",
+      "variant": "official"
+    },
+    {
+      "contextual_appids": 340,
+      "gpu": "nvidia",
+      "state": "favorable",
+      "variant": "official"
+    },
+    {
+      "contextual_appids": 2854,
+      "gpu": "nvidia",
+      "state": "limited-or-unknown",
+      "variant": "official"
+    },
+    {
+      "contextual_appids": 248,
+      "gpu": "nvidia",
+      "state": "mixed",
+      "variant": "official"
+    },
+    {
+      "contextual_appids": 7374,
+      "gpu": "nvidia",
+      "state": "obsolete",
+      "variant": "official"
+    },
+    {
+      "contextual_appids": 15,
+      "gpu": "nvidia",
+      "state": "unfavorable-or-adverse",
+      "variant": "official"
+    },
+    {
+      "contextual_appids": 1096,
+      "gpu": "nvidia",
+      "state": "context-only",
+      "variant": "older"
+    },
+    {
+      "contextual_appids": 24,
+      "gpu": "nvidia",
+      "state": "favorable",
+      "variant": "older"
+    },
+    {
+      "contextual_appids": 640,
+      "gpu": "nvidia",
+      "state": "limited-or-unknown",
+      "variant": "older"
+    },
+    {
+      "contextual_appids": 17,
+      "gpu": "nvidia",
+      "state": "mixed",
+      "variant": "older"
+    },
+    {
+      "contextual_appids": 2338,
+      "gpu": "nvidia",
+      "state": "obsolete",
+      "variant": "older"
+    },
+    {
+      "contextual_appids": 17427,
+      "gpu": "nvidia",
+      "state": "context-only",
+      "variant": "unknown"
+    },
+    {
+      "contextual_appids": 548,
+      "gpu": "unknown",
+      "state": "context-only",
+      "variant": "experimental"
+    },
+    {
+      "contextual_appids": 452,
+      "gpu": "unknown",
+      "state": "context-only",
+      "variant": "ge"
+    },
+    {
+      "contextual_appids": 141,
+      "gpu": "unknown",
+      "state": "context-only",
+      "variant": "native"
+    },
+    {
+      "contextual_appids": 247,
+      "gpu": "unknown",
+      "state": "context-only",
+      "variant": "notListed"
+    },
+    {
+      "contextual_appids": 1304,
+      "gpu": "unknown",
+      "state": "context-only",
+      "variant": "official"
+    },
+    {
+      "contextual_appids": 236,
+      "gpu": "unknown",
+      "state": "context-only",
+      "variant": "older"
+    },
+    {
+      "contextual_appids": 4500,
+      "gpu": "unknown",
+      "state": "context-only",
+      "variant": "unknown"
+    }
+  ]
+}

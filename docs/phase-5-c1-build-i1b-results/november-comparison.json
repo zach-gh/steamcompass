@@ -1,0 +1,88 @@
+{
+  "accepted_qualification": "../../docs/phase-4-renewed-november/qualification.json",
+  "prior_imported": "2026-12-04T16:33:49.846146+00:00",
+  "actual_imported": "2026-12-06T03:32:56.990805+00:00",
+  "structural_counts_equal": true,
+  "alltime_and_supported_populations_equal": true,
+  "alltime_question_literal_canonical_and_qualified_reports_equal": true,
+  "wire_literals_equal": true,
+  "source_accounting_changed_leaves": [
+    {
+      "field": "/generations/questionnaire_2022/recent_adverse_prerequisites/canonical",
+      "accepted_prior": 3203,
+      "actual_build": 3183
+    },
+    {
+      "field": "/generations/questionnaire_2022/recent_adverse_prerequisites/occurrences",
+      "accepted_prior": 3204,
+      "actual_build": 3184
+    },
+    {
+      "field": "/generations/questionnaire_2022/recent_qualified_favorable/canonical",
+      "accepted_prior": 35216,
+      "actual_build": 35015
+    },
+    {
+      "field": "/generations/questionnaire_2022/recent_qualified_favorable/occurrences",
+      "accepted_prior": 35223,
+      "actual_build": 35022
+    },
+    {
+      "field": "/generations/questionnaire_2022/recent_qualified_unfavorable/canonical",
+      "accepted_prior": 2347,
+      "actual_build": 2329
+    },
+    {
+      "field": "/generations/questionnaire_2022/recent_qualified_unfavorable/occurrences",
+      "accepted_prior": 2348,
+      "actual_build": 2330
+    },
+    {
+      "field": "/generations/questionnaire_2022/recent_supported_context/canonical",
+      "accepted_prior": 40766,
+      "actual_build": 40527
+    },
+    {
+      "field": "/generations/questionnaire_2022/recent_supported_context/occurrences",
+      "accepted_prior": 40775,
+      "actual_build": 40536
+    }
+  ],
+  "prior_recent_supported": {
+    "adverse_prerequisite": 3204,
+    "appids": 10962,
+    "canonical": 40766,
+    "contradictory": 0,
+    "favorable_subjective": 35223,
+    "occurrences": 40775,
+    "unfavorable_subjective": 2348
+  },
+  "actual_recent_supported": {
+    "adverse_prerequisite": 3184,
+    "appids": 10923,
+    "canonical": 40527,
+    "contradictory": 0,
+    "favorable_subjective": 35022,
+    "occurrences": 40536,
+    "unfavorable_subjective": 2330
+  },
+  "prior_contextual_states": {
+    "context-only": 72009,
+    "contradictory": 2,
+    "favorable": 1796,
+    "limited-or-unknown": 17080,
+    "mixed": 1223,
+    "obsolete": 44833,
+    "unfavorable-or-adverse": 55
+  },
+  "actual_contextual_states": {
+    "context-only": 72009,
+    "contradictory": 2,
+    "favorable": 1780,
+    "limited-or-unknown": 17022,
+    "mixed": 1212,
+    "obsolete": 44919,
+    "unfavorable-or-adverse": 54
+  },
+  "difference_basis": "Unchanged365-day window is evaluated at actual current import time. Same source and alltime counts; aging removes old recent support and changes classification, not new data/freshness or changed thresholds."
+}

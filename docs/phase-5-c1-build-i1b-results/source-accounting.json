@@ -1,0 +1,674 @@
+{
+  "generation_questions": {
+    "questionnaire_2019": {
+      "configured": {
+        "literal": {
+          "conflict": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "inapplicable": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "no": {
+            "canonical": 26615,
+            "occurrences": 26627
+          },
+          "unknown": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "yes": {
+            "canonical": 76379,
+            "occurrences": 76431
+          }
+        },
+        "qualified": {
+          "no": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "yes": {
+            "canonical": 0,
+            "occurrences": 0
+          }
+        }
+      },
+      "install": {
+        "literal": {
+          "conflict": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "inapplicable": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "no": {
+            "canonical": 423,
+            "occurrences": 423
+          },
+          "unknown": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "yes": {
+            "canonical": 102571,
+            "occurrences": 102635
+          }
+        },
+        "qualified": {
+          "no": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "yes": {
+            "canonical": 0,
+            "occurrences": 0
+          }
+        }
+      },
+      "menu": {
+        "literal": {
+          "conflict": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "inapplicable": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "no": {
+            "canonical": 12907,
+            "occurrences": 12913
+          },
+          "unknown": {
+            "canonical": 423,
+            "occurrences": 423
+          },
+          "yes": {
+            "canonical": 89664,
+            "occurrences": 89722
+          }
+        },
+        "qualified": {
+          "no": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "yes": {
+            "canonical": 0,
+            "occurrences": 0
+          }
+        }
+      },
+      "start": {
+        "literal": {
+          "conflict": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "inapplicable": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "no": {
+            "canonical": 4741,
+            "occurrences": 4744
+          },
+          "unknown": {
+            "canonical": 13131,
+            "occurrences": 13137
+          },
+          "yes": {
+            "canonical": 85122,
+            "occurrences": 85177
+          }
+        },
+        "qualified": {
+          "no": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "yes": {
+            "canonical": 0,
+            "occurrences": 0
+          }
+        }
+      },
+      "untinkered": {
+        "literal": {
+          "conflict": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "inapplicable": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "no": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "unknown": {
+            "canonical": 102994,
+            "occurrences": 103058
+          },
+          "yes": {
+            "canonical": 0,
+            "occurrences": 0
+          }
+        },
+        "qualified": {
+          "no": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "yes": {
+            "canonical": 0,
+            "occurrences": 0
+          }
+        }
+      }
+    },
+    "questionnaire_2022": {
+      "configured": {
+        "literal": {
+          "conflict": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "inapplicable": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "no": {
+            "canonical": 49061,
+            "occurrences": 49078
+          },
+          "unknown": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "yes": {
+            "canonical": 248509,
+            "occurrences": 248595
+          }
+        },
+        "qualified": {
+          "no": {
+            "canonical": 14291,
+            "occurrences": 14297
+          },
+          "yes": {
+            "canonical": 180151,
+            "occurrences": 180216
+          }
+        }
+      },
+      "install": {
+        "literal": {
+          "conflict": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "inapplicable": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "no": {
+            "canonical": 549,
+            "occurrences": 549
+          },
+          "unknown": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "yes": {
+            "canonical": 297021,
+            "occurrences": 297124
+          }
+        },
+        "qualified": {
+          "no": {
+            "canonical": 390,
+            "occurrences": 390
+          },
+          "yes": {
+            "canonical": 215677,
+            "occurrences": 215757
+          }
+        }
+      },
+      "menu": {
+        "literal": {
+          "conflict": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "inapplicable": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "no": {
+            "canonical": 19970,
+            "occurrences": 19975
+          },
+          "unknown": {
+            "canonical": 549,
+            "occurrences": 549
+          },
+          "yes": {
+            "canonical": 277051,
+            "occurrences": 277149
+          }
+        },
+        "qualified": {
+          "no": {
+            "canonical": 14522,
+            "occurrences": 14526
+          },
+          "yes": {
+            "canonical": 201155,
+            "occurrences": 201231
+          }
+        }
+      },
+      "start": {
+        "literal": {
+          "conflict": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "inapplicable": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "no": {
+            "canonical": 9236,
+            "occurrences": 9241
+          },
+          "unknown": {
+            "canonical": 20514,
+            "occurrences": 20519
+          },
+          "yes": {
+            "canonical": 267820,
+            "occurrences": 267913
+          }
+        },
+        "qualified": {
+          "no": {
+            "canonical": 6713,
+            "occurrences": 6718
+          },
+          "yes": {
+            "canonical": 194442,
+            "occurrences": 194513
+          }
+        }
+      },
+      "untinkered": {
+        "literal": {
+          "conflict": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "inapplicable": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "no": {
+            "canonical": 37107,
+            "occurrences": 37117
+          },
+          "unknown": {
+            "canonical": 212469,
+            "occurrences": 212553
+          },
+          "yes": {
+            "canonical": 47994,
+            "occurrences": 48003
+          }
+        },
+        "qualified": {
+          "no": {
+            "canonical": 0,
+            "occurrences": 0
+          },
+          "yes": {
+            "canonical": 0,
+            "occurrences": 0
+          }
+        }
+      }
+    }
+  },
+  "generations": {
+    "questionnaire_2019": {
+      "adverse_prerequisites": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "context_only_or_unqualified": {
+        "canonical": 102994,
+        "occurrences": 103058
+      },
+      "contradictory_evidence": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "qualified_favorable": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "qualified_unfavorable": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "recent_adverse_prerequisites": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "recent_qualified_favorable": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "recent_qualified_unfavorable": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "recent_supported_context": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "recognized": {
+        "canonical": 102994,
+        "occurrences": 103058
+      },
+      "semantic_contradictions": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "structural_conflicts": {
+        "canonical": 40,
+        "occurrences": 40
+      },
+      "supported_semantic_context": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "usable_context": {
+        "canonical": 102954,
+        "occurrences": 103018
+      }
+    },
+    "questionnaire_2022": {
+      "adverse_prerequisites": {
+        "canonical": 21625,
+        "occurrences": 21634
+      },
+      "context_only_or_unqualified": {
+        "canonical": 103128,
+        "occurrences": 103160
+      },
+      "contradictory_evidence": {
+        "canonical": 25,
+        "occurrences": 25
+      },
+      "qualified_favorable": {
+        "canonical": 180151,
+        "occurrences": 180216
+      },
+      "qualified_unfavorable": {
+        "canonical": 14291,
+        "occurrences": 14297
+      },
+      "recent_adverse_prerequisites": {
+        "canonical": 3183,
+        "occurrences": 3184
+      },
+      "recent_qualified_favorable": {
+        "canonical": 35015,
+        "occurrences": 35022
+      },
+      "recent_qualified_unfavorable": {
+        "canonical": 2329,
+        "occurrences": 2330
+      },
+      "recent_supported_context": {
+        "canonical": 40527,
+        "occurrences": 40536
+      },
+      "recognized": {
+        "canonical": 297570,
+        "occurrences": 297673
+      },
+      "semantic_contradictions": {
+        "canonical": 0,
+        "occurrences": 0
+      },
+      "structural_conflicts": {
+        "canonical": 25,
+        "occurrences": 25
+      },
+      "supported_semantic_context": {
+        "canonical": 216067,
+        "occurrences": 216147
+      },
+      "usable_context": {
+        "canonical": 297545,
+        "occurrences": 297648
+      }
+    }
+  },
+  "partitions": {
+    "materialized": {
+      "canonical": 400736,
+      "occurrences": 400903
+    },
+    "recognized": {
+      "canonical": 400564,
+      "occurrences": 400731
+    },
+    "structural_conflicts": {
+      "canonical": 65,
+      "occurrences": 65
+    },
+    "unresolved": {
+      "canonical": 172,
+      "occurrences": 172
+    },
+    "usable_context": {
+      "canonical": 400499,
+      "occurrences": 400666
+    }
+  },
+  "questions": {
+    "configured": {
+      "literal": {
+        "conflict": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "inapplicable": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "no": {
+          "canonical": 75676,
+          "occurrences": 75705
+        },
+        "unknown": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "yes": {
+          "canonical": 324888,
+          "occurrences": 325026
+        }
+      },
+      "qualified": {
+        "no": {
+          "canonical": 14291,
+          "occurrences": 14297
+        },
+        "yes": {
+          "canonical": 180151,
+          "occurrences": 180216
+        }
+      }
+    },
+    "install": {
+      "literal": {
+        "conflict": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "inapplicable": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "no": {
+          "canonical": 972,
+          "occurrences": 972
+        },
+        "unknown": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "yes": {
+          "canonical": 399592,
+          "occurrences": 399759
+        }
+      },
+      "qualified": {
+        "no": {
+          "canonical": 390,
+          "occurrences": 390
+        },
+        "yes": {
+          "canonical": 215677,
+          "occurrences": 215757
+        }
+      }
+    },
+    "menu": {
+      "literal": {
+        "conflict": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "inapplicable": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "no": {
+          "canonical": 32877,
+          "occurrences": 32888
+        },
+        "unknown": {
+          "canonical": 972,
+          "occurrences": 972
+        },
+        "yes": {
+          "canonical": 366715,
+          "occurrences": 366871
+        }
+      },
+      "qualified": {
+        "no": {
+          "canonical": 14522,
+          "occurrences": 14526
+        },
+        "yes": {
+          "canonical": 201155,
+          "occurrences": 201231
+        }
+      }
+    },
+    "start": {
+      "literal": {
+        "conflict": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "inapplicable": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "no": {
+          "canonical": 13977,
+          "occurrences": 13985
+        },
+        "unknown": {
+          "canonical": 33645,
+          "occurrences": 33656
+        },
+        "yes": {
+          "canonical": 352942,
+          "occurrences": 353090
+        }
+      },
+      "qualified": {
+        "no": {
+          "canonical": 6713,
+          "occurrences": 6718
+        },
+        "yes": {
+          "canonical": 194442,
+          "occurrences": 194513
+        }
+      }
+    },
+    "untinkered": {
+      "literal": {
+        "conflict": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "inapplicable": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "no": {
+          "canonical": 37107,
+          "occurrences": 37117
+        },
+        "unknown": {
+          "canonical": 315463,
+          "occurrences": 315611
+        },
+        "yes": {
+          "canonical": 47994,
+          "occurrences": 48003
+        }
+      },
+      "qualified": {
+        "no": {
+          "canonical": 0,
+          "occurrences": 0
+        },
+        "yes": {
+          "canonical": 0,
+          "occurrences": 0
+        }
+      }
+    }
+  },
+  "unresolved_reasons": {
+    "generation_unqualified": {
+      "canonical": 172,
+      "occurrences": 172
+    },
+    "structural_rejection": {
+      "canonical": 0,
+      "occurrences": 0
+    },
+    "timestamp_unqualified": {
+      "canonical": 0,
+      "occurrences": 0
+    }
+  }
+}

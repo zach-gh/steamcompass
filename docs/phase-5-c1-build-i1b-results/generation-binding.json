@@ -1,0 +1,18 @@
+{
+  "public_generation_alias": "G1",
+  "private_generation_locator_retained_in_protected_state": true,
+  "current_generations": 1,
+  "rollback_generations": 0,
+  "retention_policy": "current plus at most one previous; first build has no previous generation",
+  "database_bytes": 90644480,
+  "database_sha256_hex_groups_of_8": "be738108 16ba8178 be80fa8c 689625fb fe61a63d 07c982d3 af683edb 14b158fb",
+  "receipt_bytes": 1018,
+  "receipt_sha256_hex_groups_of_8": "2a2013a4 f07f072a bb853849 8b305d5b 44c9425c 6e48ada4 8fbadb4e bd4987dc",
+  "manifest_value_sha256_hex_groups_of_8": "9310864f 69a35bc6 603924e5 c2660054 0151454a 94017ffd c75b764a da8be590",
+  "implementing_commit": "https://github.com/zach-gh/steamcompass/commit/6253b3496355d92537d8a47ff8326731ad7e9846",
+  "source_identity": "protondb:2026-11",
+  "schema": 5,
+  "imported": "2026-12-06T03:32:56.990805+00:00",
+  "selection_enabled": false,
+  "ordinary_application_selection_or_readonly_mount_activated": false
+}

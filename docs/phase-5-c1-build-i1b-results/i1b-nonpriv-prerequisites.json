@@ -1,0 +1,19 @@
+{
+  "authorized_bounded_read_completed": true,
+  "package_query_exit": 1,
+  "package_query_exit_basis": "Five intended packages absent; prerequisite packages returned installed",
+  "other_command_exits": [
+    0,
+    0,
+    0
+  ],
+  "listed_collision_count": 0,
+  "dpkg_audit_empty": true,
+  "pending_Unincorp_empty": true,
+  "actual_installed_helper_review": "init-system-helpers1.69: administrator masks without helper state marker preserved; invoke-rc.d and deb-systemd-invoke honor101",
+  "matching_payload_file_trigger": "man-db/noawait /usr/share/man only; actual triggered branch runs mandb as man then exits before configure/service/AppArmor paths",
+  "host_changes_from_agent_reads": false,
+  "raw_host_config_output_and_network_facts_published": false,
+  "operator_privileged_attempt_disposition": "Two pre-install stops preserved. Separately operator-confirmed staged continuation succeeded with one exact five-package no-download transaction, three persistent masks/inactive units and policy cleanup; see i1b-installation.json and independent readback.",
+  "APT_task_cache_diagnostic": "A new owner-only diagnostic cache inside incoming staging contains exactly five hash-verified copies at APT-reported canonical archive names (epoch prefix included). Version and local-file --simulate --no-download both returned0,5 Inst,5 Conf,0 Remv. No global APT cache/index/package/service changes. Cache retained; staged guarded continuation prepared, not dispatched."
+}

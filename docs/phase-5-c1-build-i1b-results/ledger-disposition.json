@@ -1,0 +1,26 @@
+{
+  "purpose": "C-1-build",
+  "disposition": "permanently_consumed_complete",
+  "actual_approval_records": 1,
+  "reviewed_runner_invocations": 1,
+  "retries": 0,
+  "resumptions": 0,
+  "sanitized_records": [
+    {
+      "purpose": "C-1-build",
+      "state": "consumed"
+    },
+    {
+      "purpose": "C-1-build",
+      "state": "build_intent"
+    },
+    {
+      "selection_enabled": false,
+      "state": "complete"
+    }
+  ],
+  "approval_and_ledger_retained_private": true,
+  "root_mode": "0700",
+  "file_modes": "0600",
+  "prior_acquisition_R1_S1_A1_and_November_ledgers_untouched": true
+}

@@ -1,0 +1,20 @@
+{
+  "implementation": "https://github.com/zach-gh/steamcompass/commit/6253b3496355d92537d8a47ff8326731ad7e9846",
+  "purpose": "C-1-build",
+  "started": "2026-12-06T03:32:55.805626+00:00",
+  "finished": "2026-12-06T03:35:41.461377+00:00",
+  "invocation_wall_seconds": 165.65574548800214,
+  "runner_exit_code": 0,
+  "reviewed_runner_invocations": 1,
+  "child_maxrss_kib": 126132,
+  "sampled_runner_rss_bytes": 129978368,
+  "sampled_runner_hwm_bytes": 129978368,
+  "sampled_temporary_file_logical_peak_bytes": 157282304,
+  "sample_period_seconds": 0.5,
+  "samples": 331,
+  "sampling_limits": "Approximate half-second observations of runner process and owned temp file logical sizes, not simultaneous descendant RSS or exact transient peak. Unchanged builder retains its own resource enforcement.",
+  "source_absent_after_consumed_attempt": true,
+  "temporary_children_remaining": 0,
+  "selection_enabled": false,
+  "network_requests_in_reviewed_builder": 0
+}

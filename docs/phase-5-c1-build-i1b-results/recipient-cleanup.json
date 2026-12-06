@@ -1,0 +1,19 @@
+{
+  "source_contract_and_offline_recipient_decision": "explicitly maintainer accepted",
+  "required_recipient_booleans_true_for_actual_offline_prerequisites": true,
+  "operator_visible_notice_license_and_source_method_manifest_created_fsynced_read_back_before_approval": true,
+  "notice_file": "NOTICE-LICENSES.txt",
+  "reproduction_file": "SOURCE-METHOD-REPRODUCTION.json",
+  "notice_sha256_hex_groups_of_8": "cacf3c4b 5740e2d8 f4ebb541 893fb5b9 5cb46461 3cde9682 fba40f11 92182847",
+  "reproduction_manifest_sha256_hex_groups_of_8": "ecda5b47 da323228 2af56aec 69f9ccbb e2eb00fa 5739017d 9e02e25e b52c8aa6",
+  "immutable_method_and_prior_availability_evidence_available_alongside_store": true,
+  "receipt_retains_source_licenses_method_implementing_commit": true,
+  "application_UI_attribution_or_public_use_compliance_verified": false,
+  "extra_licensed_data_restrictions": false,
+  "source_removed_only_after_consumed_unchanged_source_check": true,
+  "source_absence_independently_verified": true,
+  "temporary_and_pending_remnants": 0,
+  "protected_derivative_and_control_notices_retained": true,
+  "raw_reports_databases_private_paths_runtime_authorization_fingerprints_published": false,
+  "selection_enabled": false
+}

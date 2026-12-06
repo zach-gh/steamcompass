@@ -1,5 +1,7 @@
 # Mojito prerequisite findings and deployment preparation — no deployment authority
 
+**Latest continuation (December6,2026 Eastern):** [Actual C-1-build/I-1B results](PHASE-5-C1-BUILD-I1B-RESULTS.md): exact6253b34 offline derivative verified/retained with selection=false, source cleaned and ledger spent; five exact packages installed under persistent masks with inactive units/policy cleanup and no startup. Two pre-install stops and verified staged-cache continuation preserved. [Targeted Compose scope/expiry](PHASE-5-COMPOSE-TARGETED-REVIEW.md) remains installation-only; [selection/config/start decisions](PHASE-5-NEXT-SELECTION-CONFIG-START.md) are unexecuted. All further operational/provider/security/production/v1 gates remain HOLD; older stage descriptions below are historical.
+
 ## Scope and current stop point
 
 Mojito is the intended first private installation. All eight specifically approved read-only prerequisite commands completed through existing authentication, IPv4 and strict supplied host-key alias, without forwarding or sudo. [Sanitized findings](phase-5-readiness-evidence/mojito-prerequisites.json): Linux x86_64/nonroot, candidate ext4/rw, >=6GiB free, account-owned parent mode751. Docker and Compose version commands returned127 (command not found in the approved shell); global installation state was not inspected. No host changes or deployment occurred. Public internet deployment remains unsupported; full production/security and public v1 remain HOLD.

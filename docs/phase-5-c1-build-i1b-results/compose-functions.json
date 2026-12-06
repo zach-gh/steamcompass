@@ -1,0 +1,29 @@
+{
+  "method": "Static ELF64/Go pclntab function-name decoding, no execution",
+  "Go_pclntab_magic": "0xfffffff1",
+  "total_functions": 34015,
+  "prefix_function_counts": {
+    "github.com/moby/buildkit/source/git.": 0,
+    "github.com/moby/buildkit/control.": 0,
+    "github.com/moby/buildkit/solver/llbsolver": 0,
+    "github.com/moby/buildkit/client.": 2,
+    "github.com/moby/buildkit/session/filesync.": 20,
+    "github.com/tonistiigi/fsutil.": 0,
+    "github.com/tonistiigi/fsutil/types.": 81,
+    "github.com/containerd/continuity/sysx.": 0
+  },
+  "git_source_target_methods": [
+    "Source.ResolveMetadata",
+    "gitSourceHandler.resolveMetadata",
+    "gitSourceHandler.CacheKey",
+    "gitSourceHandler.Snapshot"
+  ],
+  "solver_file_backend_target_methods": [
+    "Backend.Mkfile",
+    "Backend.Copy",
+    "NewFileOpBackend"
+  ],
+  "target_source_and_solver_namespaces_present": false,
+  "client_only_evidence_limits": "Absence in sampled namespaces/function table supports a bounded link-presence interpretation, not exhaustive path/provenance or no-inline/no-reflection proof; no operational-use clearance.",
+  "binary_sha256_hex_groups_of_8": "cf271339 4ca63900 da5d00e0 be120456 34cea93a 504e1ab2 f2ae24ee d7f2d359"
+}

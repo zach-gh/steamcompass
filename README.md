@@ -10,7 +10,7 @@ SteamCompass is a planned self-hosted gaming library intelligence dashboard for 
 
 ## Project status
 
-Current C-1/I-1A results checkpoint: exact2cc4f48 C-1 acquisition completed one verified source transfer/zero retries; archive retained protected for separate offline build, ledger permanently spent. Five pinned Docker packages downloaded/hash verified and inspected without execution or Mojito access. Compose links older BuildKit0.33.1; advisory applicability needs independent disposition before installation. See [consolidated results](docs/PHASE-5-C1-I1A-RESULTS.md), [exact build decision](docs/PHASE-5-C1-BUILD-DECISION.md) and [controlled installation decision](docs/PHASE-5-I1B-INSTALL-DECISION.md). Preserve1179 cases/v1–v21/locks/contracts/history/spent ledgers. No build/install/start/activation/deployment; production/security/v1 HOLD.
+Current C-1-build/I-1B checkpoint: exact6253b34 offline build retained one fully validated schema5 derivative with selection=false and cleaned the approved source; build/acquisition ledgers permanently spent. Five exact Docker packages are installed under three persistent administrator masks, all units inactive, temporary policy removed; no startup, configuration, network allocation or deployment. Two pre-install preparation stops and the guarded cache-layout continuation are recorded. See [actual results](docs/PHASE-5-C1-BUILD-I1B-RESULTS.md), [targeted Compose findings](docs/PHASE-5-COMPOSE-TARGETED-REVIEW.md) and [separate selection/configuration/start proposals](docs/PHASE-5-NEXT-SELECTION-CONFIG-START.md). Preserve1179 cases/v1–v21/locks/contracts/history. No further actual operation is authorized; production/security/v1 HOLD.
 
 ## Phase 5 engineering checkpoint
 

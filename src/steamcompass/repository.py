@@ -12,6 +12,7 @@ from typing import Protocol
 
 from steamcompass.database import Database
 from steamcompass.evidence import write_game, write_library
+from steamcompass.qualification_reader import QualificationReader
 from steamcompass.records import (
     Consent,
     Game,
@@ -49,7 +50,12 @@ def _user(row: sqlite3.Row) -> User:
 
 
 class Store:
-    def __init__(self, database: Database) -> None:
+    def __init__(
+        self, database: Database, *, _qualification: QualificationReader | None = None
+    ) -> None:
+        if _qualification is not None:
+            _qualification.check(database.path)
+        self._qualification = _qualification
         self.database = database
         self._authority = object()
 

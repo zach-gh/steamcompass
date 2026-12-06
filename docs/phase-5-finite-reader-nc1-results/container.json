@@ -1,0 +1,41 @@
+{
+  "scope": "authored network-none container; service UID overridden to local test UID",
+  "checks": {
+    "installed_source_equality": true,
+    "populated19_upgrade_and_failed_migration_rollback": true,
+    "effective_narrow_mount_permissions": true,
+    "container_http": [
+      {
+        "games": 5000,
+        "warm_requests": 30,
+        "cold_ms": 19.352,
+        "warm_p95_ms": 8.684
+      },
+      {
+        "games": 10000,
+        "warm_requests": 30,
+        "cold_ms": 10.398,
+        "warm_p95_ms": 10.822
+      }
+    ],
+    "web_peak_mib": 95.86,
+    "effective_uid_nonroot": true,
+    "effective_caps_zero": true,
+    "seccomp_filter": true,
+    "no_new_privileges": true,
+    "read_only_root": true,
+    "setup_login_export": true,
+    "protected_rotation": true,
+    "online_backup": true,
+    "worker_process_restart_persisted_due": true,
+    "graceful_shutdown": true,
+    "restore_key_recovery_maintenance_hold": true,
+    "disk_exhaustion_preflight_and_publication_rollback": true,
+    "resource_bounds": true,
+    "image_history_no_test_secrets": true
+  },
+  "external_requests": 0,
+  "startup_seconds": 1.5248,
+  "shutdown_exit_code": 0,
+  "image": "sha256:9f388f7756474b545176be0f915c3655bd76368c314d0dc95f7c8db07bc4621b"
+}

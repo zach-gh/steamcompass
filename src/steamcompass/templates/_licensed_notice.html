@@ -1,0 +1,10 @@
+<aside class="notice licensed-notice" aria-label="Licensed community evidence">
+<p><strong>{% if licensed_notice.authored %}Authored qualification fixture{% else %}Finite licensed community evidence{% endif %}</strong> · <a href="{{ licensed_notice.source }}">ProtonDB report source</a> · {{ licensed_notice.identity }}.</p>
+<p>Database: <a href="{{ licensed_notice.database_license }}">ODbL 1.0</a>; contents: <a href="{{ licensed_notice.contents_license }}">DbCL 1.0</a>. No additional licensed-data restrictions.</p>
+<details><summary>Source, method and uncertainty</summary>
+<p>Immutable source commit {{ licensed_notice.source_commit }} · archive {{ licensed_notice.source_archive }} · member {{ licensed_notice.source_member }} · SHA256 {{ licensed_notice.source_sha256 }}.</p>
+<p><a href="{{ licensed_notice.method }}">Immutable interpretation method</a> · <a href="{{ licensed_notice.implementation }}">Complete implementing source and reproduction tools</a> · <a href="{{ licensed_notice.lock }}">Dependency lock</a>. Recipient access uses these public links independently of application accounts, private approvals and personal data; an unavailable source or complete method blocks ordinary public use.</p>
+<p>Retrieved {{ licensed_notice.retrieved }}; imported {{ licensed_notice.imported }}. Reports precede {{ licensed_notice.report_before }}. Saved import coverage and current evidence freshness differ; reading does not refresh historical reports.</p>
+<p>Restricted inferred questionnaire interpretation; 365-day evidence with three occurrences and three source-canonical contents. Canonical contents do not establish independent contributors or statistical confidence. Host, variant and version context matters. No official tier, exact GPU/driver equivalence, FPS guarantee or handheld verification.</p>
+</details>
+</aside>

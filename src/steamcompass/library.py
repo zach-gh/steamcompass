@@ -12,6 +12,7 @@ from urllib.parse import urlencode
 from steamcompass.auth import Auth
 from steamcompass.community import cache_path, evidence
 from steamcompass.enrichment import BOOLEAN_FIELDS, COLUMNS, REVIEW_SCOPE, SCOPE
+from steamcompass.qualification_reader import qualification_read
 from steamcompass.records import ValidationError, integer, text
 from steamcompass.repository import AccessDenied, Actor, Store
 
@@ -61,6 +62,9 @@ SELECT = (
 
 
 def joins(c: sqlite3.Connection, store: Store) -> str:
+    if store._qualification is not None:
+        store._qualification.attach(c, store.database.path)
+        return JOIN + "LEFT JOIN report_cache.app_summary pc ON pc.appid=l.appid "
     path = cache_path(store.database.path) / "reports.sqlite3"
     if path.is_file():
         try:
@@ -258,7 +262,10 @@ def decorate(row: sqlite3.Row) -> dict[str, Any]:
 def browse_data(
     store: Store, auth: Auth, token: str, selected: str | None, b: Browse
 ) -> dict[str, Any]:
-    with store.database.transaction() as c:
+    with (
+        qualification_read(store._qualification, store.database.path),
+        store.database.transaction() as c,
+    ):
         data = context(c, store, auth, token, selected)
         pid = data["pid"]
         data.update(
@@ -307,7 +314,10 @@ def detail_data(
     store: Store, auth: Auth, token: str, selected: str | None, appid: int, b: Browse
 ) -> dict[str, Any]:
     integer(appid, 2**32 - 1)
-    with store.database.transaction() as c:
+    with (
+        qualification_read(store._qualification, store.database.path),
+        store.database.transaction() as c,
+    ):
         data = context(c, store, auth, token, selected)
         if not c.execute(
             "SELECT 1 FROM library WHERE profile_id=? AND appid=?", (data["pid"], appid)
@@ -322,7 +332,12 @@ def detail_data(
         if row is None:
             raise GameMissing()
         data.update(g=decorate(row), b=b)
-        data["community"] = evidence(cache_path(store.database.path), appid, auth.clock())
+        data["community"] = evidence(
+            cache_path(store.database.path),
+            appid,
+            auth.clock(),
+            _qualification=store._qualification,
+        )
         data["health"] = [
             dict(r)
             for r in c.execute(

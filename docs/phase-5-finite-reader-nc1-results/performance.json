@@ -1,0 +1,247 @@
+{
+  "python": "3.14.10",
+  "authored_only": true,
+  "actual_G1_accessed": false,
+  "records": 60000,
+  "library": 10000,
+  "http": [
+    {
+      "gpu": "amd",
+      "variant": "official",
+      "cold_ms": 185.29,
+      "requests": 30,
+      "warm_p50_ms": 126.19,
+      "warm_p95_ms": 143.44
+    },
+    {
+      "gpu": "amd",
+      "variant": "experimental",
+      "cold_ms": 126.76,
+      "requests": 30,
+      "warm_p50_ms": 125.26,
+      "warm_p95_ms": 142.48
+    },
+    {
+      "gpu": "amd",
+      "variant": "ge",
+      "cold_ms": 131.56,
+      "requests": 30,
+      "warm_p50_ms": 124.77,
+      "warm_p95_ms": 141.49
+    },
+    {
+      "gpu": "amd",
+      "variant": "older",
+      "cold_ms": 120.72,
+      "requests": 30,
+      "warm_p50_ms": 121.68,
+      "warm_p95_ms": 143.54
+    },
+    {
+      "gpu": "amd",
+      "variant": "native",
+      "cold_ms": 120.32,
+      "requests": 30,
+      "warm_p50_ms": 123.56,
+      "warm_p95_ms": 143.74
+    },
+    {
+      "gpu": "intel",
+      "variant": "official",
+      "cold_ms": 126.69,
+      "requests": 30,
+      "warm_p50_ms": 129.03,
+      "warm_p95_ms": 146.73
+    },
+    {
+      "gpu": "intel",
+      "variant": "experimental",
+      "cold_ms": 121.41,
+      "requests": 30,
+      "warm_p50_ms": 124.61,
+      "warm_p95_ms": 147.58
+    },
+    {
+      "gpu": "intel",
+      "variant": "ge",
+      "cold_ms": 130.2,
+      "requests": 30,
+      "warm_p50_ms": 127.05,
+      "warm_p95_ms": 147.03
+    },
+    {
+      "gpu": "intel",
+      "variant": "older",
+      "cold_ms": 123.57,
+      "requests": 30,
+      "warm_p50_ms": 124.75,
+      "warm_p95_ms": 141.28
+    },
+    {
+      "gpu": "intel",
+      "variant": "native",
+      "cold_ms": 128.19,
+      "requests": 30,
+      "warm_p50_ms": 127.55,
+      "warm_p95_ms": 143.35
+    },
+    {
+      "gpu": "nvidia",
+      "variant": "official",
+      "cold_ms": 125.67,
+      "requests": 30,
+      "warm_p50_ms": 127.1,
+      "warm_p95_ms": 146.92
+    },
+    {
+      "gpu": "nvidia",
+      "variant": "experimental",
+      "cold_ms": 171.45,
+      "requests": 30,
+      "warm_p50_ms": 122.84,
+      "warm_p95_ms": 142.27
+    },
+    {
+      "gpu": "nvidia",
+      "variant": "ge",
+      "cold_ms": 124.04,
+      "requests": 30,
+      "warm_p50_ms": 123.29,
+      "warm_p95_ms": 146.04
+    },
+    {
+      "gpu": "nvidia",
+      "variant": "older",
+      "cold_ms": 122.89,
+      "requests": 30,
+      "warm_p50_ms": 124.68,
+      "warm_p95_ms": 141.02
+    },
+    {
+      "gpu": "nvidia",
+      "variant": "native",
+      "cold_ms": 124.09,
+      "requests": 30,
+      "warm_p50_ms": 124.63,
+      "warm_p95_ms": 146.93
+    },
+    {
+      "gpu": "amd",
+      "variant": "streaming-host-official",
+      "cold_ms": 126.96,
+      "requests": 30,
+      "warm_p50_ms": 130.26,
+      "warm_p95_ms": 149.58
+    }
+  ],
+  "direct_rank": [
+    {
+      "gpu": "amd",
+      "variant": "official",
+      "eligible": 48,
+      "full_rank_ms": 91.46
+    },
+    {
+      "gpu": "amd",
+      "variant": "experimental",
+      "eligible": 0,
+      "full_rank_ms": 111.99
+    },
+    {
+      "gpu": "amd",
+      "variant": "ge",
+      "eligible": 48,
+      "full_rank_ms": 103.4
+    },
+    {
+      "gpu": "amd",
+      "variant": "older",
+      "eligible": 48,
+      "full_rank_ms": 90.64
+    },
+    {
+      "gpu": "amd",
+      "variant": "native",
+      "eligible": 0,
+      "full_rank_ms": 90.02
+    },
+    {
+      "gpu": "intel",
+      "variant": "official",
+      "eligible": 48,
+      "full_rank_ms": 94.37
+    },
+    {
+      "gpu": "intel",
+      "variant": "experimental",
+      "eligible": 0,
+      "full_rank_ms": 94.3
+    },
+    {
+      "gpu": "intel",
+      "variant": "ge",
+      "eligible": 48,
+      "full_rank_ms": 90.89
+    },
+    {
+      "gpu": "intel",
+      "variant": "older",
+      "eligible": 48,
+      "full_rank_ms": 89.1
+    },
+    {
+      "gpu": "intel",
+      "variant": "native",
+      "eligible": 0,
+      "full_rank_ms": 89.27
+    },
+    {
+      "gpu": "nvidia",
+      "variant": "official",
+      "eligible": 47,
+      "full_rank_ms": 89.31
+    },
+    {
+      "gpu": "nvidia",
+      "variant": "experimental",
+      "eligible": 0,
+      "full_rank_ms": 117.03
+    },
+    {
+      "gpu": "nvidia",
+      "variant": "ge",
+      "eligible": 47,
+      "full_rank_ms": 90.02
+    },
+    {
+      "gpu": "nvidia",
+      "variant": "older",
+      "eligible": 47,
+      "full_rank_ms": 91.75
+    },
+    {
+      "gpu": "nvidia",
+      "variant": "native",
+      "eligible": 0,
+      "full_rank_ms": 90.84
+    },
+    {
+      "gpu": "amd",
+      "variant": "streaming-host-official",
+      "eligible": 48,
+      "full_rank_ms": 88.42
+    }
+  ],
+  "process_memory_mib": {
+    "VmRSS": 136.34,
+    "VmHWM": 136.34
+  },
+  "query_plan": [
+    "SEARCH report_cache.observations USING INDEX contextual (os=? AND gpu=? AND execution=? AND variant=?)"
+  ],
+  "source_hashes_unchanged": true,
+  "runtime_identity_guard": true,
+  "http_p95_under_500ms": true,
+  "core_memory_under_512mib": true,
+  "passed": true
+}

@@ -1446,3 +1446,5 @@ textarea:focus-visible {
 .backlog-metrics small { font-size:13px }
 .discover-form>button { margin-right:.4rem }
 @media(max-width:700px) { .metrics.backlog-metrics { grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem } .backlog-metrics article:nth-child(3) { border-left:0 } }
+
+.licensed-notice { overflow-wrap:anywhere; min-width:0 }

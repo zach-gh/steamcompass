@@ -51,6 +51,7 @@ from steamcompass.ntfy import Destination
 from steamcompass.operations import Operations
 from steamcompass.price_jobs import PriceJobs
 from steamcompass.price_store import detail as price_detail
+from steamcompass.qualification_reader import QualificationReader, ReaderRefused
 from steamcompass.recommendations import Query as DiscoverQuery
 from steamcompass.recommendations import Recommendations
 from steamcompass.records import ValidationError
@@ -63,9 +64,33 @@ COOKIE = "sc_session"  # Explicit production mode selects __Host- names below.
 CSRF = "sc_csrf"
 
 
-def create_app(settings: Settings | None = None, *, _concept: bool = False) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    *,
+    _concept: bool = False,
+    _qualification: QualificationReader | None = None,
+) -> FastAPI:
     settings = settings or Settings()
     production = settings.runtime_mode == "production"
+    if _qualification is not None:
+        if (
+            production
+            or _concept
+            or type(_qualification) is not QualificationReader
+            or settings.steam_enabled
+            or any(
+                x is not None
+                for x in (
+                    settings.credential_directory,
+                    settings.steam_key_file,
+                    settings.itad_key_file,
+                    settings.ntfy_token_file,
+                    settings.backup_directory,
+                )
+            )
+        ):
+            raise ReaderRefused()
+        _qualification.check(database_path(settings))
     if production:
         if _concept:
             raise ConfigError("synthetic demo cannot run in production mode")
@@ -94,7 +119,7 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None, lifespan=lifespan)
     database = Database(database_path(settings))
     auth = Auth(database)
-    store = Store(database)
+    store = Store(database, _qualification=_qualification)
     stewardship = Stewardship(store, auth)
     templates = Jinja2Templates(directory=ROOT / "templates")
 
@@ -132,6 +157,21 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
                 pass  # Routes retain their initialization/status responses.
             return cast(Response, await call_next(current))
 
+        if _qualification is not None:
+            try:
+                with _qualification.request():
+                    import re
+
+                    if request.method != "GET" or not re.fullmatch(
+                        r"/(?:health|library(?:/[0-9]+)?|games/[0-9]+|discover|static/[a-zA-Z0-9_./-]+)",
+                        request.url.path,
+                    ):
+                        return PlainTextResponse("Finite read route refused", 403)
+                    return await protect(request, available, port=settings.port, settings=settings)
+            except ReaderRefused:
+                return PlainTextResponse(
+                    "Finite licensed reader unavailable; no cache selected", 503
+                )
         return await protect(request, available, port=settings.port, settings=settings)
 
     @app.exception_handler(DatabaseError)
@@ -258,6 +298,7 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
                 "error": error,
                 "concept": _concept,
                 "production": production,
+                "licensed_notice": _qualification.notice() if _qualification else None,
                 **data,
             },
             status_code=status,
@@ -528,11 +569,23 @@ def create_app(settings: Settings | None = None, *, _concept: bool = False) -> F
 
                 joins(c, store)
                 ev = community_projection(
-                    c, data["pid"], execution(c, data["pid"], device), auth.clock()
+                    c,
+                    data["pid"],
+                    execution(c, data["pid"], device),
+                    auth.clock(),
+                    _qualification=_qualification,
                 ).get(appid)
                 data["selected_evidence"] = ev
                 data["selected_suitability"] = assess(
-                    dict(data["experience"]), ev, data["device_stamp"]
+                    dict(data["experience"]),
+                    ev,
+                    data["device_stamp"],
+                    _licensed=bool(
+                        _qualification
+                        and not _qualification.manifest["source"]["identity"].startswith(
+                            ("synthetic:", "authored:")
+                        )
+                    ),
                 )[0]
         return page(request, "game", **data)
 

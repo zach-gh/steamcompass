@@ -388,7 +388,15 @@ class SafeParser(argparse.ArgumentParser):
 def main():
     parser = SafeParser(description=__doc__)
     parser.add_argument(
-        "command", choices=("identity", "preflight", "execute", "cache-build", "cache-acquire")
+        "command",
+        choices=(
+            "identity",
+            "preflight",
+            "execute",
+            "cache-build",
+            "cache-acquire",
+            "cache-qualify",
+        ),
     )
     parser.add_argument("--approval", type=Path)
     parser.add_argument("--ledger-root", type=Path)
@@ -433,6 +441,12 @@ def main():
             if args.source is None:
                 raise Refused()
             result = operational_acquisition.acquire(args.approval, args.source)
+        elif args.command == "cache-qualify":
+            if args.source is None or args.store is None:
+                raise Refused()
+            from tools.finite_cache_reader import qualify
+
+            result = qualify(args.approval, args.source, args.store)
         elif args.command == "cache-build":
             if args.source is None or args.store is None:
                 raise Refused()

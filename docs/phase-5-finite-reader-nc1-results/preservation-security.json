@@ -1,0 +1,18 @@
+{
+  "prior_test_identities": 1179,
+  "new_cases": 74,
+  "total_cases_each_runtime": 1253,
+  "missing_prior_identities": 0,
+  "historical_json_images_preserved": 779,
+  "historical_artifacts_changed": 0,
+  "migrations_changed": false,
+  "dependencies_locks_contracts_changed": false,
+  "candidate_image_distinct_high_critical": 11,
+  "candidate_image_new_high_critical_ids": [],
+  "python_dependency_audit": "No known vulnerabilities found",
+  "actual_G1_new_reader_access": false,
+  "actual_G1_approval_created": false,
+  "NC1_retry_or_recovery": false,
+  "offline_scan_passed": true,
+  "scanner_exceptions_added": false
+}

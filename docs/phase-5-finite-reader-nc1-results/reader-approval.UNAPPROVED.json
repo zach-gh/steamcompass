@@ -1,0 +1,58 @@
+{
+  "format": "steamcompass-finite-reader-v1",
+  "authorization_id": "REPLACE_WITH_FRESH_32_HEX",
+  "purpose": "C-1-reader",
+  "issued": 0,
+  "expires": 0,
+  "identity": {},
+  "scope": {
+    "generation": "/PRIVATE/READONLY/G1/VIEW",
+    "binding": {
+      "database_bytes": 90644480,
+      "database_sha256": "REPLACE_FROM_ACCEPTED_GENERATION_BINDING",
+      "receipt_sha256": "REPLACE_FROM_ACCEPTED_GENERATION_BINDING",
+      "manifest_sha256": "REPLACE_FROM_COMPLETE_ACCEPTED_GENERATION_BINDING",
+      "source": {
+        "identity": "protondb:2026-11",
+        "sha256": "REPLACE_WITH_ACCEPTED_ARCHIVE_SHA256",
+        "member": "reports_piiremoved.json",
+        "member_bytes": 0,
+        "commit": "REPLACE_WITH_ACCEPTED_SOURCE_COMMIT",
+        "archive": "REPLACE_WITH_ACCEPTED_ARCHIVE_PATH",
+        "retrieved": "REPLACE_WITH_ACTUAL_RETRIEVAL_TIME"
+      },
+      "build_commit": "REPLACE_WITH_ACCEPTED_G1_BUILD_COMMIT"
+    },
+    "source_choice": "G1",
+    "source_contract_reviewed": false,
+    "semantic_interval": [
+      1646092800,
+      1793491200
+    ],
+    "method": "https://github.com/zach-gh/steamcompass/blob/16c24b5b58f112c14c8fc60b8d2116f0a2f8bae0/docs/PROTONDB-RESTRICTED-INTERPRETATION.md",
+    "application_directory": "/PRIVATE/APPROVAL/ROOT/NEW-DISPOSABLE",
+    "application_fixture": "reviewed-design-demo-v1",
+    "library_appids": [
+      620,
+      440,
+      3000000
+    ],
+    "operations": [
+      "library",
+      "detail",
+      "recommendations",
+      "attribution",
+      "readonly-probe",
+      "rollback"
+    ],
+    "limits": {
+      "seconds": 600,
+      "max_reads": 1024,
+      "max_requests": 512,
+      "memory_bytes": 536870912
+    }
+  },
+  "approved": false,
+  "approval_file": "/PRIVATE/APPROVAL/ROOT/approval.json",
+  "ledger_root": "/PRIVATE/APPROVAL/ROOT"
+}

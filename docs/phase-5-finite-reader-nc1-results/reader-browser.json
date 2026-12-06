@@ -1,0 +1,19 @@
+{
+  "authored_only": true,
+  "actual_G1_accessed": false,
+  "external_requests": 0,
+  "checks": [
+    "library desktop",
+    "detail desktop",
+    "discovery desktop",
+    "library handheld",
+    "detail handheld",
+    "discovery handheld",
+    "library mobile",
+    "detail mobile",
+    "discovery mobile"
+  ],
+  "browser_errors": 0,
+  "blocked_external": 0,
+  "horizontal_overflow": false
+}

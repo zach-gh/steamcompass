@@ -22,6 +22,7 @@ from typing import Any, Protocol
 import ijson  # type: ignore[import-untyped]
 
 from steamcompass.enrichment import moment
+from steamcompass.qualification_reader import QualificationReader
 from steamcompass.records import ValidationError, integer
 from steamcompass.report_json import QualificationStop, Reports
 
@@ -376,10 +377,17 @@ def import_archive(
                 c.close()
 
 
-def evidence(cache: Path, appid: int, now: float) -> dict[str, Any] | None:
+def evidence(
+    cache: Path, appid: int, now: float, *, _qualification: QualificationReader | None = None
+) -> dict[str, Any] | None:
     """Caller must authorize library membership first. Not an arbitrary catalog API."""
     integer(appid, 2**32 - 1)
     moment(now)
+    if _qualification is not None:
+        from steamcompass.restricted_outcomes import evidence as restricted_evidence
+
+        with _qualification.connection() as c:
+            return restricted_evidence(c, appid)
     path = cache / "reports.sqlite3"
     if not path.is_file():
         return None

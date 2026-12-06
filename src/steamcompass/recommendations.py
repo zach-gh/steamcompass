@@ -14,6 +14,7 @@ from steamcompass.devices import execution, get_device, stamp
 from steamcompass.enrichment import BOOLEAN_FIELDS, SCOPE
 from steamcompass.library import NAME, context, joins
 from steamcompass.outcomes import LABELS, Outcome, classify
+from steamcompass.qualification_reader import QualificationReader, qualification_read
 from steamcompass.records import ValidationError, integer, text
 from steamcompass.repository import Store
 
@@ -96,7 +97,12 @@ class Query:
 
 
 def community_projection(
-    c: sqlite3.Connection, pid: int, host: dict[str, Any] | None, now: float
+    c: sqlite3.Connection,
+    pid: int,
+    host: dict[str, Any] | None,
+    now: float,
+    *,
+    _qualification: QualificationReader | None = None,
 ) -> dict[int, dict[str, Any]]:
     """Authored synthetic schema1/v3 only; context-v2 never promotes outcomes.
 
@@ -113,10 +119,12 @@ def community_projection(
         if spec["execution"] == "native"
         else {"official": "stable", "experimental": "experimental"}.get(spec["variant"])
     )
+    if _qualification is not None:
+        _qualification.allow(c, "report_cache.")
     try:
         from steamcompass.proton_cache import ordinary_cache_allowed
 
-        if not ordinary_cache_allowed(c, "report_cache."):
+        if _qualification is None and not ordinary_cache_allowed(c, "report_cache."):
             return {}
         manifest = json.loads(c.execute("SELECT value FROM report_cache.manifest").fetchone()[0])
         if manifest.get("schema") == 5:
@@ -166,7 +174,11 @@ def community_projection(
 
 
 def assess(
-    row: dict[str, Any], evidence: dict[str, Any] | None, current_stamp: str | None
+    row: dict[str, Any],
+    evidence: dict[str, Any] | None,
+    current_stamp: str | None,
+    *,
+    _licensed: bool = False,
 ) -> tuple[str, bool]:
     fresh = bool(current_stamp and row.get("context_stamp") == current_stamp)
     if row["assessment"] in ("avoid", "fails"):
@@ -178,7 +190,10 @@ def assess(
     if fresh and row["assessment"] == "issues":
         return "personal issues on this device", False
     state = classify(evidence)
-    return LABELS[state], state == Outcome.FAVORABLE
+    label = LABELS[state]
+    if _licensed:
+        label = label.replace("synthetic observations", "licensed report observations")
+    return label, state == Outcome.FAVORABLE
 
 
 class Recommendations:
@@ -194,7 +209,10 @@ class Recommendations:
         pick: bool = False,
         rng: RandomSource | None = None,
     ) -> dict[str, Any]:
-        with self.store.database.transaction() as c:
+        with (
+            qualification_read(self.store._qualification, self.store.database.path),
+            self.store.database.transaction() as c,
+        ):
             data = context(c, self.store, self.auth, token, selected)
             data.update(
                 query=q,
@@ -224,7 +242,13 @@ class Recommendations:
             data.update(device=device, host=host)
             # Attach immutable completed inode once, under this authorized read snapshot.
             joins(c, self.store)
-            community = community_projection(c, pid, host, self.auth.clock())
+            community = (
+                community_projection(
+                    c, pid, host, self.auth.clock(), _qualification=self.store._qualification
+                )
+                if self.store._qualification is not None
+                else community_projection(c, pid, host, self.auth.clock())
+            )
             where, args = BacklogQuery(status=q.status, tag=q.tag, excluded="no").where(pid)
             clauses = [
                 where,
@@ -301,13 +325,25 @@ class Recommendations:
                 row = dict(raw)
                 data["pool"] += 1
                 ev = community.get(row["appid"])
-                suitability, positive = assess(row, ev, current_stamp)
+                suitability, positive = assess(
+                    row,
+                    ev,
+                    current_stamp,
+                    _licensed=bool(
+                        self.store._qualification
+                        and not self.store._qualification.manifest["source"]["identity"].startswith(
+                            ("synthetic:", "authored:")
+                        )
+                    ),
+                )
                 if row["assessment"] in ("avoid", "fails"):
                     continue
                 if suitability in (
                     "personal issues on this device",
                     "mixed relevant synthetic observations",
                     "unfavorable relevant synthetic observations",
+                    "mixed relevant licensed report observations",
+                    "unfavorable relevant licensed report observations",
                 ):
                     continue
                 if not positive and q.uncertainty != "explore":

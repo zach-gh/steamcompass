@@ -103,6 +103,10 @@ class CompatibilityAlerts(Backlog):
         on_event: Callable[[sqlite3.Connection, str], object] | None = None,
     ) -> int:
         """Explicit synthetic evaluation, never startup/provider/cache-publication side effect."""
+        if self.store._qualification is not None:
+            from steamcompass.qualification_reader import ReaderRefused
+
+            raise ReaderRefused()
         with self.store.database.transaction(write=True) as c:
             self.authorize(c, token, pid)
             joins(c, self.store)

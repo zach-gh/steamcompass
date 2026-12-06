@@ -1,0 +1,37 @@
+{
+  "review_date_Eastern": "2026-12-05",
+  "package_download_hash_static_inspection": "complete",
+  "I1B_disposition": "HOLD_independent_exact_byte_applicability_and_startup_effects_review",
+  "findings": [
+    {
+      "component": "runc1.5.3",
+      "advisory": "https://github.com/opencontainers/runc/security/advisories/GHSA-g2c3-j8g3-7gpw",
+      "disposition": "declared exact bundled version is a patched release; no checkpoint/restore executed"
+    },
+    {
+      "component": "Go1.27.4",
+      "source": "https://go.dev/doc/devel/release",
+      "disposition": "declared toolchain includes published November security fixes; not exhaustive Go dependency audit"
+    },
+    {
+      "component": "Engine/Buildx BuildKit0.35.1",
+      "advisories": [
+        "https://github.com/moby/buildkit/security/advisories/GHSA-2fqp-xg6f-v7gj",
+        "https://github.com/moby/buildkit/security/advisories/GHSA-w26x-xg27-7qjc"
+      ],
+      "disposition": "above0.34.2 and0.34.1 fixed versions respectively"
+    },
+    {
+      "component": "Compose BuildKit0.33.1",
+      "advisories": [
+        "https://github.com/moby/buildkit/security/advisories/GHSA-2fqp-xg6f-v7gj",
+        "https://github.com/moby/buildkit/security/advisories/GHSA-w26x-xg27-7qjc"
+      ],
+      "disposition": "module version inside ranges; advisories describe daemon/control behavior; sampled client markers present and daemon markers absent, incomplete reachability proof; independent contextual acceptance required, not blanket exploitable/not-affected claim"
+    }
+  ],
+  "new_candidate_substitution_or_package_download_after_finding": false,
+  "maintainer_script_issue": "enablement/reboot, policy-aware invocation, group creation, conditional existing AppArmor profile reload and helper-state collisions require reviewed future guards",
+  "production_security_clearance": false,
+  "C1_build_or_I1B_execution": false
+}

@@ -1,0 +1,158 @@
+{
+  "method": "Static Go buildinfo decoding; no binary execution. Declared linked versions do not prove every vulnerable function is reachable.",
+  "binaries": [
+    {
+      "package": "docker-ce",
+      "binary": "usr/bin/docker-proxy",
+      "elf_bytes": 3145214,
+      "go_buildinfo_found": true,
+      "go_version": "go1.27.4",
+      "relevant_modules": []
+    },
+    {
+      "package": "docker-ce",
+      "binary": "usr/bin/dockerd",
+      "elf_bytes": 111532304,
+      "go_buildinfo_found": true,
+      "go_version": "go1.27.4",
+      "relevant_modules": [
+        {
+          "module": "github.com/containerd/containerd/v2",
+          "version": "v2.4.2"
+        },
+        {
+          "module": "github.com/moby/buildkit",
+          "version": "v0.35.1"
+        }
+      ]
+    },
+    {
+      "package": "docker-ce",
+      "binary": "usr/libexec/docker/docker-init",
+      "elf_bytes": 806384,
+      "go_buildinfo_found": false,
+      "go_version": null,
+      "relevant_modules": []
+    },
+    {
+      "package": "docker-ce-cli",
+      "binary": "usr/bin/docker",
+      "elf_bytes": 37920378,
+      "go_buildinfo_found": true,
+      "go_version": "go1.27.4",
+      "relevant_modules": []
+    },
+    {
+      "package": "containerd.io",
+      "binary": "usr/bin/containerd",
+      "elf_bytes": 44299096,
+      "go_buildinfo_found": true,
+      "go_version": "go1.27.4",
+      "relevant_modules": [
+        {
+          "module": "github.com/containerd/containerd/v2",
+          "version": "v2.4.2"
+        }
+      ]
+    },
+    {
+      "package": "containerd.io",
+      "binary": "usr/bin/containerd-shim-runc-v2",
+      "elf_bytes": 8483416,
+      "go_buildinfo_found": true,
+      "go_version": "go1.27.4",
+      "relevant_modules": [
+        {
+          "module": "github.com/containerd/containerd/v2",
+          "version": "v2.4.2"
+        }
+      ]
+    },
+    {
+      "package": "containerd.io",
+      "binary": "usr/bin/ctr",
+      "elf_bytes": 26477664,
+      "go_buildinfo_found": true,
+      "go_version": "go1.27.4",
+      "relevant_modules": [
+        {
+          "module": "github.com/containerd/containerd/v2",
+          "version": "v2.4.2"
+        }
+      ]
+    },
+    {
+      "package": "containerd.io",
+      "binary": "usr/bin/runc",
+      "elf_bytes": 9723416,
+      "go_buildinfo_found": true,
+      "go_version": "go1.27.4",
+      "relevant_modules": [
+        {
+          "module": "github.com/opencontainers/runc",
+          "version": "v1.5.3"
+        }
+      ]
+    },
+    {
+      "package": "docker-buildx-plugin",
+      "binary": "usr/libexec/docker/cli-plugins/docker-buildx",
+      "elf_bytes": 75252797,
+      "go_buildinfo_found": true,
+      "go_version": "go1.27.4",
+      "relevant_modules": [
+        {
+          "module": "github.com/docker/buildx",
+          "version": "v0.39.1"
+        },
+        {
+          "module": "github.com/containerd/containerd/v2",
+          "version": "v2.4.2"
+        },
+        {
+          "module": "github.com/moby/buildkit",
+          "version": "v0.35.1"
+        }
+      ]
+    },
+    {
+      "package": "docker-compose-plugin",
+      "binary": "usr/libexec/docker/cli-plugins/docker-compose",
+      "elf_bytes": 33692701,
+      "go_buildinfo_found": true,
+      "go_version": "go1.27.4",
+      "relevant_modules": [
+        {
+          "module": "github.com/docker/compose/v5",
+          "version": "v5.8.1"
+        },
+        {
+          "module": "github.com/containerd/containerd/v2",
+          "version": "v2.4.2"
+        },
+        {
+          "module": "github.com/moby/buildkit",
+          "version": "v0.33.1"
+        }
+      ]
+    }
+  ],
+  "docker_init_static_banner": "tini version0.19.0, revision de40ad0; non-Go ELF; no execution",
+  "dockerd_validation_strings": {
+    "Validate daemon configuration and exit": true,
+    "configuration OK": true,
+    "ip-forward-no-drop": true,
+    "firewall-backend": true
+  },
+  "validation_execution": "Not performed; future separately authorized installed no-start validation required",
+  "compose_old_BuildKit_context": {
+    "module": "v0.33.1",
+    "client_marker_count": 760,
+    "source_git_marker_count": 0,
+    "control_marker_count": 0,
+    "solver_llbsolver_marker_count": 0,
+    "buildkitd_marker_count": 0,
+    "absence_of_markers_is_not_complete_reachability_proof": true,
+    "independent_advisory_applicability_disposition_required_before_I1B": true
+  }
+}

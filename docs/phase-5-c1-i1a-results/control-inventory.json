@@ -1,0 +1,101 @@
+[
+  {
+    "package": "containerd.io",
+    "control_files": [
+      "conffiles",
+      "control",
+      "md5sums",
+      "postinst",
+      "postrm",
+      "prerm"
+    ],
+    "maintainer_scripts": {
+      "postinst": {
+        "bytes": 1352,
+        "SHA256_hex_groups_of_8": "8eb27a42 216980e4 718b36df 9bca1ca5 106f6ee6 cd5e530b 01317ed6 b57fd837"
+      },
+      "postrm": {
+        "bytes": 460,
+        "SHA256_hex_groups_of_8": "07708390 cab040da 3c2cf628 f04dd1ba 71299bf5 fcd5ec5e 03971296 1ced75a2"
+      },
+      "prerm": {
+        "bytes": 256,
+        "SHA256_hex_groups_of_8": "fb57783a f42240ca 75150d5b efc5a7cf 2c353088 dbf237ca 2d784019 29b83332"
+      }
+    },
+    "conffiles": [
+      "/etc/containerd/config.toml"
+    ],
+    "explicit_triggers_file_present": false,
+    "no_script_execution": true
+  },
+  {
+    "package": "docker-buildx-plugin",
+    "control_files": [
+      "control",
+      "md5sums"
+    ],
+    "maintainer_scripts": {},
+    "conffiles": [],
+    "explicit_triggers_file_present": false,
+    "no_script_execution": true
+  },
+  {
+    "package": "docker-ce-cli",
+    "control_files": [
+      "control",
+      "md5sums"
+    ],
+    "maintainer_scripts": {},
+    "conffiles": [],
+    "explicit_triggers_file_present": false,
+    "no_script_execution": true
+  },
+  {
+    "package": "docker-ce",
+    "control_files": [
+      "conffiles",
+      "control",
+      "md5sums",
+      "postinst",
+      "postrm",
+      "preinst",
+      "prerm"
+    ],
+    "maintainer_scripts": {
+      "postinst": {
+        "bytes": 3691,
+        "SHA256_hex_groups_of_8": "31fe64d3 324bd501 e2b87af9 c339772e 1cbdc051 97140efe ba4712cf 38395bc8"
+      },
+      "postrm": {
+        "bytes": 1478,
+        "SHA256_hex_groups_of_8": "44264f66 85872e15 b1ac067a 1a65fc6d d1aa2481 64ade657 6fe6aee3 740c0b42"
+      },
+      "preinst": {
+        "bytes": 399,
+        "SHA256_hex_groups_of_8": "795697b5 8c15a488 88f2b641 13a6f8e2 84acdc07 c1cc9e66 57c4ff96 e96ba034"
+      },
+      "prerm": {
+        "bytes": 662,
+        "SHA256_hex_groups_of_8": "46e1a9a9 f0c96c4a 2e7eb7c3 d380aab2 919c617e cfae89d0 658c3db9 ceb6ee4e"
+      }
+    },
+    "conffiles": [
+      "/etc/default/docker",
+      "/etc/init.d/docker"
+    ],
+    "explicit_triggers_file_present": false,
+    "no_script_execution": true
+  },
+  {
+    "package": "docker-compose-plugin",
+    "control_files": [
+      "control",
+      "md5sums"
+    ],
+    "maintainer_scripts": {},
+    "conffiles": [],
+    "explicit_triggers_file_present": false,
+    "no_script_execution": true
+  }
+]

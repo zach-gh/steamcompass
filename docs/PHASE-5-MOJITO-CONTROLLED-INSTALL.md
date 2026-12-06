@@ -1,5 +1,7 @@
 # Controlled Engine installation proposal — unexecuted
 
+**Latest continuation (December5,2026 Eastern):** [Actual C-1/I-1A results](PHASE-5-C1-I1A-RESULTS.md): exact2cc4f48 one verified November acquisition/zero retries, protected retained source and permanently spent ledger; no build. Five pinned debs verified/inspected without execution or Mojito change; Compose linked BuildKit0.33.1 advisory applicability remains unresolved before I-1B. [Exact offline-build/recipient decision](PHASE-5-C1-BUILD-DECISION.md) and [installation/inhibition commands](PHASE-5-I1B-INSTALL-DECISION.md) remain unexecuted. A-1 supported-case evidence accepted; recurring/unobserved/provider/security/production/v1 gates remain HOLD. Earlier unexecuted-stage descriptions below are historical.
+
 [RP-1 results](PHASE-5-A1-RP1-RESULTS.md) establish a signed repository and an exact five-new-package preview, not installation/startup authority. Mojito remains the first deployment host; Unraid portability and all effective Compose isolation constraints remain required. The steps below are the proposed subsequent decision, not commands executed by this checkpoint.
 
 ## I-1 scope to approve separately

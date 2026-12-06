@@ -1,0 +1,21 @@
+{
+  "implementation": "https://github.com/zach-gh/steamcompass/commit/2cc4f48916be9c8d18b7732ece1c073a27abde88",
+  "purpose": "C-1-acquire",
+  "started": "2026-12-06T00:17:54.761189+00:00",
+  "finished": "2026-12-06T00:17:57.932652+00:00",
+  "invocation_wall_seconds": 3.171474692004267,
+  "runner_exit_code": 0,
+  "reviewed_runner_invocations": 1,
+  "child_maxrss_kib": 72756,
+  "rss_scope": "Launcher child high-water statistic, including reviewed entry/watchdog descendants; not a time series or combined simultaneous RSS",
+  "attempts": 1,
+  "retries": 0,
+  "redirects": 0,
+  "resumptions": 0,
+  "alternative_peer_fallbacks": 0,
+  "confirmed_response": "HTTP200 accepted by reviewed bounded transfer; complete identity/member/readback verification",
+  "per_request_wire_timings_recorded": false,
+  "report_populations_parsed": false,
+  "derivative_built": false,
+  "selection_enabled": false
+}

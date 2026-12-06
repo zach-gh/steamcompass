@@ -1,0 +1,92 @@
+{
+  "started": "2026-12-06T00:19:16.006445+00:00",
+  "finished_downloads": "2026-12-06T00:19:17.330316+00:00",
+  "download_and_verification_wall_seconds": 1.3238713600003393,
+  "primary_signing_fingerprint": "9DC8 5822 9FC7 DD38 854A E2D8 8D81 803C 0EBF CD88",
+  "primary_fingerprint_match": true,
+  "InRelease_signature_valid": true,
+  "InRelease_SHA256_hex_groups_of_8": "c2c3f3b4 ddba5e31 64207036 cac156df 8729bcd3 a70a3d1d a308c0de 43b91b19",
+  "release_headers": {
+    "Architectures": "amd64 arm64 armhf s390x ppc64el",
+    "Components": "stable edge test nightly",
+    "Date": "Fri, 04 Dec 2026 08:41:18 +0000",
+    "Label": "Docker CE",
+    "Origin": "Docker",
+    "Suite": "resolute",
+    "MD5Sum": "",
+    "SHA1": "",
+    "SHA256": "",
+    "SHA512": ""
+  },
+  "signed_Valid_Until_present": false,
+  "release_local_freshness_check": "Date not future and less than31 days old at acquisition; no missing Valid-Until synthesized",
+  "Packages_gz_SHA256_hex_groups_of_8": "f5a938a9 b4ed4d9d 8b89777f 6ff18366 8418ed2b d838f825 2f591151 655ca5ef",
+  "Packages_gz_bytes": 41731,
+  "signed_chain": "Pinned primary -> InRelease signature -> SHA256 Packages.gz -> exact version/Filename/Size/SHA256 -> package bytes -> independent readback",
+  "packages": [
+    {
+      "Package": "docker-ce",
+      "Version": "5:29.10.1-1~ubuntu.26.04~resolute",
+      "Architecture": "amd64",
+      "Filename": "dists/resolute/pool/stable/amd64/docker-ce_29.10.1-1~ubuntu.26.04~resolute_amd64.deb",
+      "Size": "24988276",
+      "SHA256_hex_groups_of_8": "0cec06fe ad1cfeb2 93609d3c f0989c84 98096ff7 392e4266 d2faf8f2 dfe28e3a",
+      "package_bytes_and_independent_readback_verified": true,
+      "dependency_relationships_equal_accepted_RP1": true
+    },
+    {
+      "Package": "docker-ce-cli",
+      "Version": "5:29.10.1-1~ubuntu.26.04~resolute",
+      "Architecture": "amd64",
+      "Filename": "dists/resolute/pool/stable/amd64/docker-ce-cli_29.10.1-1~ubuntu.26.04~resolute_amd64.deb",
+      "Size": "8613740",
+      "SHA256_hex_groups_of_8": "c051d6e2 12de9ab3 b7bbe3d2 5119303b 968f6ba7 01fe2bc4 a74f2b09 eef52d6c",
+      "package_bytes_and_independent_readback_verified": true,
+      "dependency_relationships_equal_accepted_RP1": true
+    },
+    {
+      "Package": "containerd.io",
+      "Version": "2.4.2-4~ubuntu.26.04~resolute",
+      "Architecture": "amd64",
+      "Filename": "dists/resolute/pool/stable/amd64/containerd.io_2.4.2-4~ubuntu.26.04~resolute_amd64.deb",
+      "Size": "23267508",
+      "SHA256_hex_groups_of_8": "47921d44 c78dcaa8 c490025b 1602655e ed448a3c e3f8df10 4aeb1ec6 025db96c",
+      "package_bytes_and_independent_readback_verified": true,
+      "dependency_relationships_equal_accepted_RP1": true
+    },
+    {
+      "Package": "docker-buildx-plugin",
+      "Version": "0.39.1-1~ubuntu.26.04~resolute",
+      "Architecture": "amd64",
+      "Filename": "dists/resolute/pool/stable/amd64/docker-buildx-plugin_0.39.1-1~ubuntu.26.04~resolute_amd64.deb",
+      "Size": "18004300",
+      "SHA256_hex_groups_of_8": "969bbbb8 5df032d7 a3f79153 e009fb42 ad1e659f afcc2d15 a8f73420 bbde78a4",
+      "package_bytes_and_independent_readback_verified": true,
+      "dependency_relationships_equal_accepted_RP1": true
+    },
+    {
+      "Package": "docker-compose-plugin",
+      "Version": "5.8.1-1~ubuntu.26.04~resolute",
+      "Architecture": "amd64",
+      "Filename": "dists/resolute/pool/stable/amd64/docker-compose-plugin_5.8.1-1~ubuntu.26.04~resolute_amd64.deb",
+      "Size": "8496572",
+      "SHA256_hex_groups_of_8": "c1567030 4afafe04 c69459d8 f1be629f bc398607 d53fe8db 4938af66 3ebf3210",
+      "package_bytes_and_independent_readback_verified": true,
+      "dependency_relationships_equal_accepted_RP1": true
+    }
+  ],
+  "total_package_bytes": 83370396,
+  "HTTP_GETs": {
+    "public_signing_key": 1,
+    "InRelease": 1,
+    "signed_hash_bound_Packages_gz": 1,
+    "exact_packages": 5
+  },
+  "retries": 0,
+  "redirects": 0,
+  "extra_dependency_downloads": 0,
+  "package_installs": 0,
+  "downloaded_code_or_maintainer_script_executions": 0,
+  "Mojito_accesses_or_changes": 0,
+  "retention": "Temporary owner-only local staging, five verified debs retained for separate installation decision, no executable mode on extracted files"
+}

@@ -1,0 +1,13 @@
+{
+  "implementation": "https://github.com/zach-gh/steamcompass/commit/2cc4f48916be9c8d18b7732ece1c073a27abde88",
+  "python": "3.14.10",
+  "core_dumps_disabled": true,
+  "protected_storage": true,
+  "network_requests": 0,
+  "reservation_created": false,
+  "clean_exact_approved_commit": true,
+  "full_executable_runtime_identity_regenerated": true,
+  "installed_noneditable_source_equality_and_distribution_RECORD_verified": true,
+  "interpreter_stdlib_native_libraries_bound": true,
+  "private_runtime_fingerprints_and_approval_identifiers_omitted": true
+}

@@ -1,0 +1,19 @@
+{
+  "scope": "evidence-only, no full local synthetic engineering cycle",
+  "local_links_checked": 174,
+  "JSON_source_ledger_timing_and_public_allowlist": "pass",
+  "private_runtime_authorization_host_value_exclusion": "pass",
+  "owner_only_artifact_permissions": "pass",
+  "signed_package_hash_and_independent_readback_agreement": "pass",
+  "actual_C1_build_approval_or_reservation": "none",
+  "all_prior_non_Markdown_files_unchanged": "pass",
+  "proposal_shell_syntax_only_no_execution": "pass",
+  "offline_secret_scan": {
+    "unchanged_scanner": true,
+    "source_files": 1079,
+    "findings": 0,
+    "sandbox_worker_socket_denied_then_scanned_outside_sandbox_without_online_verification": true
+  },
+  "diff_check": "pass",
+  "hosted_CI": "Normal unchanged branch push workflow; exact head/run/conclusion supplied in handoff"
+}

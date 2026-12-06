@@ -1,0 +1,21 @@
+{
+  "source_template": "../../examples/qualification/c-1-acquire.approval.json.template",
+  "repository": "bdefore/protondb-data",
+  "commit_url": "https://github.com/bdefore/protondb-data/commit/beb766004cd58e386e59e85e86f5212728f86a63",
+  "archive": "reports/reports_nov1_2026.tar.gz",
+  "compressed_bytes": 72586929,
+  "compressed_sha256_verified": true,
+  "git_blob_verified": true,
+  "regular_member": "reports_piiremoved.json",
+  "member_bytes": 536876505,
+  "strict_member_padding_trailer_and_bounded_decompression_verified": true,
+  "create_only_fsynced_publication_and_runner_readback": true,
+  "independent_postrun_length_SHA256_Git_blob_readback": true,
+  "protected_archive_retained_for_separately_authorized_offline_build": true,
+  "single_link_regular_file_mode": "0600",
+  "root_mode": "0700",
+  "staging_remnants": 0,
+  "archive_reacquisition_for_documentation": 0,
+  "raw_archive_member_records_or_private_paths_published": false,
+  "source_cleanup": "Not performed: successful acquisition explicitly retains verified source for separate build. Future consumed build cleans unchanged source per reviewed contract."
+}

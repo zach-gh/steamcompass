@@ -1,0 +1,23 @@
+--- preserved/root_nc1_verified.py
++++ PROPOSED/root_nc1.py
+@@ -319,7 +319,19 @@
+  require(before['packages']==current_packages,'package_preflight_drift')
+  print('Fresh private assessment: namespace count='+str(len(before['namespaces']))+'; no nondefault route/address or nondefault VPN-prefix overlap. Default-tunnel VPN scope and unobserved/offline allocations remain owner limitations. Listening sockets are captured privately. Wildcard host-service exposure remains an unmitigated first-start blocker.')
+  print('Inactive ranges only: bridge172.29.0.0/24 gateway172.29.0.1; auto172.28.0.0/16 split/24; futurebackend172.30.0.0/24 ingress172.30.1.0/24. No network allocation. Both bridge-source and gateway-destination host INPUT guards require separate approval before startup.')
+- require(input('Confirm these refreshed NC1-only inactive conditions and no unobserved reservations; type CONFIRM_NC1_INACTIVE_ONLY: ').strip()=='CONFIRM_NC1_INACTIVE_ONLY','fresh_allocation_confirmation')
++ allocation_expected='CONFIRM_NC1_INACTIVE_ONLY'
++ print('WAIT for the following prompt before typing. Enter the ENTIRE exact line, then Enter. Case matters; local confirmation does not answer this remote fresh-facts question. Do not enter a password here. If offline/unobserved reservations cannot be confirmed, stop for review.')
++ receipt['allocation_confirmation']={'expected':allocation_expected,'comparison':'exact case-sensitive after strip','input_event':'pending','accepted':False}
++ try:
++  allocation_response=input('Fresh inactive-plan confirmation; exact line CONFIRM_NC1_INACTIVE_ONLY: ').strip()
++ except EOFError:
++  receipt['allocation_confirmation']['input_event']='EOF'
++  raise
++ except KeyboardInterrupt:
++  receipt['allocation_confirmation']['input_event']='interrupted'
++  raise
++ receipt['allocation_confirmation'].update(input_event='line',normalized_character_count=len(allocation_response),accepted=allocation_response==allocation_expected)
++ require(allocation_response==allocation_expected,'fresh_allocation_confirmation')
+  receipt['fresh_inactive_allocation_owner_confirmed']=True
+  staged=STAGE/'daemon.staged.json'
+  with staged.open('xb') as f:f.write(DAEMON);f.flush();os.fsync(f.fileno())

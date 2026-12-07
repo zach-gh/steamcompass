@@ -1,0 +1,33 @@
+{
+  "persistent_configuration_files_created": [
+    {
+      "path": "/etc/docker/daemon.json",
+      "owner": "root:root",
+      "mode": "0o644",
+      "sha256_hex_groups_of_8": "e843c609 96c0e180 e96a7330 5f0b532f 30e5a03a 66315841 212e905e 548c8efc",
+      "final_identity_and_bytes_verified_by_procedure": true
+    },
+    {
+      "path": "/etc/systemd/system/docker.socket.d/10-root-only.conf",
+      "owner": "root:root",
+      "mode": "0o644",
+      "sha256_hex_groups_of_8": "86290046 a524cff6 3452237c 94a9e7d8 69730f97 74a0fc92 3a21f800 f5cccf25",
+      "final_identity_and_bytes_verified_by_procedure": true
+    }
+  ],
+  "configuration_directories_created": [
+    {
+      "path": "/etc/systemd/system/docker.socket.d",
+      "owner": "root:root",
+      "mode": "0o755"
+    }
+  ],
+  "new_root_private_audit_stage_retained": true,
+  "root_audit_location_and_identity_private": true,
+  "protected_staged_JSON_and_raw_snapshots_retained": true,
+  "daemon_reload_performed": true,
+  "all_three_persistent_masks_retained": true,
+  "startup_or_unmask": false,
+  "firewall_sysctl_network_allocation_package_group_changes": false,
+  "cleanup_or_recovery": false
+}

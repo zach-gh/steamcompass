@@ -1,0 +1,26 @@
+{
+  "checked_utc": "2026-12-07T22:35:13.985973+00:00",
+  "primary_sources": [
+    "https://github.com/moby/moby/security/advisories",
+    "https://github.com/containerd/containerd/security/advisories",
+    "https://github.com/docker/buildx/security/advisories",
+    "https://github.com/docker/compose/security/advisories",
+    "https://github.com/moby/buildkit/security/advisories",
+    "https://github.com/opencontainers/runc/security/advisories",
+    "https://github.com/moby/buildkit/security/advisories/GHSA-2fqp-xg6f-v7gj",
+    "https://github.com/moby/buildkit/security/advisories/GHSA-w26x-xg27-7qjc"
+  ],
+  "scope": "bounded primary indexes and retained findings; no exhaustive SBOM or operational acceptance",
+  "newer_listed_material_scope_change": false,
+  "retained_findings": [
+    "CVE-2026-121522",
+    "CVE-2026-121520"
+  ],
+  "git_resolver_fixed_advisory": "0.34.2+",
+  "xattr_fixed_advisory": "0.34.1+",
+  "xattr_vendor_boundary_discrepancy_retained": true,
+  "installation_only_expiry_eastern": "2026-12-12T00:00:00-05:00",
+  "earlier_material_or_use_invalidation_retained": true,
+  "operational_compose_acceptance": false,
+  "review_deadline_epoch": 1796704513
+}

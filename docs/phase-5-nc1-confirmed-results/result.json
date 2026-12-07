@@ -1,0 +1,67 @@
+{
+  "status": "PASS_NO_START_CONFIG",
+  "phase": "complete",
+  "attempts_authorized_and_executed": 1,
+  "retry_or_resumption": false,
+  "validation_command_shape": [
+    "/usr/bin/dockerd",
+    "--validate",
+    "--config-file",
+    "<protected-task-staged-JSON>"
+  ],
+  "exact_installed_validator_SHA_verified": true,
+  "validation_passed": true,
+  "confirmation_diagnostics": {
+    "expected": "CONFIRM_NC1_INACTIVE_ONLY",
+    "comparison": "exact case-sensitive after strip",
+    "input_event": "line",
+    "accepted": true,
+    "normalized_character_count": 25
+  },
+  "fresh_inactive_allocation_owner_confirmed": true,
+  "current_before_namespace_count": 7,
+  "snapshots": {
+    "before": {
+      "raw_captured": true,
+      "complete": true
+    },
+    "immediate-post-validation": {
+      "raw_captured": true,
+      "complete": true
+    },
+    "final": {
+      "raw_captured": true,
+      "complete": true
+    }
+  },
+  "semantic_comparisons": [
+    {
+      "against": "before",
+      "observed": "immediate-post-validation",
+      "differences": 0,
+      "required_equality_passed": true
+    },
+    {
+      "against": "before",
+      "observed": "final-after-publication-and-reload",
+      "differences": 0,
+      "required_equality_passed": true
+    }
+  ],
+  "comparison_evidence_basis": "Actual reviewed differences(before,current) results saved before equality assertions; captured PASS reachable only after both actual diff lists empty and all final guards. Detailed operands/raw/comparison files remain in the protected root audit.",
+  "separate_post_success_privileged_operand_readback": false,
+  "normalizer_expanded": false,
+  "final_controls": {
+    "persistent_mask_identities_unchanged": true,
+    "all_units_inactive": true,
+    "no_runtime_socket_process_bridge": true,
+    "network_firewall_forwarding_packages_services_unchanged": true,
+    "original_stopped_audit_unchanged": true,
+    "effective_masked_unit_inspection": "unavailable_static_vendor_and_dropin_verified"
+  },
+  "later_stopped_audit_bindings_checked_unchanged_before_and_after": true,
+  "configuration_final_bytes_and_identities_verified": true,
+  "startup_authorized": false,
+  "G1_or_provider_or_Tower_or_ordinary_selection_operation": false,
+  "full_production_security_public_v1": "HOLD"
+}

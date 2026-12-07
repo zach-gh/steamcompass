@@ -1,0 +1,65 @@
+{
+  "scope": "accepted bounded post-stop readback of PREVIOUS stopped attempt, not a new validation",
+  "historical_comparison": {
+    "saved_differences": [],
+    "difference_count": 0,
+    "operands_equal": true,
+    "recomputed_from_retained_semantic_inputs_by_bound_inspector": true,
+    "local_accepted_normalizer_recheck": "passed on saved normalized operands",
+    "normalizer_expanded": false,
+    "populated_operand_categories": [
+      "listeners",
+      "namespaces",
+      "network",
+      "packages",
+      "services"
+    ],
+    "each_operand_namespaces": 7,
+    "each_operand_packages": 2750,
+    "each_operand_listeners": 71,
+    "each_operand_network_categories": 10
+  },
+  "historical_before_file_written_eastern": "2026-12-06T21:24:11.447742-05:00",
+  "historical_final_file_written_eastern": "2026-12-06T21:24:21.924558-05:00",
+  "readback_capture_written_eastern": "2026-12-07T16:39:43.183201-05:00",
+  "current_observations_at_that_readback": {
+    "three_masks_match_retained_identity_and_dev_null_target": true,
+    "units": {
+      "docker.service": {
+        "Id": "docker.service",
+        "LoadState": "masked",
+        "ActiveState": "inactive",
+        "SubState": "dead",
+        "UnitFileState": "masked"
+      },
+      "docker.socket": {
+        "Id": "docker.socket",
+        "LoadState": "masked",
+        "ActiveState": "inactive",
+        "SubState": "dead",
+        "UnitFileState": "masked"
+      },
+      "containerd.service": {
+        "Id": "containerd.service",
+        "LoadState": "masked",
+        "ActiveState": "inactive",
+        "SubState": "dead",
+        "UnitFileState": "masked"
+      }
+    },
+    "runtime_process_matches": 0,
+    "process_entries_inspected": 453,
+    "fixed_targets": {
+      "/etc/docker/daemon.json": false,
+      "/etc/systemd/system/docker.socket.d/10-root-only.conf": false,
+      "/run/docker.sock": false,
+      "/run/containerd/containerd.sock": false,
+      "/sys/class/net/docker0": false
+    },
+    "staged_validation_and_immediate_snapshot_artifacts_absent": true
+  },
+  "normalizer_expanded": false,
+  "original_failure_echo": "initial C absent; physical cause unestablished; no owner-refusal/network-conflict inference",
+  "that_attempt_disposition": "STOPPED_BEFORE_VALIDATION",
+  "comparison_to_present_network_claimed": false
+}

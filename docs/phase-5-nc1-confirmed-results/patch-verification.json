@@ -1,0 +1,25 @@
+{
+  "case_sensitive_after_strip": true,
+  "dynamic_diagnostics": [
+    "input-event",
+    "normalized-character-count",
+    "accepted"
+  ],
+  "static_diagnostic_labels": [
+    "expected token",
+    "comparison description"
+  ],
+  "raw_response_added_to_receipt_or_new_logs": false,
+  "existing_private_PTY_capture_handling_changed": false,
+  "prefix_casefold_retry_or_auto_confirmation": false,
+  "all_original_substantive_functions_AST_unchanged": true,
+  "added_guard": "preserve exact read-back stopped audit before/after operation",
+  "normalizer_expanded": false,
+  "full_operator_and_root_syntax_passed": true,
+  "final_preparation_preceded_new_local_slot_assignment": true,
+  "new_root_slot_created": false,
+  "fresh_owner_confirmation_still_required": true,
+  "syntax_static_checks": "passed for complete operator/root; original functions/constants and exact normalizer checked",
+  "conditional_patch_authorization_scope_satisfied": true,
+  "phase": "pre-dispatch preparation; new_root_slot_created=false refers to that point only"
+}

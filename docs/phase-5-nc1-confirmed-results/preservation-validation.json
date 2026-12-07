@@ -1,0 +1,23 @@
+{
+  "preserved_regression_identities": 1336,
+  "source_tools_tests_workflows_dependency_contract_files_unchanged": 232,
+  "historical_json_image_files_unchanged": 900,
+  "application_implementation_dependency_migration_provider_contract_changes": false,
+  "private_operator_root_syntax_static_checks": "passed before dispatch; exact conditions and bindings verified",
+  "additional_general_local_synthetic_cycle": false,
+  "app_image_rebuilt_locally": false,
+  "current_NC1_status": "PASS_NO_START_CONFIG",
+  "additional_host_operation_after_actual_attempt": false,
+  "detailed_post_success_saved_comparisons_independently_fetched": false,
+  "comparison_evidence_basis": "captured exact executed root comparison and required equality path; protected host records retained",
+  "publication": "focused sanitized documentation/evidence; normal hosted checks",
+  "spent_ledgers_and_old_audits_preserved": true,
+  "G1_ordinary_selection_provider_Tower_deployment_operations": false,
+  "offline_secret_scan": {
+    "source_files": 1253,
+    "findings": 0,
+    "policy_unchanged": true
+  },
+  "local_document_links_validated": true,
+  "private_capture_task_locator_authority_identifiers_excluded_from_public_evidence": true
+}

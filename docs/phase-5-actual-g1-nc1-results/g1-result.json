@@ -1,0 +1,348 @@
+{
+  "status": "PASS_FINITE_ACTUAL_G1",
+  "implementing_commit": "https://github.com/zach-gh/steamcompass/commit/bbaa4b063fcac7f857d269b11c3976549194e7cc",
+  "authority_purpose": "C-1-reader",
+  "permanent_ledger_states": [
+    "consumed",
+    "namespace-started",
+    "complete"
+  ],
+  "actual_authorities_consumed": 1,
+  "retries_or_resumptions": 0,
+  "private_preparation_stops_before_actual_approval": 2,
+  "approved_implementation_changed_for_dispatch": false,
+  "source_choice": "G1",
+  "binding_record": "../phase-5-c1-build-i1b-results/generation-binding.json",
+  "format": "finite-reader-evidence-v2",
+  "checks": {
+    "attribution": true,
+    "capability_closed": true,
+    "cleanup": true,
+    "contextual_projection": true,
+    "detail": true,
+    "http": true,
+    "indexed_plan": true,
+    "library": true,
+    "notification_state_unchanged": true,
+    "offline_enforced": true,
+    "ordinary_rollback": true,
+    "personal_precedence": true,
+    "profile_isolation": true,
+    "readonly": true,
+    "recommendation_policy": true,
+    "selected_host": true,
+    "source_unchanged": true,
+    "unknown_conservative": true,
+    "validation": true,
+    "variant_version": true
+  },
+  "fixture_library_appids": [
+    620,
+    440,
+    3000000
+  ],
+  "two_authored_profiles": true,
+  "standard_synthetic_user_assigned_only_profile1": true,
+  "observed_categories": {
+    "amd-experimental-pooled": {
+      "insufficient": 1,
+      "missing": 1,
+      "obsolete": 1
+    },
+    "amd-ge-pooled": {
+      "missing": 1,
+      "obsolete": 2
+    },
+    "amd-official-exact": {
+      "missing": 3
+    },
+    "amd-older-exact": {
+      "missing": 3
+    },
+    "intel-official-pooled": {
+      "insufficient": 1,
+      "missing": 1,
+      "obsolete": 1
+    },
+    "nvidia-official-pooled": {
+      "favorable": 1,
+      "missing": 1,
+      "mixed": 1
+    },
+    "selected": {
+      "favorable": 2,
+      "missing": 1
+    }
+  },
+  "observed_contexts": [
+    "selected",
+    "amd-experimental-pooled",
+    "amd-ge-pooled",
+    "amd-older-exact",
+    "amd-official-exact",
+    "intel-official-pooled",
+    "nvidia-official-pooled"
+  ],
+  "synthetic_regression_categories_are_separate": true,
+  "http": [
+    {
+      "cold_ms": 175.381,
+      "requests": 30,
+      "route": "/library?profile=1",
+      "warm_observations_ms": [
+        128.7117,
+        121.3835,
+        121.5708,
+        119.7898,
+        120.0308,
+        118.587,
+        121.4289,
+        123.7142,
+        122.0248,
+        120.6837,
+        118.8282,
+        116.8417,
+        114.6701,
+        115.5973,
+        119.68,
+        114.8498,
+        114.5003,
+        115.3174,
+        117.643,
+        119.1376,
+        121.5959,
+        119.7637,
+        107.1881,
+        117.8142,
+        119.7029,
+        121.3089,
+        120.3764,
+        117.6316,
+        111.8223,
+        116.3937
+      ],
+      "warm_p50_ms": 119.41,
+      "warm_p95_ms": 123.71
+    },
+    {
+      "cold_ms": 164.986,
+      "requests": 30,
+      "route": "/library/620?profile=1",
+      "warm_observations_ms": [
+        152.6363,
+        151.9902,
+        149.3924,
+        149.9721,
+        148.8628,
+        137.3161,
+        148.0306,
+        147.2527,
+        154.0542,
+        150.5622,
+        149.5064,
+        149.6382,
+        143.7832,
+        152.4254,
+        148.7032,
+        154.3258,
+        154.8775,
+        155.3357,
+        155.221,
+        155.9226,
+        151.6254,
+        146.6783,
+        152.1086,
+        151.84,
+        156.0404,
+        145.4753,
+        155.4619,
+        156.8349,
+        154.0017,
+        148.4815
+      ],
+      "warm_p50_ms": 151.73,
+      "warm_p95_ms": 156.04
+    },
+    {
+      "cold_ms": 148.803,
+      "requests": 30,
+      "route": "/library/3000000?profile=1",
+      "warm_observations_ms": [
+        154.4913,
+        160.492,
+        151.328,
+        149.8151,
+        151.5161,
+        152.3455,
+        148.9839,
+        153.4922,
+        148.9779,
+        154.9701,
+        145.0278,
+        150.5999,
+        150.3013,
+        150.3335,
+        156.6569,
+        151.0203,
+        152.3163,
+        157.3425,
+        152.5881,
+        158.5604,
+        153.026,
+        153.8183,
+        149.7153,
+        149.5831,
+        153.5844,
+        149.4585,
+        145.5985,
+        150.911,
+        151.0358,
+        149.2728
+      ],
+      "warm_p50_ms": 151.18,
+      "warm_p95_ms": 158.56
+    },
+    {
+      "cold_ms": 193.204,
+      "requests": 30,
+      "route": "/discover?profile=1&device=1&retained=yes&uncertainty=explore",
+      "warm_observations_ms": [
+        187.2073,
+        187.5578,
+        192.7274,
+        188.7178,
+        179.0148,
+        186.6727,
+        182.1637,
+        184.4878,
+        181.1186,
+        189.5609,
+        180.3028,
+        186.7787,
+        191.8833,
+        169.2283,
+        183.8686,
+        181.3697,
+        184.9348,
+        185.983,
+        182.2347,
+        188.8781,
+        187.069,
+        185.9093,
+        186.8395,
+        186.3867,
+        187.3315,
+        186.0619,
+        183.8566,
+        191.4115,
+        183.3782,
+        193.4803
+      ],
+      "warm_p50_ms": 186.22,
+      "warm_p95_ms": 192.73
+    }
+  ],
+  "http_transport": "loopback HTTP",
+  "core_memory_mib": {
+    "VmHWM": 121.21,
+    "VmRSS": 121.21
+  },
+  "confinement": {
+    "capabilities_zero": true,
+    "external_connect_refused": true,
+    "kernel_verified": true,
+    "loopback_only": true,
+    "mode": "private-mount-net-pid-v1",
+    "no_new_privileges": true,
+    "open_for_write_EROFS": true,
+    "original_alias_inaccessible": true,
+    "owner_uid_gid_verified": true,
+    "private_proc_pid_namespace": true,
+    "source_descriptors_ST_RDONLY": {
+      "receipt.json": true,
+      "reports.sqlite3": true
+    }
+  },
+  "indexed_plan": [
+    "SEARCH report_cache.observations USING INDEX contextual (os=? AND gpu=? AND execution=? AND variant=?)"
+  ],
+  "validation": {
+    "catalog": [
+      [
+        "index",
+        "contextual",
+        "observations",
+        "createindexcontextualonobservations(os,gpu,execution,variant,version,appid,stamp)"
+      ],
+      [
+        "index",
+        "summary_app",
+        "app_summary",
+        "createuniqueindexsummary_apponapp_summary(appid)"
+      ],
+      [
+        "table",
+        "app_summary",
+        "app_summary",
+        "createtableapp_summary(appidint,total,latest,earliest,distinct_content,works,problems,fails)"
+      ],
+      [
+        "table",
+        "manifest",
+        "manifest",
+        "createtablemanifest(valuetextnotnull)"
+      ],
+      [
+        "table",
+        "observations",
+        "observations",
+        "createtableobservations(appidintegernotnull,stampintegernotnull,ostextnotnull,gputextnotnull,executiontextnotnull,varianttextnotnull,versiontextnotnull,generationtextnotnull,supportedintegernotnull,conflictintegernotnull,structural_conflictintegernotnull,installtextnotnull,menutextnotnull,starttextnotnull,configuredtextnotnull,untinkeredtextnotnull,subjectivetextnotnull,adverseintegernotnull,nintegernotnull,dintegernotnull,primarykey(appid,stamp,os,gpu,execution,variant,version,generation,supported,conflict,structural_conflict,install,menu,start,configured,untinkered,subjective,adverse))withoutrowid"
+      ],
+      [
+        "table",
+        "source_context",
+        "source_context",
+        "createtablesource_context(appidintegerprimarykey,nintegernotnull,dintegernotnull,firstintegernotnull,lastintegernotnull)"
+      ]
+    ],
+    "catalog_exact": true,
+    "complete_manifest_verified": true,
+    "full_domain_coverage_reconciliation_integrity": true,
+    "integrity_check": "ok",
+    "schema": 5,
+    "source_binding_verified": true,
+    "table_rows": {
+      "app_summary": 34767,
+      "manifest": 1,
+      "observations": 400563,
+      "source_context": 34767
+    },
+    "manifest_value_sha256_hex_groups_of_8": "9310864f 69a35bc6 603924e5 c2660054 0151454a 94017ffd c75b764a da8be590"
+  },
+  "source_preservation": {
+    "before_after_inode_owner_modes_hashes_identical": true,
+    "original_files_remain_0600": true,
+    "complete_expected_database_receipt_and_manifest_bindings_verified": true,
+    "state_metadata_unchanged": true,
+    "namespace_exited": true,
+    "view_teardown_verified": true
+  },
+  "notification_event_observation": {
+    "after": 0,
+    "before": 0
+  },
+  "notification_evaluation_or_delivery_invoked": false,
+  "selection_enabled": false,
+  "rollback_to_no_selected_cache": true,
+  "disposable_cleanup_verified": true,
+  "host_alias_writable_limitation": "Readonly bind is namespace-scoped; trusted exclusive owner/host remains required",
+  "licensing_scope": "Previously accepted private finite source/recipient commitments only; no ordinary/public-use compliance acceptance",
+  "private_runtime_helper_authority_file_identities_published": false,
+  "approved_limits": {
+    "max_reads": 1024,
+    "max_requests": 512,
+    "memory_bytes": 536870912,
+    "seconds": 600
+  },
+  "fresh_owner_exclusive_and_exact_local_namespace_confirmations": true
+}

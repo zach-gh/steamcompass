@@ -1,0 +1,16 @@
+{
+  "status": "PASS_VERIFIED_UNIQUE_LOCATOR",
+  "host_changes": false,
+  "matching_candidates_inspected": 1,
+  "inspection_max_candidates": 32,
+  "exact_audit_files_per_candidate": 5,
+  "max_bytes_per_audit_file": 2097152,
+  "recursive_search": false,
+  "root_owned_0700_stage_trusted_ancestors": true,
+  "root_owned_0600_regular_single_link_files": true,
+  "before_receipt_validation_match_retained_local_diagnosis": true,
+  "reviewed_payload_and_staged_configuration_match": true,
+  "unique_original_record": true,
+  "verified_locator_persisted_privately_and_prefilled": true,
+  "raw_audit_paths_and_file_identities_published": false
+}

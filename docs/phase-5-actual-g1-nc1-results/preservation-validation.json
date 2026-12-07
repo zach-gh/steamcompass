@@ -1,0 +1,26 @@
+{
+  "accepted_implementation": "https://github.com/zach-gh/steamcompass/commit/bbaa4b063fcac7f857d269b11c3976549194e7cc",
+  "preserved_regression_identities": 1336,
+  "implementation_test_contract_files_byte_identical": 232,
+  "historical_json_image_files_byte_identical": 895,
+  "implementation_test_dependency_migration_provider_changes": false,
+  "additional_general_local_synthetic_cycle": false,
+  "actual_G1_strict_existing_evidence_verifier": "passed on protected result; no additional source read",
+  "actual_G1_authority_permanently_spent": true,
+  "NC1_fresh_attempt": "stopped; retained without retry",
+  "publication": "evidence/documentation only; normal hosted checks required",
+  "image_rebuilt_for_this_checkpoint": false,
+  "app_image": "sha256:9e85b1650cd5a218fb294b198b3c92170414c6165a6bec7c4daaeeac88187758",
+  "image_acceptance": "isolated authored engineering/testing only; production applicability HOLD",
+  "image_high_CVEs_preserved": 11,
+  "image_high_package_occurrences_preserved": 47,
+  "actual_provider_archive_requests": false,
+  "ordinary_selection_startup_firewall_publication_deployment": false,
+  "offline_secret_scan": {
+    "source_files": 1245,
+    "findings": 0,
+    "scanner_policy_unchanged": true
+  },
+  "local_document_links_validated": true,
+  "public_evidence_excludes_private_paths_authority_runtime_helper_identifiers": true
+}

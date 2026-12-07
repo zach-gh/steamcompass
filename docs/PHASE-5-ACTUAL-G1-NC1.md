@@ -1,0 +1,66 @@
+# Actual G1 reader qualification and verified NC-1 locator
+
+Continuation after independently accepted bbaa4b0 and hosted CI47729182461. SC-5-06/07 are accepted within their authored-engineering/trusted-operator scope. This checkpoint records one actual G1 finite qualification, bounded original NC-1 locator verification and one fresh corrected NC-1 attempt. Ordinary selection, startup, firewall publication, providers, deployment, full security/production and public v1 remain HOLD.
+
+## Actual finite G1 — PASS
+
+The one actual C-1-reader operation used unchanged [implementing commit bbaa4b0](https://github.com/zach-gh/steamcompass/commit/bbaa4b063fcac7f857d269b11c3976549194e7cc), its clean noneditable locked runtime and exact reviewed v2 entry/authority/enclosure/exercise. [Sanitized measured result](phase-5-actual-g1-nc1-results/g1-result.json) records consumed → namespace-started → complete. Authority is permanently spent, with no retry/resumption. All prior actual Steam and November acquisition/build ledgers remain spent; none was reused.
+
+Two private operator preparations stopped before any actual approval/ledger/source open/mount: the first used system Python and could not import the installed application; the second incorrectly compared runtime fingerprints from different import profiles. These were handoff defects, not consumed reader failures. Both stopped preparations remain protected and untouched. The final private handoff enforced the exact project interpreter and fully bound the actual reader import profile; its complete metadata matched across three isolated processes before handoff. The generic metadata preflight remained mandatory, with identical executable/dependency/lock/commit/tree/Python/OpenSSL/platform fields; runtime was fully bound to the target profile, not omitted. Existing parent/child authority enforced exact identity equality. No approved implementation or guard changed. Fresh owner-exclusive and exact local administrator namespace confirmations preceded actual approval/dispatch.
+
+The original schema5 G1,90,644,480-byte database, receipt and complete manifest matched the [unchanged canonical binding](phase-5-c1-build-i1b-results/generation-binding.json). Exact source metadata came from the accepted protected build approval. Full catalog/domain/coverage/reconciliation/integrity verification passed:400,563 observation rows,34,767 app-summary rows,34,767 source-context rows and one manifest. The complete canonical manifest digest includes the previously reconciled0151454a group. No acquisition, rebuild, reconstruction, state/receipt/manifest/permission change or extra actual generation occurred. Current generation remains one, actual rollback generations zero and selection=false.
+
+Actual library/detail results reconciled with source summaries. Existing contextual projection/ranking policy, selected host/streaming, pooled and exact versions/variants, conservative missing/unknown behavior, synthetic profile denial and authored personal override precedence passed. Only invented ownership of public examples620,440,3000000 was used, in two authored profiles; the standard synthetic user accessed only profile1. Selected context observed two favorable and one missing result. Across the fixed reviewed contexts, actual observations also included mixed, insufficient and obsolete results; exact selected/older versions could be missing. These observations are separate from authored regression categories. No source expansion or forced real category was used.
+
+| Actual loopback route | Cold ms | Warm observations | Warm p95 ms |
+| --- | ---: | ---: | ---: |
+| Library | 175.381 | 30 | 123.71 |
+| First detail | 164.986 | 30 | 156.04 |
+| Missing-example detail | 148.803 | 30 | 158.56 |
+| Discovery | 193.204 | 30 | 192.73 |
+
+Every warm observation is retained in sanitized evidence; the existing strict verifier rechecked the result. Worst warm p95 192.73ms is below500ms; actual core VmHWM121.21MiB is below512MiB. Contextual SQL used the contextual index. Actual HTTP200 responses displayed source, database/content licenses, immutable method, complete source/reproduction and dependency-lock links, retrieval/import/cutoff, uncertainty and current-aging labels. Saved import coverage remains historical; current evidence aging was evaluated separately. Actual readonly SQLite mutation refusal passed. Notification-event count was measured unchanged; no notification evaluation/delivery operation ran.
+
+The owner-approved LOCAL bootstrap created private mount/network/PID namespaces only. Actual source descriptors were ST_RDONLY, independent write-open returned EROFS, the known writable alias was inaccessible, reader owner UID/GID matched, supplementary groups/capabilities were cleared and no-new-privileges held. Only loopback existed; documentation-only external connection was kernel-refused with no external route. Password stayed at trusted local sudo. Fixed root guardian had no privileged application RPC. No host service/firewall/sysctl/group/persistent mount or network allocation change.
+
+Before/after source inodes/owners/modes/hashes matched exactly; both original files remain0600 and state metadata is unchanged. Capability closure, ordinary no-selected-cache rollback and disposable application cleanup passed before completion; namespace exited and the owned view was removed. Other host aliases are not globally readonly: the trusted exclusive owner/host limitation remains explicit. Private runtime/helper/authority/file identities and raw captures are retained outside the repository.
+
+Observed recipient/attribution checks qualify this finite private operation only under previously accepted source/recipient commitments. They do not establish ordinary/public-use licensing completion, ongoing refresh, general activation or deployment readiness. No real identity, credential, personal ownership/database, provider/archive request or correspondence was used.
+
+## Original NC-1 locator — uniquely verified, readonly
+
+Existing local task records supplied candidates but did not uniquely establish the original root locator. The owner reviewed and ran the separately scoped inspector through existing strict SSH/trusted-terminal sudo. It read only direct /var/lib task names matching the bounded NC-1 naming rule, at most32 candidates and five exact audit files per candidate, at most2MiB per file; no recursion, unrelated configuration/data or host writes. [Sanitized verification](phase-5-actual-g1-nc1-results/nc1-locator.json) records one inspected/verified original candidate.
+
+Root ownership0700/trusted ancestors and root-owned0600 regular single-link audit files passed. Original before-state, stopped receipt and successful validation matched the retained local diagnosis; staged JSON and reviewed16 payload bindings matched. Candidate naming alone was not accepted. The unique locator and file/directory identities were persisted privately, then prefilled in the fresh procedure. No historical receipt was reconstructed. Private paths/identities are not published.
+
+## One fresh corrected NC-1 — STOPPED before validation
+
+The new protected procedure retained the accepted countdown normalizer and every prior substantive prerequisite. Relative to the reviewed procedure, only the refreshed advisory deadline and additional exact verified-original file/directory binding checks changed. The owner confirmed prefilled original/new paths and a fresh exclusive window in the trusted SSH terminal. Exact versions/16 payloads/vendor/control/helper/source/key state, masks/inactivity, group exclusion, package locks/audit and absent targets passed; verified original audit binding passed. Current bounded all-namespace route/rule/link/address/VPN/listener facts were captured with no observed nondefault route/address/prefix overlap. Default-tunnel and offline/unobserved allocation limitations remain.
+
+The attempt then stopped at fresh_allocation_confirmation: the required fresh inactive-allocation confirmation was not accepted. Do not infer intent or a substantive network difference from that refusal. [Actual stopped result](phase-5-actual-g1-nc1-results/nc1-result.json) records a NEW root-private staging/audit with complete before/final snapshots. No staged daemon JSON, dockerd invocation, configuration/drop-in publication, configuration parent directory, daemon-reload, unmask/start or network/firewall/sysctl/package/group change occurred. Retain the new audit and every original/missing-locator stop; no retry, cleanup or recovery followed.
+
+No immediate post-validation snapshot is applicable because validation was never invoked. The reviewed failure path saved the final semantic operands/diff in root-private audit; those contents were not independently fetched after this stop, so no final equality claim is made. Initial masks/original hashes passed, and no mutation path targeted them; no extra post-stop privileged readback was performed. The historical accepted dockerd no-start validation remains historical, not a pass for this attempt. Configuration remains unpublished by these attempts; future NC-1 needs separately authorized fresh owner prerequisites and an attempt, retaining the verified locator rather than asking for guesses.
+
+## Security, validation and remaining decisions
+
+[Bounded host advisory refresh](phase-5-actual-g1-nc1-results/host-advisory-refresh.json) inspected primary [Moby](https://github.com/moby/moby/security/advisories), [containerd](https://github.com/containerd/containerd/security/advisories), [Buildx](https://github.com/docker/buildx/security/advisories), [Compose](https://github.com/docker/compose/security/advisories), [BuildKit](https://github.com/moby/buildkit/security/advisories) and [runc](https://github.com/opencontainers/runc/security/advisories) indexes and both retained BuildKit findings. No newer listed material finding changed the limited no-start scope. Preserve [Git resolver finding](https://github.com/moby/buildkit/security/advisories/GHSA-2fqp-xg6f-v7gj) and [xattr finding](https://github.com/moby/buildkit/security/advisories/GHSA-w26x-xg27-7qjc), linked source/function limitations, advisory/vendor xattr fix-boundary discrepancy and installation-only expiryDecember12,2026 00:00 Eastern or earlier material/use invalidation. This is not an exhaustive dependency/SBOM review or Compose operational acceptance.
+
+The maintainer accepts exact app image9e85b165 for continued isolated authored engineering/testing only; production-image applicability remains HOLD, with all11 HIGH CVEs/47 occurrences and other findings retained. [Corrected image disposition](PHASE-5-READER-CLOSURE-IMAGE-REVIEW.md) explicitly records that preceding9f388f77 remained HOLD: older exact-image acceptance never transferred automatically. Refresh and independently review the eventual exact deployment candidate before operational use; no suppression/SEC-07 clearance or expiry extension.
+
+This is an evidence/documentation checkpoint; no implementation, migration, dependency, provider contract or test identity changed. Preserve all1,336 cases and historical JSON/images. No additional general local synthetic cycle or app image rebuild was performed; normal hosted checks accompany publication. [Preservation/publication evidence](phase-5-actual-g1-nc1-results/preservation-validation.json) distinguishes actual finite results from prior authored/CI evidence.
+
+[Concrete ordinary-selection, ownership-bound INPUT/chain-order/probe/rollback, nonpersistent first-start and practical backup/key-recovery decisions](PHASE-5-ORDINARY-START-BACKUP-DECISIONS.md) remain proposals. Tower is preferred as an independent failure domain but unapproved/unaccessed. Known database+receipt bytes contribute3.04GiB to the conservative28-version/two-staging/20%-headroom capacity model; complete personal/key/configuration/provenance/rollback sizes and destination capacity are still unmeasured, not zero.
+
+| Priority / acceptance | Private operational status | Public-v1 status / next decision |
+| --- | --- | --- |
+| COMP-01/03, LIB-02, REC-01 finite reader | Actual finite G1 PASS; authority permanently spent; unselected | Ordinary/public licensing, protected deployment access and selection/refresh policy still HOLD |
+| OPS no-start NC-1 | Locator verified; fresh attempt stopped before validation/publication | Separate fresh prerequisite/attempt authority required |
+| SEC-01/07 first-start | No startup; masks retained by no mutation path | INPUT bridge+gateway guards, fresh chain-order/allocation/listener proof, operational package and enablement/rollback acceptance HOLD |
+| OPS-02/SEC-09 recovery | Tower preferred only, no access | Owner destination/capacity/key custody and actual isolated restore HOLD |
+| PRICE-01 | No new requests/activation | Mandatory HOLD |
+| E-1/2/4/5 | Remaining operational obligations retained | HOLD; supported E-4 evidence preserved |
+| E-3/E-6 | Accepted exceptions preserved | No expansion |
+| N-1 | Deferred | No delivery/activation |
+| Full security/production/public v1 | No deployment | HOLD; explicit final acceptance required |
+
+No further actual operation follows this focused publication. Stop for independent review; no PR, merge or release.

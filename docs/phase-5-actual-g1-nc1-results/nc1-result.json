@@ -1,0 +1,35 @@
+{
+  "operation": "one fresh corrected NC-1 after verified original locator",
+  "status": "STOPPED_BEFORE_VALIDATION",
+  "phase": "preflight_passed",
+  "reason": "fresh_allocation_confirmation",
+  "fresh_inactive_allocation_owner_confirmation_accepted": false,
+  "root_private_task_staging_and_audit_created": true,
+  "root_stage_and_original_records_retained": true,
+  "dockerd_invoked": false,
+  "staged_daemon_json_written": false,
+  "configuration_published": false,
+  "dropin_published": false,
+  "configuration_parent_directories_created": false,
+  "daemon_reload": false,
+  "startup_or_unmask": false,
+  "firewall_sysctl_network_package_group_changes": false,
+  "snapshot_completion": {
+    "before": {
+      "raw_captured": true,
+      "complete": true
+    },
+    "final": {
+      "raw_captured": true,
+      "complete": true
+    }
+  },
+  "immediate_post_validation_snapshot": "not applicable: validation was never invoked",
+  "final_semantic_comparison": "written to retained root-private audit by reviewed procedure; contents not independently fetched after stop",
+  "final_network_equality_claimed": false,
+  "initial_exact_masks_and_payloads_and_versions_and_original_audit_guards": "passed before task staging",
+  "original_audit_and_masks_preserved": "no mutation path exercised; no post-stop privileged readback performed",
+  "retry_or_cleanup_or_recovery": false,
+  "failure_retained_audit_write_error": false,
+  "final_snapshot_failure": null
+}

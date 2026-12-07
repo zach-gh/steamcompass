@@ -1,0 +1,14 @@
+{
+  "previous_image": "sha256:9f388f7756474b545176be0f915c3655bd76368c314d0dc95f7c8db07bc4621b",
+  "candidate_image": "sha256:9e85b1650cd5a218fb294b198b3c92170414c6165a6bec7c4daaeeac88187758",
+  "changed_packaged_paths": [
+    "qualification_reader.py",
+    "recommendations.py"
+  ],
+  "python_packages_identical": true,
+  "dpkg_status_identical": true,
+  "base_layers_identical": true,
+  "source_asset_count": 97,
+  "runtime_user": "10001:10001",
+  "disposition": "HOLD: independent exact-image applicability review required"
+}

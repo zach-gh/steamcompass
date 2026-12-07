@@ -1,0 +1,22 @@
+{
+  "prior_test_identities": 1253,
+  "current_test_identities": 1336,
+  "preserved_prior_identities": 1253,
+  "added_cases": 83,
+  "missing_prior_identities": 0,
+  "historical_json_image_files_unchanged": 835,
+  "frozen_contract_dependency_migration_files_unchanged": [
+    "uv.lock",
+    "pyproject.toml",
+    "Dockerfile",
+    "container/requirements.txt",
+    "src/steamcompass/migrations.py",
+    "docs/PROVIDER-TECHNICAL-VALIDATION.md"
+  ],
+  "locked_dependency_advisory_packages": 66,
+  "locked_dependency_advisory_findings": 0,
+  "image_all_severity_counts_and_high_critical_records_identical": true,
+  "image_distinct_high_critical_cves": 11,
+  "image_high_critical_package_occurrences": 47,
+  "scope": "authored local validation only; no actual G1, Mojito startup, Tower or provider access"
+}

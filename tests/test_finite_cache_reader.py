@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import shutil
 import sqlite3
 import time
@@ -349,7 +350,7 @@ def approval(a, tmp_path):
     app = folder / "fresh"
     identity = Identity({"runtime": "authored-reader"})
     d = {
-        "format": "steamcompass-finite-reader-v1",
+        "format": "steamcompass-finite-reader-v2",
         "authorization_id": "1" * 32,
         "purpose": "C-1-reader",
         "issued": time.time() - 1,
@@ -367,6 +368,28 @@ def approval(a, tmp_path):
             "library_appids": [3000000],
             "operations": OPERATIONS,
             "limits": LIMITS,
+            "execution": {
+                "mode": "private-mount-net-pid-v1",
+                "original_source": str(g),
+                "view": str(folder / "view"),
+                "source_directory_identity": [
+                    g.stat().st_dev,
+                    g.stat().st_ino,
+                    os.getuid(),
+                    os.getgid(),
+                    0o700,
+                ],
+                "owner_uid": os.getuid(),
+                "owner_gid": os.getgid(),
+                "host_namespaces": {
+                    k: os.readlink("/proc/self/ns/" + k) for k in ("mnt", "net", "pid")
+                },
+                "host_user_namespace": os.readlink("/proc/self/ns/user"),
+                "helper_files": {"/usr/bin/true": "1" * 64},
+                "setup_sha256": "1" * 64,
+                "operator_exclusive": True,
+                "rehearsal_fault": "none",
+            },
         },
         "approved": True,
         "approval_file": str(path),
@@ -660,3 +683,50 @@ def test_licensed_display_labels_preserve_negative_ranking_policy(authored, monk
             token, "1", Query(device=did, retained=True, uncertainty="explore")
         )
         assert 3000000 not in [game["appid"] for game in result["games"]]
+
+
+@pytest.fixture(autouse=True)
+def authored_unit_runner(monkeypatch):
+    """Mock enclosure only for unit tests; actual kernel rehearsal is separate evidence."""
+    from contextlib import contextmanager
+
+    from tools.finite_cache_reader import execute_body
+
+    @contextmanager
+    def asgi(app, token, csrf):
+        with TestClient(
+            app,
+            base_url="http://127.0.0.1:18182",
+            client=("127.0.0.1", 1),
+            cookies={"sc_session": token, "sc_csrf": csrf},
+        ) as client:
+
+            def get(route):
+                response = client.get(route)
+                return response.status_code, response.text
+
+            yield get
+
+    def unit_run(authorization, source, application, operation, record):
+        assert authorization.data["scope"]["source_choice"] == "authored"
+
+        def proof(scope):
+            return {
+                "kernel_verified": True,
+                "authored_unit_mock": True,
+                "mode": "unit-ASGI-network-guard",
+            }
+
+        result = execute_body(
+            authorization,
+            source,
+            application,
+            operation,
+            http_factory=asgi,
+            confinement_check=proof,
+        )
+        result["source_before_after"].update(namespace_exited=True, view_teardown_verified=True)
+        result["http_transport"] = "authored unit ASGI; kernel enclosure mocked"
+        return result
+
+    monkeypatch.setattr("tools.finite_cache_reader.namespace_run", unit_run)

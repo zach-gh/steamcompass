@@ -1,0 +1,20 @@
+{
+  "operation": "one corrected NC-1 attempt",
+  "status": "STOPPED_PREFLIGHT_NO_HOST_CHANGE",
+  "reason": "Original root staging locator not supplied in handoff; owner did not know it and entered none; original_stage_shape guard refused before staging",
+  "operator_response": "No original root path was known",
+  "new_root_staging_created": false,
+  "dockerd_validation_invoked_this_attempt": false,
+  "configuration_published": false,
+  "dropin_published": false,
+  "daemon_reload": false,
+  "startup": false,
+  "retry_or_recovery": false,
+  "prior_stopped_attempt_preserved_by_no_writes": true,
+  "original_audit_hash_check_not_reached": true,
+  "immediate_post_validation_snapshot_not_applicable": "No validation was invoked",
+  "new_namespace_network_snapshot_not_reached": true,
+  "prior_accepted_validation_PASS_preserved": true,
+  "blocking_preparation_gap": "Verify and persist exact original ROOT audit locator through a separately reviewed read-only prerequisite before another separately authorized attempt; do not ask operator to guess",
+  "mask_payload_and_other_guards_before_locator_refusal": "passed within bounded preflight; no mask mutation path exists"
+}

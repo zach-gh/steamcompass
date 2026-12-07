@@ -396,12 +396,14 @@ def main():
             "cache-build",
             "cache-acquire",
             "cache-qualify",
+            "cache-qualify-inner",
         ),
     )
     parser.add_argument("--approval", type=Path)
     parser.add_argument("--ledger-root", type=Path)
     parser.add_argument("--source", type=Path)
     parser.add_argument("--store", type=Path)
+    parser.add_argument("--isolation", type=Path)
     args = parser.parse_args()
     from tools import operational_acquisition, operational_cache
 
@@ -441,6 +443,14 @@ def main():
             if args.source is None:
                 raise Refused()
             result = operational_acquisition.acquire(args.approval, args.source)
+        elif args.command == "cache-qualify-inner":
+            if args.source is None or args.store is None or args.isolation is None:
+                raise Refused()
+            from tools.finite_cache_reader import inside
+
+            result = inside(args.approval, args.source, args.store, args.isolation)
+            print(json.dumps(result, sort_keys=True))
+            return 0 if result["state"] == "acceptance_passed" else 2
         elif args.command == "cache-qualify":
             if args.source is None or args.store is None:
                 raise Refused()

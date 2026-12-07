@@ -1,0 +1,23 @@
+{
+  "wheel_and_sdist_built": true,
+  "wheel_and_sdist_source_assets_equal": 97,
+  "artifact_sha256": {
+    "steamcompass-0.1.0.dev0-py3-none-any.whl": "sha256:dd6051c9432c5e4562287bb8884015756cfc7e296794555d39d3f1000ca92c0f",
+    "steamcompass-0.1.0.dev0.tar.gz": "sha256:88e28ce4d32bf993c552251fd002a0681d296a126f9360dddbd23690dc850c6d"
+  },
+  "offline_secret_scan": {
+    "files": 1238,
+    "findings": 0,
+    "scanner_policy_unchanged": true
+  },
+  "browser": {
+    "authored_only": true,
+    "desktop_handheld_mobile": true,
+    "https_js_and_no_js": true,
+    "external_application_requests": 0
+  },
+  "container": "passed; exact image bound by container.json",
+  "image": "HOLD; own exact image comparison, all findings preserved",
+  "host_operations": "No further host operation after stopped corrected NC-1; LOCAL authored namespace rehearsal only",
+  "actual_G1": "Unchanged; no new reader/view/mount/approval/consumption or selection"
+}

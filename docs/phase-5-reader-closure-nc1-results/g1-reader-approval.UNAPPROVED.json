@@ -1,0 +1,72 @@
+{
+  "format": "steamcompass-finite-reader-v2",
+  "authorization_id": "REQUIRES_NEW_32_HEX_ID",
+  "purpose": "C-1-reader",
+  "issued": 0,
+  "expires": 0,
+  "identity": {},
+  "scope": {
+    "generation": "/PRIVATE/UNCHANGED/EXACT/G1",
+    "binding": {
+      "database_bytes": 90644480,
+      "database_sha256": "be738108 16ba8178 be80fa8c 689625fb fe61a63d 07c982d3 af683edb 14b158fb",
+      "receipt_sha256": "2a2013a4 f07f072a bb853849 8b305d5b 44c9425c 6e48ada4 8fbadb4e bd4987dc",
+      "manifest_sha256": "9310864f 69a35bc6 603924e5 c2660054 0151454a 94017ffd c75b764a da8be590",
+      "source": {
+        "identity": "protondb:2026-11",
+        "sha256": "1b32ce9a 5a2a6568 549109b1 1625fa27 bab84006 0b1623a6 8c3ee6ab 593f4101",
+        "member": "reports_piiremoved.json",
+        "member_bytes": 536876505,
+        "commit": "beb76600 4cd58e38 6e59e85e 86f52127 28f86a63",
+        "archive": "reports/reports_nov1_2026.tar.gz",
+        "retrieved": "COPY_EXACT_ACCEPTED_PRIVATE_SOURCE_METADATA"
+      },
+      "build_commit": "6253b349 6355d925 37d8a47f f8326731 ad7e9846"
+    },
+    "source_choice": "G1",
+    "source_contract_reviewed": false,
+    "semantic_interval": [
+      1646092800,
+      1793491200
+    ],
+    "method": "https://github.com/zach-gh/steamcompass/blob/16c24b5b58f112c14c8fc60b8d2116f0a2f8bae0/docs/PROTONDB-RESTRICTED-INTERPRETATION.md",
+    "application_directory": "/PRIVATE/NEW/APPROVAL/ROOT/application",
+    "application_fixture": "finite-reader-public-examples-v2",
+    "library_appids": [
+      620,
+      440,
+      3000000
+    ],
+    "operations": [
+      "library",
+      "detail",
+      "recommendations",
+      "attribution",
+      "readonly-probe",
+      "rollback"
+    ],
+    "limits": {
+      "seconds": 600,
+      "max_reads": 1024,
+      "max_requests": 512,
+      "memory_bytes": 536870912
+    },
+    "execution": {
+      "mode": "private-mount-net-pid-v1",
+      "original_source": "/PRIVATE/UNCHANGED/EXACT/G1",
+      "view": "/PRIVATE/NEW/APPROVAL/ROOT/readonly-view",
+      "source_directory_identity": [],
+      "owner_uid": -1,
+      "owner_gid": -1,
+      "host_namespaces": {},
+      "host_user_namespace": "REQUIRES_FRESH_REVIEWED_HOST_NAMESPACE",
+      "helper_files": {},
+      "setup_sha256": "REQUIRES_EXACT_REVIEWED_SETUP_HASH",
+      "operator_exclusive": false,
+      "rehearsal_fault": "none"
+    }
+  },
+  "approved": false,
+  "approval_file": "/PRIVATE/NEW/APPROVAL/ROOT/approval.json",
+  "ledger_root": "/PRIVATE/NEW/APPROVAL/ROOT"
+}

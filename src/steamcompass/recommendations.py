@@ -170,6 +170,10 @@ def community_projection(
         result.update({r["appid"]: dict(r) for r in recent})
         return result
     except (sqlite3.Error, TypeError, ValueError, IndexError, KeyError, OverflowError):
+        if _qualification is not None:
+            from steamcompass.qualification_reader import ReaderRefused
+
+            raise ReaderRefused() from None
         return {}
 
 

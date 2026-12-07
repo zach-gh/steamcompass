@@ -101,6 +101,7 @@ class QualificationReader:
         self._max_requests: int
         self._binding: dict[str, Any]
         self.manifest: dict[str, Any] = {}
+        self.validation: dict[str, Any] = {}
 
     def _fast(self) -> None:
         from steamcompass.proton_cache import memory
@@ -358,6 +359,22 @@ def _open_reader(
             _require(m["source"] == binding["source"])
             _require(reader._fds[generation / "reports.sqlite3"][1][2] == binding["database_bytes"])
             validate(c, m, full=True)
+            reader.validation = {
+                "catalog_exact": True,
+                "schema": 5,
+                "complete_manifest_verified": True,
+                "full_domain_coverage_reconciliation_integrity": True,
+                "source_binding_verified": True,
+            }
+            reader.validation["catalog"] = _catalog(c)
+            reader.validation["table_rows"] = {
+                name: c.execute("SELECT count(*) FROM " + name).fetchone()[0]
+                for name in ("observations", "app_summary", "source_context", "manifest")
+            }
+            reader.validation["integrity_check"] = "ok"  # full validate() succeeded above
+            reader.validation["manifest_value_sha256"] = hashlib.sha256(
+                values[0][0].encode()
+            ).hexdigest()
             reader.manifest = m
         yield reader
         reader.check(application)

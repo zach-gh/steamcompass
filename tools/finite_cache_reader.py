@@ -5,29 +5,27 @@ import os
 import re
 import secrets
 import shutil
-import sqlite3
 import time
 from pathlib import Path
 
 from steamcompass.auth import Auth
 from steamcompass.credentials import directory
 from steamcompass.database import Database
-from steamcompass.design_demo import seed
 from steamcompass.devices import Devices
-from steamcompass.library import Browse, browse_data, detail_data
 from steamcompass.proton_cache import Source
 from steamcompass.qualification_reader import _open_reader
-from steamcompass.recommendations import Query, Recommendations
 from steamcompass.repository import Store
 from steamcompass.restricted_outcomes import END, METHOD, START
 from tools.execute_qualification import Authority, read_approval, reservation
 from tools.qualification_deadlines import hard_deadlines
 from tools.qualification_runtime import Refused, attest
 from tools.qualification_transport import deadline, termination_scope
+from tools.reader_acceptance import exercise, verify_result
+from tools.reader_namespace import run as namespace_run
 
 OPERATIONS = ["library", "detail", "recommendations", "attribution", "readonly-probe", "rollback"]
 LIMITS = {"seconds": 600, "max_reads": 1024, "max_requests": 512, "memory_bytes": 536870912}
-FIXTURE = "reviewed-design-demo-v1"
+FIXTURE = "finite-reader-public-examples-v2"
 
 
 class ReaderAuthority:
@@ -56,7 +54,7 @@ class ReaderAuthority:
                 "approval_file",
                 "ledger_root",
             }
-            or d["format"] != "steamcompass-finite-reader-v1"
+            or d["format"] != "steamcompass-finite-reader-v2"
             or d["purpose"] != "C-1-reader"
             or d["approved"] is not True
             or d["identity"] != identity.identity
@@ -82,6 +80,7 @@ class ReaderAuthority:
                 "library_appids",
                 "operations",
                 "limits",
+                "execution",
             }
             or scope["generation"] != str(generation)
             or scope["application_directory"] != str(application)
@@ -101,6 +100,68 @@ class ReaderAuthority:
             or not 1 <= len(scope["library_appids"]) <= 32
             or any(type(x) is not int or not 1 <= x <= 2**32 - 1 for x in scope["library_appids"])
             or len(set(scope["library_appids"])) != len(scope["library_appids"])
+        ):
+            raise Refused()
+        x = scope["execution"]
+        if (
+            not isinstance(x, dict)
+            or set(x)
+            != {
+                "mode",
+                "original_source",
+                "view",
+                "source_directory_identity",
+                "owner_uid",
+                "owner_gid",
+                "host_namespaces",
+                "host_user_namespace",
+                "helper_files",
+                "setup_sha256",
+                "operator_exclusive",
+                "rehearsal_fault",
+            }
+            or x["mode"] != "private-mount-net-pid-v1"
+            or x["original_source"] != str(generation)
+            or x["operator_exclusive"] is not True
+            or x["rehearsal_fault"] not in ("none", "after-offline-proof", "wait-for-owner-cancel")
+            or scope["source_choice"] == "G1"
+            and x["rehearsal_fault"] != "none"
+            or type(x["owner_uid"]) is not int
+            or x["owner_uid"] != os.getuid()
+            or type(x["owner_gid"]) is not int
+            or x["owner_gid"] != os.getgid()
+            or not isinstance(x["source_directory_identity"], list)
+            or len(x["source_directory_identity"]) != 5
+            or any(type(n) is not int or n < 0 for n in x["source_directory_identity"])
+            or x["source_directory_identity"][2:] != [os.getuid(), os.getgid(), 0o700]
+            or not isinstance(x["host_namespaces"], dict)
+            or set(x["host_namespaces"]) != {"mnt", "net", "pid"}
+            or any(not isinstance(v, str) for v in x["host_namespaces"].values())
+            or not isinstance(x["host_user_namespace"], str)
+            or not isinstance(x["helper_files"], dict)
+            or not x["helper_files"]
+            or any(
+                not Path(k).is_absolute()
+                or not isinstance(v, str)
+                or re.fullmatch(r"[0-9a-f]{64}", v) is None
+                for k, v in x["helper_files"].items()
+            )
+            or not isinstance(x["setup_sha256"], str)
+            or re.fullmatch(r"[0-9a-f]{64}", x["setup_sha256"]) is None
+            or not generation.is_absolute()
+            or generation.resolve() != generation
+        ):
+            raise Refused()
+        view = Path(x["view"])
+        if (
+            not view.is_absolute()
+            or view.resolve() != view
+            or view.parent != path.parent
+            or view == application
+            or view == path
+            or view == generation
+            or view.is_relative_to(generation)
+            or generation.is_relative_to(view)
         ):
             raise Refused()
         b = scope["binding"]
@@ -140,7 +201,8 @@ class ReaderAuthority:
                 ).read_text()
             )
             if (
-                source.identity != "protondb:2026-11"
+                scope["library_appids"] != [620, 440, 3000000]
+                or source.identity != "protondb:2026-11"
                 or source.commit != COMMIT
                 or source.archive != ARCHIVE
                 or source.sha256 != SHA
@@ -166,8 +228,24 @@ def application_fixture(path, appids):
     path.mkdir(mode=0o700)
     db = Database(path / "application.sqlite3")
     password = secrets.token_urlsafe(32) + " authored"
-    seed(db, password)
+    from steamcompass.records import Consent
+
+    db.initialize()
     auth, store = Auth(db), Store(db)
+    auth.bootstrap(auth.issue_bootstrap(), "explorer", password, "authored-host")
+    for index in range(2):
+        store.host_operator().create_profile(
+            str(90000000000000001 + index),
+            Consent(
+                "local.profile",
+                "granted",
+                "2026-12-06T00:00:00+00:00",
+                "privacy-v1",
+                "authored-owner-confirmation",
+            ),
+        )
+    with db.transaction(write=True) as c:
+        c.execute("UPDATE auth_state SET onboarding=1")
     token, csrf = auth.login("explorer", password, "synthetic")
     with db.transaction(write=True) as c:
         for aid in appids:
@@ -202,105 +280,101 @@ def application_fixture(path, appids):
     return db, auth, token, csrf, did
 
 
-def exercise(reader, db, auth, token, csrf, did, appids):
-    store = Store(db, _qualification=reader)
-    browse_data(store, auth, token, "1", Browse())
-    for aid in appids:
-        detail_data(store, auth, token, "1", aid, Browse())
-    Recommendations(store, auth).browse(
-        token, "1", Query(device=did, retained=True, uncertainty="explore")
-    )
-    # Same application-facing connection enforces SQLite read-only before mutation.
-    with db.transaction() as c:
-        reader.attach(c, db.path)
+def execute_body(
+    authorization, generation, application, operation, *, http_factory=None, confinement_check=None
+):
+    from steamcompass.community import cache_path
+    from steamcompass.library import joins
+    from steamcompass.qualification_reader import ReaderRefused
+    from tools.reader_namespace import file_state
+
+    scope = authorization.data["scope"]
+    created = False
+    owned = None
+    result = None
+    before = file_state(generation)
+    try:
+        authorization.check()
+        with directory(application.parent):
+            if os.path.lexists(application):
+                raise Refused()
+            application.mkdir(mode=0o700)
+            owned = (application.stat().st_dev, application.stat().st_ino)
+            created = True
+            db, auth, token, csrf, did = application_fixture(
+                application / "authored", scope["library_appids"]
+            )
+        with _open_reader(
+            generation,
+            scope["binding"],
+            db.path,
+            guard=authorization.check,
+            permission=authorization.permission,
+            seconds=600,
+            max_reads=1024,
+            max_requests=512,
+        ) as reader:
+            if operation is exercise:
+                kwargs = {"execution_scope": scope["execution"]}
+                if http_factory is not None:
+                    kwargs["http_factory"] = http_factory
+                if confinement_check is not None:
+                    kwargs["confinement_check"] = confinement_check
+                result = operation(
+                    reader, db, auth, token, csrf, did, scope["library_appids"], **kwargs
+                )
+            else:
+                result = operation(reader, db, auth, token, csrf, did, scope["library_appids"])
         try:
-            c.execute("UPDATE report_cache.manifest SET value=value")
-        except sqlite3.OperationalError as e:
-            if "readonly" not in str(e).replace("-", "").lower():
-                raise Refused() from None
+            reader.check()
+        except ReaderRefused:
+            pass
         else:
             raise Refused()
-    from starlette.testclient import TestClient
-
-    from steamcompass.config import Settings
-    from steamcompass.web import create_app
-
-    with TestClient(
-        create_app(Settings(database_path=db.path), _qualification=reader),
-        base_url="http://127.0.0.1:8000",
-        client=("127.0.0.1", 1),
-        cookies={"sc_session": token, "sc_csrf": csrf},
-    ) as client:
-        r = client.get("/library?profile=1")
+        if not isinstance(result, dict) or not isinstance(result.get("checks"), dict):
+            raise Refused()
+        result["checks"]["capability_closed"] = True
+        ordinary = Store(db)
+        with db.transaction() as c:
+            if "report_cache.app_summary" in joins(c, ordinary) or cache_path(db.path).exists():
+                raise Refused()
+        result["checks"]["ordinary_rollback"] = True
+        after = file_state(generation)
+        if before != after:
+            raise Refused()
+        result["checks"]["source_unchanged"] = True
+        result["source_before_after"] = {"before": before, "after": after, "source_unchanged": True}
+        authorization.check()
+    finally:
         if (
-            r.status_code != 200
-            or "Licensed community evidence" not in r.text
-            or METHOD not in r.text
+            created
+            and not application.is_symlink()
+            and application.exists()
+            and (application.stat().st_dev, application.stat().st_ino) == owned
         ):
-            raise Refused()
-        if client.post("/library/1/notes").status_code != 403:
-            raise Refused()
-    return {
-        "library_detail_rank_shared_paths": True,
-        "readonly_mutation_rejected": True,
-        "attribution_rendered": True,
-        "network_requests": 0,
-        "notification_deliveries": 0,
-    }
+            shutil.rmtree(application)
+    if os.path.lexists(application) or result is None:
+        raise Refused()
+    result["checks"]["cleanup"] = True
+    verify_result(result, teardown=False)
+    return result
 
 
 def qualify(path, generation, application, *, identity=attest, operation=exercise):
     authorization = ReaderAuthority(path, identity(), generation, application)
-    scope = authorization.data["scope"]
-    created = False
-    owned = None
+    if authorization.data["scope"]["source_choice"] == "G1" and (
+        operation is not exercise or namespace_run.__module__ != "tools.reader_namespace"
+    ):
+        raise Refused()
     with (
         hard_deadlines(),
         deadline(time.monotonic() + 600),
         termination_scope(),
         reservation(path.parent, authorization) as record,
     ):
-        try:
-            authorization.check()
-            with directory(path.parent):
-                if os.path.lexists(application):
-                    raise Refused()
-                application.mkdir(mode=0o700)
-                owned = application.stat().st_dev, application.stat().st_ino
-                created = True
-                # fixture helper requires create-only; reserve parent identity first.
-                db, auth, token, csrf, did = application_fixture(
-                    application / "authored", scope["library_appids"]
-                )
-            with _open_reader(
-                generation,
-                scope["binding"],
-                db.path,
-                guard=authorization.check,
-                permission=authorization.permission,
-                seconds=600,
-                max_reads=1024,
-                max_requests=512,
-            ) as reader:
-                result = operation(reader, db, auth, token, csrf, did, scope["library_appids"])
-            # A new ordinary Store cannot retain the expired capability or source locator.
-            ordinary = Store(db)
-            with db.transaction() as c:
-                from steamcompass.library import joins
-
-                if "report_cache.app_summary" in joins(c, ordinary):
-                    raise Refused()
-            authorization.check()
-        finally:
-            if (
-                created
-                and not application.is_symlink()
-                and application.exists()
-                and (application.stat().st_dev, application.stat().st_ino) == owned
-            ):
-                shutil.rmtree(application)
-        if os.path.lexists(application):
-            raise Refused()
+        authorization.check()
+        result = namespace_run(authorization, generation, application, operation, record)
+        verify_result(result)
         authorization.check()
         result.update(
             state="complete",
@@ -309,4 +383,69 @@ def qualify(path, generation, application, *, identity=attest, operation=exercis
             disposable_cleanup_verified=True,
         )
         record(result)
+    return result
+
+
+def inside(path, generation, application, intent_path):
+    from tools.reader_namespace import identity as file_identity
+    from tools.reader_namespace import verify
+
+    body, _ = read_approval(path)
+    data = json.loads(body)
+    expected = path.parent / (data["authorization_id"] + ".namespace-intent.json")
+    if intent_path != expected or intent_path.is_symlink():
+        raise Refused()
+    intent = json.loads(intent_path.read_text())
+    clean = (
+        data["scope"]["source_choice"] != "authored" or intent.get("attestation_clean") is not False
+    )
+    authorization = ReaderAuthority(path, attest(clean=clean), generation, application)
+    scope = authorization.data["scope"]
+    if (
+        intent["execution"] != scope["execution"]
+        or intent["approval"] != str(path)
+        or intent["application"] != str(application)
+    ):
+        raise Refused()
+    ledger = path.parent / ("C-1-reader-" + authorization.data["authorization_id"] + ".jsonl")
+    rows = [json.loads(x) for x in ledger.read_text().splitlines()]
+    if (
+        rows[0]["state"] != "consumed"
+        or rows[-1]["state"] != "namespace-started"
+        or rows[0]["identity"] != authorization.data["identity"]
+    ):
+        raise Refused()
+    with directory(path.parent) as parent:
+        fd = os.open(
+            authorization.data["authorization_id"] + ".namespace-used",
+            os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW,
+            0o600,
+            dir_fd=parent,
+        )
+        try:
+            os.write(fd, b"consumed child intent\n")
+            os.fsync(fd)
+            os.fsync(parent)
+        finally:
+            os.close(fd)
+    proof = verify(scope["execution"])
+    proof_path = path.parent / (authorization.data["authorization_id"] + ".isolation-proof.json")
+    with proof_path.open("x") as output:
+        os.chmod(proof_path, 0o600)
+        json.dump(proof, output)
+        output.flush()
+        os.fsync(output.fileno())
+    if scope["execution"]["rehearsal_fault"] == "after-offline-proof":
+        raise Refused()
+    if scope["execution"]["rehearsal_fault"] == "wait-for-owner-cancel":
+        end = time.monotonic() + 10
+        while time.monotonic() < end:
+            authorization.permission()
+            time.sleep(0.1)
+        raise Refused()
+    view = Path(scope["execution"]["view"])
+    if file_identity(view) != scope["execution"]["source_directory_identity"]:
+        raise Refused()
+    result = execute_body(authorization, view, application, exercise)
+    result["state"] = "acceptance_passed"
     return result

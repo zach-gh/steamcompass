@@ -1,0 +1,10 @@
+# REVIEW ONLY, create-only runtime unit, never enabled at boot.
+[Unit]
+Description=SteamCompass finite FS-1 fallback containment
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 -I -S @ROOT_SLOT@/stop_entry.py
+TimeoutStartSec=130s
+Restart=no
+UMask=0077

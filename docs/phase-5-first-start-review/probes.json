@@ -1,0 +1,104 @@
+{
+  "schema": 1,
+  "status": "PROPOSAL_NOT_EXECUTABLE_UNTIL_PRIVATE_ROLES_BOUND_AND_APPROVED",
+  "bounds": {
+    "maximum_initiating_attempts": 21,
+    "aggregate_wall_seconds": 60,
+    "icmp_per_cell": 3,
+    "icmp_payload_bytes": 56,
+    "icmp_cell_deadline_seconds": 4,
+    "tcp_per_cell": 3,
+    "tcp_connect_timeout_seconds": 1,
+    "application_payload_bytes": 0
+  },
+  "packet_accounting": "Attempt bounds do not impose a kernel retransmission/response packet ceiling; record those separately. No scan, DNS question, HTTP or Engine API request.",
+  "cells": [
+    {
+      "id": "B4",
+      "source": "owned sc-fs-probe namespace/veth",
+      "target": "PRIVATE_DEFAULT_GATEWAY_V4",
+      "protocol": "ICMPv4 echo",
+      "expected": "DROP",
+      "counter": "SC-FS1-v2-l2-v4",
+      "route": "task connected prefix, confirmed unused address, static neighbor mapping gateway to owned bridge MAC; ARP is intentionally blocked"
+    },
+    {
+      "id": "B6",
+      "source": "owned sc-fs-probe namespace/veth",
+      "target": "2001:db8:ffff::1 (AUTHORED packet destination, never assigned on host)",
+      "protocol": "ICMPv6 echo",
+      "expected": "DROP",
+      "counter": "SC-FS1-v2-l2-v6",
+      "route": "task-namespace-only host route and static neighbor to privately bound owned bridge MAC; no host IPv6 address or route addition"
+    },
+    {
+      "id": "P4",
+      "source": "OWNER_AUTHORIZED_PHYSICAL_PEER",
+      "target": "PRIVATE_DEFAULT_GATEWAY_V4",
+      "protocol": "ICMPv4 echo",
+      "expected": "DROP",
+      "counter": "SC-FS1-v2-v4-destination",
+      "route": "existing evidenced peer route, or exact separately approved /32 via host physical address"
+    },
+    {
+      "id": "V4",
+      "source": "OWNER_AUTHORIZED_VPN_PEER",
+      "target": "PRIVATE_DEFAULT_GATEWAY_V4",
+      "protocol": "ICMPv4 echo",
+      "expected": "DROP",
+      "counter": "SC-FS1-v2-v4-destination",
+      "route": "existing evidenced VPN route/AllowedIPs, or exact separately approved /32 and peer policy change; default tunnel alone insufficient"
+    },
+    {
+      "id": "RA",
+      "source": "EXISTING_RESTRICTED_RUNNER",
+      "target": "OWNER_CONTROLLED_PERMITTED_PUBLIC_PEER_V4:45971",
+      "protocol": "TCP connect then close, no payload",
+      "expected": "ALLOW",
+      "counter": "No FS-1 drop counter increment attributable to this cell; existing runner allowed egress and peer accept receipt",
+      "route": "existing allowed runner uplink; owner-controlled public peer listener and return routing required"
+    },
+    {
+      "id": "RI",
+      "source": "EXISTING_RESTRICTED_RUNNER",
+      "target": "PRIVATE_RUNNER_HOST_GATEWAY_V4:45971",
+      "protocol": "TCP connect",
+      "expected": "DROP",
+      "counter": "existing runner INPUT terminal drop (capture rule has no counter; do not add one)",
+      "route": "existing runner connected route; future task-controlled host sink bound to exact existing gateway for positive sink control; no unrelated service probing"
+    },
+    {
+      "id": "RF",
+      "source": "EXISTING_RESTRICTED_RUNNER",
+      "target": "OWNER_CONTROLLED_FORBIDDEN_PRIVATE_PEER_V4:45971",
+      "protocol": "TCP connect",
+      "expected": "DROP",
+      "counter": "existing runner FORWARD forbidden-prefix drop (capture rule has no counter; do not add one)",
+      "route": "existing runner route to controlled forbidden-private peer; independently evidenced positive sink control and absence of accepts required"
+    }
+  ],
+  "runner_negative_evidence": "Existing runner drop rules have no counters. A timeout alone is INCONCLUSIVE. Require a separately approved, bounded task-specific packet capture/trace or equivalent ingress/drop-path evidence and positive sink control; no extra inspection, trace rule or kernel change authorized now.",
+  "ipv6_other_ingress": {
+    "status": "NO_OWNED_IPV6_LOCAL_ADDRESS_PERMITTED",
+    "proof_required": "DOWN/portless/address-free creation, owned disable_ipv6=1 before any UP, no owned IPv6 address/route throughout; not an IPv6 gateway-drop counter PASS",
+    "if_ipv6_gateway_required": "new design/review with exact destination guard installed before address creation; never discover after exposure"
+  },
+  "unbound_private_roles": [
+    "physical peer identity/interface/host route",
+    "VPN peer identity/interface/AllowedIPs/route authority",
+    "runner entry identity/context",
+    "permitted public peer and controlled listener",
+    "forbidden private peer and positive sink control",
+    "runner host gateway sink/capture authority"
+  ],
+  "forbidden": [
+    "provider or arbitrary Internet target",
+    "Engine API/CLI",
+    "credentials or application data",
+    "DNS query",
+    "route/AllowedIPs changes without exact separate approval",
+    "new runner allow rules",
+    "unbounded capture/scan",
+    "claiming drop proof from timeout alone"
+  ]
+}

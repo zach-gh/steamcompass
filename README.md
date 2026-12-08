@@ -10,6 +10,8 @@ SteamCompass is a planned self-hosted gaming library intelligence dashboard for 
 
 ## Project status
 
+Current preparation: [NONPERSISTENT Engine-only first-start draft](docs/PHASE-5-NONPERSISTENT-FIRST-START.md) and [operational advisory refresh](docs/PHASE-5-FIRST-START-OPERATIONAL-ADVISORIES.md). Accepted bounded read-only facts remain separate from startup acceptance. The focused review includes a proposed pre-exposure IPv6-disabled owned bridge, two-table guard, finite controller and seven probe cells, with authored/static evidence and precise missing kernel/bypass/bootstrap/peer/advisory decisions. First-start remains NO-GO; publication authorizes no execution.
+
 Current no-start configuration checkpoint: ONE fresh corrected NC-1 passed exact installed dockerd validation, saved all three snapshots and required zero-difference comparisons, then created only the approved daemon JSON/root-only socket drop-in and one required parent directory plus daemon-reload. All three masks remain, units inactive and runtime socket/process/bridge absent. Earlier stopped attempts and their temporally separate readonly readback remain preserved. See [actual NC-1 result, exact host changes and limitations](docs/PHASE-5-NC1-CONFIRMED.md). All1,336 test identities, implementation, migrations, dependencies and historical evidence remain unchanged. G1's accepted finite authority remains permanently spent/unselected; ordinary/public licensing, mandatory pricing, first startup, deployment and full production/security/public v1 remain HOLD. Stop for independent review.
 
 ## Phase 5 engineering checkpoint

@@ -1,0 +1,27 @@
+# SANITIZED DOCUMENTATION ADDRESSES ONLY; NEVER A HOST CONFIGURATION
+# FS-1 EXACT STRUCTURE, parameter 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/25, 203.0.113.128/25 is privately bound.
+# REVIEW ONLY. No kernel check/load. No IPv6 local address is permitted.
+create table inet steamcompass_first_start_guard
+add set inet steamcompass_first_start_guard owned_bridges { type ifname; elements = { "docker0" }; }
+add set inet steamcompass_first_start_guard owned_v4 { type ipv4_addr; flags interval; elements = { 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/25, 203.0.113.128/25 }; }
+add chain inet steamcompass_first_start_guard prerouting_guard { type filter hook prerouting priority -450; policy accept; }
+add rule inet steamcompass_first_start_guard prerouting_guard iifname @owned_bridges counter drop comment "SC-FS1-v2-bridge-origin"
+add rule inet steamcompass_first_start_guard prerouting_guard ip saddr @owned_v4 counter drop comment "SC-FS1-v2-v4-source"
+add rule inet steamcompass_first_start_guard prerouting_guard ip daddr @owned_v4 counter drop comment "SC-FS1-v2-v4-destination"
+add chain inet steamcompass_first_start_guard input_guard { type filter hook input priority -310; policy accept; }
+add rule inet steamcompass_first_start_guard input_guard iifname @owned_bridges counter drop comment "SC-FS1-v2-input-bridge"
+add rule inet steamcompass_first_start_guard input_guard ip daddr @owned_v4 counter drop comment "SC-FS1-v2-input-v4"
+add rule inet steamcompass_first_start_guard input_guard meta nfproto ipv4 ct original ip daddr @owned_v4 counter drop comment "SC-FS1-v2-input-original-v4"
+add chain inet steamcompass_first_start_guard forward_guard { type filter hook forward priority -310; policy accept; }
+add rule inet steamcompass_first_start_guard forward_guard iifname @owned_bridges counter drop comment "SC-FS1-v2-forward-from-bridge"
+add rule inet steamcompass_first_start_guard forward_guard oifname @owned_bridges counter drop comment "SC-FS1-v2-forward-to-bridge"
+add rule inet steamcompass_first_start_guard forward_guard ip saddr @owned_v4 counter drop comment "SC-FS1-v2-forward-v4-source"
+add rule inet steamcompass_first_start_guard forward_guard ip daddr @owned_v4 counter drop comment "SC-FS1-v2-forward-v4-destination"
+
+# L2 guard runs before IPv6 protocol input can reject disabled-interface traffic.
+create table bridge steamcompass_first_start_l2
+add set bridge steamcompass_first_start_l2 owned_bridges { type ifname; elements = { "docker0" }; }
+add chain bridge steamcompass_first_start_l2 prerouting_guard { type filter hook prerouting priority -450; policy accept; }
+add rule bridge steamcompass_first_start_l2 prerouting_guard meta ibrname @owned_bridges ether type ip counter drop comment "SC-FS1-v2-l2-v4"
+add rule bridge steamcompass_first_start_l2 prerouting_guard meta ibrname @owned_bridges ether type ip6 counter drop comment "SC-FS1-v2-l2-v6"
+add rule bridge steamcompass_first_start_l2 prerouting_guard meta ibrname @owned_bridges counter drop comment "SC-FS1-v2-l2-other"

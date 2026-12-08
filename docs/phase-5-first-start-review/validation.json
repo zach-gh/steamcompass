@@ -1,0 +1,67 @@
+{
+  "scope": "LOCAL_AUTHORED_STATIC_ONLY",
+  "execution": "NO_GO",
+  "authored_checks": {
+    "scope": "AUTHORED_ONLY_NO_HOST_IO",
+    "cases": {
+      "lease_ok": "PASS",
+      "disconnect": "PASS",
+      "deadline": "PASS",
+      "clock_backwards": "PASS",
+      "future_lease": "PASS",
+      "start_gate_latch_and_protection": "PASS",
+      "success": "PASS",
+      "audit_failure_still_stops": "PASS",
+      "docker_stop_failure_still_masks_and_stops_containerd": "PASS",
+      "foreign_mask_still_masks_others": "PASS",
+      "failed_reload_still_waits_and_stops": "PASS",
+      "hung_docker_still_stops_containerd": "PASS",
+      "failed_final_proof_no_success": "PASS",
+      "final_audit_failure_no_success": "PASS",
+      "guardian_disconnect_with_fake_clock": "PASS",
+      "guardian_cancellation": "PASS",
+      "host_entry_closed_before_any_io": "PASS",
+      "nonfinite_clock_refused": "PASS",
+      "guard_renderer_closed_parameters_and_owned_drops": "PASS",
+      "authored_pre_exposure_gate_failures": "PASS",
+      "fresh_lease_cannot_extend_absolute_deadline": "PASS",
+      "all_partial_start_phases_request_all_exact_stops": "PASS"
+    }
+  },
+  "static": {
+    "ruff_check": "PASS",
+    "ruff_format": "PASS",
+    "python_AST": "PASS",
+    "JSON": "PASS",
+    "local_doc_links": "PASS"
+  },
+  "artifacts_sha256_grouped": {
+    "advisory-scope.json": "c479c3b5 2864a9a5 597b235b 3c67ce9f 98549abd ccc1de42 b2735f30 15270e15",
+    "authored_checks.py": "855e3995 1a4e54bb 65897a00 a4d07770 ea7c5e60 5518f83d 175d5149 af7a3505",
+    "blockers.json": "f4713cf7 2033ecb6 057e3e36 b560bed5 558bf12c b82b8801 cf9d48d0 4ba59195",
+    "current-facts.json": "85099f31 2ad5202b 13f7568f d22df30c 9de39909 013ddc86 6dc3282f b91abf10",
+    "failstop.service.in": "1c98fb52 0f74b37d 8174531f b3068ecc eaad8879 9d7f9fc6 e65d3d8f 8df1f341",
+    "firewall.AUTHORED.nft": "29c49c38 8a9faea1 6072953c 02980f27 3c3a1e4e 55b2402f 17a0d10b 6fed16fa",
+    "firewall.nft.in": "1034fe2d 32208e71 959e7436 9702638c 6f658500 18d93bb3 5c2ef8cd c7791714",
+    "guardian.service.in": "8f50a7ed 4174e122 24b9c535 87cad3b5 09436d45 2559ce38 dd22d6d3 a2c28734",
+    "pre_exposure.json": "4369b083 d2d30307 4d0bad98 5d57a57d bb47d304 530f32ac 7e6fb96f 75b71429",
+    "probes.json": "81c7f6b7 a17980d2 e70385ce f4e3045e 22cb3754 7f80a4fb a5a8abd2 2be3de69",
+    "render_guard.py": "2e76a061 5e184094 6f1005c4 bfbb1b4a d64dfb90 79aabadf 5a2a275c f37722b4",
+    "stop_controller.py": "032c8ec3 ddf96717 175b4484 af59a226 d7625650 5ef9c947 5802de5e 5e61c85a"
+  },
+  "existing_application_test_identities": 1336,
+  "application_source_tools_tests_migrations_dependencies_contracts_normalizer_changes": false,
+  "host_operations": {
+    "further_privileged_inspection": false,
+    "controller_privileged_test": false,
+    "firewall_kernel_check_or_load": false,
+    "bridge_or_sysctl_mutation": false,
+    "startup": false,
+    "active_probe": false,
+    "new_root_attempt": false
+  },
+  "hosted_ci": "Normal existing push workflow expected once; verify exact resulting head externally, no manual dispatch/PR",
+  "privileged_or_functional_checks": "NOT_RUN; explicit OPEN blockers retained",
+  "base_commit_grouped": "9761b964 728d2696 0358731c 78020d29 7b70e342",
+  "offline_scan_status": "PASS_1269_FILES_ZERO_FINDINGS_NO_SCANNER_RULE_CHANGE"
+}

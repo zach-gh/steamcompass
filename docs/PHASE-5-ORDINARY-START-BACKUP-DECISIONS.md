@@ -1,5 +1,7 @@
 # Next ordinary selection, first-start and backup decisions — UNAPPROVED
 
+> Historical proposal/status record. December 7 update: NC-1 is accepted PASS_NO_START_CONFIG at9761b96; G1 completed once and remains permanently spent/unselected. Earlier NC-1/G1 stage statements below are historical. Current [first-start preparation](PHASE-5-NONPERSISTENT-FIRST-START.md) remains NO-GO pending current facts, complete procedures and independent review. No proposal below grants execution authority.
+
 This checkpoint authorizes one finite reader and conditional no-start configuration only. A finite reader pass does not enable ordinary selection or satisfy ordinary/public licensing and refresh behavior. Separately review source attribution/recipient obligations in the ordinary UI, protected deployment UID/mount access, immutable generation pinning and update/rollback policy, current aging and explicitly enabled material-change alert behavior. Keep existing source files/state/ownership unchanged and existing actual acquisition/build/Steam ledgers permanently spent. No new actual generation, source reacquisition or ordinary selector operation is proposed without explicit authority.
 
 ## Ownership-bound first-start plan

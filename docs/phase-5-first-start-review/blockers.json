@@ -1,0 +1,13 @@
+{
+  "execution": "NO_GO",
+  "read_only_evidence": "accepted within recorded scope only",
+  "blockers": [
+    {"id": "FS-IP6", "proposal": "L2 guard before new DOWN bridge; per-owned-interface IPv6 disable before UP, no IPv6 local addresses", "evidence": ["pre_exposure.json", "firewall.nft.in"], "missing": "exact kernel/Engine disposable qualification and exclusion of foreign autoactivation/address assignment", "next_decision": "review added bridge/per-interface mutations and separately authorize bounded evidence/rehearsal, or retain NO-GO"},
+    {"id": "FS-BYPASS", "evidence": ["current-facts.json"], "missing": "TC/BPF/hardware redirects, processless namespaces and link-manager policy", "next_decision": "separately authorize exact bounded attachment/namespace/policy reads; no such inspection now"},
+    {"id": "FS-CONTROL", "evidence": ["stop_controller.py", "authored_checks.py", "guardian.service.in", "failstop.service.in"], "missing": "private root bootstrap/lease/start-lock integration and independent privileged qualification; draft host entry deliberately closed", "next_decision": "review complete integration/activation artifact and authorize isolated qualification before actual host use"},
+    {"id": "FS-PEERS", "evidence": ["probes.json"], "missing": "authorized private physical/VPN/runner/controlled peers, routes, sinks and counterless runner negative-proof capture", "next_decision": "owner supplies exact role/route/sink/capture authority; no probe or peer change implied"},
+    {"id": "FS-ADVISORY", "evidence": ["advisory-scope.json"], "missing": "narrow disposition for old linked sys/user version matches and startup trusted-input assumptions", "next_decision": "independent exact Engine-only scope disposition or separately review package remediation; no upgrade/waiver here"},
+    {"id": "FS-ENABLE", "evidence": ["current-facts.json"], "missing": "fresh exact enablement/timeout/activation and link treatment approval", "next_decision": "approve precise temporary link/drop-in changes only after updated prerequisites"},
+    {"id": "FS-RECOVERY", "missing": "console/boot-failure authority and initialization growth budget", "next_decision": "confirm Engine-only recovery separately from production app/key/Tower decisions"}
+  ]
+}

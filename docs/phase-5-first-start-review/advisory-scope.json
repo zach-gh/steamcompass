@@ -1,0 +1,71 @@
+{
+  "review_date_Eastern": "2026-12-07",
+  "operational_acceptance": false,
+  "scope": "proposed Engine/containerd initialization only; no clients, images, containers, builds, pulls, CRI, runc or application deployment",
+  "byte_continuity": "accepted current read-only hash matches; linked versions from historical local static metadata, no new host execution",
+  "sys_user": [
+    {
+      "binary": "dockerd",
+      "declared_version": "0.5.1",
+      "November_cutoff_reached": true
+    },
+    {
+      "binary": "containerd",
+      "declared_version": "0.4.1",
+      "November_version_match": "CVE-2026-135844/GHSA-ffh6-8jcg-cjmw",
+      "June_cutoff_reached": true
+    },
+    {
+      "binary": "runc",
+      "declared_version": "0.4.0",
+      "version_matches": [
+        "CVE-2026-135844/GHSA-ffh6-8jcg-cjmw",
+        "CVE-2026-61801/GHSA-mjcv-p78q-w5fw"
+      ],
+      "invocation_in_test": "forbidden"
+    }
+  ],
+  "runtime_sys_user_disposition": "OPEN; trusted host input/no images bounds the proposed trigger but full initialization callgraph/build provenance/reachability not proved; no suppression/upgrade/installation-waiver transfer",
+  "named_vendor_fixed_versions": {
+    "Engine_cp_race": "29.10.1",
+    "Engine_overlay_reload": "29.9.3",
+    "Engine_DNS_VXLAN": "29.8.2",
+    "containerd_pull_digest": "2.4.2",
+    "runc_checkpoint": "1.5.3"
+  },
+  "retained_Compose": {
+    "version": "5.8.1",
+    "linked_BuildKit": "0.33.1",
+    "findings": [
+      "CVE-2026-121522",
+      "CVE-2026-121520"
+    ],
+    "xattr_advisory_vendor_boundary_discrepancy": true,
+    "execution_in_FS1": "forbidden",
+    "installation_only_expiry_Eastern": "2026-12-12T00:00:00-05:00"
+  },
+  "review_expiry_Eastern": "2026-12-08T00:00:00-05:00",
+  "earlier_invalidations": [
+    "new material advisory",
+    "byte/version/config/helper/unit/privilege/network change",
+    "nonempty/restored runtime state",
+    "any added client/image/workload/build/plugin/CRI use",
+    "failed guard"
+  ],
+  "not_claimed": [
+    "exhaustive SBOM or Tini audit",
+    "reproducible build",
+    "binary exploitability proof",
+    "generic runtime not-affected",
+    "app-image or production/security/public-v1 approval"
+  ],
+  "static_metadata_evidence": {
+    "method": "existing retained static Go buildinfo; installed payload hashes match accepted sixteen-file evidence",
+    "lines": {
+      "dockerd": "dep github.com/moby/sys/user v0.5.1",
+      "containerd": "dep github.com/moby/sys/user v0.4.1",
+      "runc": "dep github.com/moby/sys/user v0.4.0"
+    },
+    "reproduced_build_or_runtime_callgraph": false
+  }
+}

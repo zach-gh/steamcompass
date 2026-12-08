@@ -1,5 +1,7 @@
 # First Engine start and remaining release gates — unapproved decision
 
+> Historical proposal/status record. December 7 update: NC-1 is accepted PASS_NO_START_CONFIG at9761b96; G1 completed once and remains permanently spent/unselected. Earlier NC-1/G1 stage statements below are historical. Current [first-start preparation](PHASE-5-NONPERSISTENT-FIRST-START.md) remains NO-GO pending current facts, complete procedures and independent review. No proposal below grants execution authority.
+
 NC-1 stopped before configuration publication. First startup is blocked. This is the concrete next decision sequence; none of its host writes, service/network actions, credential arrangements or workload deployment is authorized here.
 
 ## Configuration prerequisite and network guards

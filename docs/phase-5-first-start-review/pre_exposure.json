@@ -1,0 +1,22 @@
+{
+  "status": "PROPOSED_ONLY_NO_KERNEL_EXECUTION",
+  "mode": "owned bridge has IPv6 administratively disabled before first UP; no IPv6 local/gateway address permitted",
+  "order": [
+    "Approve exact private plan and bindings; exclusive owner window and no foreign automatic activation/address assignment for docker0; all three masks remain",
+    "Arm independently managed guardian and test its authored readiness protocol before any mutation; confirm immutable 300-second CLOCK_BOOTTIME deadline and lease",
+    "Refuse collisions in both inet steamcompass_first_start_guard and bridge steamcompass_first_start_l2, interface name, task objects and all captured namespaces",
+    "Only under separate execution authorization: one atomic create-only batch installs both guard tables BEFORE bridge creation; verify exact objects and unchanged unrelated filtering",
+    "ip link add name docker0 type bridge (no UP flag; no address, master or port)",
+    "Pin new host-netns/ifindex/name/MAC/kind; require DOWN, portless, no IPv4/IPv6 address/route; preserve immediate raw snapshot",
+    "ip link set dev docker0 addrgenmode none",
+    "Write exactly 0 newline to /proc/sys/net/ipv6/conf/docker0/accept_ra",
+    "Write exactly 1 newline to /proc/sys/net/ipv6/conf/docker0/disable_ipv6",
+    "Read back addr_gen_mode=1, accept_ra=0, disable_ipv6=1; require same DOWN/portless/address-free identity; global/default/unrelated interface values unchanged",
+    "Only after all other guards and fresh authority: temporary mask handling; pinned Engine uses existing bridge; never replace/recreate it on mismatch",
+    "Before/live/final: require same owned bridge identity, disable_ipv6=1 and no IPv6 address/route; retain guard and these settings while bridge remains"
+  ],
+  "no_owned_ipv6_destination_argument": "Before creation there is no owned interface/address. The new link stays DOWN and unaddressed until per-interface disable_ipv6=1 prevents adding IPv6 addresses/routes. Other ingress therefore has no new owned IPv6 local destination to reach; this is address-exposure prevention, not a claim that an empty IPv6 nft set drops arbitrary destinations. Bridge-port IPv4/IPv6/L2 origin is independently dropped by the already installed bridge-family guard.",
+  "assumptions": ["No concurrent root/network-manager activation or address assignment, including the DOWN-to-disabled preparation interval", "Pinned Engine and no clients/workloads do not recreate/rename bridge or re-enable its IPv6", "Kernel honors documented DOWN/disable_ipv6 semantics and bridge meta ibrname filtering", "No unreviewed TC/XDP/BPF/alternate packet path defeats the guard", "Exclusive owner authority covers inactive/offline allocations"],
+  "failure": "Any failed guard/collision/identity/DOWN/address/sysctl/lease check latches STOPPING; no subsequent start or automatic recreate/retry. Invoke bounded stop/remask containment; preserve audit, actual bridge/sysctl state and both guards. Later discovery is diagnostic only, not the preventive control.",
+  "still_required_evidence": ["Independent approval of added owned-bridge precreation and per-interface sysctl changes", "Owner attestation or separately authorized bounded evidence excluding automatic docker0 activation/addressing", "Separately authorized disposable kernel rehearsal of DOWN-before-disable and pre-existing bridge behavior; no such privileged test authorized now", "Bypass closure and approved finite probe/operational scope"]
+}

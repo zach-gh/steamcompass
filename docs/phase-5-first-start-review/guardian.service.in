@@ -1,0 +1,15 @@
+# REVIEW ONLY: @ROOT_SLOT@ is privately assigned only after future authority.
+# Entrypoints/bootstrap are deliberately not enabled or installed by this package.
+[Unit]
+Description=SteamCompass finite FS-1 independent guardian
+OnFailure=steamcompass-fs1-failstop.service
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -I -S @ROOT_SLOT@/guardian_entry.py
+ExecStopPost=/usr/bin/python3 -I -S @ROOT_SLOT@/stop_entry.py
+Restart=no
+RuntimeMaxSec=430s
+TimeoutStopSec=130s
+KillMode=control-group
+UMask=0077

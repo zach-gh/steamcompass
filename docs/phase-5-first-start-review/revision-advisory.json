@@ -1,0 +1,18 @@
+{
+  "status": "RESEARCH_ONLY_NO_WAIVER",
+  "historical_midnight_deadline_is_continuing_authority": false,
+  "active_execution_deadline": null,
+  "future_rule_proposal": "refresh primary evidence immediately before requesting execution; new explicit owner decision, absolute private UTC expiry <= future snapshot +4h and sufficient complete containment budget; earlier material invalidations apply",
+  "version_matches": {"containerd_sys_user": ["0.4.1", "CVE-2026-135844"], "runc_sys_user": ["0.4.0", "CVE-2026-135844", "CVE-2026-61801"]},
+  "source_startup_path": "Moby NewDaemon -> setupRuntimes -> two stock aliases -> defaultV2ShimConfig -> runtimePath features",
+  "old_no_runc_invocation_assumption": "SUPERSEDED_INCOMPATIBLE_WITH_PINNED_STOCK_STARTUP_SOURCE",
+  "runc_features_direct_inspected_lookup_path": "not shown; global/indirect/binary closure not demonstrated",
+  "runc_user_lookup_source_route": "container init -> prepareEnv -> getUserHome -> LookupUid when HOME absent",
+  "containerd_source_mitigation": "OCI user helpers openUserFile/wrapUserFile enforce regular-file/10MiB bounds; limited path evidence, not whole-runtime clearance",
+  "actual_startup_or_vulnerable_function_execution_observed": false,
+  "primary_remediation_candidates": {"containerd": "2.4.3 includes sys/user0.5.1", "runc": "1.6.0 includes sys/user0.5.1"},
+  "official_APT_candidate_or_installation_qualified": false,
+  "owner_options": ["fresh narrow no-workload disposition explicitly covering metadata subprocesses and uncertainty", "separate official-package/backport remediation review", "continue HOLD (current)"],
+  "Compose_installation_only_scope_and_all_findings": "RETAINED_NO_TRANSFER",
+  "packages_changed": false
+}

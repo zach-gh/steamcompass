@@ -20,7 +20,12 @@
       "protocol": "ICMPv4 echo",
       "expected": "DROP",
       "counter": "SC-FS1-v2-l2-v4",
-      "route": "task connected prefix, confirmed unused address, static neighbor mapping gateway to owned bridge MAC; ARP is intentionally blocked"
+      "route": "task connected prefix, confirmed unused address, static neighbor mapping gateway to owned bridge MAC; ARP is intentionally blocked",
+      "acceptance_purpose": "Qualify owned bridge-origin IPv4 rejection before host INPUT/FORWARD; ICMP proves this finite path, not every application/protocol.",
+      "remaining_authority": [
+        "Approve task namespace/veth/address/static neighbor and exact owned bridge identity",
+        "Owner maintenance/exclusive window; no peer participation needed"
+      ]
     },
     {
       "id": "B6",
@@ -29,7 +34,12 @@
       "protocol": "ICMPv6 echo",
       "expected": "DROP",
       "counter": "SC-FS1-v2-l2-v6",
-      "route": "task-namespace-only host route and static neighbor to privately bound owned bridge MAC; no host IPv6 address or route addition"
+      "route": "task-namespace-only host route and static neighbor to privately bound owned bridge MAC; no host IPv6 address or route addition",
+      "acceptance_purpose": "Qualify owned bridge-origin IPv6 at L2 before disabled-interface inet handling; not an IPv6 gateway-destination acceptance.",
+      "remaining_authority": [
+        "Approve task-namespace-only documentation packet source/destination/route/neighbor",
+        "Authorize bounded packet attribution distinguishing echo from background ND; no host IPv6 address"
+      ]
     },
     {
       "id": "P4",
@@ -38,7 +48,12 @@
       "protocol": "ICMPv4 echo",
       "expected": "DROP",
       "counter": "SC-FS1-v2-v4-destination",
-      "route": "existing evidenced peer route, or exact separately approved /32 via host physical address"
+      "route": "existing evidenced peer route, or exact separately approved /32 via host physical address",
+      "acceptance_purpose": "Qualify other physical ingress denial of the new IPv4 gateway/local host exposure.",
+      "remaining_authority": [
+        "Owner-controlled physical peer identity/source/interface and positive route/ingress evidence",
+        "Peer administrator approves exact absent /32 add/remove if needed; no replace or route guess"
+      ]
     },
     {
       "id": "V4",
@@ -47,7 +62,12 @@
       "protocol": "ICMPv4 echo",
       "expected": "DROP",
       "counter": "SC-FS1-v2-v4-destination",
-      "route": "existing evidenced VPN route/AllowedIPs, or exact separately approved /32 and peer policy change; default tunnel alone insufficient"
+      "route": "existing evidenced VPN route/AllowedIPs, or exact separately approved /32 and peer policy change; default tunnel alone insufficient",
+      "acceptance_purpose": "Qualify decapsulated VPN ingress denial of new IPv4 gateway/local host exposure while preserving outer/inner VPN behavior.",
+      "remaining_authority": [
+        "VPN peer owner/admin and exact source/interface/return-path authorization",
+        "Explicit exact AllowedIPs and /32 changes if needed; default tunnel is insufficient authority"
+      ]
     },
     {
       "id": "RA",
@@ -56,7 +76,12 @@
       "protocol": "TCP connect then close, no payload",
       "expected": "ALLOW",
       "counter": "No FS-1 drop counter increment attributable to this cell; existing runner allowed egress and peer accept receipt",
-      "route": "existing allowed runner uplink; owner-controlled public peer listener and return routing required"
+      "route": "existing allowed runner uplink; owner-controlled public peer listener and return routing required",
+      "acceptance_purpose": "Regression proof that permitted restricted-runner egress still works without adding an allow rule.",
+      "remaining_authority": [
+        "Owner identifies a controlled reachable public peer, listener TCP45971, logging and return routing",
+        "Exact existing runner entry/context and target authority; no arbitrary public endpoint or application payload"
+      ]
     },
     {
       "id": "RI",
@@ -64,8 +89,15 @@
       "target": "PRIVATE_RUNNER_HOST_GATEWAY_V4:45971",
       "protocol": "TCP connect",
       "expected": "DROP",
-      "counter": "existing runner INPUT terminal drop (capture rule has no counter; do not add one)",
-      "route": "existing runner connected route; future task-controlled host sink bound to exact existing gateway for positive sink control; no unrelated service probing"
+      "counter": null,
+      "route": "existing runner connected route; future task-controlled host sink bound to exact existing gateway for positive sink control; no unrelated service probing",
+      "acceptance_purpose": "Regression proof that existing runner host INPUT non-DNS/DHCP denial remains enforced.",
+      "remaining_authority": [
+        "Approve exact existing runner context/gateway and bounded task-controlled host sink TCP45971",
+        "Separate positive sink control and path-capture/trace authority; existing drop rule has no counter"
+      ],
+      "captured_counter_status": "NO_COUNTER; do not report counter evidence from absent instrumentation",
+      "negative_proof_gate": "INCONCLUSIVE until controlled positive sink and separately approved exact drop-path capture/trace/equivalent evidence; not permission to add observability rules"
     },
     {
       "id": "RF",
@@ -73,8 +105,15 @@
       "target": "OWNER_CONTROLLED_FORBIDDEN_PRIVATE_PEER_V4:45971",
       "protocol": "TCP connect",
       "expected": "DROP",
-      "counter": "existing runner FORWARD forbidden-prefix drop (capture rule has no counter; do not add one)",
-      "route": "existing runner route to controlled forbidden-private peer; independently evidenced positive sink control and absence of accepts required"
+      "counter": null,
+      "route": "existing runner route to controlled forbidden-private peer; independently evidenced positive sink control and absence of accepts required",
+      "acceptance_purpose": "Regression proof that existing runner forbidden-private-prefix FORWARD denial remains enforced.",
+      "remaining_authority": [
+        "Owner identifies a controlled forbidden-private peer/listener and permitted positive-control route",
+        "Exact runner entry and bounded path-capture/trace authority; any peer route change needs explicit approval"
+      ],
+      "captured_counter_status": "NO_COUNTER; do not report counter evidence from absent instrumentation",
+      "negative_proof_gate": "INCONCLUSIVE until controlled positive sink and separately approved exact drop-path capture/trace/equivalent evidence; not permission to add observability rules"
     }
   ],
   "runner_negative_evidence": "Existing runner drop rules have no counters. A timeout alone is INCONCLUSIVE. Require a separately approved, bounded task-specific packet capture/trace or equivalent ingress/drop-path evidence and positive sink control; no extra inspection, trace rule or kernel change authorized now.",
@@ -100,5 +139,6 @@
     "new runner allow rules",
     "unbounded capture/scan",
     "claiming drop proof from timeout alone"
-  ]
+  ],
+  "operator_decisions": "Each authority field remains ungranted; no endpoints selected/contacted or peer changes made by this revision."
 }

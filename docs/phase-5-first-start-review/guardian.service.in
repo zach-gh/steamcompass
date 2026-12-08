@@ -1,13 +1,13 @@
 # REVIEW ONLY: @ROOT_SLOT@ is privately assigned only after future authority.
-# Entrypoints/bootstrap are deliberately not enabled or installed by this package.
+# All host-role entrypoints unconditionally refuse; no unit is installed here.
 [Unit]
 Description=SteamCompass finite FS-1 independent guardian
 OnFailure=steamcompass-fs1-failstop.service
 
 [Service]
 Type=exec
-ExecStart=/usr/bin/python3 -I -S @ROOT_SLOT@/guardian_entry.py
-ExecStopPost=/usr/bin/python3 -I -S @ROOT_SLOT@/stop_entry.py
+ExecStart=/usr/bin/python3 -I -S @ROOT_SLOT@/guardian_integration.py --host-role guardian --root @ROOT_SLOT@ --binding @PRIVATE_BINDING_SHA@
+ExecStopPost=/usr/bin/python3 -I -S @ROOT_SLOT@/guardian_integration.py --host-role fallback --root @ROOT_SLOT@ --binding @PRIVATE_BINDING_SHA@
 Restart=no
 RuntimeMaxSec=430s
 TimeoutStopSec=130s

@@ -1,0 +1,209 @@
+{
+  "id": "NE-1",
+  "status": "PROPOSAL_ONLY_NOT_AUTHORIZED",
+  "phases": [
+    {
+      "id": "NE-1A",
+      "kind": "future bounded read-only",
+      "seconds": 180,
+      "commands_max": 512,
+      "per_command_seconds": 3,
+      "processes_max": 4096,
+      "FDs_per_process_max": 256,
+      "FDs_total_max": 32768,
+      "netns_max": 16,
+      "interfaces_per_netns_max": 32,
+      "TC_parents_per_interface_max": 32,
+      "BPF_network_records_max": 256,
+      "manager_policy_files_total_max": 128,
+      "manager_policy_bytes_total_max": 2097152,
+      "command_bytes_total_max": 25165824,
+      "capture_bytes_max": 33554432,
+      "exact_scope": "PHASE-5-FIRST-START-NEXT-EVIDENCE.md",
+      "missing_tool_or_cap": "STOP_INCOMPLETE_NO_INSTALL_OR_SCOPE_EXPANSION"
+    },
+    {
+      "id": "NE-1B",
+      "kind": "future disconnected disposable VM privileged rehearsal",
+      "operation_seconds_max": 600,
+      "containment_seconds_max": 120,
+      "VMs": 1,
+      "bridge": "sc-rh-br0",
+      "namespaces": [
+        "sc-rh-origin",
+        "sc-rh-ingress"
+      ],
+      "veth_pairs_max": 2,
+      "synthetic_runtime_units": 3,
+      "guardian_fallback_units": 2,
+      "root_audit_mode": "0700",
+      "files_mode": "0600",
+      "logs_bytes_max": 16777216,
+      "state_bytes_max": 67108864,
+      "ICMP_initiating_packets_max": 12,
+      "probe_seconds_max": 60,
+      "actual_Engine_containerd_runc_or_workloads": "FORBIDDEN",
+      "activation_wrapper": "must be separately reviewed and VM-bound before authority; current host entrypoints CLOSED"
+    }
+  ],
+  "failure": "exact synthetic stop/remask, retain guard/bridge/IPv6 prevention/audit, disconnected VM; no retry/broad recovery",
+  "cleanup_order": [
+    "sanitized evidence/private audit receipt",
+    "exact stopped/masked proof",
+    "owned unchanged fixture processes/units/veths/namespaces/bridge",
+    "verify no owned exposure",
+    "unchanged owned guard tables LAST"
+  ],
+  "remains_unqualified": [
+    "production kernel/manager/device/offload/VPN equivalence",
+    "socket-only or transient kernel namespace references",
+    "actual runtime startup and metadata subprocesses",
+    "peer authority and counter attribution",
+    "boot/power-loss recovery",
+    "runtime growth",
+    "production app/key recovery and Tower"
+  ],
+  "privileged_inspection_or_rehearsal_performed": false,
+  "readonly_command_templates": {
+    "kernel": [
+      [
+        "uname",
+        "-r"
+      ],
+      [
+        "dpkg-query",
+        "-W",
+        "-f=${Package}\\t${Version}\\t${db:Status-Abbrev}\\n",
+        "linux-image-@BOUND_RELEASE@",
+        "linux-modules-@BOUND_RELEASE@",
+        "systemd",
+        "iproute2",
+        "nftables"
+      ]
+    ],
+    "managers": [
+      [
+        "systemctl",
+        "--no-pager",
+        "--no-ask-password",
+        "show",
+        "--all",
+        "systemd-networkd.service",
+        "NetworkManager.service",
+        "-p",
+        "Id",
+        "-p",
+        "LoadState",
+        "-p",
+        "ActiveState",
+        "-p",
+        "SubState",
+        "-p",
+        "FragmentPath",
+        "-p",
+        "DropInPaths",
+        "-p",
+        "ExecStart"
+      ],
+      [
+        "networkctl",
+        "--no-pager",
+        "list"
+      ],
+      [
+        "nmcli",
+        "--terse",
+        "--fields",
+        "DEVICE,TYPE,STATE",
+        "device",
+        "status"
+      ]
+    ],
+    "per_pinned_namespace": [
+      [
+        "ip",
+        "-j",
+        "-d",
+        "link",
+        "show"
+      ],
+      [
+        "tc",
+        "-j",
+        "-d",
+        "qdisc",
+        "show",
+        "dev",
+        "@BOUND_IFACE@"
+      ],
+      [
+        "tc",
+        "-j",
+        "-d",
+        "filter",
+        "show",
+        "dev",
+        "@BOUND_IFACE@",
+        "ingress"
+      ],
+      [
+        "tc",
+        "-j",
+        "-d",
+        "filter",
+        "show",
+        "dev",
+        "@BOUND_IFACE@",
+        "egress"
+      ],
+      [
+        "tc",
+        "-j",
+        "-d",
+        "filter",
+        "show",
+        "dev",
+        "@BOUND_IFACE@",
+        "parent",
+        "@OBSERVED_PARENT@"
+      ],
+      [
+        "bpftool",
+        "-j",
+        "net",
+        "show"
+      ]
+    ],
+    "host_network_metadata": [
+      [
+        "bpftool",
+        "-j",
+        "link",
+        "show"
+      ],
+      [
+        "ethtool",
+        "-k",
+        "@BOUND_HARDWARE_IFACE@"
+      ],
+      [
+        "devlink",
+        "-j",
+        "dev",
+        "eswitch",
+        "show",
+        "@MAPPED_DEVICE@"
+      ],
+      [
+        "findmnt",
+        "-J",
+        "-t",
+        "nsfs",
+        "-o",
+        "TARGET,FSTYPE,SOURCE"
+      ]
+    ],
+    "execution_form": "future structured argv only; no shell interpolation; nsenter --net=<inherited validated nsfs FD> for namespace reads",
+    "paths": "Exact release/interface/FD/device and applicable policy files privately prefilled/hash-bound before future approval; no template is an execution command now"
+  }
+}

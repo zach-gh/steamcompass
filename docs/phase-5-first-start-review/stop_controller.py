@@ -7,6 +7,7 @@ The proposed host stop adapter is reviewable but deliberately not executable.
 import json
 import math
 import os
+import re
 import stat
 import subprocess
 import time
@@ -15,6 +16,60 @@ from pathlib import Path
 UNITS = ("docker.socket", "docker.service", "containerd.service")
 MASK_ROOT = Path("/etc/systemd/system")
 HOST_EXECUTION_ENABLED = False
+
+
+class StatusError(ValueError):
+    """Incomplete or unexpected systemctl serialization is not inactivity proof."""
+
+
+def status_fields(unit):
+    if unit not in UNITS:
+        raise StatusError("unexpected unit")
+    fields = {"Id", "LoadState", "ActiveState", "SubState", "ControlPID", "Job"}
+    if unit.endswith(".service"):
+        fields.add("MainPID")
+    return fields
+
+
+def parse_unit_status(text, unit):
+    required = status_fields(unit)
+    if not isinstance(text, str) or len(text) > 16384 or not text:
+        raise StatusError("bounded status text required")
+    values = {}
+    for line in text.splitlines():
+        if "=" not in line:
+            raise StatusError("malformed status line")
+        key, value = line.split("=", 1)
+        if key not in required or key in values:
+            raise StatusError("unexpected or duplicate status field")
+        values[key] = value
+    if set(values) != required or values["Id"] != unit:
+        raise StatusError("missing field or wrong unit")
+    if values["LoadState"] not in {"loaded", "masked"}:
+        raise StatusError("unexpected load state")
+    for key in ["ActiveState", "SubState"]:
+        if not re.fullmatch(r"[a-z][a-z-]{0,63}", values[key]):
+            raise StatusError("malformed state")
+    for key in required & {"MainPID", "ControlPID"}:
+        if not re.fullmatch(r"0|[1-9][0-9]{0,9}", values[key]) or int(values[key]) > 2**32 - 1:
+            raise StatusError("malformed PID")
+    # systemctl's Job (uo) printer emits an EMPTY value for D-Bus job id zero.
+    # --all is mandatory so that absence of the Job field cannot masquerade as it.
+    job = values["Job"]
+    if job != "" and (not re.fullmatch(r"[1-9][0-9]{0,9}", job) or int(job) > 2**32 - 1):
+        raise StatusError("malformed serialized job")
+    return values
+
+
+def status_is_inactive(text, unit):
+    values = parse_unit_status(text, unit)
+    return (
+        values["ActiveState"] == "inactive"
+        and values["SubState"] == "dead"
+        and values["ControlPID"] == "0"
+        and (not unit.endswith(".service") or values["MainPID"] == "0")
+        and values["Job"] == ""
+    )
 
 
 def stop_reason(now, armed, lease, *, cancellation=False, protection=True):
@@ -52,8 +107,9 @@ def contain(backend, reason):
             if value is False:
                 errors.append(label)
             return value
-        except (OSError, RuntimeError, ValueError, subprocess.SubprocessError):
-            errors.append(label)
+        except Exception as error:
+            # Ordinary adapter/status failures must not skip later exact protections.
+            errors.append(label + ":" + type(error).__name__)
             return None
 
     attempt("durable_latch", lambda: backend.latch(reason))
@@ -89,8 +145,8 @@ def watch(backend):
         try:
             now, armed, lease, cancelled, protection = backend.lease_snapshot()
             reason = stop_reason(now, armed, lease, cancellation=cancelled, protection=protection)
-        except (OSError, RuntimeError, ValueError, KeyError, TypeError):
-            reason = "lease_or_clock_read_failed"
+        except Exception as error:
+            reason = "lease_or_clock_read_failed:" + type(error).__name__
         if reason:
             return contain(backend, reason)
         backend.pause(0.25)
@@ -240,29 +296,12 @@ class HostDraft:
 
     def inactive(self, units, deadline=None):
         for unit in units:
+            properties = sorted(status_fields(unit))
             fields = self.command(
-                [
-                    "show",
-                    unit,
-                    "-p",
-                    "ActiveState",
-                    "-p",
-                    "SubState",
-                    "-p",
-                    "MainPID",
-                    "-p",
-                    "ControlPID",
-                    "-p",
-                    "Job",
-                ],
+                ["show", "--all", unit, *sum((["-p", p] for p in properties), [])],
                 deadline=deadline,
             )
-            data = dict(line.split("=", 1) for line in fields.splitlines() if "=" in line)
-            if data.get("ActiveState") != "inactive" or data.get("SubState") != "dead":
-                return False
-            if data.get("MainPID", "0") != "0" or data.get("ControlPID", "0") != "0":
-                return False
-            if data.get("Job", "0").split()[0] != "0":
+            if not status_is_inactive(fields, unit):
                 return False
         return True
 

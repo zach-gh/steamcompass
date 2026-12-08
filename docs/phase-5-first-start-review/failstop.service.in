@@ -4,7 +4,7 @@ Description=SteamCompass finite FS-1 fallback containment
 
 [Service]
 Type=oneshot
-ExecStart=/usr/bin/python3 -I -S @ROOT_SLOT@/stop_entry.py
+ExecStart=/usr/bin/python3 -I -S @ROOT_SLOT@/guardian_integration.py --host-role fallback --root @ROOT_SLOT@ --binding @PRIVATE_BINDING_SHA@
 TimeoutStartSec=130s
 Restart=no
 UMask=0077

@@ -1,0 +1,10 @@
+[Unit]
+Description=NE-1B SYNTHETIC root-only Unix socket
+
+[Socket]
+ListenStream=/run/docker.sock
+SocketUser=root
+SocketGroup=root
+SocketMode=0600
+RemoveOnStop=yes
+Service=docker.service

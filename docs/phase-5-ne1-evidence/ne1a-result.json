@@ -1,0 +1,208 @@
+{
+  "scope": "ONE_READONLY_NE1A_AT_ACCEPTED_76a0d4e",
+  "status": "INCOMPLETE",
+  "commands_attempted": 108,
+  "command_output_bytes": 56942,
+  "duration_seconds": 0.365,
+  "kernel_release": "7.0.0-44-generic",
+  "guardian_binary_bindings_observed": 2,
+  "process_entries": 418,
+  "FD_links_read": 3198,
+  "pinned_namespaces": 7,
+  "nsfs_mount_metadata_rows": 2,
+  "policy_files": {
+    "systemd": 19,
+    "NetworkManager": 5
+  },
+  "manager_states": {
+    "NetworkManager": "active/running",
+    "systemd-networkd": "inactive/dead; not future exclusion"
+  },
+  "native_ruleset_listings": 7,
+  "native_objects": {
+    "nft_table": 9,
+    "nft_chain": 30,
+    "nft_rule": 47,
+    "TC_filter_records": 0,
+    "nft_flowtable": 0
+  },
+  "hook_priorities": [
+    {
+      "family": "inet",
+      "hook": "forward",
+      "priority": "-110",
+      "count": 1
+    },
+    {
+      "family": "inet",
+      "hook": "input",
+      "priority": "-110",
+      "count": 1
+    },
+    {
+      "family": "ip",
+      "hook": "forward",
+      "priority": "0",
+      "count": 1
+    },
+    {
+      "family": "ip",
+      "hook": "input",
+      "priority": "0",
+      "count": 1
+    },
+    {
+      "family": "ip",
+      "hook": "output",
+      "priority": "0",
+      "count": 1
+    },
+    {
+      "family": "ip",
+      "hook": "postrouting",
+      "priority": "-150",
+      "count": 1
+    },
+    {
+      "family": "ip",
+      "hook": "postrouting",
+      "priority": "100",
+      "count": 1
+    },
+    {
+      "family": "ip",
+      "hook": "prerouting",
+      "priority": "-150",
+      "count": 1
+    },
+    {
+      "family": "ip",
+      "hook": "prerouting",
+      "priority": "-300",
+      "count": 1
+    },
+    {
+      "family": "ip6",
+      "hook": "forward",
+      "priority": "0",
+      "count": 1
+    },
+    {
+      "family": "ip6",
+      "hook": "input",
+      "priority": "0",
+      "count": 1
+    },
+    {
+      "family": "ip6",
+      "hook": "output",
+      "priority": "0",
+      "count": 1
+    },
+    {
+      "family": "ip6",
+      "hook": "postrouting",
+      "priority": "-150",
+      "count": 1
+    },
+    {
+      "family": "ip6",
+      "hook": "postrouting",
+      "priority": "100",
+      "count": 1
+    },
+    {
+      "family": "ip6",
+      "hook": "prerouting",
+      "priority": "-150",
+      "count": 1
+    },
+    {
+      "family": "ip6",
+      "hook": "prerouting",
+      "priority": "-300",
+      "count": 1
+    }
+  ],
+  "native_transform_expression_counts": {
+    "xt_target:CHECKSUM": 1,
+    "xt_target:CONNMARK": 4,
+    "xt_target:MASQUERADE": 3
+  },
+  "TC_listings": 33,
+  "qdisc_kinds": {
+    "noqueue": 9,
+    "mq": 1,
+    "fq_codel": 8
+  },
+  "BPF_listings": 8,
+  "BPF_metadata_array_record_counts": {
+    "xdp": 0,
+    "tc": 0,
+    "flow_dissector": 0,
+    "netfilter": 0
+  },
+  "all_namespace_default_route_records": 3,
+  "missing": {
+    "kernel_config_over_256KiB": 1,
+    "FD_process_entry_caps": 4,
+    "FD_reference_races": 1,
+    "out_of_root_nsfs_mount_references": 2,
+    "compatibility_listing_dispatch_failures": 14,
+    "sysfs_advertised_size_failures": 2,
+    "TC_abbreviated_observed_parent_syntax_not_queried": 8
+  },
+  "missing_records_total": 27,
+  "limits_enlarged": false,
+  "inspection_repeated": false,
+  "host_writes_or_runtime_or_probes_or_kernel_transaction": false,
+  "scope_limits": [
+    "manager main/internal configuration, /usr/local policies and drop-ins/custom handlers not inspected",
+    "inactive manager does not exclude future activation",
+    "FD/socket/transient/kernel-only namespace references incomplete",
+    "TC class descendants/unknown expressions and external hardware paths unqualified",
+    "compatibility saves failed due inspector multicall argv identity error; native nft view does not replace all compatibility views",
+    "hardware feature/switchdev commands not reached after sysfs metadata refusal",
+    "TC qdisc has abbreviated :N parent syntax not recognized by executed inspector; these observed parents were not queried; precise retained gap, no rerun"
+  ],
+  "semantic_equality_with_historical_state": "NOT_ASSERTED; point-in-time observations only",
+  "NE1B_execution_authority": false,
+  "native_xt_extensions": [
+    {
+      "type": "match",
+      "name": "addrtype",
+      "count": 2
+    },
+    {
+      "type": "match",
+      "name": "comment",
+      "count": 6
+    },
+    {
+      "type": "match",
+      "name": "conntrack",
+      "count": 1
+    },
+    {
+      "type": "target",
+      "name": "CHECKSUM",
+      "count": 1
+    },
+    {
+      "type": "target",
+      "name": "CONNMARK",
+      "count": 4
+    },
+    {
+      "type": "target",
+      "name": "MASQUERADE",
+      "count": 3
+    },
+    {
+      "type": "target",
+      "name": "REJECT",
+      "count": 2
+    }
+  ],
+  "native_transform_expression_counts_cannot_clear_xt_semantics": true
+}

@@ -285,6 +285,11 @@ class FileFake:
             append_event(self.s, event)
         return True
 
+    def submit(self, unit):
+        state = self.s.read("units.json")
+        state[unit] = "active"
+        self.s.write("units.json", state)
+
     def stop(self, units):
         self.fault("stop:" + units[0])
         with self.s.lock("gate.lock", self.b["limits"]["lock"]):
@@ -378,7 +383,16 @@ def serialized_contain(store, binding, reason, *, adapter_factory=FileFake):
         return {"status": "COMPETING_CONTAINMENT_UNPROVEN", "errors": ["bounded_competition"]}
 
 
-def submit_start(store, binding, unit, *, live=None, delay=0):
+def submit_start(
+    store,
+    binding,
+    unit,
+    *,
+    live=None,
+    delay=0,
+    adapter_factory=FileFake,
+    validator=validate_binding,
+):
     if unit not in UNITS:
         raise ValueError("exact unit")
     with store.lock("gate.lock", binding["limits"]["lock"]):
@@ -387,7 +401,7 @@ def submit_start(store, binding, unit, *, live=None, delay=0):
         if not store.exists("ready.json") or not store.exists("fallback-ready.json"):
             raise RuntimeError("guardian pair not ready")
         expected = store.expected_binding
-        validate_binding(store, expected)
+        validator(store, expected)
         actors = store.read("actors.json")
         arm_digest = digest(store.path("armed.json"))
         if store.read("ready.json") != {
@@ -423,9 +437,7 @@ def submit_start(store, binding, unit, *, live=None, delay=0):
                 raise ValueError("authored submission delay bound")
             time.sleep(delay)
         append_event(store, {"event": "start-intent", "unit": unit})
-        state = store.read("units.json")
-        state[unit] = "active"
-        store.write("units.json", state)
+        adapter_factory(store, binding).submit(unit)
         append_event(store, {"event": "start", "unit": unit})
     # No lock is held for status waits / operation lifetime.
 
@@ -439,10 +451,20 @@ def wait_file(store, name, seconds):
     return store.read(name)
 
 
-def worker(root, expected, role, channel_fd, inhibit_fd):
-    store = Store(root)
+def worker(
+    root,
+    expected,
+    role,
+    channel_fd,
+    inhibit_fd,
+    *,
+    store_factory=Store,
+    validator=validate_binding,
+    adapter_factory=FileFake,
+):
+    store = store_factory(root)
     store.attach_inhibit(inhibit_fd)
-    binding = validate_binding(store, expected)
+    binding = validator(store, expected)
     limits = binding["limits"]
     if role == "fallback":
         actors = wait_file(store, "actors.json", limits["ready"])
@@ -460,7 +482,7 @@ def worker(root, expected, role, channel_fd, inhibit_fd):
             reason = "guardian_horizon"
         else:
             reason = "guardian_exit"
-        return serialized_contain(store, binding, reason)
+        return serialized_contain(store, binding, reason, adapter_factory=adapter_factory)
     armed_at = boottime()
     store.write(
         "armed.json", {"at": armed_at, "deadline": armed_at + limits["operation"]}, once=True
@@ -505,7 +527,9 @@ def worker(root, expected, role, channel_fd, inhibit_fd):
                     line, buffer = buffer.split(b"\n", 1)
                     if line != b"LEASE":
                         reason = "owner_protocol"
-                        return serialized_contain(store, binding, reason)
+                        return serialized_contain(
+                            store, binding, reason, adapter_factory=adapter_factory
+                        )
                     # Timestamp is recorded HERE, never supplied by owner/dispatcher.
                     store.write("lease.json", {"received": boottime()})
                     first = True
@@ -528,7 +552,7 @@ def worker(root, expected, role, channel_fd, inhibit_fd):
             elif now - store.read("armed.json")["at"] >= limits["lease"]:
                 reason = "initial_lease_missing"
                 break
-        return serialized_contain(store, binding, reason)
+        return serialized_contain(store, binding, reason, adapter_factory=adapter_factory)
     finally:
         os.close(peer_fd)
 

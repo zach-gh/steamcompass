@@ -1,5 +1,7 @@
 # NONPERSISTENT Engine-only first-start review package
 
+**Later authority/evidence December8:** accepted76a0d4e authored closure; ONE NE-1A inspection completed INCOMPLETE. [Actual findings, inspector defects, closed VM artifacts and next decisions](PHASE-5-NE1-RESULTS.md) govern the latest handoff. No repeat inspection, NE-1B or first-start execution is authorized. The proposal and historical evidence below retain their original scope; no operational waiver/deadline follows.
+
 December 7, 2026 Eastern. **Controller-closure revision for independent review; first-start execution NO-GO.** 4bc7850 is accepted preparation only, with no operational advisory waiver. One authorized bounded read-only inspection completed. No startup/unmask, firewall/kernel check or publication, allocation, probe, package change, runtime CLI/API or workload was performed. Remaining technical and owner decisions below must be resolved before an execution handoff. No new root attempt slot exists.
 
 Acceptance mapping: SEC-01/07 (privileged runtime, isolation, advisories) and OPS-01/02 (bounded operation and recovery). Governing [v1 acceptance](V1-ACCEPTANCE-SPEC.md), [security](SECURITY-PRIVACY.md), [requirements](REQUIREMENTS.md) and [provider contracts](PROVIDER-TECHNICAL-VALIDATION.md) remain unchanged. This package closes no operational/security acceptance gate.

@@ -1,0 +1,76 @@
+{
+  "scope": "NE1B_SYNTHETIC_ONLY",
+  "production_activation": false,
+  "slot": "/var/lib/steamcompass-ne1b/rehearsal-ONCE",
+  "VM": {
+    "destination_role": "DISCONNECTED_DISPOSABLE_NE1B_VM",
+    "proposed_name": "steamcompass-ne1b-disconnected",
+    "machine_id": null,
+    "boot_id": null,
+    "kernel_release": null,
+    "systemd_version": null,
+    "DMI_vendor": null,
+    "DMI_product": null,
+    "console_owner": null,
+    "snapshot_receipt": null,
+    "NICs": 0,
+    "passthrough": false,
+    "production_mounts_or_secrets": false
+  },
+  "dependencies": {
+    "/usr/bin/python3": {
+      "canonical": null,
+      "sha256": null
+    },
+    "/usr/bin/systemctl": {
+      "canonical": null,
+      "sha256": null
+    },
+    "/usr/sbin/ip": {
+      "canonical": null,
+      "sha256": null
+    },
+    "/usr/sbin/nft": {
+      "canonical": null,
+      "sha256": null
+    },
+    "/usr/bin/ping": {
+      "canonical": null,
+      "sha256": null
+    }
+  },
+  "code": {
+    "guardian_integration.py": null,
+    "stop_controller.py": null,
+    "vm_runtime.py": null,
+    "idle_fixture.py": null,
+    "vm_guard.nft": null,
+    "docker.socket": null,
+    "docker.service": null,
+    "containerd.service": null,
+    "steamcompass-fs1-guardian.service": null,
+    "steamcompass-fs1-failstop.service": null,
+    "vm_network.py": null
+  },
+  "rendered_units": {
+    "docker.socket": null,
+    "docker.service": null,
+    "containerd.service": null
+  },
+  "limits": {
+    "operation": 300,
+    "lease": 5,
+    "lock": 4,
+    "shutdown": 120,
+    "ready": 5,
+    "poll": 0.25
+  },
+  "budgets": {
+    "total_seconds": 600,
+    "containment_seconds": 120,
+    "log_bytes": 16777216,
+    "state_bytes": 67108864
+  },
+  "case": null,
+  "network_exercise": null
+}

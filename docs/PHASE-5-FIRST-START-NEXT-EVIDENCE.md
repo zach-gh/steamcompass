@@ -1,5 +1,7 @@
 # Next evidence plan NE-1 — proposal only, execution NOT AUTHORIZED
 
+**Later authority/evidence December8:** accepted76a0d4e authored closure; ONE NE-1A inspection completed INCOMPLETE. [Actual findings, inspector defects, closed VM artifacts and next decisions](PHASE-5-NE1-RESULTS.md) govern the latest handoff. No repeat inspection, NE-1B or first-start execution is authorized. The proposal and historical evidence below retain their original scope; no operational waiver/deadline follows.
+
 Accepted baseline4bc7850 is preparation only. No startup/advisory waiver follows. This is ONE finite proposed work package with two separately gated phases; it is not a trusted-terminal command to run. Private identities, exact observed interface/namespace bindings, kernel-release-derived paths, fixture VM identity and new audit slot must be reviewed/prefilled outside the repository before authority is requested. No current production/root attempt slot is assigned.
 
 ## NE-1A: bounded read-only prerequisite facts

@@ -1,0 +1,14 @@
+[Unit]
+Description=NE-1B independent fallback ONLY
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/python3 -I -S -B @ROOT_SLOT@/vm_runtime.py --role fallback --root @ROOT_SLOT@ --binding @VM_BINDING_SHA@
+Restart=no
+RuntimeMaxSec=430s
+TimeoutStartSec=5s
+TimeoutStopSec=130s
+KillMode=control-group
+UMask=0077
+StandardOutput=null
+StandardError=null

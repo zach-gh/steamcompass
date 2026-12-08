@@ -1,0 +1,144 @@
+{
+  "scope": "ONE_NE1A_READONLY_INCOMPLETE_PLUS_CLOSED_NE1B_PREPARATION",
+  "base_commit_grouped": "76a0d4eb 1d7ba181 46543003 03af4b9a 0843241c",
+  "authored_checks": {
+    "prior_authored": {
+      "scope": "AUTHORED_ONLY_NO_HOST_IO",
+      "cases": {
+        "lease_ok": "PASS",
+        "disconnect": "PASS",
+        "deadline": "PASS",
+        "clock_backwards": "PASS",
+        "future_lease": "PASS",
+        "start_gate_latch_and_protection": "PASS",
+        "success": "PASS",
+        "audit_failure_still_stops": "PASS",
+        "docker_stop_failure_still_masks_and_stops_containerd": "PASS",
+        "foreign_mask_still_masks_others": "PASS",
+        "failed_reload_still_waits_and_stops": "PASS",
+        "hung_docker_still_stops_containerd": "PASS",
+        "failed_final_proof_no_success": "PASS",
+        "final_audit_failure_no_success": "PASS",
+        "guardian_disconnect_with_fake_clock": "PASS",
+        "guardian_cancellation": "PASS",
+        "host_entry_closed_before_any_io": "PASS",
+        "nonfinite_clock_refused": "PASS",
+        "guard_renderer_closed_parameters_and_owned_drops": "PASS",
+        "authored_pre_exposure_gate_failures": "PASS",
+        "fresh_lease_cannot_extend_absolute_deadline": "PASS",
+        "all_partial_start_phases_request_all_exact_stops": "PASS"
+      }
+    },
+    "prior_integration": {
+      "scope": "NONROOT_AUTHORED_SCRATCH_ONLY",
+      "cases": {
+        "documented_empty_Job_no_IndexError_service_and_socket": "PASS",
+        "every_missing_required_field_rejected_no_PID_or_Job_defaults": "PASS",
+        "every_duplicate_field_rejected": "PASS",
+        "malformed_unexpected_and_active_status_fail_proof": "PASS",
+        "remaining_containerd_and_masks_after_parse": "PASS",
+        "remaining_containerd_and_masks_after_IndexError": "PASS",
+        "remaining_containerd_and_masks_after_command": "PASS",
+        "real_inactive_parser_via_authored_command_adapter": "PASS",
+        "atomic_complete_create_only_publication_with_short_writes": "PASS",
+        "independent_guardian_owner_disconnect_partial_start": "PASS",
+        "cancellation_without_owner_EOF": "PASS",
+        "absolute_deadline_not_extended_by_live_owner_channel": "PASS",
+        "start_stop_race_serialized_no_post_latch_start": "PASS",
+        "independent_fallback_after_guardian_process_exit": "PASS",
+        "guardian_stops_when_independent_fallback_exits": "PASS",
+        "scratch_containment_continues_after_latch": "PASS",
+        "scratch_containment_continues_after_journal": "PASS",
+        "scratch_containment_continues_after_inspection:docker.socket": "PASS",
+        "scratch_containment_continues_after_stop:docker.socket": "PASS",
+        "owner_process_death_EOF_independent_pair_lifetime": "PASS",
+        "failed_durable_latch_shared_inhibit_closes_live_owner_starts": "PASS",
+        "shared_start_lock_released_before_inactivity_waits": "PASS",
+        "changed_readiness_cannot_authorize_any_mutation": "PASS",
+        "protected_binding_digest_change_rejected": "PASS",
+        "bounded_competing_containment_never_claims_success": "PASS",
+        "exact_host_dependency_pins_and_root_ancestry_authored_metadata": "PASS",
+        "real_host_entry_closed": "PASS"
+      }
+    },
+    "inspector": {
+      "scope": "NONROOT_AUTHORED_ONLY",
+      "cases": {
+        "bounded_synthetic_child_capture": "PASS",
+        "output_bound_fails_incomplete": "PASS",
+        "command_time_fails_incomplete": "PASS",
+        "command_count_fails_incomplete": "PASS",
+        "nonzero_command_preserved": "PASS",
+        "missing_reference_preserved": "PASS",
+        "unbound_nonroot_entry_refuses_before_inspection": "PASS"
+      }
+    },
+    "VM_adapter": {
+      "scope": "NONROOT_AUTHORED_ADAPTERS_ONLY",
+      "cases": {
+        "VM_CLI_closed_before_any_host_read": "PASS",
+        "idle_fixture_closed_before_any_host_read": "PASS",
+        "VM_adapter_remaining_containment_after_inspection:docker.socket": "PASS",
+        "VM_adapter_remaining_containment_after_stop:docker.socket": "PASS",
+        "VM_adapter_uses_same_strict_status_parser": "PASS",
+        "effective_service_socket_schemas_and_inherited_override_refusal_authored": "PASS",
+        "VM_submission_exact_nonblocking_argv_authored_adapter": "PASS",
+        "production_entries_unchanged_closed": "PASS",
+        "invalid_placeholder_VM_binding_has_no_authority": "PASS",
+        "VM_guard_exactly_two_owned_name_substitutions_only": "PASS",
+        "pure_ICMP_header_ID_destination_and_truncation_attribution": "PASS"
+      }
+    },
+    "proposed_corrections": {
+      "scope": "NONROOT_SCRATCH_PROPOSAL_ONLY",
+      "cases": {
+        "proposed_multicall_alias_retained_with_resolved_dependency_check": "PASS",
+        "proposed_sysfs_apparent_size_does_not_raise_actual_read_bound": "PASS",
+        "proposed_abbreviated_observed_parent_is_queried_no_tree_expansion": "PASS",
+        "executed_public_source_unchanged_proposal_applied_in_scratch_only": "PASS"
+      }
+    }
+  },
+  "static": {
+    "ruff_check": "PASS",
+    "ruff_format": "PASS 303 Python files",
+    "syntax_JSON_review_links": "PASS",
+    "package_equality": "PASS 97 source/assets",
+    "historical_results_original_checks_controller_and_guard": "UNCHANGED",
+    "application_tests_migrations_locks_normalizer_contracts": "UNCHANGED",
+    "repository_privacy_scan": "PASS 1296 source files, zero findings"
+  },
+  "NE1A": "ONE operator inspection, INCOMPLETE; exact missing evidence in ne1a-result.json; no rerun",
+  "NE1A_proposed_fixes": "applied ONLY to retained nonroot scratch copy, not executed inspector/private records",
+  "VM_privileged_execution": "NONE; entry/idle constants false and binding invalid",
+  "unexecuted": [
+    "NE-1B root handshake/controller or packet rehearsal",
+    "production startup or runtime execution",
+    "active probes or peer changes",
+    "package download/install/substitution",
+    "additional privileged host reads",
+    "provider/G1/Tower/ordinary selection",
+    "PR/merge/release"
+  ],
+  "operational_advisory_waiver": false,
+  "active_advisory_deadline": null,
+  "artifact_sha256_grouped": {
+    "VM-binding.UNAPPROVED.json": "706f8df0 d83896e4 6888df93 82dd1116 aa0a904d a762abca e6d74719 7b04c8be",
+    "containerd.service": "1949d13a 7ab185e2 7d647043 51b12584 67360573 cb3b383d 26836707 d5a65b5c",
+    "docker.service": "e1f5616f dd3fa804 11109ae6 cb77291a d5e60a19 04eebca5 622e7e00 008bb915",
+    "docker.socket": "24850058 42794726 f91cb4cc 8a301dee 1ebcfcea cb6e45d6 64ff13a1 cad7ea9c",
+    "idle_fixture.py": "866a78f8 2e624bef 666daa48 5cd09070 efd571c1 5df92c57 0f9a8be5 78eca0ca",
+    "inspector-fixes.PROPOSED.patch": "d08fbf46 660cfa5d ecdc64a0 11305032 d2abab80 0fc92c0d 66e17f32 4f5fc949",
+    "inspector_checks.py": "2c7d1ffa 159e22a4 d2c38a87 b7878257 1a5b633a 1d52820a fce34871 f0ea8894",
+    "ne1a-result.json": "38fd8cd2 84237b62 8ce5ba74 53b11ee0 a6c64b85 45de03c5 bf4e3460 b1d17b54",
+    "ne1a_inspector.py": "862d9dd6 41ed9119 c5e28d8e 30def956 e498eb4f dee3b2ac 20718e36 5f209bc4",
+    "proposed_fix_checks.py": "0ad17c04 edf2a7d2 2d547175 c59110fa 21d7e0d4 53acfa36 20038a35 893c0e8e",
+    "steamcompass-fs1-failstop.service": "8e4e426b 5424040b 7c3b552c 948cf0f4 dc8ae12e 62b7af15 0ea006e0 7b2a92a7",
+    "steamcompass-fs1-guardian.service": "fad97c12 e7a3353d f2bf6661 3504ad41 32d6abfd ece28c13 4a1285e0 39af2642",
+    "vm_authored_checks.py": "8f8dafc8 6a20042b 9c904985 87c28a97 d7b817d4 00b47a2c 1c6af845 609884ac",
+    "vm_guard.nft": "13fcfd04 351a0754 3fc87988 5f3ddda2 a05f866d e5ed0c85 b215a281 fada5b12",
+    "vm_network.py": "e21cc1d2 54d31403 43826584 1285dd1c 845cd2c6 a4d9a7b5 80436524 aac2f26b",
+    "vm_runtime.py": "cfb86935 cbfcfbc4 fde07b1e 560efadb 39e86817 10179de6 590c15a2 2be55118"
+  },
+  "hosted_checks": "normal single push workflow; final exact-head run reported separately without second push"
+}

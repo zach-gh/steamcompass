@@ -457,3 +457,7 @@ The maintainer accepts the [five IPv4 compatibility reads](PHASE-5-HTTPS-IPV4-SC
 ## D-060 — Local synthetic daily-use evidence (2026-12-09 Eastern)
 
 The [daily-use report](PHASE-5-DAILY-USE-READINESS.md) records application lifespan restart with saved local edits, a killed fixture sync just before snapshot commit, failed sync and successful recovery, and verified CLI backup and restore with separately held synthetic key material. A focused library health presentation change shows the degraded state and the retained observations. Host, live sync, operator recovery and LAN qualification remain open. The connected preview package acquisition, installation and launch decisions remain on HOLD. Publish one sanitized checkpoint with normal hosted checks and stop for independent review. No PR.
+
+## D-061 — Native Window 1 scoped acceptance
+
+The maintainer accepts the [native Window 1 result](PHASE-5-NATIVE-WINDOW-1-RESULTS.md) for the exact local supervisor and disposable synthetic state exercised at ef6d5d5. Verified fresh login and saved edits after restart, separation from the maintenance worker, pidfd interruption, real lease fencing, one replacement snapshot and final closure. Publish one sanitized documentation checkpoint with normal hosted checks and no PR. Keep private records and state. Window 2 recovery access proof and timed restore remain separate. Live sync, LAN, connected HTTPS, Mojito first-start, and all existing HOLDs remain.

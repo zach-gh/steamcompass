@@ -15,7 +15,7 @@ SteamCompass is a planned self-hosted gaming library intelligence dashboard for 
 
 ## Project status
 
-Current review package (December9,2026 Eastern): [HTTPS supplement, trusted archive/static hooks and closed lifetime preparation](docs/PHASE-5-HTTPS-PREPARATION-RESULTS.md). Supplement remains INCOMPLETE with five missing decoded IPv4 views; exact Arch signature verified;14 nonroot authored lifetime cases pass. Installation and connected launch remain HOLD. No further inspection/execution authority.
+Current review package (December 9, 2026 Eastern). The [five scoped IPv4 reads](docs/PHASE-5-HTTPS-IPV4-SCOPED-REVIEW.md) close the recorded decoding gap. The [original preparation report](docs/PHASE-5-HTTPS-PREPARATION-RESULTS.md) retains its INCOMPLETE receipt. Acquisition, installation and connected launch remain HOLD.
 
 Latest review package (December 9, 2026 Eastern): [targeted HTTPS ingress/package decision](docs/PHASE-5-HTTPS-TARGETED-DECISION.md). Bounded privileged capture remains INCOMPLETE after declared caps; cached explicit package plan is not verified payload/hook acceptance. Standard platform pipe-lease/unit lifetime is proposed only. Connected-preview launch remains HOLD; no further inspection/mutation/execution authority.
 

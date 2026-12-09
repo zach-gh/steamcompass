@@ -448,3 +448,8 @@ Prepare closed three-service systemd/cat lifetime with sole owner writer, per-su
 Publish one focused sanitized checkpoint with normal hosted checks and stop independent review; no PR. Preserve prior records/results, retained preview, implementingf28b1f9/runtime,1,336 original identities and spent ledgers. Installation/connected launch HOLD; Mojito NO-GO/NE-1A INCOMPLETE/NE-1B unauthorized/G1 spent-unselected/provider/Tower/licensing/pricing/history/security/public-v1 HOLDs remain. No execution, package change, merge or release.
 
 D-058 security addendum: refreshed nginx primary index lists six1.30.9 fix-boundary findings against reviewed1.30.8, including potentially relevant body-discard/TLS1.3 keepalive paths. F5 details unavailable; no invented function-level exclusion. Prefer official fixed compatible-package/consistent-transaction review before operation, not a waiver or unauthorized substitute/download. Exact authorized archive evidence remains valid; install and launch stay HOLD.
+
+
+## D-059 — Accepted scoped IPv4 supplement (2026-12-09 Eastern)
+
+The maintainer accepts the [five IPv4 compatibility reads](PHASE-5-HTTPS-IPV4-SCOPED-REVIEW.md) as scoped evidence. All five succeeded. The decoded options support the proposed guard and expected connected-LAN return path within the recorded evidence. Preserve the original INCOMPLETE receipt and signed 1.30.8 archive. A fixed signed native package remains unverified. Acquisition, installation and launch remain HOLD. Publish one sanitized checkpoint with normal hosted checks and stop for review. No PR.

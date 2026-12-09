@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "date_eastern": "2026-12-09",
+  "result": "PASS_SYNTHETIC_DESKTOP_LOOPBACK_ONLY",
+  "implementing_application_commit": "f28b1f9",
+  "runtime": {
+    "implementation": "CPython",
+    "version": "3.14.10",
+    "noneditable": true,
+    "locked_distributions": 67,
+    "application_source_assets": 97,
+    "dependency_payload_records": 4892,
+    "changed_payloads_requiring_rehash": 0,
+    "installed_runtime_replaced": false
+  },
+  "owner_observed_passed": [
+    "existing account login",
+    "profile creation and explicit assignment",
+    "browse search and filter",
+    "status and note persistence after navigation",
+    "device context explanations unknown options and exclusion",
+    "unavailable pricing and shared compatibility remain unknown"
+  ],
+  "automated_verified": {
+    "exactly_one_synthetic_profile": true,
+    "exactly_one_intended_assignment": true,
+    "manual_import_preview_no_write": true,
+    "expected_committed_synthetic_games": 2,
+    "saved_status_and_note": true,
+    "device_observation_and_exclusion": true,
+    "credentials_empty": true,
+    "provider_and_schedule_and_delivery_rows_zero": true,
+    "licensed_cache_absent": true
+  },
+  "import_owner_observation": "NOT_COMPLETED field preserved; no separate owner checkpoint for automated CLI item",
+  "shutdown": {
+    "historical_receipt_owned_processes": 3,
+    "all_recorded_exit_codes_zero": true,
+    "original_listener_closed_in_receipt": true,
+    "subsequent_verification_owned_processes_absent": true,
+    "subsequent_verification_preview_listener_absent": true
+  },
+  "historical_receipts": {
+    "earlier_incomplete_receipts": 3,
+    "original_results_preserved": true,
+    "last_stop_label_corrected_by_separate_owner_observation_not_receipt_rewrite": true
+  },
+  "evidence_limits": [
+    "owner observations are not automated retained-session browser assertions",
+    "public summary does not contain protected operands",
+    "offline status owner-attested; no kernel enclosure",
+    "shared desktop privileges",
+    "no full application/preview rerun for documentation publication",
+    "no host or proxy or network inspection for HTTPS plan"
+  ],
+  "publication_checks": {
+    "local_scope": "documentation diff, JSON/link and information-protection checks only",
+    "normal_hosted_workflow": "one push-triggered Foundation checks run; exact result supplied with checkpoint handoff",
+    "redundant_dispatch": false
+  },
+  "remaining_HOLDs": {
+    "mojito_first_start": "NO-GO",
+    "NE-1A": "INCOMPLETE",
+    "NE-1B": "UNAUTHORIZED",
+    "G1": "SPENT_UNSELECTED",
+    "personal_import": "UNAUTHORIZED",
+    "HTTPS_LAN_preview_execution": "UNAUTHORIZED",
+    "public_v1_pricing_comparable_history_compatibility_permissions": "HOLD",
+    "release_and_full_security": "HOLD"
+  },
+  "private_operands_exported": false,
+  "new_execution_authority": false,
+  "exact_commit_and_tree_report": "../PHASE-5-DESKTOP-PREVIEW.md#exact-implementing-identity-and-evidence-provenance"
+}

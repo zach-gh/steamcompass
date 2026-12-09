@@ -63,3 +63,7 @@ Checkpoint1 foundations accepted for continued development. SC-5-01/02/03 correc
 ## Execution-readiness checkpoint, 2026-12-05
 
 [Consolidated readiness](PHASE-5-EXECUTION-READINESS.md) completes execution-ready standalone finite transport/terminal paths and offline operational cache publication/retention.38 new cases plus1129 preserved cases pass all three locked supported runtimes. Eight approved Mojito reads completed; Docker/Compose command availability is the next separately reviewed host prerequisite. Independent review and purpose-specific authority precede actual qualification/acquisition; full production/security/v1 HOLD.
+
+## Accepted synthetic desktop preview — December 9, 2026 Eastern
+
+[Desktop-loopback result](PHASE-5-DESKTOP-PREVIEW.md): completed owner walkthrough, two-record supported manual import, independent saved-state/shutdown checks; all earlier incomplete receipts preserved. [Native authenticated HTTPS laptop/phone proposal](PHASE-5-SYNTHETIC-HTTPS-NEXT.md) is the next usable milestone, pending exact topology/security/client/trust decisions and separate authority. No host inspection or environment creation follows from this plan. Personal import and daily-use restart/failed-sync/local-edit preservation/backup restore/independent key recovery remain separate. Mojito NO-GO, NE-1A INCOMPLETE, NE-1B unauthorized; pricing/comparable-history/compatibility-permission and every release/security HOLD remain.

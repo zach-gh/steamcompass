@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "date_eastern": "2026-12-09",
+  "base_accepted_feasibility": "d8f1f06",
+  "result": "INCOMPLETE_CONNECTED_PREVIEW_HOLD",
+  "root_capture": {
+    "status": "INCOMPLETE",
+    "commands": 80,
+    "output_bytes": 47016,
+    "active_seconds": 0.095,
+    "native_inventory_chains": 100,
+    "native_chains_read": 32,
+    "native_rules_read": 90,
+    "relevant_base_hooks_total": 17,
+    "base_hook_rules_read": 3,
+    "base_hook_rules_missing": 14,
+    "compat_commands": 47,
+    "IPv6_compat_commands": 0,
+    "policy_table_commands": 0,
+    "gap_entries": 74,
+    "gap_classes": [
+      "native chain/depth cap",
+      "compat chain/depth cap",
+      "aggregate command cap"
+    ],
+    "gap_cause": "inspector ordering/traversal; not host control failure",
+    "rerun_or_bounds_expansion": false
+  },
+  "package_metadata": {
+    "candidate_recommended": "extra/nginx1.30.8-1 x86_64",
+    "alternative_not_selected": "cachyos-extra-v3/nginx1.30.8-1.1 x86_64_v3",
+    "explicit_repository_choice_requires_approval": true,
+    "cached_minimal_plan_package_count": 1,
+    "cached_full_upgrade_plan_package_count": 1,
+    "candidate_file": "nginx-1.30.8-1-x86_64.pkg.tar.zst",
+    "candidate_bytes": 674537,
+    "dependencies": [
+      "glibc",
+      "pcre2",
+      "zlib",
+      "openssl",
+      "mailcap",
+      "libxcrypt"
+    ],
+    "dependency_metadata_satisfied": true,
+    "package_signature_policy": "Required TrustedOnly",
+    "database_signature_policy": "Optional TrustedOnly",
+    "sync_DB_mtime_utc": "2026-12-08T20:09:59Z",
+    "sync_DB_signature_sidecar_present": false,
+    "payload_signature_verified": false,
+    "payload_or_install_scripts_read": false,
+    "cached_file_metadata": "unavailable",
+    "hook_metadata": "directory cap; incomplete; no no-hook inference",
+    "metadata_commands": 8,
+    "command_output_bytes": 3135,
+    "refresh_download_install_upgrade": false
+  },
+  "lifetime_proposal": {
+    "mechanism": "systemd transient services, standard cat and exclusive owner pipe writer",
+    "noninteractive_stop": "close owner writer; EOF ends lease; BindsTo/After stops app/proxy",
+    "privileged_custom_controller": false,
+    "deadline_seconds": 2700,
+    "live_units_or_pipe_created": false,
+    "FD_property_privileged_platform_test": "UNEXECUTED"
+  },
+  "local_checks": "syntax and six authored inspector name/port/reference cases; JSON/links/privacy/whitespace; no app rerun",
+  "owner_observations": "operator reported finished; captured result independently read as INCOMPLETE, not prerequisite acceptance",
+  "preservation": {
+    "retained_application_database_not_accessed": true,
+    "source_and_installed_app_not_replaced": true,
+    "prior_receipts_ledgers_and_original_executed_inspector_preserved": true
+  },
+  "HOLDs": {
+    "connected_preview": "HOLD",
+    "mojito_first_start": "NO-GO",
+    "NE-1A": "INCOMPLETE",
+    "NE-1B": "UNAUTHORIZED",
+    "G1": "SPENT_UNSELECTED",
+    "personal_import": "UNAUTHORIZED",
+    "public_v1_pricing_history_compatibility_security_release": "HOLD"
+  },
+  "normal_hosted_checks": "one push run; exact disposition accompanies handoff",
+  "PR_merge_release": "UNAUTHORIZED"
+}

@@ -71,3 +71,7 @@ Checkpoint1 foundations accepted for continued development. SC-5-01/02/03 correc
 ## Native HTTPS feasibility — December 9, 2026 Eastern
 
 [Bounded findings and concrete native design](PHASE-5-NATIVE-HTTPS-FEASIBILITY.md): no installed named proxy; nginx transaction decision, privileged ingress/return-route evidence, client/DNS/certificate trust and finite stop authority remain. One normal-user inspection completed with preserved gaps; no exposure or state change. Scope-specific synthetic connected acceptance is distinct from full production/daily-use SEC-01–09; personal import, restart/failed-sync preservation, permitted sync and backup/key recovery remain separate. All existing operational/provider/release HOLDs remain.
+
+## Targeted connected-preview decision — December 9, 2026 Eastern
+
+[Targeted ingress/package/unit review](PHASE-5-HTTPS-TARGETED-DECISION.md): one bounded root snapshot remains INCOMPLETE from traversal/caps, not host failure; missing IPv6/policy paths and exact package payload/hooks remain. Proposed platform pipe lease resolves noninteractive stop authority without another privileged controller framework; configuration/unit bytes are inert review text only. No new inspection, package/config/certificate/network creation or launch is authorized. All prior state/receipts and HOLDs remain; next operations require exact independent decisions.

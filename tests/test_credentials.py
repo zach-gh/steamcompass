@@ -108,15 +108,18 @@ def test_wrong_lost_corrupt_and_substituted(ready, failure):
                 with directory(folder) as parent, pytest.raises(CredentialError):
                     decrypt(row, keyring(parent))
                 return
-    with pytest.raises(CredentialError):
+    before_db = db.path.read_bytes()
+    before_keyring = file.read_bytes() if file.exists() else None
+    with pytest.raises(CredentialError, match="Protected credentials"):
         vault.dispatch_secret("steam" if failure == "provider" else "itad", "api-key", mock=True)
-    # Local application and status remain usable, no silent replacement.
+    if failure == "lost":
+        with pytest.raises(CredentialError, match="Protected credentials"):
+            vault.initialize(token, csrf)
+    assert db.path.read_bytes() == before_db
+    assert (file.read_bytes() if file.exists() else None) == before_keyring
+    # Local application and status remain usable, with no silent replacement.
     assert auth.resolve(token).role == "admin"
     assert len(vault.status(token)) == 4
-    if failure == "lost":
-        with pytest.raises(CredentialError):
-            vault.initialize(token, csrf)
-        assert not file.exists()
 
 
 def test_file_source_precedence_and_no_database_copy(ready):

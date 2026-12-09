@@ -453,3 +453,7 @@ D-058 security addendum: refreshed nginx primary index lists six1.30.9 fix-bound
 ## D-059 — Accepted scoped IPv4 supplement (2026-12-09 Eastern)
 
 The maintainer accepts the [five IPv4 compatibility reads](PHASE-5-HTTPS-IPV4-SCOPED-REVIEW.md) as scoped evidence. All five succeeded. The decoded options support the proposed guard and expected connected-LAN return path within the recorded evidence. Preserve the original INCOMPLETE receipt and signed 1.30.8 archive. A fixed signed native package remains unverified. Acquisition, installation and launch remain HOLD. Publish one sanitized checkpoint with normal hosted checks and stop for review. No PR.
+
+## D-060 — Local synthetic daily-use evidence (2026-12-09 Eastern)
+
+The [daily-use report](PHASE-5-DAILY-USE-READINESS.md) records application lifespan restart with saved local edits, a killed fixture sync just before snapshot commit, failed sync and successful recovery, and verified CLI backup and restore with separately held synthetic key material. A focused library health presentation change shows the degraded state and the retained observations. Host, live sync, operator recovery and LAN qualification remain open. The connected preview package acquisition, installation and launch decisions remain on HOLD. Publish one sanitized checkpoint with normal hosted checks and stop for independent review. No PR.

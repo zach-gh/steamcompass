@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "date_eastern": "2026-12-09",
+  "accepted_preview_checkpoint": "1ce9c81",
+  "implementing_application": "f28b1f9; exact identity retained in desktop preview report",
+  "scope": "ONE bounded normal-user read-only native HTTPS feasibility",
+  "result": "NOT_READY_TO_LAUNCH",
+  "observations": {
+    "native_platform": "CachyOS/Arch",
+    "named_native_proxy_packages_installed": false,
+    "missing_recommended_package": "nginx",
+    "observed_python_package": "3.14.10-4",
+    "system_openssl_package": "4.1.1-1.1",
+    "python_ssl_library": "3.5.10",
+    "app_cryptography": "51.0.0",
+    "app_cryptography_openssl": "4.1.1",
+    "system_python_cryptography_package": "51.0.1-1.1",
+    "relevant_runtime_metadata_matches": true,
+    "changed_selected_payload_inputs": 0,
+    "unique_private_physical_route_candidate": true,
+    "selected_interface_has_global_and_link_local_ipv6": true,
+    "ipv6_enabled": true,
+    "bindv6only": 0,
+    "selected_ports_listener_rows": 0,
+    "nft_hook_inventory": "PERMISSION_DENIED_INCOMPLETE",
+    "resolved_and_avahi_active": true,
+    "named_cert_manager_helpers_installed": false,
+    "relevant_certificate_identity": "NOT_SELECTED_OR_READ"
+  },
+  "inspection_accounting": {
+    "commands": 13,
+    "active_seconds": 0.245,
+    "captured_command_bytes": 4977,
+    "captured_fixed_text_file_bytes": 1881,
+    "counts_do_not_measure_total_filesystem_io": true,
+    "initial_dpkg_query": "unavailable; preserved",
+    "explicit_platform_correction": "two installed-package/ownership-only pacman queries; no network repeat"
+  },
+  "recommendation": {
+    "topology": "one proposed native nginx on exact private IPv4:443 to loopback app",
+    "app_mode": "production for HTTPS controls only, not production acceptance",
+    "source_policy": "two owner-confirmed exact client /32s only; unbound until owner supplies them",
+    "ipv6": "no proxy/backend v6 listener, no AAAA; preserve unrelated IPv6",
+    "state": "prefer retained synthetic-instance reuse with separately approved HTTPS config; no DB access/copy here",
+    "remote_reference_package": "Arch nginx1.30.8-1; not a selected CachyOS transaction",
+    "trust": "separately approved dedicated local CA/leaf and two-device trust; no generation now"
+  },
+  "blockers": [
+    "missing native nginx and exact signed compatible transaction/security review",
+    "privileged ingress/compatibility rule evidence unavailable",
+    "non-main policy table/client return-route and exact client bindings",
+    "dedicated hostname collision/DNS authority and actual client certificate trust",
+    "exact finite proxy/app supervision and privileged stop authority not yet reviewed"
+  ],
+  "unexecuted": [
+    "all sudo/root reads",
+    "proxy/runtime launch or validation",
+    "package refresh/download/install",
+    "certificate or key metadata read",
+    "CA/leaf generation or trust changes",
+    "DNS/firewall transaction or device probe",
+    "retained application database access",
+    "walkthrough or full payload re-verification",
+    "G1/provider/Tower/Mojito/NE1B"
+  ],
+  "acceptance_matrix": "bounded synthetic authentication authorization TLS Host Origin CSRF cookies ingress privacy shutdown; not full SEC01-09/daily-use acceptance",
+  "daily_use_separate": [
+    "permitted sync",
+    "restart and failed-sync local-edit/last-known-good preservation",
+    "degraded status",
+    "backup restore",
+    "independent key recovery"
+  ],
+  "HOLDs_unchanged": true,
+  "publication_checks": "JSON/link/privacy/whitespace only locally; one normal hosted push run; exact result accompanies handoff"
+}

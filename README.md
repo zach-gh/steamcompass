@@ -15,6 +15,8 @@ SteamCompass is a planned self-hosted gaming library intelligence dashboard for 
 
 ## Project status
 
+Latest planning evidence (December 9, 2026 Eastern): [native HTTPS feasibility](docs/PHASE-5-NATIVE-HTTPS-FEASIBILITY.md) found no installed native proxy, available selected ports and unresolved privileged ingress/client/trust evidence. The laptop/phone preview remains unlaunched; scope-specific synthetic acceptance is separate from daily use and production.
+
 Latest accepted usable milestone (December 9, 2026 Eastern): [completed synthetic desktop-loopback preview](docs/PHASE-5-DESKTOP-PREVIEW.md), with owner-observed UI results separated from automated state/shutdown evidence. [Laptop/phone HTTPS next-milestone proposal](docs/PHASE-5-SYNTHETIC-HTTPS-NEXT.md) is planning only. No new preview, runtime replacement or LAN exposure is authorized; Mojito first-start remains NO-GO and all HOLDs remain.
 
 Current preparation: [NONPERSISTENT Engine-only first-start draft](docs/PHASE-5-NONPERSISTENT-FIRST-START.md) and [operational advisory refresh](docs/PHASE-5-FIRST-START-OPERATIONAL-ADVISORIES.md). Accepted bounded read-only facts remain separate from startup acceptance. The focused review includes a proposed pre-exposure IPv6-disabled owned bridge, two-table guard, finite controller and seven probe cells, with authored/static evidence and precise missing kernel/bypass/bootstrap/peer/advisory decisions. First-start remains NO-GO; publication authorizes no execution.

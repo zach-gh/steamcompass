@@ -67,3 +67,7 @@ Checkpoint1 foundations accepted for continued development. SC-5-01/02/03 correc
 ## Accepted synthetic desktop preview — December 9, 2026 Eastern
 
 [Desktop-loopback result](PHASE-5-DESKTOP-PREVIEW.md): completed owner walkthrough, two-record supported manual import, independent saved-state/shutdown checks; all earlier incomplete receipts preserved. [Native authenticated HTTPS laptop/phone proposal](PHASE-5-SYNTHETIC-HTTPS-NEXT.md) is the next usable milestone, pending exact topology/security/client/trust decisions and separate authority. No host inspection or environment creation follows from this plan. Personal import and daily-use restart/failed-sync/local-edit preservation/backup restore/independent key recovery remain separate. Mojito NO-GO, NE-1A INCOMPLETE, NE-1B unauthorized; pricing/comparable-history/compatibility-permission and every release/security HOLD remain.
+
+## Native HTTPS feasibility — December 9, 2026 Eastern
+
+[Bounded findings and concrete native design](PHASE-5-NATIVE-HTTPS-FEASIBILITY.md): no installed named proxy; nginx transaction decision, privileged ingress/return-route evidence, client/DNS/certificate trust and finite stop authority remain. One normal-user inspection completed with preserved gaps; no exposure or state change. Scope-specific synthetic connected acceptance is distinct from full production/daily-use SEC-01–09; personal import, restart/failed-sync preservation, permitted sync and backup/key recovery remain separate. All existing operational/provider/release HOLDs remain.

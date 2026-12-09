@@ -75,3 +75,7 @@ Checkpoint1 foundations accepted for continued development. SC-5-01/02/03 correc
 ## Targeted connected-preview decision — December 9, 2026 Eastern
 
 [Targeted ingress/package/unit review](PHASE-5-HTTPS-TARGETED-DECISION.md): one bounded root snapshot remains INCOMPLETE from traversal/caps, not host failure; missing IPv6/policy paths and exact package payload/hooks remain. Proposed platform pipe lease resolves noninteractive stop authority without another privileged controller framework; configuration/unit bytes are inert review text only. No new inspection, package/config/certificate/network creation or launch is authorized. All prior state/receipts and HOLDs remain; next operations require exact independent decisions.
+
+### December9 HTTPS preparation checkpoint — execution still HOLD
+
+[Supplement/static-package/lifetime evidence](PHASE-5-HTTPS-PREPARATION-RESULTS.md):83 bounded reads; preserved INCOMPLETE and five exact missing IPv4 semantic views; trusted Arch archive signature/static four-hook effects;14 authored normal-user lifetime cases. Next decisions are targeted remaining evidence, global installation effects/consistent no-start transaction, owner client/DNS/trust bindings and separately reviewed native controls. No install/launch approval. Reuse accepted synthetic desktop/runtime evidence; no repeated walkthrough. Daily-use and public-v1 obligations remain separate, with all historical records/HOLDs unchanged.

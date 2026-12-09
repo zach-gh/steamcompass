@@ -1,0 +1,101 @@
+{
+  "scope": "preparation only; installation and connected launch HOLD",
+  "base_checkpoint": "0a559fca",
+  "application_commit": "f28b1f9",
+  "runtime": "existing noneditable CPython 3.14.10; unchanged evidence reused",
+  "supplement": {
+    "saved_status": "INCOMPLETE",
+    "commands": 83,
+    "captured_bytes": 29873,
+    "active_seconds": 0.098,
+    "limits": {
+      "commands": 160,
+      "seconds": 120,
+      "per_command_bytes": 32768,
+      "aggregate_bytes": 1048576
+    },
+    "nonzero": "IPv4 default FIB explicitly absent, exit 2",
+    "manual_review_gap": "five decoded IPv4 xt base views not enqueued",
+    "automatic_retry": false
+  },
+  "archive": {
+    "repository": "Arch extra",
+    "name": "nginx",
+    "version": "1.30.8-1",
+    "architecture": "x86_64",
+    "bytes": 674537,
+    "digest": "See SHA256 block in ../PHASE-5-HTTPS-PREPARATION-RESULTS.md",
+    "signature": "PASS_EXISTING_TRUSTED_SIGNER",
+    "public_trust_metadata_unchanged": true,
+    "members": 50,
+    "expanded_bytes": 1783816,
+    "installation_paths": 47,
+    "backup_paths": 9,
+    "install_script": false,
+    "links_setid_capability_headers": false,
+    "executed_payload": false
+  },
+  "hooks": {
+    "definitions": 69,
+    "effective": 68,
+    "multiple_trigger": 6,
+    "negative_target": 3,
+    "negative_only": 0,
+    "overrides": 1,
+    "matching": 4,
+    "matching_names": [
+      "05-snap-pac-pre.hook",
+      "10-limine-snapper-lock.hook",
+      "30-systemd-daemon-reload-system.hook",
+      "zz-snap-pac-post.hook"
+    ],
+    "executed": false,
+    "snapshot_policy_inspected": false
+  },
+  "local_authored": {
+    "targeted_lifetime_tests": 14,
+    "result": "PASS",
+    "seconds": 2.7,
+    "hook_matching_cases": 8,
+    "real_systemd_network_runtime_execution": false,
+    "initial_fixture_failure": "subsecond budget rejected by integer floor; corrected fixture, historical failure retained"
+  },
+  "validation": {
+    "ruff_check": "PASS",
+    "ruff_format": "PASS",
+    "existing_1336_test_identities": "preserved; no existing application tests changed",
+    "full_local_suite": "NOT RERUN",
+    "native_service_rehearsal": "NOT AUTHORIZED",
+    "firewall_check_load": "NOT AUTHORIZED",
+    "normal_hosted_checks": "One automatic push workflow; consult immutable Actions run for measured result"
+  },
+  "private_evidence": "protected task records retained locally; no identities, captures, state or credentials included",
+  "holds": [
+    "installation",
+    "connected launch",
+    "Mojito first-start NO-GO",
+    "NE-1A INCOMPLETE",
+    "NE-1B unauthorized",
+    "G1 spent/unselected",
+    "ordinary compatibility permissions",
+    "pricing/comparable history",
+    "daily-use qualification",
+    "production/security/public release"
+  ],
+  "operational_security": {
+    "status": "HOLD",
+    "reviewed_version": "1.30.8-1",
+    "primary_fixed_stable_boundary": "1.30.9",
+    "unresolved": [
+      "CVE-2026-137663",
+      "CVE-2026-141128",
+      "CVE-2026-141132",
+      "CVE-2026-141133",
+      "CVE-2026-141135",
+      "CVE-2026-141138"
+    ],
+    "potential_proposed_path": "request body discard and TLS1.3 keepalive; detailed function reachability unverified",
+    "detail_source_gap": "F5 loading/CSS error",
+    "recommendation": "official fixed compatible package review before operation; no alternate acquisition/install/waiver"
+  }
+}

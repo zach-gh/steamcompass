@@ -1,0 +1,334 @@
+{
+  "scope": "signed vendor archive contents, not host file observations",
+  "entries": [
+    {
+      "path": "etc",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "etc/logrotate.d",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "etc/logrotate.d/nginx",
+      "type": "regular",
+      "mode": "0o644",
+      "owner": "root:root",
+      "bytes": 216
+    },
+    {
+      "path": "etc/nginx",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "etc/nginx/fastcgi.conf",
+      "type": "regular",
+      "mode": "0o644",
+      "owner": "root:root",
+      "bytes": 1077
+    },
+    {
+      "path": "etc/nginx/fastcgi_params",
+      "type": "regular",
+      "mode": "0o644",
+      "owner": "root:root",
+      "bytes": 1007
+    },
+    {
+      "path": "etc/nginx/koi-utf",
+      "type": "regular",
+      "mode": "0o644",
+      "owner": "root:root",
+      "bytes": 2837
+    },
+    {
+      "path": "etc/nginx/koi-win",
+      "type": "regular",
+      "mode": "0o644",
+      "owner": "root:root",
+      "bytes": 2223
+    },
+    {
+      "path": "etc/nginx/modules.d",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "etc/nginx/nginx.conf",
+      "type": "regular",
+      "mode": "0o644",
+      "owner": "root:root",
+      "bytes": 2717
+    },
+    {
+      "path": "etc/nginx/scgi_params",
+      "type": "regular",
+      "mode": "0o644",
+      "owner": "root:root",
+      "bytes": 636
+    },
+    {
+      "path": "etc/nginx/uwsgi_params",
+      "type": "regular",
+      "mode": "0o644",
+      "owner": "root:root",
+      "bytes": 664
+    },
+    {
+      "path": "etc/nginx/win-utf",
+      "type": "regular",
+      "mode": "0o644",
+      "owner": "root:root",
+      "bytes": 3611
+    },
+    {
+      "path": "usr",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "usr/bin",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "usr/bin/nginx",
+      "type": "regular",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 1634152
+    },
+    {
+      "path": "usr/lib",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "usr/lib/systemd",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "usr/lib/systemd/system",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "usr/lib/systemd/system/nginx.service",
+      "type": "regular",
+      "mode": "0o644",
+      "owner": "root:root",
+      "bytes": 395
+    },
+    {
+      "path": "usr/share",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "usr/share/licenses",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "usr/share/licenses/nginx",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "usr/share/licenses/nginx/LICENSE",
+      "type": "regular",
+      "mode": "0o644",
+      "owner": "root:root",
+      "bytes": 1319
+    },
+    {
+      "path": "usr/share/man",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "usr/share/man/man8",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "usr/share/man/man8/nginx.8.gz",
+      "type": "regular",
+      "mode": "0o644",
+      "owner": "root:root",
+      "bytes": 2529
+    },
+    {
+      "path": "usr/share/nginx",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "usr/share/nginx/html",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "usr/share/nginx/html/50x.html",
+      "type": "regular",
+      "mode": "0o644",
+      "owner": "root:root",
+      "bytes": 497
+    },
+    {
+      "path": "usr/share/nginx/html/index.html",
+      "type": "regular",
+      "mode": "0o644",
+      "owner": "root:root",
+      "bytes": 896
+    },
+    {
+      "path": "usr/share/vim",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "usr/share/vim/vimfiles",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "usr/share/vim/vimfiles/ftdetect",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "usr/share/vim/vimfiles/ftdetect/nginx.vim",
+      "type": "regular",
+      "mode": "0o644",
+      "owner": "root:root",
+      "bytes": 198
+    },
+    {
+      "path": "usr/share/vim/vimfiles/ftplugin",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "usr/share/vim/vimfiles/ftplugin/nginx.vim",
+      "type": "regular",
+      "mode": "0o644",
+      "owner": "root:root",
+      "bytes": 29
+    },
+    {
+      "path": "usr/share/vim/vimfiles/indent",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "usr/share/vim/vimfiles/indent/nginx.vim",
+      "type": "regular",
+      "mode": "0o644",
+      "owner": "root:root",
+      "bytes": 250
+    },
+    {
+      "path": "usr/share/vim/vimfiles/syntax",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "usr/share/vim/vimfiles/syntax/nginx.vim",
+      "type": "regular",
+      "mode": "0o644",
+      "owner": "root:root",
+      "bytes": 113553
+    },
+    {
+      "path": "var",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "var/lib",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "var/lib/nginx",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "var/lib/nginx/proxy",
+      "type": "directory",
+      "mode": "0o700",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "var/log",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    },
+    {
+      "path": "var/log/nginx",
+      "type": "directory",
+      "mode": "0o755",
+      "owner": "root:root",
+      "bytes": 0
+    }
+  ]
+}

@@ -8,14 +8,17 @@ import hashlib
 import json
 import random
 import sqlite3
+import threading
 import time
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Any
 from uuid import uuid4
 
 from steamcompass.alerts import evaluate
-from steamcompass.credentials import CredentialError, Vault
+from steamcompass.credentials import CredentialError, Secret, Vault
 from steamcompass.enrichment import authorization_stamp
+from steamcompass.maintenance import service_lock
 from steamcompass.price_evidence import (
     HISTORY_KINDS,
     persist_history,
@@ -24,7 +27,8 @@ from steamcompass.price_evidence import (
     steam_shop,
 )
 from steamcompass.price_store import persist_prices, write_mapping
-from steamcompass.pricing import ITAD, batch, historical, mapping, prices
+from steamcompass.pricing import ITAD, OBSERVED_POPULATION, batch, historical, mapping, prices
+from steamcompass.private_itad import APPIDS, DISPOSABLE_STEAM_ID, SHOP, SPACING, STEPS
 from steamcompass.records import ValidationError, integer
 from steamcompass.repository import AccessDenied, Actor, Store
 from steamcompass.wishlist import MEMBER
@@ -53,9 +57,39 @@ class PriceJobs:
     ) -> None:
         self.store, self.vault, self.adapter, self.clock = store, vault, adapter or ITAD(), clock
         self.event_sink = event_sink
+        self._private_runner: int | None = None
+
+    def _private_binding(self, c: sqlite3.Connection, principal: int, pid: int, aid: int) -> None:
+        transport = self.adapter.private
+        if transport is None:
+            return
+        binding = transport.binding
+        db = self.store.database.path
+        try:
+            identity = db.stat(follow_symlinks=False)
+            profiles = c.execute("SELECT id,steamid FROM steam_profiles LIMIT 2").fetchall()
+            if (
+                transport.closed
+                or transport.expired()
+                or self._private_runner != threading.get_ident()
+                or db != binding.database
+                or db.resolve() != db
+                or (identity.st_dev, identity.st_ino) != (binding.device, binding.inode)
+                or (principal, pid) != (binding.principal, binding.profile)
+                or aid not in APPIDS
+                or len(profiles) != 1
+                or tuple(profiles[0]) != (pid, DISPOSABLE_STEAM_ID)
+                or c.execute("SELECT maintenance FROM operation_state").fetchone()[0]
+                or json.dumps(authorization_stamp(c, principal, pid, SCOPE)) != binding.authority
+                or self.vault.stamp(c, "itad", "api-key") != binding.credential_stamp
+            ):
+                raise AccessDenied()
+        except (OSError, CredentialError):
+            raise AccessDenied() from None
 
     def _guard(self, c: sqlite3.Connection, actor: Actor, pid: int, aid: int) -> tuple[str, int]:
         self.store._authorize(c, actor, pid)
+        self._private_binding(c, actor.user_id, pid, aid)
         row = c.execute(
             "SELECT revision,tracking FROM wishlist w WHERE profile_id=? AND appid=? AND " + MEMBER,
             (pid, aid),
@@ -64,7 +98,7 @@ class PriceJobs:
             "SELECT status FROM profile_consent WHERE profile_id=? AND scope=?", (pid, SCOPE)
         ).fetchone()
         if (
-            not self.adapter.synthetic
+            (not self.adapter.synthetic and self.adapter.private is None)
             or not row
             or not row["tracking"]
             or not consent
@@ -79,9 +113,12 @@ class PriceJobs:
         kind: str = "prices",
         *,
         schedule_stamp: str | None = None,
+        steam_only: bool = False,
     ) -> str:
         if kind not in CADENCES or not 1 <= len(participants) <= 1000:
             raise ValidationError("invalid bounded pricing job")
+        if steam_only and (kind != "prices" or schedule_stamp is not None):
+            raise ValidationError("direct Steam refresh requires an explicit current-price job")
         with self.store.database.transaction(write=True) as c:
             payload: dict[str, Any]
             members = []
@@ -94,6 +131,18 @@ class PriceJobs:
                 members.append((actor.user_id, pid, aid, stamp, revision))
                 appids.add(aid)
             members = sorted(set(members))
+            if self.adapter.private is not None:
+                if (
+                    schedule_stamp is not None
+                    or kind not in {step[0] for step in STEPS}
+                    or (kind == "prices" and not steam_only)
+                    or (kind != "lookup" and appids != set(APPIDS))
+                ):
+                    raise ValidationError("request outside the private refresh scope")
+            if steam_only and (len(appids) > 2 or len({m[:2] for m in members}) != 1):
+                raise ValidationError(
+                    "direct Steam refresh requires one requester/profile and at most two AppIDs"
+                )
             if kind == "lookup":
                 if len(appids) != 1:
                     raise ValidationError("lookup job requires one AppID")
@@ -121,11 +170,17 @@ class PriceJobs:
                 payload = {"ids": ids, "mappings": pairs, "baselines": baselines}
                 if kind == "history" and len(ids) != 1:
                     raise ValidationError("history job requires one identity")
-                if kind in ("store_low", "history"):
+                if kind in ("store_low", "history") or steam_only:
                     shop = steam_shop(c, self.clock())
-                    if shop is None:
+                    if shop is None or (self.adapter.private is not None and shop != SHOP):
                         raise ValidationError("fresh direct Steam identity required")
                     payload["shops"] = [shop]
+                    if steam_only:
+                        if len(ids) != len(pairs):
+                            raise ValidationError(
+                                "direct Steam refresh requires distinct mapped products"
+                            )
+                        payload["population"] = f"US:USD:observed-direct-steam:{shop}"
             credential = self.vault.stamp(c, "itad", "api-key")
             if kind != "prices":
                 keys = (
@@ -169,10 +224,9 @@ class PriceJobs:
             return job
 
     def _members(self, c: sqlite3.Connection, job: sqlite3.Row) -> list[sqlite3.Row]:
-        if (
-            not self.adapter.synthetic
-            or self.vault.stamp(c, "itad", "api-key") != job["credential_stamp"]
-        ):
+        if (not self.adapter.synthetic and self.adapter.private is None) or self.vault.stamp(
+            c, "itad", "api-key"
+        ) != job["credential_stamp"]:
             raise AccessDenied()
         rows = c.execute("SELECT * FROM price_job_members WHERE job_id=?", (job["id"],)).fetchall()
         if not rows:
@@ -186,6 +240,19 @@ class PriceJobs:
         captured = json.loads(job["payload"]).get("shops")
         if captured and captured != [steam_shop(c, self.clock())]:
             raise AccessDenied()
+        if self.adapter.private is not None:
+            payload = json.loads(job["payload"])
+            aids = {row["appid"] for row in rows}
+            if (
+                job["kind"] not in {step[0] for step in STEPS}
+                or (job["kind"] == "lookup" and aids != {payload.get("appid")})
+                or (job["kind"] != "lookup" and aids != set(APPIDS))
+                or (
+                    job["kind"] == "prices"
+                    and (captured != [SHOP] or not payload.get("population"))
+                )
+            ):
+                raise AccessDenied()
         if job["kind"] not in ("lookup", "shops", "shop_map"):
             for aid, uuid, revision in json.loads(job["payload"])["mappings"]:
                 current = c.execute(
@@ -216,7 +283,7 @@ class PriceJobs:
             ).fetchone():
                 return "deferred"
             payload = json.loads(job["payload"])
-            if job["kind"] != "prices":
+            if job["kind"] != "prices" and self.adapter.private is None:
                 reusable = True
                 for key, generation in payload["refresh_generations"].items():
                     completed = c.execute(
@@ -238,18 +305,34 @@ class PriceJobs:
                         (job_id,),
                     )
                     return "available"
-            if job["kind"] == "prices" and all(
-                c.execute(
-                    "SELECT 1 FROM price_health WHERE appid=? AND state='complete' "
-                    "AND last_success IS NOT ? AND last_success>=? "
-                    "AND last_success BETWEEN ? AND ?",
-                    (aid, payload["baselines"][str(aid)], job["created"], now - 14400, now),
-                ).fetchone()
-                for aid, _uuid, _revision in payload["mappings"]
+            if (
+                job["kind"] == "prices"
+                and not payload.get("shops")
+                and all(
+                    c.execute(
+                        "SELECT 1 FROM price_health h JOIN price_retrieval_scope s USING(appid) "
+                        "WHERE h.appid=? AND s.population=? AND h.state='complete' "
+                        "AND h.last_success IS NOT ? AND h.last_success>=? "
+                        "AND h.last_success BETWEEN ? AND ?",
+                        (
+                            aid,
+                            OBSERVED_POPULATION,
+                            payload["baselines"][str(aid)],
+                            job["created"],
+                            now - 14400,
+                            now,
+                        ),
+                    ).fetchone()
+                    for aid, _uuid, _revision in payload["mappings"]
+                )
             ):
                 for member in self._members(c, job):
                     evaluate(
-                        c, member["profile_id"], member["appid"], now, on_event=self.event_sink
+                        c,
+                        member["profile_id"],
+                        member["appid"],
+                        now,
+                        on_event=self.event_sink,
                     )
                 c.execute(
                     "UPDATE price_jobs SET state='complete',outcome='available' WHERE id=?",
@@ -290,14 +373,34 @@ class PriceJobs:
                 cancelled = True
         if cancelled:
             return self._cancel(job_id, fence)
+
+        def private_check() -> None:
+            with self.store.database.transaction() as c:
+                current = c.execute("SELECT * FROM price_jobs WHERE id=?", (job_id,)).fetchone()
+                self._members(c, current)
+                if (
+                    current["state"] != "running"
+                    or current["fence"] != fence
+                    or current["lease"] <= self.clock()
+                ):
+                    raise AccessDenied()
+
+        def secret() -> Secret:
+            if self.adapter.private is not None:
+                return self.vault._resolve_dispatch_secret(
+                    "itad", "api-key", expected_stamp=job["credential_stamp"]
+                )
+            return self.vault.dispatch_secret(
+                "itad", "api-key", mock=True, expected_stamp=job["credential_stamp"]
+            )
+
         reply = self.adapter.fetch(
             job["kind"],
-            secret=lambda: self.vault.dispatch_secret(
-                "itad", "api-key", mock=True, expected_stamp=job["credential_stamp"]
-            ),
+            secret=secret,
             ids=tuple(payload.get("ids", ())),
             appid=payload.get("appid"),
             shops=tuple(payload.get("shops", ())),
+            private_check=private_check if self.adapter.private is not None else None,
         )
         with self.store.database.transaction(write=True) as c:
             now = self.clock()
@@ -362,24 +465,50 @@ class PriceJobs:
                             outcome = "partial"
                     else:
                         normalized = prices(tuple(payload["ids"]), reply.data, reply.retrieved)
+                        if payload.get("population"):
+                            if any(
+                                o.shop not in payload["shops"] for p in normalized for o in p.offers
+                            ):
+                                raise ValidationError("current retailer filter mismatch")
+                            # A filtered current response does not qualify whole-population
+                            # coverage or any provider low. Keep only current observations.
+                            normalized = tuple(
+                                replace(
+                                    p,
+                                    population=payload["population"],
+                                    all_low=None,
+                                    year_low=None,
+                                    quarter_low=None,
+                                )
+                                for p in normalized
+                            )
                         indexed = {p.uuid: p for p in normalized}
                         for aid, uuid, _revision in payload["mappings"]:
                             if uuid in indexed:
-                                persist_prices(c, aid, indexed[uuid], reply.retrieved)
-                                successful_uuids.add(uuid)
-                        # Missing IDs are partial and cannot evaluate/rearm any affected rule.
-                        for member in members:
-                            uuid = next(
-                                p[1] for p in payload["mappings"] if p[0] == member["appid"]
-                            )
-                            if uuid in indexed:
-                                evaluate(
+                                persist_prices(
                                     c,
-                                    member["profile_id"],
-                                    member["appid"],
-                                    now,
-                                    on_event=self.event_sink,
+                                    aid,
+                                    indexed[uuid],
+                                    reply.retrieved,
+                                    include_provider_lows=not payload.get("population"),
                                 )
+                                successful_uuids.add(uuid)
+                        # Private refresh is display-only. Other jobs still require
+                        # fresh complete applicable observations for alerts.
+                        if not payload.get("population"):
+                            # Missing IDs are partial and cannot evaluate/rearm any affected rule.
+                            for member in members:
+                                uuid = next(
+                                    p[1] for p in payload["mappings"] if p[0] == member["appid"]
+                                )
+                                if uuid in indexed:
+                                    evaluate(
+                                        c,
+                                        member["profile_id"],
+                                        member["appid"],
+                                        now,
+                                        on_event=self.event_sink,
+                                    )
                         if len(indexed) != len(payload["ids"]):
                             outcome = "partial"
                     if current["kind"] != "prices":
@@ -412,7 +541,10 @@ class PriceJobs:
                     # propagates and rolls back the transaction; invalid normalized values fail.
                     outcome = "invalid"
             elif (
-                reply.state in ("timeout", "transient", "rate_limited") and current["attempts"] < 3
+                self.adapter.private is None
+                and not payload.get("population")
+                and reply.state in ("timeout", "transient", "rate_limited")
+                and current["attempts"] < 3
             ):
                 state = "pending"
                 # Persist eligibility instead of sleeping; uncapped Retry-After above wins globally.
@@ -457,6 +589,47 @@ class PriceJobs:
                 (state, outcome, job_id),
             )
             return outcome
+
+    def run_private_validation(self, actor: Actor, profile: int) -> tuple[str, ...]:
+        """Run only the approved sequence through normal queued dispatch and commit."""
+        transport = self.adapter.private
+        if transport is None or transport.closed or transport.attempts:
+            raise AccessDenied()
+        outcomes = []
+        try:
+            with service_lock(self.store.database.path, exclusive=True):
+                self._private_runner = threading.get_ident()
+                with self.store.database.transaction() as c:
+                    for aid in APPIDS:
+                        self._guard(c, actor, profile, aid)
+                    if any(
+                        c.execute(query).fetchone()
+                        for query in (
+                            "SELECT 1 FROM sync_schedules LIMIT 1",
+                            "SELECT 1 FROM price_schedules LIMIT 1",
+                            "SELECT 1 FROM provider_activations WHERE enabled=1 LIMIT 1",
+                            "SELECT 1 FROM notification_configuration WHERE enabled=1 LIMIT 1",
+                            "SELECT 1 FROM price_jobs WHERE state IN ('pending','running') LIMIT 1",
+                        )
+                    ):
+                        raise AccessDenied()
+                    self.vault.validate_available(c, "itad", "api-key")
+                transport.begin()
+                for kind, appid in STEPS:
+                    members = tuple(
+                        (actor, profile, aid) for aid in ((appid,) if appid else APPIDS)
+                    )
+                    job = self.submit(members, kind, steam_only=kind == "prices")
+                    outcome = self.run(job)
+                    outcomes.append(outcome)
+                    if outcome != "available":
+                        break
+                    if kind != "prices":
+                        time.sleep(SPACING)
+                return tuple(outcomes)
+        finally:
+            self._private_runner = None
+            transport.close()
 
     def _cancel(self, job: str, fence: int) -> str:
         with self.store.database.transaction(write=True) as c:

@@ -3,9 +3,16 @@
 <a class="button secondary" href="/wishlist?profile={{ pid }}">← Wishlist</a>
 <div class="page-heading"><div><p class="eyebrow">YOUR COMPASS · TRACKED GAME</p><h1>{{ w.display_name }}</h1><p class="muted">AppID {{ w.appid }} · Profile {{ pid }} · {{ 'Owned local record available' if owned else 'No owned local record' }}</p></div></div>
 <section class="panel"><h2>Price evidence · US / USD</h2>
-{% if pricing.best %}<p>Comparable installation observation: <strong>{{ pricing.best.offer.price.display() }}</strong> · {{ pricing.best.offer.retailer }}</p><a href="{{ pricing.best.offer.url }}" target="_blank" rel="noopener noreferrer">Original offer ↗</a>{% else %}<p>No current qualifying comparable offer. Missing prices are not zero.</p>{% endif %}
+{% with quote = pricing.private_quote %}
+{% include 'private_steam_quote.html' %}
+{% if quote and quote.price is not none %}
+<p class="muted">Private observation. Exact edition and activation remain unverified for strict alerts.</p>
+{% endif %}
+{% endwith %}
+{% if pricing.refresh_state == 'stale' %}<p>Prices are stale. Retained observations may still be visible.</p>{% endif %}
+{% if pricing.best %}<p>{{ 'Last comparable installation observation' if pricing.refresh_state == 'stale' else 'Comparable installation observation' }}: <strong>{{ pricing.best.offer.price.display() }}</strong> · {{ pricing.best.offer.retailer }}</p><a href="{{ pricing.best.offer.url }}" target="_blank" rel="noopener noreferrer">Original offer ↗</a>{% else %}<p>No current qualifying comparable offer. Prices are unavailable. Missing prices are not zero.</p>{% endif %}
 <p class="muted">Cached installation price facts are separate from your private job activity. Provider observation times are shown below; your own refresh progress is available in Settings.</p>
-{% if pricing.direct %}<p>Direct Steam: {{ pricing.direct.offer.price.display() }}</p>{% endif %}
+{% if pricing.direct %}<p>{{ 'Last direct Steam observation' if pricing.refresh_state == 'stale' else 'Direct Steam' }}: {{ pricing.direct.offer.price.display() }}</p>{% endif %}
 {% for item in pricing.offers %}
 <article class="notice">
   <h3>{{ item.offer.retailer }} · {{ item.offer.price.display() }}</h3>
@@ -15,7 +22,7 @@
   {% if issues %}
   <p>This offer cannot trigger a strict price alert.</p>
   <ul>{% for issue in issues %}<li>{{ issue }}</li>{% endfor %}</ul>
-  {% else %}<p>Fresh eligible offer</p>{% endif %}
+  {% elif pricing.refresh_state == 'stale' %}<p>Retained offer · stale refresh</p>{% else %}<p>Fresh eligible offer</p>{% endif %}
   <p class="muted">Observed {{ item.offer.observed|utc_date }} · expiry {{ item.offer.expiry|utc_date }}</p>
   {% if item.offer.voucher %}<p>Voucher condition: {{ item.offer.voucher }}</p>{% endif %}
   <a href="{{ item.offer.url }}" target="_blank" rel="noopener noreferrer">Original offer ↗</a>

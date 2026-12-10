@@ -13,6 +13,7 @@ from urllib.parse import urlencode, urlsplit
 from steamcompass.auth import Auth
 from steamcompass.engine_models import bounded_json
 from steamcompass.library import GameMissing, context
+from steamcompass.price_evidence import private_steam_quotes
 from steamcompass.records import ValidationError, integer, text
 from steamcompass.repository import Actor, Store
 from steamcompass.tracking import reconcile
@@ -421,7 +422,7 @@ class Wishlist:
             data["count"] = c.execute(
                 prefix + "SELECT count(*)" + join + where, [*prefix_args, *args]
             ).fetchone()[0]
-            data["wishes"] = [
+            wishes = [
                 dict(r)
                 for r in c.execute(
                     prefix
@@ -436,6 +437,10 @@ class Wishlist:
                     [*prefix_args, *args, q.size, (q.page - 1) * q.size],
                 )
             ]
+            quotes = private_steam_quotes(c, tuple(w["appid"] for w in wishes), now)
+            for wish in wishes:
+                wish["private_quote"] = quotes.get(wish["appid"])
+            data["wishes"] = wishes
             return data
 
     def detail(self, token: str, selected: str | None, aid: int) -> dict[str, Any]:

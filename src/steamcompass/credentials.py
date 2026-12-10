@@ -559,6 +559,12 @@ class Vault:
         # Final gate before touching either file-sourced or database ciphertext.
         if not mock:
             raise CredentialError("live dispatch disabled")
+        return self._resolve_dispatch_secret(provider, slot, expected_stamp=expected_stamp)
+
+    def _resolve_dispatch_secret(
+        self, provider: str, slot: str, *, expected_stamp: str | None
+    ) -> Secret:
+        """Internal reader shared by mock and independently fenced finite dispatch."""
         identity(provider, slot)
         if (provider, slot) in self.files:
             path = self.files[provider, slot]

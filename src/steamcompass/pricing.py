@@ -1,4 +1,4 @@
-"""Conservative normalized ITAD contracts. US/USD only; synthetic transport exclusively."""
+"""Conservative normalized ITAD contracts for US/USD pricing."""
 
 import asyncio
 import ipaddress
@@ -10,7 +10,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal, InvalidOperation
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit
 from uuid import UUID
 
@@ -20,6 +20,9 @@ from steamcompass.credentials import Secret, synthetic
 from steamcompass.engine_models import bounded_json
 from steamcompass.records import ValidationError, integer, text
 from steamcompass.steam import retry_after
+
+if TYPE_CHECKING:
+    from steamcompass.private_itad import PrivateITAD
 
 ORIGIN = "https://api.isthereanydeal.com"
 PATHS = {
@@ -33,6 +36,8 @@ PATHS = {
 }
 MAX_BODY = 2 * 1024 * 1024
 FRESH_SECONDS = 4 * 3600
+OBSERVED_POPULATION = "US:USD:observed-qualified-series-v1"
+PRIVATE_STEAM_POPULATION = "US:USD:observed-direct-steam:61"
 
 
 def gid(value: Any) -> str:
@@ -322,7 +327,7 @@ class Prices:
     # These provider lows lack edition/activation scope and cannot enable strict historical rules.
     historical_scope: str = "provider-all-covered-retailers; activation/edition unqualified"
     coverage: str = "observed-series"
-    population: str = "US:USD:observed-qualified-series-v1"
+    population: str = OBSERVED_POPULATION
     as_of: float | None = None
 
 
@@ -397,8 +402,11 @@ class ITAD:
         transport: httpx.MockTransport | None = None,
         *,
         clock: Callable[[], float] = time.time,
+        private: PrivateITAD | None = None,
     ) -> None:
-        self.transport, self.clock = transport, clock
+        if transport is not None and private is not None:
+            raise ValidationError("pricing adapter cannot combine mock and private transports")
+        self.transport, self.clock, self.private = transport, clock, private
 
     @property
     def synthetic(self) -> bool:
@@ -413,11 +421,16 @@ class ITAD:
         appid: int | None = None,
         shops: tuple[int, ...] = (),
         country: str = "US",
+        private_check: Callable[[], None] | None = None,
     ) -> Reply:
-        # Check before invoking credential resolver. No origin override, proxies or live transport.
-        if not self.synthetic:
+        if not self.synthetic and (
+            self.private is None or private_check is None or self.private.closed
+        ):
             return Reply("disabled", self.clock())
         try:
+            if self.private is not None:
+                assert private_check is not None
+                private_check()
             if kind not in PATHS or country != "US":
                 raise ValidationError("unsupported pricing scope")
             params: dict[str, Any] = {}
@@ -443,30 +456,41 @@ class ITAD:
             headers = {"accept": "application/json", "accept-encoding": "identity"}
             if kind not in ("shops", "shop_map"):
                 key = secret()
-                synthetic(key.value)
+                if self.private is None or self.private.loopback:
+                    synthetic(key.value)
                 headers["ITAD-API-Key"] = key.value
             method, path = PATHS[kind]
             request = Request(
                 method,
-                ORIGIN + path,
+                (self.private.origin if self.private is not None else ORIGIN) + path,
                 params=params,
                 headers=headers,
                 json=list(ids) if method == "POST" else None,
                 extensions={"timeout": {"connect": 3.0, "read": 3.0, "write": 3.0, "pool": 1.0}},
             )
+            if self.private is not None:
+                return self.private.dispatch(self, request, private_check)
             return asyncio.run(self._send(request))
         except (ValidationError, ValueError, TypeError):
             return Reply("invalid", self.clock())
         except Exception:
             return Reply("unavailable", self.clock())
 
-    async def _send(self, request: Request) -> Reply:
+    async def _send(
+        self,
+        request: httpx.Request,
+        *,
+        transport: httpx.AsyncBaseTransport | None = None,
+        count_bytes: Callable[[int], None] | None = None,
+        max_body: int = MAX_BODY,
+    ) -> Reply:
         started = self.clock()
         response = None
         try:
             async with asyncio.timeout(10):
-                assert self.transport is not None
-                response = await self.transport.handle_async_request(request)
+                transport = transport if transport is not None else self.transport
+                assert transport is not None
+                response = await transport.handle_async_request(request)
                 now = self.clock()
                 # Retain uncapped Retry-After even if this response arrived too late to commit.
                 if response.status_code in (429, 503):
@@ -493,12 +517,14 @@ class ITAD:
                     raise ValidationError("invalid pricing encoding")
                 length = response.headers.get("content-length")
                 if length is not None and (
-                    not re.fullmatch(r"[0-9]{1,8}", length) or int(length) > MAX_BODY
+                    not re.fullmatch(r"[0-9]{1,8}", length) or int(length) > max_body
                 ):
                     raise ValidationError("invalid pricing length")
                 body = bytearray()
                 async for chunk in response.aiter_bytes():
-                    if len(body) + len(chunk) > MAX_BODY:
+                    if count_bytes is not None:
+                        count_bytes(len(chunk))
+                    if len(body) + len(chunk) > max_body:
                         raise ValidationError("pricing body exceeds limit")
                     body.extend(chunk)
                 if length is not None and len(body) != int(length):

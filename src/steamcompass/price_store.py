@@ -9,7 +9,17 @@ from typing import Any
 
 from steamcompass.auth import Auth
 from steamcompass.library import GameMissing
-from steamcompass.pricing import Mapping, Money, Offer, Prices, gid, safe_link
+from steamcompass.price_evidence import private_steam_quotes
+from steamcompass.pricing import (
+    FRESH_SECONDS,
+    OBSERVED_POPULATION,
+    Mapping,
+    Money,
+    Offer,
+    Prices,
+    gid,
+    safe_link,
+)
 from steamcompass.records import ValidationError, integer, text
 from steamcompass.repository import Actor, Store
 from steamcompass.tracking import COMBINED, DIRECT
@@ -57,7 +67,14 @@ def observation_id(aid: int, revision: int, o: Offer) -> str:
     return hashlib.sha256(json.dumps([aid, revision, values], sort_keys=True).encode()).hexdigest()
 
 
-def persist_prices(c: sqlite3.Connection, aid: int, p: Prices, retrieved: float) -> None:
+def persist_prices(
+    c: sqlite3.Connection,
+    aid: int,
+    p: Prices,
+    retrieved: float,
+    *,
+    include_provider_lows: bool = True,
+) -> None:
     text(p.population, 256)
     if (
         p.coverage not in ("observed-series", "complete-population")
@@ -73,7 +90,7 @@ def persist_prices(c: sqlite3.Connection, aid: int, p: Prices, retrieved: float)
             p.coverage == "complete-population"
             and (
                 p.as_of is None
-                or p.population == "US:USD:observed-qualified-series-v1"
+                or p.population == OBSERVED_POPULATION
                 or any(o.observed > p.as_of for o in p.offers)
             )
         )
@@ -157,18 +174,19 @@ def persist_prices(c: sqlite3.Connection, aid: int, p: Prices, retrieved: float)
         "coverage=excluded.coverage,population=excluded.population,as_of=excluded.as_of",
         (aid, m["revision"], retrieved, p.coverage, p.population, p.as_of),
     )
-    # Broad lows have explicit scopes and cannot be used by strict rule evaluation.
-    for scope, value in [
-        ("provider-all", p.all_low),
-        ("provider-year", p.year_low),
-        ("provider-quarter", p.quarter_low),
-    ]:
-        c.execute(
-            "INSERT INTO price_lows VALUES(?,?,?,?,'USD','US',NULL,?) "
-            "ON CONFLICT(appid,mapping_revision,scope) DO UPDATE SET minor=excluded.minor,"
-            "observed=excluded.observed WHERE excluded.observed>price_lows.observed",
-            (aid, m["revision"], scope, value.minor if value else None, retrieved),
-        )
+    if include_provider_lows:
+        # Broad lows have explicit scopes and cannot be used by strict rule evaluation.
+        for scope, value in [
+            ("provider-all", p.all_low),
+            ("provider-year", p.year_low),
+            ("provider-quarter", p.quarter_low),
+        ]:
+            c.execute(
+                "INSERT INTO price_lows VALUES(?,?,?,?,'USD','US',NULL,?) "
+                "ON CONFLICT(appid,mapping_revision,scope) DO UPDATE SET minor=excluded.minor,"
+                "observed=excluded.observed WHERE excluded.observed>price_lows.observed",
+                (aid, m["revision"], scope, value.minor if value else None, retrieved),
+            )
     c.execute(
         "INSERT INTO price_health VALUES(?,'complete',?,?,?) "
         "ON CONFLICT(appid) DO UPDATE SET state=excluded.state,last_attempt=excluded.last_attempt,"
@@ -224,6 +242,7 @@ def projection(c: sqlite3.Connection, pid: int, aid: int, now: float) -> dict[st
         observations=[],
         lows=[],
         health=None,
+        refresh_state="unavailable",
         local_low=None,
         lifetime_low=None,
         direct_lifetime_low=None,
@@ -232,6 +251,7 @@ def projection(c: sqlite3.Connection, pid: int, aid: int, now: float) -> dict[st
         tracking_start=periods[0]["started"] if periods else None,
         periods=periods,
         population=None,
+        private_quote=None,
         provider_history=[],
         refresh_health=[],
     )
@@ -278,7 +298,24 @@ def projection(c: sqlite3.Connection, pid: int, aid: int, now: float) -> dict[st
         "SELECT * FROM price_retrieval_scope WHERE appid=? AND mapping_revision=?",
         (aid, m["revision"]),
     ).fetchone()
+    # Preserve retained evidence while making a failed or aged refresh visible.
+    state = "fresh" if best and health and health["state"] == "complete" else "unavailable"
+    if (
+        health
+        and health["last_success"] is not None
+        and (
+            health["state"] != "complete"
+            or not 0 <= now - health["last_success"] <= FRESH_SECONDS
+            or (not best and any(r["offer"].qualifies(r["offer"].retrieved) for r in current))
+        )
+    ):
+        state = "stale"
+    private_quote = private_steam_quotes(c, (aid,), now).get(aid)
+    if private_quote is not None and private_quote.state == "stale":
+        state = "stale"
     return dict(
+        refresh_state=state,
+        private_quote=private_quote,
         periods=periods,
         active_start=active_start,
         tracking_start=periods[0]["started"] if periods else None,

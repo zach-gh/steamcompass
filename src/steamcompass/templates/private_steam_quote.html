@@ -1,0 +1,9 @@
+{% if quote %}
+{% if quote.price is not none %}
+<p>Current Steam offer: <strong>{{ quote.price.display() }}</strong> · source IsThereAnyDeal · refreshed {{ quote.refreshed|utc_date }}</p>
+{% elif quote.state == 'stale' %}
+<p>Current Steam offer: Unavailable · stale refresh.</p>
+{% else %}
+<p>Current Steam offer: Unavailable.</p>
+{% endif %}
+{% endif %}

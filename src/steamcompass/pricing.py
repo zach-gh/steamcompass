@@ -402,7 +402,7 @@ class ITAD:
         transport: httpx.MockTransport | None = None,
         *,
         clock: Callable[[], float] = time.time,
-        private: PrivateITAD | None = None,
+        private: "PrivateITAD | None" = None,
     ) -> None:
         if transport is not None and private is not None:
             raise ValidationError("pricing adapter cannot combine mock and private transports")

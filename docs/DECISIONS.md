@@ -461,3 +461,7 @@ The [daily-use report](PHASE-5-DAILY-USE-READINESS.md) records application lifes
 ## D-061 — Native Window 1 scoped acceptance
 
 The maintainer accepts the [native Window 1 result](PHASE-5-NATIVE-WINDOW-1-RESULTS.md) for the exact local supervisor and disposable synthetic state exercised at ef6d5d5. Verified fresh login and saved edits after restart, separation from the maintenance worker, pidfd interruption, real lease fencing, one replacement snapshot and final closure. Publish one sanitized documentation checkpoint with normal hosted checks and no PR. Keep private records and state. Window 2 recovery access proof and timed restore remain separate. Live sync, LAN, connected HTTPS, Mojito first-start, and all existing HOLDs remain.
+
+## D-062 — Synthetic pricing and alert application evidence
+
+The [focused PRICE-01 and ALERT-01 sprint](PHASE-5-PRICING-ALERT-APPLICATION-EVIDENCE.md) exercises exact authored direct Steam offer selection, target and local-low alerts, independent edition/retailer/activation ambiguity, and provider history that cannot qualify local lows. Wishlist detail explains the strict eligibility checks. Operational provider permission, identity, activation, population and history qualification remain open. Window 2 stays paused. Publish one sanitized checkpoint with normal hosted checks and no PR. Preserve the existing v1.0 criteria, spent ledgers and HOLDs.

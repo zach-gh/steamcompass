@@ -6,7 +6,21 @@
 {% if pricing.best %}<p>Comparable installation observation: <strong>{{ pricing.best.offer.price.display() }}</strong> · {{ pricing.best.offer.retailer }}</p><a href="{{ pricing.best.offer.url }}" target="_blank" rel="noopener noreferrer">Original offer ↗</a>{% else %}<p>No current qualifying comparable offer. Missing prices are not zero.</p>{% endif %}
 <p class="muted">Cached installation price facts are separate from your private job activity. Provider observation times are shown below; your own refresh progress is available in Settings.</p>
 {% if pricing.direct %}<p>Direct Steam: {{ pricing.direct.offer.price.display() }}</p>{% endif %}
-{% for item in pricing.offers %}<article class="notice"><h3>{{ item.offer.retailer }} · {{ item.offer.price.display() }}</h3><p>Regular {{ item.offer.regular.display() }} · provider discount {{ item.offer.discount }}%</p><p>{{ {'direct-steam':'Direct Steam','steam-key':'Confirmed Steam key','unknown':'Activation unknown','drm-free':'DRM free'}.get(item.offer.activation,'Activation unknown') }} · {{ item.offer.edition.replace('-',' ')|capitalize }} · {{ 'Eligible retailer' if item.offer.eligible_retailer else 'Retailer eligibility unknown' }} · {{ 'Fresh eligible offer' if item.offer.qualifies(pricing.now) else 'Nonqualifying / stale / conditional evidence' }}</p><p class="muted">Observed {{ item.offer.observed|utc_date }} · expiry {{ item.offer.expiry|utc_date }}</p>{% if item.offer.voucher %}<p>Voucher condition: {{ item.offer.voucher }}</p>{% endif %}<a href="{{ item.offer.url }}" target="_blank" rel="noopener noreferrer">Original offer ↗</a></article>{% endfor %}
+{% for item in pricing.offers %}
+<article class="notice">
+  <h3>{{ item.offer.retailer }} · {{ item.offer.price.display() }}</h3>
+  <p>Regular {{ item.offer.regular.display() }} · provider discount {{ item.offer.discount }}%</p>
+  <p>{{ {'direct-steam':'Direct Steam','steam-key':'Confirmed Steam key','unknown':'Activation unknown','drm-free':'DRM free'}.get(item.offer.activation,'Activation unknown') }} · {{ item.offer.edition.replace('-',' ')|capitalize }} · {{ 'Eligible retailer' if item.offer.eligible_retailer else 'Retailer eligibility unknown' }}</p>
+  {% set issues = item.offer.qualification_issues(pricing.now) %}
+  {% if issues %}
+  <p>This offer cannot trigger a strict price alert.</p>
+  <ul>{% for issue in issues %}<li>{{ issue }}</li>{% endfor %}</ul>
+  {% else %}<p>Fresh eligible offer</p>{% endif %}
+  <p class="muted">Observed {{ item.offer.observed|utc_date }} · expiry {{ item.offer.expiry|utc_date }}</p>
+  {% if item.offer.voucher %}<p>Voucher condition: {{ item.offer.voucher }}</p>{% endif %}
+  <a href="{{ item.offer.url }}" target="_blank" rel="noopener noreferrer">Original offer ↗</a>
+</article>
+{% endfor %}
 {% if pricing.lows %}<h3>Provider-reported lows</h3><p class="muted">Covered-retailer scope. Edition and activation are unqualified; these values cannot trigger strict historical-low rules.</p>{% for low in pricing.lows %}<p>{{ low.scope }}: {{ 'USD %d.%02d'|format(low.minor//100,low.minor%100) if low.minor is not none else 'Unavailable / null' }}</p>{% endfor %}{% endif %}
 <p><a href="https://store.steampowered.com/app/{{ w.appid }}/" target="_blank" rel="noopener noreferrer">Open official Steam page ↗</a> · <a href="https://isthereanydeal.com/" target="_blank" rel="noopener noreferrer">Pricing powered by IsThereAnyDeal ↗</a></p></section>
 <section class="panel"><h2>Comparable history during active tracking</h2><p class="muted">Known tracking boundary: {{ pricing.tracking_start|utc_date }}. Earlier shared installation observations and paused intervals are excluded. A migration boundary does not reconstruct unknown earlier tracking.</p>

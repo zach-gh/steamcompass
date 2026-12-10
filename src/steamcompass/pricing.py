@@ -232,19 +232,35 @@ class Offer:
             text(self.evidence, 256)
         safe_link(self.url)
 
+    def qualification_issues(self, now: float, *, vouchers: bool = False) -> tuple[str, ...]:
+        """Explain the same conditions used by strict price and alert evaluation."""
+        issues = []
+        if self.country != "US" or self.price.currency != "USD":
+            issues.append("Region or currency outside the tracked scope")
+        if not self.eligible_retailer:
+            issues.append("Retailer eligibility unverified")
+        if self.edition != "base-game":
+            issues.append(
+                "Edition unverified"
+                if self.edition == "unknown"
+                else "Edition differs from the tracked base game"
+            )
+        if self.activation not in ("direct-steam", "steam-key"):
+            issues.append("Steam activation unverified")
+        if self.evidence is None:
+            issues.append("Qualifying offer evidence missing")
+        if not (
+            0 <= now - self.observed <= FRESH_SECONDS and 0 <= now - self.retrieved <= FRESH_SECONDS
+        ):
+            issues.append("Price observation or retrieval is outside the freshness window")
+        if self.expiry is not None and self.expiry <= now:
+            issues.append("Offer expired")
+        if self.voucher is not None and not vouchers:
+            issues.append("Voucher required")
+        return tuple(issues)
+
     def qualifies(self, now: float, *, vouchers: bool = False) -> bool:
-        return (
-            self.country == "US"
-            and self.price.currency == "USD"
-            and self.eligible_retailer
-            and self.edition == "base-game"
-            and self.activation in ("direct-steam", "steam-key")
-            and self.evidence is not None
-            and 0 <= now - self.observed <= FRESH_SECONDS
-            and 0 <= now - self.retrieved <= FRESH_SECONDS
-            and (self.expiry is None or self.expiry > now)
-            and (self.voucher is None or vouchers)
-        )
+        return not self.qualification_issues(now, vouchers=vouchers)
 
 
 def offer(uuid: str, row: Any, retrieved: float) -> Offer:

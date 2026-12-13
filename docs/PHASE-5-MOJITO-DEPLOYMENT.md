@@ -62,7 +62,9 @@ Lost key: integrations fail closed. Restore the correct separately held keyring 
 
 ## Unraid portability
 
-Use a dedicated local appdata/pool location with tested filesystem semantics and explicit service ownership. Prevent mover/network-share/Syncthing handling of the live SQLite directory; exact Unraid share settings require operator review, not assumptions. Map only the reviewed data/key/backup/cache paths, retain non-root identity, read-only root, capability/process/resource bounds, dedicated proxy network and no Docker socket. Back up under the same online API and offline reconciliation process. This is a portability plan; no actual Unraid server inspection or change has occurred.
+Bind the live database directory from a dedicated direct local disk or pool path and verify the effective filesystem for the database and service lock inside the container. The FUSE user-share view and network mounts are refused by the service lock. Keep the database and its siblings outside mover and other synchronization jobs. The private storage review must identify the exact pool, filesystem, mount path, service UID/GID and no-mover policy. Map only the reviewed data/key/backup/cache paths and retain the existing isolation settings and recovery procedure. [Unraid share and mount semantics](https://docs.unraid.net/unraid-os/using-unraid-to/manage-storage/shares/)
+
+Compose 5.8.1 rendered the base web and maintenance-worker plan with identical private data and config mounts, distinct backup and key roles, a shared numeric service identity, explicit bind sources and an offline worker. Qualifying Unraid still requires the exact target OS, Engine and Compose versions, effective mount and lock behavior, isolation and an authorized synthetic upgrade and separate-directory rollback on that installation. No Unraid inspection or change was made.
 
 ## Required eventual deployment authorization
 

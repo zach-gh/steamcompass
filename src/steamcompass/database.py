@@ -90,7 +90,7 @@ class Database:
         connection = None
         try:
             try:
-                file_stat = self.path.stat()
+                file_stat = self.path.lstat()
             except FileNotFoundError:
                 raise DatabaseError(DatabaseState.ABSENT) from None
             if not stat.S_ISREG(file_stat.st_mode):
@@ -183,18 +183,18 @@ class Database:
             return DatabaseState.UNAVAILABLE
 
     def initialize(self) -> None:
-        created = False
         try:
             self.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-            try:
-                descriptor = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
-                os.close(descriptor)
-                created = True
-            except FileExistsError:
-                pass
+            descriptor = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            os.close(descriptor)
+        except FileExistsError:
+            state = self.status()
+            if state != DatabaseState.INITIALIZED:
+                raise DatabaseError(state) from None
+            return
         except OSError:
             raise DatabaseError(DatabaseState.UNAVAILABLE) from None
-        self._migrate(MIGRATIONS, fresh=created)
+        self._migrate(MIGRATIONS, fresh=True)
 
     def migrate(self) -> None:
         self._migrate(MIGRATIONS)

@@ -12,7 +12,7 @@ from steamcompass.auth import Auth
 from steamcompass.config import Settings
 from steamcompass.database import Database, DatabaseError
 from steamcompass.design_demo import seed
-from steamcompass.maintenance import service_lock
+from steamcompass.maintenance import MaintenanceError, service_lock
 from steamcompass.migrations import MIGRATIONS, Migration
 from steamcompass.recovery import RecoveryError, backup, restore, verify
 from steamcompass.web import create_app
@@ -103,6 +103,47 @@ def test_running_service_blocks_restore(ready):
     with service_lock(db.path), pytest.raises(RecoveryError):
         restore(db, bundle, copies)
     assert db.path.read_bytes() == before
+
+
+def test_backup_refused_during_maintenance_does_not_record_health(ready, monkeypatch):
+    db, copies = ready
+
+    def unexpected_health_write(*args):
+        pytest.fail("backup wrote health without the service lock")
+
+    monkeypatch.setattr("steamcompass.recovery._backup_health", unexpected_health_write)
+    monkeypatch.setattr("steamcompass.recovery._retention_health", unexpected_health_write)
+    with service_lock(db.path, exclusive=True), pytest.raises(RecoveryError):
+        backup(db, copies)
+    assert not list(copies.iterdir())
+
+
+def test_backup_failure_records_health_before_releasing_service_lock(ready, monkeypatch):
+    import steamcompass.recovery as recovery
+
+    db, copies = ready
+    original = recovery._retention_health
+
+    def fail_snapshot(source, target):
+        raise OSError("synthetic snapshot failure")
+
+    def check_lock(database, identifier, outcome):
+        assert outcome == "failed"
+        with pytest.raises(MaintenanceError), service_lock(database.path, exclusive=True):
+            pytest.fail("restore could start before backup failure reporting completed")
+        original(database, identifier, outcome)
+
+    monkeypatch.setattr(recovery, "_snapshot", fail_snapshot)
+    monkeypatch.setattr(recovery, "_retention_health", check_lock)
+    with pytest.raises(RecoveryError):
+        backup(db, copies)
+    with db.transaction() as c:
+        assert tuple(
+            c.execute("SELECT outcome,retention_state FROM backup_history").fetchone()
+        ) == (
+            "failed",
+            "failed",
+        )
 
 
 def test_failed_atomic_publication_rolls_back(ready, monkeypatch):

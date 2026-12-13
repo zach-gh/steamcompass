@@ -7,6 +7,7 @@ import stat
 import sys
 import time
 from collections.abc import Sequence
+from contextlib import nullcontext
 from pathlib import Path
 from typing import Never
 
@@ -18,6 +19,7 @@ from steamcompass.database import Database, DatabaseError, DatabaseState
 from steamcompass.engine_models import Outcome
 from steamcompass.imports import commit, preview, read_import
 from steamcompass.jobs import Jobs
+from steamcompass.maintenance import MaintenanceError, service_lock
 from steamcompass.records import ValidationError
 from steamcompass.repository import AccessDenied, Store
 from steamcompass.web import create_app
@@ -104,7 +106,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
     if args.command == "credential-recovery":
         from steamcompass.credentials import CredentialError, discard_unrecoverable
-        from steamcompass.maintenance import MaintenanceError
 
         if not sys.stdin.isatty() or not sys.stdout.isatty():
             print("Protected interactive terminal required", file=sys.stderr)
@@ -130,7 +131,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         import signal
         import threading
 
-        from steamcompass.maintenance import MaintenanceError
         from steamcompass.operations import Operations, worker_lock
 
         operation_db = Database(database_path(config.settings))
@@ -159,7 +159,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             for sig, handler in previous.items():
                 signal.signal(sig, handler)
     if args.command in ("backup", "restore", "maintenance"):
-        from steamcompass.maintenance import MaintenanceError, service_lock
         from steamcompass.recovery import RecoveryError, backup, restore, verify
         from steamcompass.stewardship import purge
 
@@ -255,7 +254,8 @@ def main(argv: Sequence[str] | None = None) -> int:
                     # Do not catch CancelledError or unexpected application exceptions.
                     print("Demo stopped; reserved socket closed and temporary data removed.")
                 return 0
-            auth_service = Auth(Database(database_path(config.settings)))
+            target_database = Database(database_path(config.settings))
+            auth_service = Auth(target_database)
             if args.operation == "bootstrap":
                 if (
                     input(
@@ -265,13 +265,15 @@ def main(argv: Sequence[str] | None = None) -> int:
                     != "DISPLAY"
                 ):
                     return 2
-                print(auth_service.issue_bootstrap())
+                with service_lock(target_database.path):
+                    print(auth_service.issue_bootstrap())
             else:
                 name = input("Local username to explicitly recover/activate: ")
                 secret = getpass.getpass("New password: ")
                 if secret != getpass.getpass("Confirm password: "):
                     raise AuthError()
-                auth_service.recover(name, secret)
+                with service_lock(target_database.path):
+                    auth_service.recover(name, secret)
                 print("Password recovered; existing sessions revoked")
             return 0
         except DemoStartupError as exc:
@@ -280,6 +282,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         except ConfigError as exc:
             print(str(exc), file=sys.stderr)
             return 2
+        except MaintenanceError as exc:
+            print(str(exc), file=sys.stderr)
+            return 4
         except (AuthError, PasswordPolicy, DatabaseError) as exc:
             print(str(exc), file=sys.stderr)
             return 3
@@ -289,19 +294,21 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         try:
             store = Store(Database(database_path(config.settings)))
-            actor = store.trusted_actor(args.operator_user)
-            # Authorize before reading an input file, then again in the commit transaction.
-            with store.database.transaction() as c:
-                store._authorize(c, actor, args.profile)
-            descriptor = os.open(args.file, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-            with os.fdopen(descriptor, "rb") as stream:
-                st = os.fstat(stream.fileno())
-                if not stat.S_ISREG(st.st_mode) or st.st_size > MAX_IMPORT:
-                    raise ValidationError("invalid bounded wishlist input file")
-                body = stream.read(MAX_IMPORT + 1)
-            rows = parse_import(body, args.file.suffix.lower().removeprefix("."))
+            with service_lock(store.database.path) if args.commit else nullcontext():
+                actor = store.trusted_actor(args.operator_user)
+                # Authorize before reading an input file, then again in the commit transaction.
+                with store.database.transaction() as c:
+                    store._authorize(c, actor, args.profile)
+                descriptor = os.open(args.file, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+                with os.fdopen(descriptor, "rb") as stream:
+                    st = os.fstat(stream.fileno())
+                    if not stat.S_ISREG(st.st_mode) or st.st_size > MAX_IMPORT:
+                        raise ValidationError("invalid bounded wishlist input file")
+                    body = stream.read(MAX_IMPORT + 1)
+                rows = parse_import(body, args.file.suffix.lower().removeprefix("."))
+                if args.commit:
+                    Wishlist(store, Auth(store.database)).commit_trusted(actor, args.profile, rows)
             if args.commit:
-                Wishlist(store, Auth(store.database)).commit_trusted(actor, args.profile, rows)
                 print(f"Committed {len(rows)} local Wishlist add/update records")
             else:
                 print(f"Validated {len(rows)} local Wishlist records; no changes committed")
@@ -309,6 +316,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         except (ValidationError, AccessDenied, OSError):
             print("Wishlist input or profile access rejected", file=sys.stderr)
             return 2
+        except MaintenanceError as exc:
+            print(str(exc), file=sys.stderr)
+            return 4
         except DatabaseError as exc:
             print(str(exc), file=sys.stderr)
             return 4 if exc.state in (DatabaseState.UNAVAILABLE, DatabaseState.BUSY) else 3
@@ -321,21 +331,24 @@ def main(argv: Sequence[str] | None = None) -> int:
                 return 0
             store = Store(Database(database_path(config.settings)))
             if args.command == "sync" and args.operation in ("recover", "tick"):
-                jobs = Jobs(store, settings=config.settings)
-                count = jobs.recover() if args.operation == "recover" else jobs.tick()
+                with service_lock(store.database.path):
+                    jobs = Jobs(store, settings=config.settings)
+                    count = jobs.recover() if args.operation == "recover" else jobs.tick()
                 print(f"Synchronization operations: {count}; live dispatch disabled")
                 return 0
             if args.operator_user is None or args.profile is None:
                 raise ValidationError(
                     "explicit host execution identity and target profile required"
                 )
-            actor = store.trusted_actor(args.operator_user)
             if args.command == "import":
-                result = read_import(args.file, time.time())
-                summary = preview(store, actor, args.profile, result)
-                if args.commit:
-                    outcome = commit(store, actor, args.profile, result)
-                    if outcome == Outcome.PARTIAL:
+                with service_lock(store.database.path) if args.commit else nullcontext():
+                    actor = store.trusted_actor(args.operator_user)
+                    result = read_import(args.file, time.time())
+                    summary = preview(store, actor, args.profile, result)
+                    if (
+                        args.commit
+                        and commit(store, actor, args.profile, result) == Outcome.PARTIAL
+                    ):
                         print(
                             "Manual import committed with conflicts (partial): "
                             f"{summary['valid_records']} valid records; review profile evidence"
@@ -346,6 +359,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     f"{summary['valid_records']} valid records"
                 )
             else:
+                actor = store.trusted_actor(args.operator_user)
                 jobs = Jobs(store, settings=config.settings)
                 print(
                     jobs.health(actor, args.profile)
@@ -356,6 +370,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         except (ValidationError, AccessDenied):
             print("Operation rejected: check input, identity and profile access", file=sys.stderr)
             return 2
+        except MaintenanceError as exc:
+            print(str(exc), file=sys.stderr)
+            return 4
         except DatabaseError as exc:
             print(str(exc), file=sys.stderr)
             return 4 if exc.state in (DatabaseState.BUSY, DatabaseState.UNAVAILABLE) else 3
@@ -367,9 +384,14 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(f"Database: {state.value}")
                 return 0 if state == DatabaseState.INITIALIZED else 3
             if args.db_command == "init":
-                database.initialize()
+                database.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
             else:
-                database.migrate()
+                database.path.lstat()  # An absent database must not create a lock or parent.
+            with service_lock(database.path, exclusive=True):
+                if args.db_command == "init":
+                    database.initialize()
+                else:
+                    database.migrate()
             print("Database: initialized")
         except ConfigError as exc:
             print(f"Configuration error: {exc}", file=sys.stderr)
@@ -377,6 +399,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         except DatabaseError as exc:
             print(str(exc), file=sys.stderr)
             return 4 if exc.state in (DatabaseState.BUSY, DatabaseState.UNAVAILABLE) else 3
+        except FileNotFoundError:
+            print("Database absent", file=sys.stderr)
+            return 3
+        except MaintenanceError as exc:
+            print(str(exc), file=sys.stderr)
+            return 4
+        except OSError:
+            print("Database unavailable", file=sys.stderr)
+            return 4
     elif args.command == "config-check":
         print(f"Configuration valid (source: {config.source})")
     elif args.command == "status":

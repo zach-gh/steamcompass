@@ -319,51 +319,59 @@ def backup(
         raise RecoveryError()
     identifier = uuid4().hex
     try:
-        with service_lock(database.path), backup_lock(destination):
-            bind_destination(database, destination)
-            attempted = time.time() if now is None else now
-            _backup_health(database, identifier, attempted, "running", schedule_fence)
-            result = _backup(database, destination, now=attempted)
-            verify(result)  # prune only after publication and independent verification
-            _backup_health(database, identifier, attempted, "successful", schedule_fence)
-            # Retain daily copies: multiple backups today do not evict yesterday's copy.
-            daily: dict[int, list[tuple[float, Path]]] = {}
-            for candidate in destination.glob("backup-*"):
+        with service_lock(database.path):
+            try:
+                with backup_lock(destination):
+                    bind_destination(database, destination)
+                    attempted = time.time() if now is None else now
+                    _backup_health(database, identifier, attempted, "running", schedule_fence)
+                    result = _backup(database, destination, now=attempted)
+                    verify(result)  # prune only after publication and independent verification
+                    _backup_health(database, identifier, attempted, "successful", schedule_fence)
+                    # Multiple backups today do not evict yesterday's copy.
+                    daily: dict[int, list[tuple[float, Path]]] = {}
+                    for candidate in destination.glob("backup-*"):
+                        try:
+                            m = verify(candidate)
+                        except (RecoveryError, CredentialError):
+                            continue  # never remove an unrecognized or corrupt directory
+                        daily.setdefault(int(m["created"] // 86400), []).append(
+                            (m["created"], candidate)
+                        )
+                    # Keep the new copy and defer pruning if the clock moved backwards.
+                    if any(
+                        created > attempted for copies in daily.values() for created, _ in copies
+                    ):
+                        _retention_health(database, identifier, "held")
+                        return result
+                    keep_days = sorted(daily, reverse=True)[:retain]
+                    for day, copies in daily.items():
+                        newest = (
+                            result
+                            if any(path == result for _, path in copies)
+                            else max(copies, key=lambda item: (item[0], item[1].name))[1]
+                        )
+                        for _, candidate in copies:
+                            if day not in keep_days or candidate != newest:
+                                shutil.rmtree(candidate)
+                    _retention_health(database, identifier, "successful")
+                    return result
+            except BaseException:
+                # Keep replacement fenced until failure reporting is finished.
                 try:
-                    m = verify(candidate)
-                except (RecoveryError, CredentialError):
-                    continue  # never remove an unrecognized or corrupt directory
-                daily.setdefault(int(m["created"] // 86400), []).append((m["created"], candidate))
-            # A backward wall clock must not prune newer trusted snapshots. Keep
-            # the verified new copy too and defer pruning until chronology recovers.
-            if any(created > attempted for copies in daily.values() for created, _ in copies):
-                _retention_health(database, identifier, "held")
-                return result
-            keep_days = sorted(daily, reverse=True)[:retain]
-            for day, copies in daily.items():
-                newest = (
-                    result
-                    if any(path == result for _, path in copies)
-                    else max(copies, key=lambda item: (item[0], item[1].name))[1]
-                )
-                for _, candidate in copies:
-                    if day not in keep_days or candidate != newest:
-                        shutil.rmtree(candidate)
-            _retention_health(database, identifier, "successful")
-            return result
-    except BaseException as exc:
-        try:
-            _retention_health(database, identifier, "failed")
-            _backup_health(
-                database, identifier, time.time() if now is None else now, "failed", schedule_fence
-            )
-        except DatabaseError:
-            pass  # An unavailable database cannot promise durable health reporting.
-        if isinstance(
-            exc, (OSError, sqlite3.Error, CredentialError, DatabaseError, MaintenanceError)
-        ):
-            raise RecoveryError() from None
-        raise
+                    _retention_health(database, identifier, "failed")
+                    _backup_health(
+                        database,
+                        identifier,
+                        time.time() if now is None else now,
+                        "failed",
+                        schedule_fence,
+                    )
+                except DatabaseError:
+                    pass  # An unavailable database cannot promise durable health reporting.
+                raise
+    except (OSError, sqlite3.Error, CredentialError, DatabaseError, MaintenanceError):
+        raise RecoveryError() from None
 
 
 def quarantine(c: sqlite3.Connection, now: float) -> None:

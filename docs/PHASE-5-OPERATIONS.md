@@ -37,6 +37,8 @@ steamcompass --config <reviewed-config> serve
 
 Bootstrap requires a protected interactive terminal and explicit DISPLAY confirmation. The random token is displayed once, digest-only/15-minute expiry, never passed in a URL. The setup form atomically closes initialization; restart cannot reopen it. Use the approved local development origin or separately reviewed dedicated HTTPS topology. Finish the privacy notice; each provider can remain unconfigured. Granting a profile assignment invalidates affected sessions, so a fresh login can be required after onboarding. Host administrator authority is disclosed.
 
+For an upgrade, verify a pre-migration backup and matching old package, config and separately held key. Stop the web and worker before running `steamcompass --config <reviewed-config> db migrate`. Both `db init` and `db migrate` use the exclusive service lock. Repeating `db init` on a current database is safe, and an outdated database requires the explicit migration command. On a lock or storage refusal, keep the state and resolve the cause before retrying. Verify schema status before starting processes on the new version.
+
 Lost administrator access:
 
 ```sh
@@ -107,6 +109,8 @@ On key/path/ownership/symlink/hardlink failure, repair only the exact reviewed l
 SC-5-01/02/03 are described in the [closure report](PHASE-5-FOCUSED-CLOSURE.md) and [full schema inventory](PHASE-5-DATA-INVENTORY.md). Additive v21 preserves reviewed v1-v20. Explicitly migrate while services are stopped before starting the new image; keep matching old image/backup/key recovery materials.
 
 Every online manual/scheduled backup takes the shared service lock and a separate exclusive destination `.backup-operation.lock` across snapshot, publication, independent verification and retention. Acquisition waits at most 150 seconds; a refused/busy operation is not success and is not automatically retried. The stable lock is never replaced/unlinked, so native and container paths to the same directory share its inode. Normal database reads/writes continue; restore still needs its exclusive service boundary. Never remove a lock while a process may be using it.
+
+Bootstrap token issuance, password recovery, committed library and Wishlist imports, and manual sync maintenance also take the shared lock. An exclusive migration or restore blocks those writes. Backup failure reporting stays under the lock that covered the attempt. A backup refused at the service boundary writes no attempt health. Check the SQLite database and lock mounts in the runtime namespace. The service guard refuses FUSE and network mounts, and the database refuses a symbolic-link file. A local mount alone cannot rule out a mover or sync process.
 
 Opaque protected `<database-name>.backup-identity` and destination `.backup-owner` bind a retention directory to one installation across database replacement/container mount aliases. These are not credentials or application authorization. A directory bound to a different identity, or an unbound legacy directory already containing backups, is refused before publication/pruning. **Upgrade uses a new empty protected backup destination**, retaining old copies for independent verify/restore; do not silently adopt/mix them. Preserve identity files with local operational state. If identity material is lost, use a new empty backup destination; old bundles remain independently verifiable, not automatic deletion candidates. Do not copy a running database file or edit lock/identity files to bypass refusal.
 

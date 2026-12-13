@@ -60,6 +60,17 @@ def test_unrelated_database_unchanged(tmp_path):
     assert path.read_bytes() == before
 
 
+def test_database_does_not_follow_link_to_valid_database(database):
+    linked = database.path.with_name("linked.sqlite3")
+    linked.symlink_to(database.path)
+    db = Database(linked)
+    before = database.path.read_bytes()
+    assert db.status() == DatabaseState.UNAVAILABLE
+    with pytest.raises(DatabaseError, match="unavailable"):
+        db.initialize()
+    assert database.path.read_bytes() == before
+
+
 def test_unavailable(tmp_path):
     assert Database(tmp_path).status() == DatabaseState.UNAVAILABLE
     with pytest.raises(DatabaseError):

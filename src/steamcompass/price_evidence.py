@@ -28,50 +28,45 @@ HISTORY_KINDS = ("history_low", "store_low", "history")
 class PrivateSteamQuote:
     price: Money | None
     refreshed: float
-    state: Literal["current", "stale", "unavailable"]
+    state: Literal["reported", "stale", "unavailable"]
 
 
 def private_steam_quotes(
-    c: sqlite3.Connection, appids: tuple[int, ...], now: float
+    c: sqlite3.Connection, pid: int, appids: tuple[int, ...], now: float
 ) -> dict[int, PrivateSteamQuote]:
-    """Read display-only quotes for an already authorized page of Wishlist AppIDs."""
+    """Read display-only reports for an authorized, opted-in Wishlist."""
     if not appids:
         return {}
     placeholders = ",".join("?" for _ in appids)
     rows = c.execute(
-        "SELECT s.appid,s.retrieved,h.state,h.last_success,o.minor,o.observed "
+        "SELECT s.appid,s.retrieved,h.state,h.last_success,MIN(o.minor) "
         "FROM price_retrieval_scope s "
         "JOIN price_mappings m ON m.appid=s.appid AND m.revision=s.mapping_revision "
-        "AND m.state='found' "
+        "AND m.state='found' AND m.app_type='game' "
         "LEFT JOIN price_health h ON h.appid=s.appid "
         "LEFT JOIN price_current pc ON pc.appid=s.appid AND pc.mapping_revision=s.mapping_revision "
         "AND pc.retrieved=s.retrieved "
-        "LEFT JOIN price_observations o ON o.id=pc.observation_id AND o.shop=61 "
+        "LEFT JOIN price_observations o ON o.id=pc.observation_id AND o.uuid=m.uuid AND o.shop=61 "
         "AND lower(o.retailer)='steam' AND o.country='US' AND o.currency='USD' "
         "AND o.voucher IS NULL AND (o.expiry IS NULL OR o.expiry>?) "
-        f"WHERE s.population=? AND s.appid IN ({placeholders})",
-        (now, PRIVATE_STEAM_POPULATION, *appids),
+        f"WHERE s.population=? AND s.coverage='observed-series' AND s.appid IN ({placeholders}) "
+        "AND EXISTS(SELECT 1 FROM profile_consent WHERE profile_id=? "
+        "AND scope='itad.pricing' AND status='granted') "
+        "GROUP BY s.appid,s.retrieved,h.state,h.last_success",
+        (now, PRIVATE_STEAM_POPULATION, *appids, pid),
     )
     quotes: dict[int, PrivateSteamQuote] = {}
-    for row in rows:
-        aid, refreshed, state, last_success, minor, observed = row
+    for aid, refreshed, state, last_success, minor in rows:
         if (
             state != "complete"
             or last_success != refreshed
             or not (0 <= now - refreshed <= FRESH_SECONDS)
         ):
             quotes[aid] = PrivateSteamQuote(None, refreshed, "stale")
-            continue
-        previous = quotes.get(aid)
-        if minor is not None and 0 <= now - observed <= FRESH_SECONDS:
-            if previous is None or previous.price is None or minor < previous.price.minor:
-                quotes[aid] = PrivateSteamQuote(Money(minor), refreshed, "current")
-        elif previous is None:
-            quotes[aid] = PrivateSteamQuote(
-                None, refreshed, "stale" if minor is not None else "unavailable"
-            )
-        elif minor is not None and previous.state == "unavailable":
-            quotes[aid] = PrivateSteamQuote(None, refreshed, "stale")
+        elif minor is not None:
+            quotes[aid] = PrivateSteamQuote(Money(minor), refreshed, "reported")
+        else:
+            quotes[aid] = PrivateSteamQuote(None, refreshed, "unavailable")
     return quotes
 
 

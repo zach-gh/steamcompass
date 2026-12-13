@@ -6,6 +6,7 @@ import socket
 import threading
 import time
 from dataclasses import replace
+from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
@@ -156,11 +157,12 @@ def retailer_replies():
     ]
 
 
-def offer(minor, aid):
+def offer(minor, aid, observed, *, expiry=None):
     return deal(
         shop={"id": 61, "name": "Steam"},
         url=f"https://store.steampowered.com/app/{aid}/",
-        timestamp=iso(time.time()),
+        timestamp=iso(observed),
+        expiry=expiry,
         price=usd(minor),
         regular=usd(2000),
     )
@@ -168,10 +170,19 @@ def offer(minor, aid):
 
 @pytest.mark.parametrize("free_offer", [False, True])
 def test_private_real_transport_uses_exact_queue_and_renders_wishlist(
-    prepared, local_api, free_offer
+    prepared, local_api, free_offer, monkeypatch
 ):
     db, store, vault, actor, binding = prepared
     port, requests, answers = local_api
+    now = time.time()
+    paid_expiry = now + 300
+
+    def reject_alert_evaluation(*args, **kwargs):
+        pytest.fail("private refresh or Wishlist read evaluated alerts")
+
+    monkeypatch.setattr("steamcompass.price_jobs.evaluate", reject_alert_evaluation)
+    # Recreate the retained public examples with authored provider responses and an
+    # explicit empty alternative. Both provider timestamps predate the freshness gate.
     answers.extend(
         retailer_replies()
         + [
@@ -180,12 +191,12 @@ def test_private_real_transport_uses_exact_queue_and_renders_wishlist(
             [
                 {
                     "id": GID,
-                    "deals": [offer(900, 620)],
+                    "deals": [offer(999, 620, now - 65 * 86400, expiry=iso(paid_expiry))],
                     "historyLow": {"all": None, "y1": None, "m3": None},
                 },
                 {
                     "id": SECOND,
-                    "deals": [offer(0, 440)] if free_offer else [],
+                    "deals": [offer(0, 440, now - 359 * 86400)] if free_offer else [],
                     "historyLow": {"all": None, "y1": None, "m3": None},
                 },
             ],
@@ -221,11 +232,12 @@ def test_private_real_transport_uses_exact_queue_and_renders_wishlist(
         assert (
             c.execute("SELECT count(*) FROM price_jobs WHERE state='complete'").fetchone()[0] == 5
         )
-        for table in ("price_events", "price_lows", "tracking_lows", "delivery_outbox"):
-            assert c.execute(f"SELECT count(*) FROM {table}").fetchone()[0] == 0
-        assert [
-            tuple(r) for r in c.execute("SELECT * FROM price_rules ORDER BY appid,kind")
-        ] == before
+        fetched = c.execute(
+            "SELECT retrieved FROM price_retrieval_scope WHERE appid=620"
+        ).fetchone()[0]
+    fetch_label = datetime.fromtimestamp(fetched, UTC).strftime("%d %b %Y · %H:%M UTC")
+    reported = "Latest price reported by ITAD:"
+    warning = "Current Steam price could not be verified."
     app = create_app(Settings(database_path=db.path))
     with TestClient(app, base_url=ORIGIN) as client:
         client.get("/login")
@@ -235,31 +247,67 @@ def test_private_real_transport_uses_exact_queue_and_renders_wishlist(
         paid = client.get(f"/wishlist/620?profile={binding.profile}")
         free = client.get(f"/wishlist/440?profile={binding.profile}")
         assert listed.status_code == paid.status_code == free.status_code == 200
-        assert "Current Steam offer: <strong>USD 9.00" in listed.text
-        assert "source IsThereAnyDeal · refreshed" in listed.text
         assert "0 fresh comparable offers · 0 targets reached" in listed.text
-        assert "Current Steam offer: <strong>USD 9.00" in paid.text
-        assert "source IsThereAnyDeal · refreshed" in paid.text
+        for page in (listed, paid):
+            assert f"{reported} <strong>USD 9.99</strong> · fetched {fetch_label}" in page.text
+            assert warning in page.text
+        assert "No current qualifying comparable offer." in paid.text
+        assert "More comparable observations are needed for a chart." in paid.text
+        assert "USD 9.99" not in paid.text.split("Comparable history during active tracking", 1)[1]
         if free_offer:
-            assert "Current Steam offer: <strong>USD 0.00" in listed.text
-            assert "Current Steam offer: <strong>USD 0.00" in free.text
+            for page in (listed, free):
+                assert f"{reported} <strong>USD 0.00</strong> · fetched {fetch_label}" in page.text
+                assert warning in page.text
         else:
-            assert "Current Steam offer: Unavailable." in listed.text
-            assert "Current Steam offer: <strong>USD 0.00" not in listed.text
-            assert "Current Steam offer: Unavailable" in free.text and "USD 0.00" not in free.text
-            later = time.time() + FRESH_SECONDS + 1
-            app.state.auth.clock = lambda: later
-            client.cookies.clear()
-            client.get("/login")
-            assert (
-                post(client, "/login", username="explorer", password=PASSPHRASE).status_code == 303
-            )
-            stale_list = client.get(f"/wishlist?profile={binding.profile}")
-            stale_detail = client.get(f"/wishlist/620?profile={binding.profile}")
-            for page in (stale_list, stale_detail):
-                assert page.status_code == 200
-                assert "Current Steam offer: Unavailable · stale refresh." in page.text
-                assert "Current Steam offer: <strong>" not in page.text
+            for page in (listed, free):
+                assert f"{reported} Unavailable." in page.text
+                assert "USD 0.00" not in page.text
+
+        app.state.auth.clock = lambda: paid_expiry + 1
+        for path in ("/wishlist", "/wishlist/620"):
+            page = client.get(f"{path}?profile={binding.profile}")
+            assert page.status_code == 200
+            assert f"{reported} Unavailable." in page.text
+            assert "USD 9.99" not in page.text
+
+        app.state.auth.clock = lambda: fetched + FRESH_SECONDS + 1
+        for path in ("/wishlist", "/wishlist/440"):
+            page = client.get(f"{path}?profile={binding.profile}")
+            assert page.status_code == 200
+            assert f"{reported} Unavailable · stale refresh." in page.text
+            assert f"{reported} <strong>" not in page.text
+            assert "USD 0.00" not in page.text
+
+        app.state.auth.clock = lambda: fetched + FRESH_SECONDS + 2
+        store.host_operator().set_consent(
+            binding.profile,
+            Consent(
+                "itad.pricing",
+                "revoked",
+                iso(fetched + FRESH_SECONDS + 2),
+                "synthetic-v1",
+                "fixture owner opt-out",
+            ),
+        )
+        for path in ("/wishlist", "/wishlist/620"):
+            page = client.get(f"{path}?profile={binding.profile}")
+            assert page.status_code == 200
+            assert reported not in page.text
+            assert "USD 9.99" not in page.text
+
+    with db.transaction() as c:
+        for table in (
+            "price_events",
+            "price_lows",
+            "tracking_lows",
+            "target_witnesses",
+            "pricing_history",
+            "delivery_outbox",
+        ):
+            assert c.execute(f"SELECT count(*) FROM {table}").fetchone()[0] == 0
+        assert [
+            tuple(r) for r in c.execute("SELECT * FROM price_rules ORDER BY appid,kind")
+        ] == before
 
 
 def test_no_dispatch_without_binding_and_quota(prepared, local_api):

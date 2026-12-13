@@ -13,6 +13,7 @@ from steamcompass.price_evidence import private_steam_quotes
 from steamcompass.pricing import (
     FRESH_SECONDS,
     OBSERVED_POPULATION,
+    PRIVATE_STEAM_POPULATION,
     Mapping,
     Money,
     Offer,
@@ -252,6 +253,7 @@ def projection(c: sqlite3.Connection, pid: int, aid: int, now: float) -> dict[st
         periods=periods,
         population=None,
         private_quote=None,
+        private_scope=False,
         provider_history=[],
         refresh_health=[],
     )
@@ -310,12 +312,14 @@ def projection(c: sqlite3.Connection, pid: int, aid: int, now: float) -> dict[st
         )
     ):
         state = "stale"
-    private_quote = private_steam_quotes(c, (aid,), now).get(aid)
+    private_scope = population is not None and population["population"] == PRIVATE_STEAM_POPULATION
+    private_quote = private_steam_quotes(c, pid, (aid,), now).get(aid) if private_scope else None
     if private_quote is not None and private_quote.state == "stale":
         state = "stale"
     return dict(
         refresh_state=state,
         private_quote=private_quote,
+        private_scope=private_scope,
         periods=periods,
         active_start=active_start,
         tracking_start=periods[0]["started"] if periods else None,

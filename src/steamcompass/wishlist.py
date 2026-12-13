@@ -437,7 +437,7 @@ class Wishlist:
                     [*prefix_args, *args, q.size, (q.page - 1) * q.size],
                 )
             ]
-            quotes = private_steam_quotes(c, tuple(w["appid"] for w in wishes), now)
+            quotes = private_steam_quotes(c, pid, tuple(w["appid"] for w in wishes), now)
             for wish in wishes:
                 wish["private_quote"] = quotes.get(wish["appid"])
             data["wishes"] = wishes

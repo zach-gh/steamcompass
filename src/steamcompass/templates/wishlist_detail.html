@@ -13,7 +13,7 @@
 {% if pricing.best %}<p>{{ 'Last comparable installation observation' if pricing.refresh_state == 'stale' else 'Comparable installation observation' }}: <strong>{{ pricing.best.offer.price.display() }}</strong> · {{ pricing.best.offer.retailer }}</p><a href="{{ pricing.best.offer.url }}" target="_blank" rel="noopener noreferrer">Original offer ↗</a>{% else %}<p>No current qualifying comparable offer. Prices are unavailable. Missing prices are not zero.</p>{% endif %}
 <p class="muted">Cached installation price facts are separate from your private job activity. Provider observation times are shown below; your own refresh progress is available in Settings.</p>
 {% if pricing.direct %}<p>{{ 'Last direct Steam observation' if pricing.refresh_state == 'stale' else 'Direct Steam' }}: {{ pricing.direct.offer.price.display() }}</p>{% endif %}
-{% for item in pricing.offers %}
+{% for item in pricing.offers if not pricing.private_scope %}
 <article class="notice">
   <h3>{{ item.offer.retailer }} · {{ item.offer.price.display() }}</h3>
   <p>Regular {{ item.offer.regular.display() }} · provider discount {{ item.offer.discount }}%</p>

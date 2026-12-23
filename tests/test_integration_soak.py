@@ -41,7 +41,8 @@ def test_soak_requires_the_network_guard(monkeypatch):
         require_guard()
 
 
-def test_short_household_soak_replays_daily_scenarios(tmp_path, monkeypatch):
+@pytest.fixture
+def guarded_children(tmp_path, monkeypatch):
     # Test subprocesses must also import the guard before application code.
     monkeypatch.setenv("TMPDIR", str(tmp_path))
     monkeypatch.setenv(
@@ -53,6 +54,9 @@ def test_short_household_soak_replays_daily_scenarios(tmp_path, monkeypatch):
             )
         ),
     )
+
+
+def test_short_household_soak_replays_daily_scenarios(tmp_path, guarded_children):
     child = subprocess.run(
         [sys.executable, "-m", "tools.household_soak", "--size", "100", "--seconds", "0"],
         timeout=60,
@@ -170,3 +174,39 @@ def test_populated_overlap_upgrade_and_clean_restore_agree_under_hold(tmp_path, 
                     ) == (pid * 100, f"Watch {pid}", 1)
     with TestClient(create_app(Settings(database_path=restored.path)), base_url=ORIGIN) as client:
         assert client.get("/library").status_code == 503
+
+
+def test_household_profile_markers_survive_between_sync_and_manual_reimport(
+    tmp_path, monkeypatch, guarded_children
+):
+    from steamcompass.auth import Auth
+    from steamcompass.repository import Store
+    from tests.engine_support import Clock
+    from tests.test_pricing import NOW
+    from tests.test_web_security import SECRET
+    from tools import measure_sustained as workload
+
+    clock = Clock()
+    clock.now = NOW
+    db = Database(tmp_path / "household.sqlite3")
+    tokens = workload.setup(db, clock, SECRET, 100)
+    clock.advance(10)
+    original = workload.batch
+    observed = []
+
+    def between(store, pid, size, clock, day):
+        # Freeze this previously timing-dependent interval. The 100-game
+        # simulation replaces every displayed name in the target profile.
+        with db.transaction() as c:
+            names = dict(
+                c.execute(
+                    "SELECT profile_id,name FROM profile_games WHERE appid=?", (workload.FIRST + 1,)
+                )
+            )
+            assert names == {1: "Edition 1 game 1 refreshed", 2: "Edition 2 game 1"}
+            observed.append(pid)
+        original(store, pid, size, clock, day)
+
+    monkeypatch.setattr(workload, "batch", between)
+    workload.writes(Store(db), Auth(db, clock), tokens, clock, 1, 100)
+    assert observed == [1]

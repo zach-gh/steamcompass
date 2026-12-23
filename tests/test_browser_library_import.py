@@ -226,3 +226,16 @@ def test_partial_conflict_keeps_personal_edits_and_omitted_games(admin):
         row = personal(c, 1, 3000000)
         assert row["tags"] == ["evening"] and row["status"] == "in-progress"
         assert row["note"] == "Local edit"
+
+
+def test_preview_floors_microseconds_even_when_float_product_rounds_up(browser):
+    client, auth = browser
+    now = 1_798_069_800.0000489
+    assert int(now * 1_000_000) / 1_000_000 > now
+    auth.clock = lambda: now
+    login(client)
+    receipt = preview(client)
+    assert receipt["stamp"] == "1798069800000048"
+    assert post(client, IMPORT, **receipt).status_code == 200
+    auth.clock = lambda: now - 0.001
+    assert post(client, IMPORT, **receipt).status_code == 400

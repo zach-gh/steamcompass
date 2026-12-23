@@ -51,7 +51,13 @@ class LibraryImport:
         if len(encoded) > 15000:
             raise ValidationError("use the local CLI for larger imports")
         now = self.auth.clock()
-        stamp = str(int(now * 1000000)) if intent == "preview" else form.get("stamp", "")
+        if intent == "preview":
+            # A rounded float product can land on the next microsecond.
+            # Floor the exact ratio so the receipt cannot be dated in the future.
+            numerator, denominator = now.as_integer_ratio()
+            stamp = str(numerator * 1_000_000 // denominator)
+        else:
+            stamp = form.get("stamp", "")
         if not stamp.isascii() or not stamp.isdecimal() or len(stamp) > 18:
             raise ValidationError("invalid preview timestamp")
         observed = int(stamp) / 1000000

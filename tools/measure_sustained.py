@@ -127,7 +127,13 @@ def writes(store, auth, tokens, clock, day, size):
     pid = 1 + (day - 1) % 2
     actor = store.trusted_actor(pid + 1)
     rows = [
-        {"appid": FIRST + i, "name": f"Game {i}", "playtime_forever": day + i}
+        # Readers can observe the committed Steam title before the manual reimport.
+        # Keep the profile marker and filter token in BOTH versions of the fixture.
+        {
+            "appid": FIRST + i,
+            "name": f"Edition {pid} game {i} refreshed",
+            "playtime_forever": day + i,
+        }
         for i in range(min(500, size))
     ]
     calls = 0

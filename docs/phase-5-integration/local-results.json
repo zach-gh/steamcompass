@@ -5,10 +5,10 @@
     "count": 1514
   },
   "regression": {
-    "count": 1585,
-    "added": 71,
+    "count": 1587,
+    "added": 73,
     "missing": 0,
-    "passed": 1585,
+    "passed": 1587,
     "skipped": 0,
     "warnings": [
       "Python 3.14 forkpty deprecation in existing authored hidden-terminal test"
@@ -27,11 +27,11 @@
   "static_firefox": "Layout only, shutdown timed out",
   "installed_wall_rehearsal": [
     {
-      "VmHWM": 112.11,
-      "VmRSS": 108.02,
+      "VmHWM": 112.29,
+      "VmRSS": 107.07,
       "backup_bytes": 0,
       "cpu_s": 0.0,
-      "db_bytes": 14098432,
+      "db_bytes": 14094336,
       "elapsed_s": 0.0,
       "event": "start",
       "mode": "wall-smoke",
@@ -39,11 +39,11 @@
       "timings": {}
     },
     {
-      "VmHWM": 119.27,
-      "VmRSS": 119.27,
+      "VmHWM": 118.06,
+      "VmRSS": 118.06,
       "backup_bytes": 14282752,
       "backups_verified": 1,
-      "cpu_s": 29.85,
+      "cpu_s": 29.16,
       "day": 1,
       "db_bytes": 14282752,
       "elapsed_s": 90.12,
@@ -56,43 +56,43 @@
       "partial_results": 0,
       "timings": {
         "daily_work": {
-          "max_ms": 71851.13,
+          "max_ms": 71730.25,
           "n": 1,
-          "p95_ms": 71851.13
+          "p95_ms": 71730.25
         },
         "denied": {
-          "max_ms": 41.94,
-          "n": 482,
-          "p95_ms": 5.81
+          "max_ms": 11.86,
+          "n": 484,
+          "p95_ms": 7.03
         },
         "detail": {
-          "max_ms": 26.66,
-          "n": 482,
-          "p95_ms": 6.59
+          "max_ms": 27.5,
+          "n": 484,
+          "p95_ms": 6.14
         },
         "discover": {
-          "max_ms": 41.59,
-          "n": 482,
-          "p95_ms": 32.48
+          "max_ms": 40.51,
+          "n": 484,
+          "p95_ms": 26.58
         },
         "filter": {
-          "max_ms": 40.78,
-          "n": 482,
-          "p95_ms": 15.03
+          "max_ms": 30.4,
+          "n": 484,
+          "p95_ms": 13.61
         },
         "library": {
-          "max_ms": 46.7,
-          "n": 482,
-          "p95_ms": 13.08
+          "max_ms": 43.69,
+          "n": 484,
+          "p95_ms": 17.75
         }
       },
       "verified_alerts": 1
     },
     {
-      "VmHWM": 119.35,
-      "VmRSS": 119.35,
+      "VmHWM": 118.16,
+      "VmRSS": 118.16,
       "backup_bytes": 14282752,
-      "cpu_s": 30.05,
+      "cpu_s": 29.36,
       "db_bytes": 14282752,
       "elapsed_s": 90.32,
       "event": "finished",
@@ -104,5 +104,382 @@
   "seven_day_exercise": false,
   "live_requests": 0,
   "hosted_checks": "See GitHub Actions run for this commit",
-  "identity_check": "Multiset comparison of sorted pytest -q --collect-only node IDs against 322034f"
+  "identity_check": "Multiset comparison of sorted pytest -q --collect-only node IDs against 322034f",
+  "installed_accelerated_rehearsal": [
+    {
+      "VmHWM": 112.28,
+      "VmRSS": 105.87,
+      "backup_bytes": 0,
+      "cpu_s": 0.0,
+      "db_bytes": 13582336,
+      "elapsed_s": 0.0,
+      "event": "start",
+      "mode": "accelerated",
+      "size": 10000,
+      "timings": {}
+    },
+    {
+      "VmHWM": 116.71,
+      "VmRSS": 116.71,
+      "backup_bytes": 13774848,
+      "backups_verified": 1,
+      "cpu_s": 2.65,
+      "day": 1,
+      "db_bytes": 13774848,
+      "elapsed_s": 6.55,
+      "event": "cycle",
+      "expired": 0,
+      "forced_busy_recovered": 1,
+      "interrupted": 1,
+      "mock_retries": 0,
+      "mode": "accelerated",
+      "partial_results": 0,
+      "timings": {
+        "daily_work": {
+          "max_ms": 754.75,
+          "n": 1,
+          "p95_ms": 754.75
+        },
+        "denied": {
+          "max_ms": 27.48,
+          "n": 36,
+          "p95_ms": 7.07
+        },
+        "detail": {
+          "max_ms": 74.09,
+          "n": 36,
+          "p95_ms": 31.68
+        },
+        "discover": {
+          "max_ms": 43.44,
+          "n": 36,
+          "p95_ms": 33.66
+        },
+        "filter": {
+          "max_ms": 62.75,
+          "n": 36,
+          "p95_ms": 14.94
+        },
+        "library": {
+          "max_ms": 45.87,
+          "n": 36,
+          "p95_ms": 26.77
+        }
+      },
+      "verified_alerts": 1
+    },
+    {
+      "VmHWM": 117.73,
+      "VmRSS": 117.73,
+      "backup_bytes": 27754496,
+      "backups_verified": 2,
+      "cpu_s": 5.18,
+      "day": 2,
+      "db_bytes": 13979648,
+      "elapsed_s": 12.98,
+      "event": "cycle",
+      "expired": 2,
+      "forced_busy_recovered": 2,
+      "interrupted": 1,
+      "mock_retries": 0,
+      "mode": "accelerated",
+      "partial_results": 1,
+      "timings": {
+        "daily_work": {
+          "max_ms": 621.88,
+          "n": 1,
+          "p95_ms": 621.88
+        },
+        "denied": {
+          "max_ms": 28.07,
+          "n": 36,
+          "p95_ms": 5.7
+        },
+        "detail": {
+          "max_ms": 53.02,
+          "n": 36,
+          "p95_ms": 6.28
+        },
+        "discover": {
+          "max_ms": 46.83,
+          "n": 36,
+          "p95_ms": 27.2
+        },
+        "filter": {
+          "max_ms": 29.78,
+          "n": 36,
+          "p95_ms": 14.36
+        },
+        "library": {
+          "max_ms": 30.02,
+          "n": 36,
+          "p95_ms": 15.39
+        }
+      },
+      "verified_alerts": 2
+    },
+    {
+      "VmHWM": 117.93,
+      "VmRSS": 117.93,
+      "backup_bytes": 41836544,
+      "backups_verified": 3,
+      "cpu_s": 7.82,
+      "day": 3,
+      "db_bytes": 14082048,
+      "elapsed_s": 19.41,
+      "event": "cycle",
+      "expired": 4,
+      "forced_busy_recovered": 3,
+      "interrupted": 1,
+      "mock_retries": 1,
+      "mode": "accelerated",
+      "partial_results": 1,
+      "timings": {
+        "daily_work": {
+          "max_ms": 668.71,
+          "n": 1,
+          "p95_ms": 668.71
+        },
+        "denied": {
+          "max_ms": 53.72,
+          "n": 36,
+          "p95_ms": 7.98
+        },
+        "detail": {
+          "max_ms": 11.79,
+          "n": 36,
+          "p95_ms": 9.71
+        },
+        "discover": {
+          "max_ms": 60.69,
+          "n": 36,
+          "p95_ms": 45.06
+        },
+        "filter": {
+          "max_ms": 30.88,
+          "n": 36,
+          "p95_ms": 15.4
+        },
+        "library": {
+          "max_ms": 32.08,
+          "n": 36,
+          "p95_ms": 25.25
+        }
+      },
+      "verified_alerts": 3
+    },
+    {
+      "VmHWM": 118.93,
+      "VmRSS": 118.93,
+      "backup_bytes": 56016896,
+      "backups_verified": 4,
+      "cpu_s": 10.6,
+      "day": 4,
+      "db_bytes": 14180352,
+      "elapsed_s": 25.83,
+      "event": "cycle",
+      "expired": 6,
+      "forced_busy_recovered": 4,
+      "interrupted": 2,
+      "mock_retries": 1,
+      "mode": "accelerated",
+      "partial_results": 1,
+      "timings": {
+        "daily_work": {
+          "max_ms": 888.81,
+          "n": 1,
+          "p95_ms": 888.81
+        },
+        "denied": {
+          "max_ms": 7.54,
+          "n": 36,
+          "p95_ms": 7.25
+        },
+        "detail": {
+          "max_ms": 14.47,
+          "n": 36,
+          "p95_ms": 7.14
+        },
+        "discover": {
+          "max_ms": 32.11,
+          "n": 36,
+          "p95_ms": 28.28
+        },
+        "filter": {
+          "max_ms": 13.83,
+          "n": 36,
+          "p95_ms": 13.83
+        },
+        "library": {
+          "max_ms": 14.88,
+          "n": 36,
+          "p95_ms": 14.78
+        }
+      },
+      "verified_alerts": 4
+    },
+    {
+      "VmHWM": 118.93,
+      "VmRSS": 118.93,
+      "backup_bytes": 70299648,
+      "backups_verified": 5,
+      "cpu_s": 13.27,
+      "day": 5,
+      "db_bytes": 14282752,
+      "elapsed_s": 32.16,
+      "event": "cycle",
+      "expired": 8,
+      "forced_busy_recovered": 5,
+      "interrupted": 2,
+      "mock_retries": 1,
+      "mode": "accelerated",
+      "partial_results": 1,
+      "timings": {
+        "daily_work": {
+          "max_ms": 1043.06,
+          "n": 1,
+          "p95_ms": 1043.06
+        },
+        "denied": {
+          "max_ms": 39.8,
+          "n": 34,
+          "p95_ms": 8.78
+        },
+        "detail": {
+          "max_ms": 34.03,
+          "n": 34,
+          "p95_ms": 8.19
+        },
+        "discover": {
+          "max_ms": 96.99,
+          "n": 34,
+          "p95_ms": 30.63
+        },
+        "filter": {
+          "max_ms": 34.38,
+          "n": 34,
+          "p95_ms": 14.0
+        },
+        "library": {
+          "max_ms": 18.49,
+          "n": 34,
+          "p95_ms": 14.23
+        }
+      },
+      "verified_alerts": 5
+    },
+    {
+      "VmHWM": 119.09,
+      "VmRSS": 119.09,
+      "backup_bytes": 84680704,
+      "backups_verified": 6,
+      "cpu_s": 16.13,
+      "day": 6,
+      "db_bytes": 14381056,
+      "elapsed_s": 38.69,
+      "event": "cycle",
+      "expired": 10,
+      "forced_busy_recovered": 6,
+      "interrupted": 2,
+      "mock_retries": 2,
+      "mode": "accelerated",
+      "partial_results": 2,
+      "timings": {
+        "daily_work": {
+          "max_ms": 1038.71,
+          "n": 1,
+          "p95_ms": 1038.71
+        },
+        "denied": {
+          "max_ms": 53.43,
+          "n": 36,
+          "p95_ms": 23.4
+        },
+        "detail": {
+          "max_ms": 10.82,
+          "n": 36,
+          "p95_ms": 6.32
+        },
+        "discover": {
+          "max_ms": 41.63,
+          "n": 36,
+          "p95_ms": 27.45
+        },
+        "filter": {
+          "max_ms": 16.28,
+          "n": 36,
+          "p95_ms": 15.11
+        },
+        "library": {
+          "max_ms": 79.06,
+          "n": 36,
+          "p95_ms": 17.25
+        }
+      },
+      "verified_alerts": 6
+    },
+    {
+      "VmHWM": 119.26,
+      "VmRSS": 119.26,
+      "backup_bytes": 99155968,
+      "backups_verified": 7,
+      "cpu_s": 18.94,
+      "day": 7,
+      "db_bytes": 14475264,
+      "elapsed_s": 45.12,
+      "event": "cycle",
+      "expired": 12,
+      "forced_busy_recovered": 7,
+      "interrupted": 3,
+      "mock_retries": 2,
+      "mode": "accelerated",
+      "partial_results": 2,
+      "timings": {
+        "daily_work": {
+          "max_ms": 891.02,
+          "n": 1,
+          "p95_ms": 891.02
+        },
+        "denied": {
+          "max_ms": 12.77,
+          "n": 36,
+          "p95_ms": 7.09
+        },
+        "detail": {
+          "max_ms": 6.17,
+          "n": 36,
+          "p95_ms": 5.97
+        },
+        "discover": {
+          "max_ms": 28.02,
+          "n": 36,
+          "p95_ms": 27.93
+        },
+        "filter": {
+          "max_ms": 20.21,
+          "n": 36,
+          "p95_ms": 13.33
+        },
+        "library": {
+          "max_ms": 16.37,
+          "n": 36,
+          "p95_ms": 15.29
+        }
+      },
+      "verified_alerts": 7
+    },
+    {
+      "VmHWM": 119.35,
+      "VmRSS": 119.35,
+      "backup_bytes": 99155968,
+      "cpu_s": 19.14,
+      "db_bytes": 14475264,
+      "elapsed_s": 45.31,
+      "event": "finished",
+      "mode": "accelerated",
+      "restored_under_hold": true,
+      "timings": {}
+    }
+  ],
+  "consecutive_small_rehearsals": 12
 }

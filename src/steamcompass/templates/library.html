@@ -20,7 +20,9 @@ Community · {{ (g.community_count|string + ' local report occurrences') if g.co
 <div>
 <p class="eyebrow">YOUR COMPASS · LIBRARY</p>
 <h1>Your game library</h1>
-<p class="muted">Find a game by name or AppID, or <a href="/backlog{% if pid %}?profile={{ pid }}{% endif %}">organize your backlog</a>.{% if pid and s.role=='admin' and not concept %} <a href="/library/import?profile={{ pid }}">Import library →</a>{% endif %}</p>
+<p class="muted">Find a game by name or AppID, or <a href="/backlog{% if pid %}?profile={{ pid }}{% endif %}">organize your backlog</a>.{% if pid and s.role=='admin' and not concept and not licensed_notice %}
+{% if can_import %}<a href="/library/import?profile={{ pid }}">Import library →</a>
+{% else %}<a href="/privacy?profile={{ pid }}">Review consent before importing →</a>{% endif %}{% endif %}</p>
 </div>
 {% include 'profile_picker.html' %}
 </div>

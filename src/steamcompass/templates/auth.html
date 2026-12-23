@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}{{ 'Create your compass' if mode=='setup' else 'Welcome back' if mode=='login' else 'Activate account' }} · SteamCompass
+{% block title %}{{ 'Create your administrator' if mode=='setup' else 'Welcome back' if mode=='login' else 'Activate account' }} · SteamCompass
 {% endblock %}
 
 
@@ -24,8 +24,8 @@
 <main id="main" class="auth-main">
 <div class="auth-form">
 <p class="eyebrow">{{ 'FIRST-RUN SETUP' if mode=='setup' else 'LOCAL ACCOUNT' }}</p>
-<h2>{{ 'Create your compass' if mode=='setup' else 'Welcome back.' if mode=='login' else 'You’re invited.' }}</h2>
-<p class="muted">{{ 'Use the one-time token from your trusted host terminal to create the first administrator.' if mode=='setup' else 'Sign in to your SteamCompass installation.' if mode=='login' else 'Use your single-use activation token to set a password.' }}</p>
+<h2>{{ 'Create your administrator' if mode=='setup' else 'Welcome back.' if mode=='login' else 'You’re invited.' }}</h2>
+<p class="muted">{{ 'Use the one-time token from the trusted host terminal. Choose a local username and password, then sign in to set up your library.' if mode=='setup' else 'Use your local SteamCompass account. Never enter a Steam password here.' if mode=='login' else 'Use your single-use activation token to set a password.' }}</p>
 {% if notice %}<p class="notice" role="status">{{ notice }}</p>{% endif %}
 {% if error %}<p id="form-error" class="error" role="alert">{{ error }}</p>{% endif %}
 <form hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" method="post" action="/{{ mode }}">
@@ -34,7 +34,8 @@
 <input id="token" name="token" type="password" autocomplete="off" required aria-describedby="token-help">
 <p id="token-help" class="help">Paste the token here. Never put it in a URL.</p>{% endif %}
 {% if mode!='activate' %}<label for="username">Username</label>
-<input id="username" name="username" autocomplete="username" autocapitalize="none" maxlength="64" required{% if error %} aria-invalid="true" aria-describedby="form-error"{% endif %}>{% endif %}
+<input id="username" name="username" autocomplete="username" autocapitalize="none" maxlength="64" required{% if mode=='setup' and not error %} aria-describedby="username-help"{% endif %}{% if error %} aria-invalid="true" aria-describedby="form-error"{% endif %}>
+{% if mode=='setup' %}<p class="help" id="username-help">Start with a letter or digit. Use letters, numbers, periods, underscores or hyphens, up to 64 characters.</p>{% endif %}{% endif %}
 <label for="password">{{ 'Password' if mode=='login' else 'Create a password' }}</label>
 <input id="password" name="password" type="password" autocomplete="{{ 'current-password' if mode=='login' else 'new-password' }}" required{% if mode!='login' %} minlength="15" aria-describedby="password-help"{% elif error %} aria-invalid="true" aria-describedby="form-error"{% endif %}>
 {% if mode!='login' %}<p id="password-help" class="help">15–256 characters. Use an uncommon passphrase. Spaces and password managers welcome.</p>{% endif %}

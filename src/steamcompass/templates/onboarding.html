@@ -1,29 +1,33 @@
 {% extends 'shell.html' %}
-{% block content %}<div class="narrow">
-<p class="eyebrow">GET YOUR BEARINGS · INITIAL SETUP</p>
-<h1>Your data. A clear course.</h1>
-<p class="muted">Start locally. Every external connection can wait.</p>
-{% include 'privacy_notice.html' %}
-<form hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" method="post" action="/onboarding">
-<input type="hidden" name="csrf" value="{{ csrf }}">
-<label class="check">
-<input type="checkbox" name="privacy" value="yes" required> I understand administrator and host authority and the local-data notice.</label>
-<details>
-<summary>Optional: create a consenting Steam profile</summary>
-<p class="help">Skip this to finish without any provider. A SteamID identifies a profile; it is not technical proof of ownership. This grants local storage consent only. Provider consent is separate and remains unavailable.</p>
-<label for="steamid">SteamID (optional)</label>
-<input id="steamid" name="steamid" inputmode="numeric" maxlength="20" autocomplete="off">
-<label class="check">
-<input type="checkbox" name="owner" value="yes"> The profile owner explicitly consents to local profile storage.</label>
-<label class="check">
-<input type="checkbox" name="assign" value="yes"> Explicitly assign this profile to my account.</label>
-</details>
-<section class="notice">
-<h3>Review your starting point</h3>
-<p>Steam, ProtonDB, ITAD, IGDB and ntfy are disabled. You can finish without credentials. External connections require separate qualification and consent.</p>
-<p>After setup, use Profiles to add a profile or Administration to assign access. Open Library to preview and import a small CSV or JSON library. You can also add a device or start a wishlist before importing games.</p>
-</section>
-<button class="primary">Finish local setup</button>
-</form>
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">FIRST-RUN SETUP · LOCAL ACCOUNT CREATED</p>
+    <h1>Set up your library</h1>
+    <p class="muted">Review how this installation handles your data. You can finish without a Steam profile or provider credentials.</p>
+  </div>
+</div>
+<div class="setup-columns">
+  {% include 'privacy_notice.html' %}
+  <form class="notice setup-actions" hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" method="post" action="/onboarding">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <h2>Start offline</h2>
+    <p>Steam, ProtonDB, ITAD, IGDB and ntfy are disabled. External connections require separate qualification and consent.</p>
+    <label class="check">
+      <input type="checkbox" name="privacy" value="yes" required> I understand administrator and host authority and the local-data notice.
+    </label>
+    <details>
+      <summary>Optional: create a consenting Steam profile</summary>
+      <p class="help">Enter the numeric SteamID64 only with the owner’s permission. This identifies a profile without verifying ownership or contacting Steam.</p>
+      <label for="steamid">SteamID (optional)</label>
+      <input id="steamid" name="steamid" inputmode="numeric" pattern="[1-9][0-9]{0,19}" maxlength="20" autocomplete="off">
+      <label class="check"><input type="checkbox" name="owner" value="yes"> The profile owner explicitly consents to local profile storage.</label>
+      <label class="check"><input type="checkbox" name="assign" value="yes"> Explicitly assign this profile to my account.</label>
+      <p class="help">Administrators already have access. Assignment grants access if you later become a standard user. Sign in again after changing assignments.</p>
+    </details>
+    <button class="primary">Finish local setup</button>
+    <h3>Next steps</h3>
+    <p>If you skip the profile, add it later in Profiles. Use Administration to grant others access. Once you have a profile, open Library to preview and import a CSV or JSON file.</p>
+  </form>
 </div>
 {% endblock %}

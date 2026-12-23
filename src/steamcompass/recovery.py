@@ -66,6 +66,18 @@ def integrity(c: sqlite3.Connection) -> None:
         raise RecoveryError()
     if c.execute("PRAGMA foreign_key_check").fetchone() is not None:
         raise RecoveryError()
+    # SQLite validates existing rows, but cannot detect removal of required ones.
+    # Every supported snapshot has auth state. Local schedules arrived in v20.
+    if c.execute("SELECT 1 FROM auth_state WHERE id=1").fetchone() is None:
+        raise RecoveryError()
+    if c.execute("PRAGMA user_version").fetchone()[0] >= 20:
+        if c.execute("SELECT 1 FROM operation_state WHERE id=1").fetchone() is None:
+            raise RecoveryError()
+        if {r[0] for r in c.execute("SELECT kind FROM maintenance_schedules")} != {
+            "backup",
+            "retention",
+        }:
+            raise RecoveryError()
 
 
 def _snapshot(source: Database, target: Path) -> None:
@@ -339,13 +351,16 @@ def backup(
     try:
         with service_lock(database.path):
             try:
+                # Even an unavailable destination must be visible in Settings.
+                attempted = time.time() if now is None else now
+                _backup_health(database, identifier, attempted, "running", schedule_fence)
                 with backup_lock(destination):
                     bind_destination(database, destination)
-                    attempted = time.time() if now is None else now
-                    _backup_health(database, identifier, attempted, "running", schedule_fence)
-                    result = _backup(database, destination, now=attempted)
+                    snapshot_time = time.time() if now is None else now
+                    result = _backup(database, destination, now=snapshot_time)
                     verify(result)  # prune only after publication and independent verification
-                    _backup_health(database, identifier, attempted, "successful", schedule_fence)
+                    completed = time.time() if now is None else now
+                    _backup_health(database, identifier, completed, "successful", schedule_fence)
                     # Multiple backups today do not evict yesterday's copy.
                     daily: dict[int, list[tuple[float, Path]]] = {}
                     for candidate in destination.glob("backup-*"):
@@ -360,7 +375,9 @@ def backup(
                         )
                     # Keep the new copy and defer pruning if the clock moved backwards.
                     if any(
-                        created > attempted for copies in daily.values() for created, _ in copies
+                        created > snapshot_time
+                        for copies in daily.values()
+                        for created, _ in copies
                     ):
                         _retention_health(database, identifier, "held")
                         return result

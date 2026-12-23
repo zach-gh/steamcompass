@@ -22,7 +22,7 @@ class LibraryImport:
         self.store, self.auth = store, auth
         self._key = secrets.token_bytes(32)
 
-    def _access(self, c: sqlite3.Connection, token: str, pid: int) -> tuple[Session, str]:
+    def access(self, c: sqlite3.Connection, token: str, pid: int) -> tuple[Session, str]:
         session = self.auth._session(c, token, admin=True, recent=True)
         self.store._authorize(c, Actor(session.user_id, self.store._authority), pid)
         consent = c.execute(
@@ -37,7 +37,7 @@ class LibraryImport:
 
     def review(self, token: str, pid: int, form: dict[str, str] | None = None) -> dict[str, Any]:
         with self.store.database.transaction() as c:
-            session, binding = self._access(c, token, pid)
+            session, binding = self.access(c, token, pid)
         page: dict[str, Any] = {"s": session, "pid": pid}
         if form is None:
             return page
@@ -79,7 +79,7 @@ class LibraryImport:
 
         def guard(c: sqlite3.Connection) -> None:
             # Recheck identity, consent and session inside the exact snapshot transaction.
-            _, current = self._access(c, token, pid)
+            _, current = self.access(c, token, pid)
             if current != binding or not 0 <= self.auth.clock() - observed < 600:
                 raise AccessDenied()
 

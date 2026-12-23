@@ -1640,3 +1640,87 @@ h2+.personal-filters,.personal-filters+p,.content>.panel+.panel,.panel+p,details
 ::placeholder { color:var(--muted);opacity:1 }
 
 .discovery-results { margin-top:20px }
+
+/* First use and returning profiles */
+.setup-columns,.wishlist-editor {
+  display:grid;
+  grid-template-columns:minmax(0,1.5fr) minmax(305px,1fr);
+  align-items:start;
+  gap:20px
+}
+.setup-columns .notice { margin:0 }
+.setup-columns h3,.notice#backups h3 { margin-top:22px }
+.setup-actions { background:linear-gradient(155deg,#1b3448,var(--panel) 54%) }
+.setup-actions details { background:var(--bg);padding:14px }
+.profile-setup { grid-template-columns:repeat(2,minmax(0,1fr)) }
+.profile-setup .next-actions { margin-bottom:18px }
+.notice .eyebrow { margin:0 0 10px;color:var(--accent);font-size:12px }
+.overview-lead .empty .button { margin-top:12px }
+.stale-return {
+  background:#272622;
+  border-left:3px solid #efc47d;
+  margin-bottom:18px;
+  padding:12px 16px;
+  font-size:14px
+}
+.stale-return strong,.alert-guidance { color:#efc47d }
+.stale-return a { display:inline-block;margin-top:6px }
+#backups form { margin:12px 0 22px;padding-bottom:22px;border-bottom:1px solid var(--border) }
+
+/* Large collections */
+.backlog-summary .section-heading { margin-bottom:12px }
+.backlog-summary details { padding:9px 0 0;border:0;margin-top:10px }
+.backlog-summary summary { color:var(--muted);font-size:14px }
+.backlog-browse .personal-filters { grid-template-columns:repeat(4,minmax(0,1fr)) }
+.backlog-browse .personal-filters>a { align-self:center }
+.bulk-actions {
+  background:var(--raised);
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  display:flex;
+  gap:12px;
+  align-items:end;
+  flex-wrap:wrap;
+  margin:12px 0
+}
+.bulk-actions label { margin:0;flex:1;min-width:155px }
+.bulk-actions select { margin-top:5px }
+.bulk-actions button { min-height:46px }
+@media(min-width:860px) and (min-height:650px) {
+  .bulk-actions { position:sticky;top:8px;z-index:2 }
+  .bulk-edit .personal-list :focus { scroll-margin-top:145px }
+}
+.discover-form .help { margin-top:14px }
+.discovery-results>a { flex-shrink:0 }
+.candidate-actions { display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin-top:16px;font-size:14px }
+.recommendation details[open] { background:var(--bg) }
+.recommendation details[open] dd { color:var(--green);font-weight:600 }
+
+/* Preferences and the saved rules that depend on them */
+.wishlist-editor { margin:16px 0;grid-template-columns:repeat(2,minmax(0,1fr)) }
+.wishlist-editor h2+p { margin-top:10px;font-size:14px }
+.wishlist-editor textarea { width:100%;resize:vertical }
+.target-fields { display:grid;grid-template-columns:1fr 1fr;gap:14px }
+.wishlist-editor input:not([type=checkbox]),.wishlist-editor select { margin-top:6px }
+.wishlist-editor input[type=checkbox] { margin:0 6px 0 0 }
+.wishlist-editor button { margin-top:10px }
+.alert-rule { padding:16px 0;border-top:1px solid var(--border);margin-top:16px }
+.alert-rule label { margin-top:10px }
+.alert-rule .configured { color:var(--green);font-size:14px }
+.alert-rule .notice { margin:10px 0;padding:12px;font-size:14px;color:#efc47d }
+.alert-rule .help { margin-top:6px }
+@media(max-width:900px) {
+  .setup-columns,.wishlist-editor,.backlog-browse .personal-filters { grid-template-columns:minmax(0,1fr) }
+  .backlog-browse .personal-filters { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .bulk-actions label { flex-basis:100% }
+  .bulk-actions button { padding:9px 10px;font-size:14px }
+}
+@media(max-width:600px) {
+  .setup-columns .notice { padding:17px }
+  .bulk-actions { gap:8px }
+  .bulk-actions button { flex:auto }
+  .backlog-browse .personal-filters { font-size:14px }
+  .backlog-browse .personal-filters>a { justify-self:center }
+  .backlog-browse .section-heading { margin-bottom:14px }
+}

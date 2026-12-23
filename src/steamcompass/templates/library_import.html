@@ -1,5 +1,7 @@
 {% extends 'shell.html' %}
 {% block content %}
+<link rel="stylesheet" href="/static/import.css">
+<script src="/static/import.js" defer></script>
 <a class="back-link" href="/library?profile={{ pid }}">← Back to Library</a>
 <div class="page-heading">
   <div><p class="eyebrow">LOCAL IMPORT · PROFILE {{ pid }}</p><h1>Import your library</h1>
@@ -38,7 +40,54 @@
   {% else %}<p>No games to import. No changes made.</p>{% endif %}
   <a class="button secondary" href="/library/import?profile={{ pid }}">Start over</a>
 {% else %}
-  <h2>Paste a small CSV or JSON library</h2>
+  <div id="file-import" hidden data-profile="{{ pid }}" data-csrf="{{ csrf }}">
+  <div id="file-input">
+    <p class="eyebrow">01 · SELECT A FILE</p>
+    <h2>Bring your library with you</h2>
+    <p>Choose a version 1 CSV or JSON file from this device. Preview up to 20,000 games and 4 MiB at a time. For larger collections, split the file into batches with the same header or JSON structure.</p>
+    <label for="collection">Library file</label>
+    <input id="collection" type="file" accept=".csv,.json">
+    <p class="help">Nothing is saved until you confirm. Your personal edits and games missing from the file stay in place.</p>
+    <button class="primary" id="check-file" disabled>Preview file</button>
+  </div>
+  <div id="review" hidden>
+    <p class="eyebrow">02 · REVIEW CHANGES</p>
+    <h2 id="review-title" tabindex="-1"></h2>
+    <div id="totals"></div>
+    <p class="muted" id="totals-hint">Select a count to review the matching records below.</p>
+    <p id="resolution" class="notice"></p>
+    <div class="review-tools">
+      <label>View records<select id="review-filter"></select></label>
+      <label>Search preview<input type="search" id="review-search" placeholder="Name, AppID or record" maxlength="256"></label>
+    </div>
+    <div id="differences" tabindex="0" role="region" aria-label="Record changes"></div>
+    <div class="review-pager">
+      <button id="prev-records" class="secondary">Previous</button>
+      <span aria-live="polite" id="record-range"></span>
+      <button id="next-records" class="secondary">Next</button>
+    </div>
+    <div id="approval" hidden>
+      <label id="resolution-options">Lower cumulative playtime or earlier last-played values (recent minutes can change normally)
+        <select id="resolve">
+          <option value="keep">Keep these games as they are</option>
+          <option value="replace">Use the file values for these games</option>
+        </select>
+      </label>
+      <label class="check"><input id="confirm-file" type="checkbox"> I reviewed the changes for profile {{ pid }}.</label>
+      <button id="apply-file" class="primary" disabled>Import changes</button>
+    </div>
+  </div>
+  <progress id="file-progress" hidden aria-label="File upload"></progress>
+  <p id="file-message" role="status" tabindex="-1"></p>
+  <button id="cancel-file" class="secondary" hidden>Cancel preview</button>
+  <div id="file-success" hidden>
+    <a class="button primary" href="/library?profile={{ pid }}">Browse library →</a>
+    <a class="button secondary" href="/backlog?profile={{ pid }}">Organize backlog</a>
+    <a class="button secondary" href="/discover?profile={{ pid }}">Find a game</a>
+  </div>
+</div>
+<div id="small-import">
+<h2>Paste a small CSV or JSON library</h2>
   <p>Use version 1 data with a numeric AppID per game. Names and playtime in minutes are optional. Repeat AppIDs in one batch are rejected.</p>
   <details><summary>See sample records</summary>
     <p>CSV</p><code>schema_version,appid,name,total_minutes<br>1,3000100,Drift Station,90</code>
@@ -48,9 +97,10 @@
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <label>Format<select name="format"><option value="csv">CSV</option><option value="json">JSON</option></select></label>
     <label>Library data<textarea name="body" rows="8" required autocomplete="off" spellcheck="false"></textarea></label>
-    <p class="help">Up to 100 games and 15,000 encoded bytes. For larger files use the operator command <code>steamcompass import</code>. Preview expires after ten minutes or a server restart. Recent password confirmation is required.</p>
+    <p class="help">Up to 100 games and 15,000 encoded bytes. For larger files use the file picker with JavaScript enabled or the operator command <code>steamcompass import</code>. Preview expires after ten minutes or a server restart. Recent password confirmation is required.</p>
     <button class="primary" name="intent" value="preview">Preview library</button>
   </form>
+</div>
 {% endif %}
 </section>
 {% endblock %}

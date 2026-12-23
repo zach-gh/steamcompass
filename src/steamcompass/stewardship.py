@@ -1,11 +1,13 @@
 """Scoped personal exports and explicit destructive stewardship. No licensed-cache export."""
 
 import csv
+import gzip
 import io
 import json
 import sqlite3
 import time
 from collections import defaultdict
+from collections.abc import Iterator
 from typing import Any
 from uuid import uuid4
 
@@ -18,6 +20,8 @@ from steamcompass.repository import AccessDenied, Actor, Store
 NOTICE_VERSION = "privacy-v2"
 MAX_ROWS = 250_000
 MAX_EXPORT = 32 * 1024 * 1024
+MAX_COMPRESSED_ROWS = 500_000
+MAX_EXPANDED = 128 * 1024 * 1024
 # Only personal data, never shared provider or licensed source/derivative tables.
 EXPORT_TABLES = (
     "library",
@@ -71,13 +75,88 @@ def csv_cell(value: str) -> str:
     )
 
 
+def _datasets(
+    c: sqlite3.Connection, pid: int, uid: int, limit: int
+) -> Iterator[tuple[str, Iterator[dict[str, Any]]]]:
+    """Use the same profile and caller allowlist in every export format."""
+    private = {"principal", "authority", "authorization", "context_stamp", "digest"}
+    for table in EXPORT_TABLES:
+        cursor = c.execute(f'SELECT * FROM "{table}" WHERE profile_id=? LIMIT ?', (pid, limit))
+        yield table, ({k: row[k] for k in row.keys() if k not in private} for row in cursor)
+    # Never include notification destinations or another principal's settings.
+    queries = {
+        "notification_preferences": (
+            "SELECT enabled FROM notification_configuration WHERE principal=? LIMIT ?",
+            (uid,),
+        ),
+        "notification_reads": (
+            "SELECT r.event_id,r.read_at FROM notification_reads r "
+            "JOIN notification_events e ON e.id=r.event_id "
+            "WHERE e.profile_id=? AND r.user_id=? LIMIT ?",
+            (pid, uid),
+        ),
+        "sync_schedules": (
+            "SELECT scope,cadence,due FROM sync_schedules "
+            "WHERE profile_id=? AND principal=? LIMIT ?",
+            (pid, uid),
+        ),
+        "price_schedules": (
+            "SELECT kind,cadence,due FROM price_schedules "
+            "WHERE profile_id=? AND principal=? LIMIT ?",
+            (pid, uid),
+        ),
+        "snapshot_items": (
+            "SELECT i.* FROM snapshot_items i JOIN snapshots s "
+            "ON s.id=i.snapshot_id WHERE s.profile_id=? LIMIT ?",
+            (pid,),
+        ),
+        "private_metadata_quarantine": (
+            "SELECT q.* FROM private_metadata_quarantine q JOIN snapshots s "
+            "ON s.id=q.reference WHERE s.profile_id=? LIMIT ?",
+            (pid,),
+        ),
+    }
+
+    for table, (query, parameters) in queries.items():
+        yield table, map(dict, c.execute(query, (*parameters, limit)))
+
+
+def _compressed(c: sqlite3.Connection, pid: int, uid: int, manifest: dict[str, Any]) -> bytes:
+    """Stream one bounded SQLite snapshot into memory. Never serve a partial archive."""
+    output = io.BytesIO()
+    size = total = 0
+    with gzip.GzipFile(fileobj=output, mode="wb", compresslevel=1, mtime=0) as archive:
+
+        def emit(part: bytes) -> None:
+            nonlocal size
+            size += len(part)
+            if size > MAX_EXPANDED or output.tell() > MAX_EXPORT:
+                raise ValidationError("compressed export exceeds limit")
+            archive.write(part)
+
+        header = json.dumps({k: v for k, v in manifest.items() if k != "records"}).encode()
+        emit(header[:-1] + b',"records":{')
+        for index, (table, records) in enumerate(_datasets(c, pid, uid, MAX_COMPRESSED_ROWS + 1)):
+            emit((b"," if index else b"") + json.dumps(table).encode() + b":[")
+            for number, record in enumerate(records):
+                total += 1
+                if total > MAX_COMPRESSED_ROWS:
+                    raise ValidationError("compressed export exceeds row limit")
+                emit((b"," if number else b"") + json.dumps(record, separators=(",", ":")).encode())
+            emit(b"]")
+        emit(b"}}")
+    if output.tell() > MAX_EXPORT:
+        raise ValidationError("compressed export exceeds limit")
+    return output.getvalue()
+
+
 class Stewardship:
     def __init__(self, store: Store, auth: Auth) -> None:
         self.store, self.auth = store, auth
 
     def export(self, token: str, pid: int, kind: str) -> bytes:
         integer(pid)
-        if kind not in ("json", "csv"):
+        if kind not in ("json", "csv", "json.gz"):
             raise ValidationError("unsupported export format")
         with self.store.database.transaction() as c:
             session = self.auth._session(c, token, recent=True)
@@ -98,89 +177,18 @@ class Stewardship:
                 "scope": "personal records; excludes credentials and licensed community records",
                 "records": {},
             }
-            total = 0
-            estimated = 0
-            for table in EXPORT_TABLES:
+            if kind == "json.gz":
+                return _compressed(c, pid, session.user_id, result)
+            total = estimated = 0
+            for table, rows in _datasets(c, pid, session.user_id, MAX_ROWS + 1):
                 records = []
-                cursor = c.execute(
-                    f'SELECT * FROM "{table}" WHERE profile_id=? LIMIT ?',
-                    (pid, MAX_ROWS + 1 - total),
-                )
-                for row in cursor:
-                    record = {
-                        k: row[k]
-                        for k in row.keys()
-                        if k
-                        not in (
-                            "principal",
-                            "authority",
-                            "authorization",
-                            "context_stamp",
-                            "digest",
-                        )
-                    }
+                for record in rows:
                     total += 1
-                    # Budget both serialized bytes and conservative per-row Python overhead
-                    # before retaining another record; do not materialize unbounded fetchall.
                     estimated += len(json.dumps(record, ensure_ascii=True)) + 1024
                     if total > MAX_ROWS or estimated > 128 * 1024 * 1024:
                         raise ValidationError("export exceeds bounded personal-data limit")
                     records.append(record)
                 result["records"][table] = records
-            # Per-account delivery preference only; never destination, digest,
-            # identity revision or another principal's configuration.
-            preference = c.execute(
-                "SELECT enabled FROM notification_configuration WHERE principal=?",
-                (session.user_id,),
-            ).fetchone()
-            result["records"]["notification_preferences"] = (
-                [{"enabled": preference[0]}] if preference else []
-            )
-            queries = {
-                "sync_schedules": (
-                    "SELECT scope,cadence,due FROM sync_schedules "
-                    "WHERE profile_id=? AND principal=? LIMIT ?",
-                    (pid, session.user_id),
-                ),
-                "price_schedules": (
-                    "SELECT kind,cadence,due FROM price_schedules "
-                    "WHERE profile_id=? AND principal=? LIMIT ?",
-                    (pid, session.user_id),
-                ),
-                "snapshot_items": (
-                    "SELECT i.* FROM snapshot_items i JOIN snapshots s "
-                    "ON s.id=i.snapshot_id WHERE s.profile_id=? LIMIT ?",
-                    (pid,),
-                ),
-                "private_metadata_quarantine": (
-                    "SELECT q.* FROM private_metadata_quarantine q JOIN snapshots s "
-                    "ON s.id=q.reference WHERE s.profile_id=? LIMIT ?",
-                    (pid,),
-                ),
-            }
-            for table, (query, parameters) in queries.items():
-                records = []
-                for row in c.execute(query, (*parameters, MAX_ROWS + 1 - total)):
-                    record = dict(row)
-                    total += 1
-                    estimated += len(json.dumps(record)) + 1024
-                    if total > MAX_ROWS or estimated > 128 * 1024 * 1024:
-                        raise ValidationError("export exceeds bounded personal-data limit")
-                    records.append(record)
-                result["records"][table] = records
-            reads = []
-            for row in c.execute(
-                "SELECT r.event_id,r.read_at FROM notification_reads r "
-                "JOIN notification_events e ON e.id=r.event_id "
-                "WHERE e.profile_id=? AND r.user_id=? LIMIT ?",
-                (pid, session.user_id, MAX_ROWS + 1 - total),
-            ):
-                total += 1
-                estimated += 1200
-                if total > MAX_ROWS or estimated > 128 * 1024 * 1024:
-                    raise ValidationError("export exceeds bounded personal-data limit")
-                reads.append(dict(row))
-            result["records"]["notification_reads"] = reads
             encoded = json.dumps(result, ensure_ascii=True, sort_keys=True).encode()
             if len(encoded) > MAX_EXPORT:
                 raise ValidationError("export exceeds bounded personal-data limit")

@@ -352,6 +352,59 @@ def main():
                 "Provider-disabled library preview, confirmed import, explicit exploration, "
                 "checkbox bulk update and profile-scoped filters"
             )
+            # Exercise the same bounded file transport as a large import, including reimport.
+            collection = "schema_version,appid,name,total_minutes\n" + "".join(
+                f"1,{4200000 + i},Sky Atlas {i},{i + 5}\n" for i in range(1000)
+            )
+
+            def file_preview(contents):
+                page.goto(ORIGIN + "/library/import?profile=2")
+                page.get_by_label("Library file").set_input_files(
+                    {"name": "collection.csv", "mimeType": "text/csv", "buffer": contents.encode()}
+                )
+                page.get_by_role("button", name="Preview file").click()
+                expect(page.locator("#review-title")).to_be_visible(timeout=20000)
+                expect(page.locator("#review-title")).to_be_focused()
+
+            file_preview(collection)
+            page.get_by_role("button", name="Cancel preview").click()
+            expect(page.locator("#file-message")).to_contain_text("No changes saved")
+            file_preview(collection)
+            expect(page.locator("#apply-file")).to_contain_text("games")
+            page.get_by_label("I reviewed the changes").check()
+            page.locator("#apply-file").click()
+            expect(page.locator("#file-message")).to_contain_text("games saved", timeout=20000)
+            file_preview(
+                collection.replace("Atlas 1,6\n", "Atlas 1,1\n").replace(
+                    "Atlas 2,7\n", "Atlas 2,27\n"
+                )
+                + "1,4300000,Harbor Signal,15\n"
+            )
+            expect(page.locator("#review-filter")).to_have_value("conflicts")
+            expect(page.locator("#differences")).to_contain_text("Lower value")
+            for width, height, label in (
+                (1440, 900, "desktop"),
+                (1280, 800, "handheld"),
+                (390, 844, "mobile"),
+            ):
+                page.evaluate("window.scrollTo(0, 0)")
+                screenshot(f"reimport-{label}.png", width, height)
+            page.get_by_role("button", name="998 Unchanged").click()
+            expect(page.locator("#record-range")).to_contain_text("998")
+            page.get_by_role("button", name="1 Conflicts").click()
+            expect(page.locator("#differences")).to_be_focused()
+            page.get_by_label("Search preview").fill("4200001")
+            expect(page.locator("#differences")).to_contain_text("Sky Atlas 1")
+            page.get_by_label("I reviewed the changes").check()
+            expect(page.locator("#apply-file")).to_have_text("Import 2 games")
+            page.locator("#apply-file").click()
+            expect(page.locator("#file-message")).to_contain_text("2 games saved")
+            file_preview(collection + "1,4200001,Duplicate,25\n")
+            expect(page.locator("#differences")).to_contain_text("Duplicate AppID")
+            expect(page.locator("#approval")).to_be_hidden()
+            report["checks"].append(
+                "Large file cancel, confirm, conflict review, update and duplicate refusal"
+            )
             page.wait_for_load_state("networkidle")
         browser.close()
         report["external_requests"] = len(unexpected)

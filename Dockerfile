@@ -7,16 +7,24 @@ COPY dist/*.whl /build/
 RUN python -m pip install --no-cache-dir --disable-pip-version-check --no-deps --prefix=/opt/runtime /build/steamcompass-*.whl
 
 FROM python:3.14.10-slim-trixie@sha256:080b4f1282edb604b21e61dfca35d1d215ed6cd1c17de27ccfc34e6fadc4ee49
-# Fixed security updates only; no unattended apt upgrade. Review these pins with the base.
-RUN apt-get update \
-    && apt-get install -y --no-install-recommends \
+# Review the trixie-security pins together with the base (docs/phase-5-offline/container.md).
+RUN set -eu; \
+    set -- \
+       libc6=2.41-12+deb13u6 \
+       libc-bin=2.41-12+deb13u6 \
        libssl3t64=3.5.10-1~deb13u1 \
        openssl=3.5.10-1~deb13u1 \
        openssl-provider-legacy=3.5.10-1~deb13u1 \
        libzstd1=1.5.7+dfsg-1+deb13u1 \
-       login.defs=1:4.17.4-2+deb13u1 \
-       passwd=1:4.17.4-2+deb13u1 \
-    && rm -rf /var/lib/apt/lists/*
+       login.defs=1:4.17.5-0+deb13u1 \
+       passwd=1:4.17.5-0+deb13u1; \
+    apt-get update --error-on=any; \
+    apt-get install -y --no-install-recommends --only-upgrade --no-remove "$@"; \
+    for pin in "$@"; do \
+        actual="$(dpkg-query -W -f='${db:Status-Status} ${Package}=${Version}' "${pin%%=*}")"; \
+        test "$actual" = "installed $pin"; \
+    done; \
+    rm -rf /var/lib/apt/lists/*
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PYTHONPATH=/opt/runtime/lib/python3.14/site-packages
 COPY --from=builder /opt/runtime /opt/runtime
 RUN rm -rf /usr/local/lib/python3.14/site-packages/pip* /usr/local/bin/pip* /root/.cache \

@@ -123,6 +123,16 @@ def main():
                     expect(page.locator("#selection-count")).to_have_text("(1)")
                     page.keyboard.press("Space")
                     expect(page.locator("#selection-count")).to_be_empty()
+                    apply = page.get_by_role("button", name="Apply to selected games")
+                    expect(apply).to_be_disabled()
+                    page_size = page.locator(".backlog-select input").count()
+                    page.get_by_role("button", name="Select this page").click()
+                    expect(page.locator(".backlog-select input:checked")).to_have_count(page_size)
+                    expect(page.locator("#selection-count")).to_have_text(f"({page_size})")
+                    expect(apply).to_be_enabled()
+                    page.get_by_role("button", name="Clear selection").click()
+                    expect(page.locator(".backlog-select input:checked")).to_have_count(0)
+                    expect(apply).to_be_disabled()
                     report["checks"].append(
                         f"{'normal' if normal else 'demo'} {label}: "
                         "search, HTMX, detail, notes, context, focus, motion, overflow"

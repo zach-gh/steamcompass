@@ -1,0 +1,83 @@
+{
+  "games_per_profile": 5000,
+  "batches": [
+    {
+      "action": "initial",
+      "seconds": 0.353,
+      "added": 5000,
+      "updated": 0,
+      "unchanged": 0
+    },
+    {
+      "action": "overlap",
+      "seconds": 0.334,
+      "added": 5000,
+      "updated": 0,
+      "unchanged": 0
+    },
+    {
+      "action": "repeat",
+      "seconds": 0.126,
+      "added": 0,
+      "updated": 0,
+      "unchanged": 5000
+    },
+    {
+      "action": "updated",
+      "seconds": 0.178,
+      "added": 0,
+      "updated": 500,
+      "unchanged": 4500
+    }
+  ],
+  "requests": {
+    "library": {
+      "cold_ms": 29.35,
+      "requests": 30,
+      "warm_p50_ms": 8.08,
+      "warm_p95_ms": 8.78
+    },
+    "search": {
+      "cold_ms": 6.19,
+      "requests": 30,
+      "warm_p50_ms": 6.2,
+      "warm_p95_ms": 7.38
+    },
+    "filtered": {
+      "cold_ms": 6.58,
+      "requests": 30,
+      "warm_p50_ms": 6.08,
+      "warm_p95_ms": 6.94
+    },
+    "detail": {
+      "cold_ms": 22.36,
+      "requests": 30,
+      "warm_p50_ms": 4.96,
+      "warm_p95_ms": 5.85
+    }
+  },
+  "core_memory_mib": {
+    "VmRSS": 111.56,
+    "VmHWM": 111.56
+  },
+  "personal_export_bytes": 6055275,
+  "compressed_bytes": 196790,
+  "post_export_memory_mib": {
+    "VmRSS": 119.47,
+    "VmHWM": 125.41
+  },
+  "export_counts": {
+    "library": 5000,
+    "snapshots": 2,
+    "memberships": 5000,
+    "library_evidence": 5000,
+    "profile_games": 5000,
+    "profile_game_evidence": 5000,
+    "annotations": 1,
+    "backlog": 1,
+    "personal_tags": 1,
+    "profile_consent": 1,
+    "snapshot_items": 5500
+  },
+  "database_bytes": 7618560
+}

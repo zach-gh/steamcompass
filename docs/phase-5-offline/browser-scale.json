@@ -1,0 +1,48 @@
+{
+    "browser": "159.0.8154.113",
+    "upload_batches": [
+        {
+            "saved": 10000,
+            "preview_s": 0.898,
+            "total_s": 1.819
+        },
+        {
+            "saved": 10000,
+            "preview_s": 0.898,
+            "total_s": 1.811
+        },
+        {
+            "saved": 10000,
+            "preview_s": 0.899,
+            "total_s": 1.82
+        },
+        {
+            "saved": 10000,
+            "preview_s": 0.9,
+            "total_s": 1.836
+        },
+        {
+            "saved": 10000,
+            "preview_s": 0.89,
+            "total_s": 1.807
+        },
+        {
+            "saved": 1000,
+            "preview_s": 0.889,
+            "total_s": 1.055
+        }
+    ],
+    "profile_games": 50000,
+    "unchanged_personal_records": {
+        "annotations": 0,
+        "backlog": 6,
+        "personal_tags": 9,
+        "saved_searches": 1,
+        "devices": 3,
+        "device_experience": 2,
+        "wishlist": 6,
+        "price_rules": 5
+    },
+    "external_requests": 0,
+    "page_errors": 0
+}

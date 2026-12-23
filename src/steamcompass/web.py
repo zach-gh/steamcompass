@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Any, cast
 
 from fastapi import FastAPI, Request
-from fastapi.responses import PlainTextResponse, RedirectResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
@@ -45,6 +45,7 @@ from steamcompass.devices import (
     get_device,
     stamp,
 )
+from steamcompass.file_import import FileImports
 from steamcompass.library import Browse, GameMissing, browse_data, detail_data, save_note
 from steamcompass.library_import import LibraryImport
 from steamcompass.notification_settings import NotificationSettings
@@ -115,7 +116,10 @@ def create_app(
         # offline replacement boundary, including an initially empty development app.
         database_path(settings).parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         with service_lock(database_path(settings)):
-            yield
+            try:
+                yield
+            finally:
+                files.close()
 
     app = FastAPI(openapi_url=None, docs_url=None, redoc_url=None, lifespan=lifespan)
     database = Database(database_path(settings))
@@ -237,6 +241,12 @@ def create_app(
                 "Preview again from Library. Use version 1 CSV or JSON with unique AppIDs, "
                 "up to 100 games and 15,000 encoded bytes. Confirm the unchanged preview "
                 "within ten minutes."
+            )
+        elif path == "/privacy/export":
+            message = (
+                "Check your profile and format. If a plain download is too large, choose "
+                "compressed JSON. If that also exceeds the limit, contact your operator. "
+                "No partial download was sent."
             )
         elif path.startswith("/wishlist"):
             message = (
@@ -548,6 +558,21 @@ def create_app(
         return page(request, "library", **data)
 
     imports = LibraryImport(store, auth)
+    files = FileImports(imports)
+
+    @app.post("/library/import/file")
+    async def import_file(request: Request) -> Response:
+        if _concept or len(request.query_params.multi_items()) != 1:
+            raise AccessDenied()
+        pid = wish_profile(request)
+        values, _ = await form(request, private=True)
+        try:
+            reply = await run_in_threadpool(
+                files.handle, request.cookies.get(cookie, ""), pid, values
+            )
+        except ValueError:
+            return JSONResponse({"error": "invalid"}, 400)
+        return JSONResponse(reply, 409 if "error" in reply else 200)
 
     @app.api_route("/library/import", methods=["GET", "POST"])
     async def library_import(request: Request) -> Response:
@@ -1212,7 +1237,11 @@ def create_app(
         )
         return Response(
             body,
-            media_type="application/json" if kind == "json" else "text/csv",
+            media_type={
+                "json": "application/json",
+                "csv": "text/csv",
+                "json.gz": "application/gzip",
+            }[kind],
             headers={"Content-Disposition": 'attachment; filename="personal-data.' + kind + '"'},
         )
 
@@ -1301,18 +1330,18 @@ def create_app(
     async def add_profile(request: Request) -> Response:
         data, _ = await form(request, private=True)
 
-        def add() -> None:
+        def add() -> int:
             with database.transaction(write=True) as c:
                 auth._session(c, request.cookies.get(cookie, ""), recent=True, admin=True)
-                create_local_profile(
+                return create_local_profile(
                     c, data.get("steamid", ""), data.get("owner") == "yes", auth.clock()
                 )
 
         try:
-            await run_in_threadpool(add)
+            pid = await run_in_threadpool(add)
         except ValueError:
             raise AccessDenied() from None
-        return RedirectResponse("/profiles", 303)
+        return RedirectResponse(f"/profiles?profile={pid}", 303)
 
     @app.get("/reauth")
     def reauth_page(request: Request) -> Response:

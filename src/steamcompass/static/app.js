@@ -43,8 +43,19 @@ function showSelectionCount() {
   if (!counter) return;
   const count = document.querySelectorAll('.backlog-select input:checked').length;
   counter.textContent = count ? ' (' + count + ')' : '';
+  const toggle = document.querySelector('#toggle-selection');
+  toggle.hidden = false;
+  toggle.textContent = count ? 'Clear selection' : 'Select this page';
+  document.querySelector('.bulk-actions .primary').disabled = !count;
 }
 document.addEventListener('change', function (event) {
   if (event.target.matches('.backlog-select input')) showSelectionCount();
 });
+document.addEventListener('click', function (event) {
+  if (event.target.id !== 'toggle-selection') return;
+  const select = !document.querySelector('.backlog-select input:checked');
+  document.querySelectorAll('.backlog-select input').forEach(input => input.checked = select);
+  showSelectionCount();
+});
 window.addEventListener('pageshow', showSelectionCount);
+document.addEventListener('htmx:afterSettle', showSelectionCount);

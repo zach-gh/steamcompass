@@ -308,6 +308,15 @@ def browse_data(
         join = joins(c, store)
         now = auth.clock()
         where, args = b.where(pid, now)
+        if data["s"].role == "admin" and store._qualification is None:
+            data["can_import"] = (
+                c.execute(
+                    "SELECT 1 FROM profile_consent WHERE profile_id=? "
+                    "AND scope='local.profile' AND status='granted'",
+                    (pid,),
+                ).fetchone()
+                is not None
+            )
         data["total"] = c.execute(
             "SELECT count(*) FROM library WHERE profile_id=?", (pid,)
         ).fetchone()[0]

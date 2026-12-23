@@ -1,32 +1,77 @@
-{% extends 'shell.html' %}{% block content %}
-<div class="page-heading"><div><p class="eyebrow">YOUR COMPASS · PROFILE {{ pid or 'NONE' }}</p><h1>Your backlog</h1><p class="muted">Your classifications, at your pace. Playtime never determines completion.</p></div>{% if pid %}<a class="button secondary" href="/discover?profile={{ pid }}">Find your next game →</a>{% endif %}</div>
-{% if pid %}{% include 'personal_profile.html' %}{% endif %}
-{% if stats %}<section class="metrics backlog-metrics" aria-label="Backlog summary">
-{% for name,value in [('Classified applications',stats.classified),('Unclassified applications',stats.statuses.unclassified),('Unstarted or in progress',stats.explicit_backlog),('Excluded',stats.excluded)] %}<article><span>{{ name }}</span><strong>{{ value }}</strong><small>of {{ stats.total }} library applications</small></article>{% endfor %}
-</section>
-<nav class="active-filters" aria-label="Browse by status">
-{% for state,n in stats.statuses.items() %}
-<a class="button {{ 'primary' if query.status==state else 'secondary' }}" href="/backlog?profile={{ pid }}&amp;status={{ state }}">{{ state.replace('-',' ')|capitalize }} · {{ n }}</a>
-{% endfor %}
-</nav>
-<details><summary>Playtime and classification details</summary>
-<p class="muted">Of {{ stats.total }} applications, {{ stats.confirmed_games }} are confirmed games and {{ stats.tagged }} are tagged. Playtime totals {{ (stats.known_minutes/60)|round(1) }}h across {{ stats.known_playtime_count }} applications with recorded playtime. {{ stats.recent_active }} of {{ stats.recent_known }} applications with recent counters show activity.</p>
-</details>
-{% else %}
+{% extends 'shell.html' %}
+{% block content %}
+<div class="page-heading">
+  <div>
+    <p class="eyebrow">YOUR COMPASS · PROFILE {{ pid or 'NONE' }}</p>
+    <h1>Your backlog</h1>
+    <p class="muted">Set your own statuses. Playtime never determines completion.</p>
+  </div>
+  {% if pid %}{% include 'profile_picker.html' %}{% endif %}
+</div>
+{% if not pid %}
 <p>No profile is assigned. Ask an administrator to assign a profile to your account.</p>
+{% else %}
+{% if not stats.total %}
+<section class="panel">
+  <h2>Your library is empty</h2>
+  <p>Once you have a library, you can organize games by status, priority and tag.</p>
+  <a class="text-link" href="/library?profile={{ pid }}">Open library →</a>
+</section>
+<details class="panel" {{ 'open' if searches else '' }}>
+  <summary>Filters and saved searches ({{ searches|length }})</summary>
+{% else %}
+<section class="panel backlog-summary">
+  <div class="section-heading">
+    <div>
+      <h2>{{ stats.explicit_backlog }} unstarted or in progress</h2>
+      <p class="muted">You’ve classified {{ stats.classified }} of {{ stats.total }} library entries. {{ stats.excluded }} excluded from recommendations.</p>
+    </div>
+    <a href="/discover?profile={{ pid }}">Find your next game →</a>
+  </div>
+  <nav class="active-filters" aria-label="Browse all library entries by status">
+    <a class="button {{ 'primary' if not query.status else 'secondary' }}" href="/backlog?profile={{ pid }}">All · {{ stats.total }}</a>
+    {% for state,n in stats.statuses.items() %}
+      <a class="button {{ 'primary' if query.status==state else 'secondary' }}" href="/backlog?profile={{ pid }}&amp;status={{ state }}">{{ state.replace('-',' ')|capitalize }} · {{ n }}</a>
+    {% endfor %}
+  </nav>
+  <details><summary>Playtime and classification details</summary>
+    <p class="muted">Of {{ stats.total }} applications, {{ stats.confirmed_games }} are confirmed games and {{ stats.tagged }} are tagged. Playtime totals {{ (stats.known_minutes/60)|round(1) }}h across {{ stats.known_playtime_count }} applications with recorded playtime. {{ stats.recent_active }} of {{ stats.recent_known }} applications with recent counters show activity.</p>
+  </details>
+</section>
 {% endif %}
-{% if pid %}
-<section class="panel"><h2>Browse your collection</h2><form method="get" class="personal-filters">
-<input type="hidden" name="profile" value="{{ pid }}"><label>Search<input name="q" maxlength="128" value="{{ query.q }}"></label>
-<label>Status<select name="status"><option value="">All statuses</option>{% for state in statuses %}<option value="{{ state }}" {{ 'selected' if query.status==state else '' }}>{{ state.replace('-',' ')|capitalize }}</option>{% endfor %}</select></label>
-<label>Tag<select name="tag"><option value="">All tags</option>{% for tag in tags %}<option {{ 'selected' if query.tag==tag else '' }}>{{ tag }}</option>{% endfor %}</select></label>
-<label>Recommendations<select name="excluded"><option value="">All</option><option value="no" {{ 'selected' if query.excluded=='no' else '' }}>Included</option><option value="yes" {{ 'selected' if query.excluded=='yes' else '' }}>Excluded</option></select></label>
-<label>Sort<select name="sort">{% for sort in ['name','priority','status','playtime'] %}<option {{ 'selected' if query.sort==sort else '' }}>{{ sort }}</option>{% endfor %}</select></label><button class="primary">Apply filters</button><a href="/backlog?profile={{ pid }}">Reset</a></form>
-<p>{{ count }} matching applications · page {{ query.page }}</p>
-{% if games %}
-<form action="/backlog-bulk?{{ query.url(pid).split('?')[1] }}" method="post">
-<input type="hidden" name="csrf" value="{{ csrf }}">
-<p class="muted">Select games on this page to change their status together. <a href="#bulk-status">Go to status controls</a></p>
+<section class="panel backlog-browse" id="browse">
+  <div class="section-heading">
+    <h2>Browse your collection</h2>
+    <a href="#saved">Saved searches ({{ searches|length }}) ↓</a>
+  </div>
+  <form method="get" action="/backlog#browse" class="personal-filters">
+    <input type="hidden" name="profile" value="{{ pid }}">
+    <label>Search<input name="q" maxlength="128" value="{{ query.q }}"></label>
+    <label>Status<select name="status"><option value="">All statuses</option>{% for state in statuses %}<option value="{{ state }}" {{ 'selected' if query.status==state else '' }}>{{ state.replace('-',' ')|capitalize }}</option>{% endfor %}</select></label>
+    <label>Tag<select name="tag"><option value="">All tags</option>{% for tag in tags %}<option {{ 'selected' if query.tag==tag else '' }}>{{ tag }}</option>{% endfor %}</select></label>
+    <label>Recommendations<select name="excluded"><option value="">All</option><option value="no" {{ 'selected' if query.excluded=='no' else '' }}>Included</option><option value="yes" {{ 'selected' if query.excluded=='yes' else '' }}>Excluded</option></select></label>
+    <label>Sort<select name="sort">{% for sort,title in [('name','Name A–Z'),('priority','Highest priority'),('status','Manual status'),('playtime','Most played')] %}<option value="{{ sort }}" {{ 'selected' if query.sort==sort else '' }}>{{ title }}</option>{% endfor %}</select></label>
+    <label>Per page<select name="size">
+      {% for size in ([12,25,50,100] + ([query.size] if query.size not in [12,25,50,100] else []))|sort %}
+      <option{{ ' selected' if query.size==size else '' }}>{{ size }}</option>
+      {% endfor %}
+    </select></label>
+    <button class="primary">Apply filters</button>
+    <a href="/backlog?profile={{ pid }}#browse">Reset</a>
+  </form>
+  <p>{{ count }} matching applications · page {{ query.page }} of {{ [1, (count+query.size-1)//query.size]|max }}</p>
+  {% if games %}
+  <form class="bulk-edit" action="/backlog-bulk?{{ query.url(pid).split('?')[1] }}" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="bulk-actions">
+      <label>New manual status<select id="bulk-status" name="status" required>
+        <option value="">Choose status</option>
+        {% for state in statuses %}<option value="{{ state }}">{{ state.replace('-',' ')|capitalize }}</option>{% endfor %}
+      </select></label>
+      <button class="primary">Apply to selected games<span id="selection-count" aria-live="polite"></span></button>
+      <button class="secondary" type="button" id="toggle-selection" hidden>Select this page</button>
+    </div>
+    <p class="help">Check the games you want to change. Selections apply only to this page.</p>
 <div class="personal-list">
 {% for g in games %}
 <article>
@@ -36,26 +81,20 @@
 </label>
 <div>
 <a href="/library/{{ g.appid }}?profile={{ pid }}">{{ g.name }}</a>
-<p class="muted">{{ g.status.replace('-',' ')|capitalize }} · Priority {{ g.priority }}{{ ' · Excluded from recommendations' if g.excluded else '' }}</p>
+<p class="muted">{{ g.status.replace('-',' ')|capitalize }} · {{ ['No priority set','Low priority','Medium priority','High priority'][g.priority] }}{{ ' · Excluded from recommendations' if g.excluded else '' }}</p>
 </div>
 <a class="button secondary" href="/library/{{ g.appid }}?profile={{ pid }}#preferences">Edit<span class="sr-only"> {{ g.name }}</span></a>
 </article>
 {% endfor %}
 </div>
-<div class="search-row">
-<label>New manual status<select id="bulk-status" name="status" required>
-<option value="">Choose status</option>
-{% for state in statuses %}<option value="{{ state }}">{{ state.replace('-',' ')|capitalize }}</option>{% endfor %}
-</select></label>
-<button class="primary">Apply to selected games<span id="selection-count" aria-live="polite"></span></button>
-</div>
 </form>
 {% elif count %}<p>This page is empty. <a href="{{ query.url(pid,1) }}">Go to the first page</a>.</p>
 {% elif stats.total %}<p>No applications match. <a href="/backlog?profile={{ pid }}">Reset filters</a>.</p>
 {% else %}<p>No applications have been added to this profile’s library.</p>{% endif %}
-<nav class="pagination" aria-label="Backlog pages">{% if query.page>1 %}<a href="{{ query.url(pid,query.page-1) }}">← Previous</a>{% endif %}{% if query.page*query.size<count %}<a href="{{ query.url(pid,query.page+1) }}">Next →</a>{% endif %}</nav>
+<nav class="pagination" aria-label="Backlog pages">{% if query.page>1 %}<a href="{{ query.url(pid,query.page-1) }}#browse">← Previous</a>{% endif %}{% if query.page*query.size<count %}<a href="{{ query.url(pid,query.page+1) }}#browse">Next →</a>{% endif %}</nav>
 </section>
-<section class="panel"><h2>Saved searches</h2><form method="post" action="/saved-searches?{{ query.url(pid).split('?')[1] }}"><input type="hidden" name="csrf" value="{{ csrf }}"><label>Name for these filters<input name="name" maxlength="64" required></label><button class="secondary">Save current search</button></form>
+<section id="saved" class="panel"><h2>Saved searches</h2><p><a href="#browse">Return to filters ↑</a></p><form method="post" action="/saved-searches?{{ query.url(pid).split('?')[1] }}"><input type="hidden" name="csrf" value="{{ csrf }}"><label>Name for these filters<input name="name" maxlength="64" required></label><button class="secondary">Save current search</button></form>
 {% for search in searches %}<details><summary>{{ search.name }}</summary><p><a href="/backlog?profile={{ pid }}&amp;search={{ search.id }}">Apply saved search</a></p><form method="post" action="/saved-searches?{{ query.url(pid).split('?')[1] }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ search.id }}"><input type="hidden" name="revision" value="{{ search.revision }}"><label>Search name<input name="name" maxlength="64" value="{{ search.name }}" required></label><p class="muted">Updating replaces its filters with the current browse filters.</p><button name="action" value="update" class="secondary">Update name and filters</button><button name="action" value="delete" class="secondary">Delete search</button></form></details>{% endfor %}</section>
+{% if not stats.total %}</details>{% endif %}
 {% endif %}
 {% endblock %}

@@ -6,7 +6,7 @@ import io
 import json
 import re
 import sqlite3
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from typing import Any
 from urllib.parse import urlencode, urlsplit
 
@@ -31,6 +31,14 @@ MEMBER = (
     "ws.profile_id=w.profile_id AND ws.appid=w.appid AND ws.present=1))"
 )
 NAME = "coalesce(w.name,g.name,'Untitled tracked game')"
+# Distinguish the preference switch from a rule bound to the current revision.
+# No provider freshness or delivery guarantee follows from configuration.
+RULES = (
+    "SELECT 1 FROM price_rules r WHERE r.profile_id=w.profile_id AND r.appid=w.appid "
+    "AND r.enabled=1 AND r.wish_revision"
+)
+CONFIGURED = "w.tracking=1 AND w.alerts=1 AND EXISTS(" + RULES + "=w.revision)"
+NEEDS_RESET = "EXISTS(" + RULES + "!=w.revision)"
 FIELDS = {"name", "note", "target_minor", "currency", "tracking", "alerts"}
 
 
@@ -170,6 +178,7 @@ class Query:
     offer: str = ""
     sale: str = ""
     reached: str = ""
+    rules: str = ""
 
     def __post_init__(self) -> None:
         text(self.q, 128, allow_empty=True)
@@ -181,6 +190,7 @@ class Query:
             or self.alerts not in ("", "yes", "no")
             or self.offer not in ("", "comparable", "direct", "third-party", "unavailable")
             or self.sale not in ("", "yes", "no")
+            or self.rules not in ("", "configured", "reset", "none")
             or self.reached not in ("", "yes", "no")
         ):
             raise ValidationError("invalid wishlist query")
@@ -201,25 +211,18 @@ class Query:
                 params.get("offer", ""),
                 params.get("sale", ""),
                 params.get("reached", ""),
+                params.get("rules", ""),
             )
         except ValueError:
             raise ValidationError("invalid wishlist query") from None
 
+    def params(self, pid: int) -> str:
+        defaults = Query()
+        active = {k: v for k, v in asdict(self).items() if v != getattr(defaults, k)}
+        return urlencode({"profile": pid, **active})
+
     def url(self, pid: int, page: int) -> str:
-        return "/wishlist?" + urlencode(
-            dict(
-                profile=pid,
-                q=self.q,
-                sort=self.sort,
-                page=page,
-                size=self.size,
-                tracking=self.tracking,
-                alerts=self.alerts,
-                offer=self.offer,
-                sale=self.sale,
-                reached=self.reached,
-            )
-        )
+        return "/wishlist?" + replace(self, page=page).params(pid)
 
 
 class Wishlist:
@@ -354,6 +357,14 @@ class Wishlist:
                 if value:
                     clauses.append("w." + k + "=?")
                     args.append(int(value == "yes"))
+            if q.rules:
+                clauses.append(
+                    {
+                        "configured": CONFIGURED,
+                        "reset": NEEDS_RESET,
+                        "none": "NOT (" + CONFIGURED + ")",
+                    }[q.rules]
+                )
             now = self.auth.clock()
             prefix = (
                 "WITH eligible_prices AS (SELECT sw.appid,min(o.minor) current_minor,"
@@ -427,6 +438,10 @@ class Wishlist:
                 for r in c.execute(
                     prefix
                     + "SELECT w.*,ep.current_minor,ep.direct_minor,ep.third_minor,ep.sale_minor,"
+                    + CONFIGURED
+                    + " AS configured,"
+                    + NEEDS_RESET
+                    + " AS needs_reset,"
                     + NAME
                     + " AS display_name"
                     + join

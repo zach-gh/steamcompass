@@ -1,0 +1,83 @@
+[
+  {
+    "path": "/library?profile=1",
+    "cold_ms": 46.59,
+    "requests": 30,
+    "warm_p50_ms": 15.62,
+    "warm_p95_ms": 16.68,
+    "VmRSS": 98.51,
+    "VmHWM": 98.51
+  },
+  {
+    "path": "/library?profile=1&sort=priority&status=in-progress&excluded=no&native_linux=yes&genre=Strategy&size=100",
+    "cold_ms": 20.73,
+    "requests": 30,
+    "warm_p50_ms": 20.03,
+    "warm_p95_ms": 21.69,
+    "VmRSS": 100.7,
+    "VmHWM": 100.7
+  },
+  {
+    "path": "/library?profile=1&view=table&sort=lowest_reviews&size=100&page=50",
+    "cold_ms": 28.66,
+    "requests": 30,
+    "warm_p50_ms": 26.29,
+    "warm_p95_ms": 27.92,
+    "VmRSS": 103.43,
+    "VmHWM": 103.43
+  },
+  {
+    "path": "/library?profile=1&q=3009999",
+    "cold_ms": 10.06,
+    "requests": 30,
+    "warm_p50_ms": 9.8,
+    "warm_p95_ms": 10.27,
+    "VmRSS": 103.45,
+    "VmHWM": 103.45
+  },
+  {
+    "path": "/library/3000002?profile=1&device=1",
+    "cold_ms": 23.64,
+    "requests": 30,
+    "warm_p50_ms": 5.31,
+    "warm_p95_ms": 6.21,
+    "VmRSS": 103.58,
+    "VmHWM": 103.58
+  },
+  {
+    "path": "/backlog?profile=1&status=in-progress&tag=evening&sort=priority",
+    "cold_ms": 26.43,
+    "requests": 30,
+    "warm_p50_ms": 21.11,
+    "warm_p95_ms": 22.86,
+    "VmRSS": 103.58,
+    "VmHWM": 103.58
+  },
+  {
+    "path": "/discover?profile=1&device=1&retained=yes&unknown_type=yes&uncertainty=explore",
+    "cold_ms": 48.77,
+    "requests": 30,
+    "warm_p50_ms": 37.8,
+    "warm_p95_ms": 50.08,
+    "VmRSS": 106.31,
+    "VmHWM": 106.31
+  },
+  {
+    "path": "/?profile=1",
+    "cold_ms": 65.02,
+    "requests": 30,
+    "warm_p50_ms": 58.57,
+    "warm_p95_ms": 59.92,
+    "VmRSS": 106.31,
+    "VmHWM": 106.31
+  },
+  {
+    "path": "/wishlist?profile=1",
+    "cold_ms": 22.63,
+    "requests": 30,
+    "warm_p50_ms": 9.63,
+    "warm_p95_ms": 10.54,
+    "VmRSS": 106.35,
+    "VmHWM": 106.35
+  }
+]

@@ -147,6 +147,8 @@ def main():
             report["checks"].append(
                 "Protected bootstrap → login → provider-free onboarding → empty state"
             )
+            # Finish deferred favicon loads before stopping this disposable server.
+            page.wait_for_load_state("networkidle")
         context.clear_cookies()
         demo = Database(Path(directory) / "concept.sqlite3")
         seed(demo, secret)
@@ -183,14 +185,32 @@ def main():
                 "htmx.config.allowEval===false && htmx.config.allowScriptTags===false "
                 "&& htmx.config.historyCacheSize===0"
             )
+            page.get_by_role("button", name="Collapse navigation").click()
             page.get_by_label("Active profile", exact=True).select_option("2")
             page.get_by_role("button", name="Switch", exact=True).click()
             page.wait_for_url(ORIGIN + "/?profile=2")
             assert page.get_by_text("A clear horizon.").is_visible()
+            expect(page.locator("#main")).to_be_focused()
+            expect(page.locator("nav [aria-current='page']")).to_have_attribute(
+                "aria-label", "Overview"
+            )
+            expect(page.locator(".sidebar [aria-label='Library']")).to_have_attribute(
+                "href", "/library?profile=2"
+            )
+            expect(page.locator(".mobile-menu a").filter(has_text="Devices")).to_have_attribute(
+                "href", "/devices?profile=2"
+            )
+            page.get_by_role("button", name="Expand navigation").click()
             page.get_by_label("Active profile", exact=True).select_option("1")
             page.get_by_role("button", name="Switch", exact=True).click()
             page.wait_for_url(ORIGIN + "/?profile=1")
             assert page.get_by_role("heading", name="Signal Frontier", exact=True).is_visible()
+            expect(page.locator("#main")).to_be_focused()
+            card = page.locator(".game-grid").get_by_role("link", name="Signal Frontier")
+            card.focus()
+            page.keyboard.press("Enter")
+            page.wait_for_url(ORIGIN + "/library/3000000?profile=1")
+            expect(page.locator("h1")).to_have_text("Signal Frontier")
             assert page.evaluate("matchMedia('(prefers-reduced-motion: reduce)').matches")
             report["checks"].append(
                 "Responsive overflow, collapsed navigation, profile switching via HTMX under CSP, "
@@ -226,6 +246,8 @@ def main():
             page.get_by_role("button", name="Sign out", exact=True).click()
             page.wait_for_url(ORIGIN + "/login")
             report["checks"].append("Protected logout")
+            # Finish deferred favicon loads before stopping this disposable server.
+            page.wait_for_load_state("networkidle")
         context.clear_cookies()
         normal = Database(Path(directory) / "normal.sqlite3")
         seed(normal, secret)
@@ -300,6 +322,37 @@ def main():
                 "empty profile, "
                 "expired-session login and reauthentication without sensitive-form replay"
             )
+            # Exercise the provider-disabled first-library path on the previously empty profile.
+            page.goto(ORIGIN + "/?profile=2")
+            page.get_by_role("link", name="Import library →").click()
+            page.get_by_label("Library data").fill(
+                "schema_version,appid,name,total_minutes\n"
+                "1,4001000,North & South,0\n1,4001001,Lost Beacon,45"
+            )
+            page.get_by_role("button", name="Preview library").click()
+            expect(page.get_by_role("status")).to_have_text("2 validated · Profile 2")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            page.get_by_label("Apply these records").check()
+            page.get_by_role("button", name="Import reviewed games").click()
+            expect(page.get_by_role("status")).to_have_text("2 entries processed")
+            page.get_by_role("link", name="Find a game").click()
+            expect(page.get_by_role("heading", name="No eligible games")).to_be_visible()
+            page.get_by_role("link", name="Include unknown compatibility").click()
+            expect(page.get_by_role("heading", name="2 eligible matches")).to_be_visible()
+            expect(page.get_by_role("link", name="North & South")).to_be_visible()
+            page.goto(ORIGIN + "/backlog?profile=2")
+            page.locator('input[name="select_4001000"]').check()
+            page.locator('input[name="select_4001001"]').check()
+            page.get_by_label("New manual status").select_option("unstarted")
+            page.get_by_role("button", name="Apply to selected games").click()
+            expect(page.locator(".personal-list")).to_contain_text("Unstarted")
+            page.goto(ORIGIN + "/library?profile=2&status=unstarted")
+            expect(page.get_by_role("heading", name="2 matching games")).to_be_visible()
+            report["checks"].append(
+                "Provider-disabled library preview, confirmed import, explicit exploration, "
+                "checkbox bulk update and profile-scoped filters"
+            )
+            page.wait_for_load_state("networkidle")
         browser.close()
         report["external_requests"] = len(unexpected)
         # HTMX handles generic validation errors without script/CSP errors.

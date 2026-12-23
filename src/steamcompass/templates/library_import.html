@@ -1,0 +1,56 @@
+{% extends 'shell.html' %}
+{% block content %}
+<a class="back-link" href="/library?profile={{ pid }}">← Back to Library</a>
+<div class="page-heading">
+  <div><p class="eyebrow">LOCAL IMPORT · PROFILE {{ pid }}</p><h1>Import your library</h1>
+  <p class="muted">Only this profile changes. Nothing is sent to Steam.</p></div>
+</div>
+<section class="panel">
+{% if outcome %}
+  <h2 role="status">{{ count }} {{ 'entry' if count==1 else 'entries' }} processed</h2>
+  {% if outcome=='partial' %}<p class="notice">Some observations conflicted. Earlier values were retained for those fields.</p>{% endif %}
+  <p>Your notes, tags and backlog are preserved.</p>
+  <a class="button primary" href="/library?profile={{ pid }}">Browse library →</a>
+  <a class="button secondary" href="/discover?profile={{ pid }}">Find a game</a>
+{% elif result %}
+  <h2 role="status">{{ result.entries|length }} validated · Profile {{ pid }}</h2>
+  {% if result.entries %}
+  <p>Check each AppID and the source data below. Newer observations can update existing names and playtime. Omitted games and personal edits stay in place.</p>
+  <div class="table-scroll" role="region" aria-label="Import preview" tabindex="0">
+    <table class="library-table">
+      <thead><tr><th scope="col">AppID</th><th scope="col">Name</th><th scope="col">Total minutes</th></tr></thead>
+      <tbody>{% for item in result.entries %}
+        <tr><td>{{ item.game.appid }}</td><td>{{ item.game.name or 'Not supplied' }}</td>
+        <td>{{ item.library.total_minutes if item.library.total_minutes is not none else 'Not supplied' }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+  </div>
+  <form action="/library/import?profile={{ pid }}" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <input type="hidden" name="receipt" value="{{ receipt }}">
+    <input type="hidden" name="stamp" value="{{ stamp }}">
+    <input type="hidden" name="format" value="{{ format }}">
+    <label>Reviewed {{ format|upper }}<textarea readonly name="body" rows="5">
+{{ body }}</textarea></label>
+    <label class="check"><input type="checkbox" name="confirm" value="yes" required> Apply these records to profile {{ pid }}.</label>
+    <button class="primary" name="intent" value="commit">Import reviewed games</button>
+  </form>
+  {% else %}<p>No games to import. No changes made.</p>{% endif %}
+  <a class="button secondary" href="/library/import?profile={{ pid }}">Start over</a>
+{% else %}
+  <h2>Paste a small CSV or JSON library</h2>
+  <p>Use version 1 data with a numeric AppID per game. Names and playtime in minutes are optional. Repeat AppIDs in one batch are rejected.</p>
+  <details><summary>See sample records</summary>
+    <p>CSV</p><code>schema_version,appid,name,total_minutes<br>1,3000100,Drift Station,90</code>
+    <p>JSON</p><code>{"schema_version":1,"games":[{"appid":3000100,"name":"Drift Station","total_minutes":90}]}</code>
+  </details>
+  <form action="/library/import?profile={{ pid }}" method="post">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Format<select name="format"><option value="csv">CSV</option><option value="json">JSON</option></select></label>
+    <label>Library data<textarea name="body" rows="8" required autocomplete="off" spellcheck="false"></textarea></label>
+    <p class="help">Up to 100 games and 15,000 encoded bytes. For larger files use the operator command <code>steamcompass import</code>. Preview expires after ten minutes or a server restart. Recent password confirmation is required.</p>
+    <button class="primary" name="intent" value="preview">Preview library</button>
+  </form>
+{% endif %}
+</section>
+{% endblock %}

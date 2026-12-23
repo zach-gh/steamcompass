@@ -3,7 +3,7 @@
 import json
 import random
 import sqlite3
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Protocol
 from urllib.parse import urlencode
 
@@ -223,6 +223,9 @@ class Recommendations:
                 games=[],
                 count=0,
                 pool=0,
+                library_total=0,
+                without_evidence=0,
+                ruled_out=0,
                 picked=None,
                 devices=[],
                 modes=MODES,
@@ -234,6 +237,11 @@ class Recommendations:
             pid = data["pid"]
             if pid is None:
                 return data
+            data["library_total"] = c.execute(
+                "SELECT count(*) FROM library WHERE profile_id=?", (pid,)
+            ).fetchone()[0]
+            data["explore_url"] = replace(q, uncertainty="explore", unknown_type=True).url(pid, 1)
+            data["retained_url"] = replace(q, retained=True).url(pid, 1)
             data["devices"] = [
                 dict(r)
                 for r in c.execute(
@@ -296,7 +304,7 @@ class Recommendations:
                 + NAME
                 + " name,e.app_type,"
                 + PERSONAL
-                + ",x.assessment,x.context_stamp,"
+                + ",ce.normal_seconds,x.assessment,x.context_stamp,"
                 "EXISTS(SELECT 1 FROM memberships m WHERE "
                 "m.profile_id=l.profile_id AND m.appid=l.appid AND m.state IN "
                 "('present','local') AND m.conflicted=0) positive_membership,"
@@ -340,17 +348,17 @@ class Recommendations:
                         )
                     ),
                 )
-                if row["assessment"] in ("avoid", "fails"):
-                    continue
-                if suitability in (
+                if row["assessment"] in ("avoid", "fails") or suitability in (
                     "personal issues on this device",
                     "mixed relevant synthetic observations",
                     "unfavorable relevant synthetic observations",
                     "mixed relevant licensed report observations",
                     "unfavorable relevant licensed report observations",
                 ):
+                    data["ruled_out"] += 1
                     continue
                 if not positive and q.uncertainty != "explore":
+                    data["without_evidence"] += 1
                     continue
                 components = {
                     "personal": 40 if suitability.startswith("personally confirmed") else 0,
@@ -389,7 +397,10 @@ class Recommendations:
                     )
                 elif not row["positive_membership"]:
                     reasons.append("retained ownership uncertainty; explicitly included")
-                if row["context_stamp"] and row["context_stamp"] != current_stamp:
+                row["reassess"] = bool(
+                    row["context_stamp"] and row["context_stamp"] != current_stamp
+                )
+                if row["reassess"]:
                     reasons.append("personal experience needs reassessment")
                 row.update(
                     score=sum(components.values()),

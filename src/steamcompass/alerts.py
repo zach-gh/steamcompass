@@ -172,6 +172,17 @@ def evaluate(
         )
 
 
+def unread_total(c: sqlite3.Connection, user_id: int, pid: int) -> int:
+    """Count in the caller's authorized profile snapshot, using this account's read state."""
+    return int(
+        c.execute(
+            "SELECT count(*) FROM notification_details e LEFT JOIN notification_reads r "
+            "ON r.event_id=e.id AND r.user_id=? WHERE e.profile_id=? AND r.event_id IS NULL",
+            (user_id, pid),
+        ).fetchone()[0]
+    )
+
+
 class Alerts:
     def __init__(self, store: Store, auth: Auth) -> None:
         self.store, self.auth = store, auth
@@ -229,10 +240,7 @@ class Alerts:
             count = c.execute(
                 "SELECT count(*)" + join + "WHERE " + where, (s.user_id, pid)
             ).fetchone()[0]
-            unread_count = c.execute(
-                "SELECT count(*)" + join + "WHERE e.profile_id=? AND r.event_id IS NULL",
-                (s.user_id, pid),
-            ).fetchone()[0]
+            unread_count = unread_total(c, s.user_id, pid)
             events = [
                 dict(r)
                 for r in c.execute(

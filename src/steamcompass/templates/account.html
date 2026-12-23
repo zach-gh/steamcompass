@@ -41,14 +41,16 @@
 <input type="hidden" name="csrf" value="{{ csrf }}">
 <input type="hidden" name="action" value="manage">
 <label for="user">Account</label>
-<select id="user" name="user">{% for u in users %}<option value="{{ u.id }}">{{ u.username }} · {{ u.role }} · {{ 'enabled' if u.enabled else 'disabled' }}</option>{% endfor %}</select>
+<select id="user" name="user" required><option value="" disabled selected>Choose an account</option>{% for u in users %}<option value="{{ u.id }}">{{ u.username }} · {{ u.role }} · {{ 'enabled' if u.enabled else 'disabled' }}</option>{% endfor %}</select>
 <label for="role">Set role</label>
-<select id="role" name="role">
+<select id="role" name="role" required><option value="" disabled selected>Choose a role</option>
 <option value="standard">Standard user</option>
 <option value="admin">Administrator</option>
 </select>
-<label class="check">
-<input type="checkbox" name="enabled" value="yes"> Enabled</label>
+<label>Account status<select name="enabled" required>
+<option value="" disabled selected>Choose a status</option>
+<option value="yes">Enabled</option><option value="no">Disabled</option>
+</select></label>
 <p class="help">Changing authority revokes sessions. The last enabled authenticated administrator is protected.</p>
 <button class="secondary">Apply authority change</button>
 </form>
@@ -57,19 +59,21 @@
 <input type="hidden" name="csrf" value="{{ csrf }}">
 <input type="hidden" name="action" value="assign">
 <label for="assigned-user">Account</label>
-<select id="assigned-user" name="user">{% for u in users %}<option value="{{ u.id }}">{{ u.username }}</option>{% endfor %}</select>
+<select id="assigned-user" name="user" required><option value="" disabled selected>Choose an account</option>{% for u in users %}<option value="{{ u.id }}">{{ u.username }}</option>{% endfor %}</select>
 <label for="assigned-profile">Profile</label>
-<select id="assigned-profile" name="profile">{% for p in profiles %}<option value="{{ p }}">Local profile {{ p }}</option>{% endfor %}</select>
-<label class="check">
-<input type="checkbox" name="grant" value="yes"> Grant access (uncheck to revoke)</label>
+<select id="assigned-profile" name="profile" required><option value="" disabled selected>Choose a profile</option>{% for p in profiles %}<option value="{{ p }}">Local profile {{ p }}</option>{% endfor %}</select>
+<label>Profile access<select name="grant" required>
+<option value="" disabled selected>Choose an action</option>
+<option value="yes">Grant access</option><option value="no">Revoke access</option>
+</select></label>
 <button class="secondary">Apply assignment</button>
 </form>
 <form class="notice" hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" method="post">
 <input type="hidden" name="csrf" value="{{ csrf }}">
 <input type="hidden" name="action" value="revoke">
 <label for="revoke-user">Revoke sessions for</label>
-<select id="revoke-user" name="user">{% for u in users %}<option value="{{ u.id }}">{{ u.username }}</option>{% endfor %}</select>
+<select id="revoke-user" name="user" required><option value="" disabled selected>Choose an account</option>{% for u in users %}<option value="{{ u.id }}">{{ u.username }}</option>{% endfor %}</select>
 <button class="secondary">Revoke sessions</button>
 </form>
-<form class="notice" method="post" hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML"><h2>Reissue pending invitation</h2><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="reissue"><label for="reissue-user">Pending account</label><select id="reissue-user" name="user">{% for u in users %}<option value="{{ u.id }}">{{ u.username }}</option>{% endfor %}</select><p class="help">Enabled accounts without a password only. Invalidates prior invitations; expires in 24 hours. Any account authority update withdraws outstanding invitations.</p><button class="secondary">Reissue activation token</button></form><p class="help">Account deletion and profile purge are unavailable pending the later privacy gate. Provider credentials remain unconfigured and disabled; secret storage, rotation, key loss and backup recovery remain unqualified.</p>{% endif %}</div>
+<form class="notice" method="post" hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML"><h2>Reissue pending invitation</h2><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="action" value="reissue"><label for="reissue-user">Pending account</label><select id="reissue-user" name="user" required><option value="" disabled selected>Choose an account</option>{% for u in users %}<option value="{{ u.id }}">{{ u.username }}</option>{% endfor %}</select><p class="help">Enabled accounts without a password only. Invalidates prior invitations; expires in 24 hours. Any account authority update withdraws outstanding invitations.</p><button class="secondary">Reissue activation token</button></form><p class="help">Manage account deletion and profile purge in <a href="/privacy">Privacy</a>. Check <a href="/settings">Settings and health</a> for credential status and backup history.</p>{% endif %}</div>
 {% endblock %}

@@ -10,10 +10,10 @@ from urllib.parse import urlencode
 from steamcompass.auth import Auth
 from steamcompass.enrichment import SCOPE
 from steamcompass.library import NAME, GameMissing, context
+from steamcompass.library import STATUSES as STATUSES
 from steamcompass.records import ValidationError, integer, text
 from steamcompass.repository import Actor, Store
 
-STATUSES = ("unclassified", "unstarted", "in-progress", "completed", "abandoned")
 SORTS = {
     "name": NAME + " COLLATE NOCASE",
     "priority": "coalesce(b.priority,0) DESC",

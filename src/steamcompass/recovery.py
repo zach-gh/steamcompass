@@ -7,7 +7,6 @@ cache files are never included. A restored snapshot stays inaccessible pending r
 import fcntl
 import hashlib
 import json
-import math
 import os
 import re
 import shutil
@@ -31,6 +30,7 @@ MAX_SECONDS = 120
 # This reader supports this reviewed lineage only. New releases must extend it
 # deliberately, including fixture migration/restore verification.
 BACKUP_WRITERS = {"0.1.0.dev0": (4, 21)}
+SANITIZED_TABLES = ("sessions", "browser_csrf", "auth_tokens", "hash_slots")
 
 
 class RecoveryError(Exception):
@@ -94,7 +94,7 @@ def _snapshot(source: Database, target: Path) -> None:
                 src.backup(dest, pages=128, progress=progress, sleep=0.01)
                 dest.execute("PRAGMA secure_delete=ON")
                 # Do not retain session/activation/CSRF digests in portable snapshots.
-                for table in ("sessions", "browser_csrf", "auth_tokens", "hash_slots"):
+                for table in SANITIZED_TABLES:
                     dest.execute(f"DELETE FROM {table}")
                 integrity(dest)
             finally:
@@ -152,12 +152,28 @@ def _backup(database: Database, destination: Path, *, now: float) -> Path:
                 shutil.rmtree(staging)
 
 
+def _manifest_fields(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise RecoveryError()
+    return fields
+
+
+def _check_bundle_files(bundle: Path) -> None:
+    # An unexpected SQLite sidecar can affect reads independently of the checksum.
+    # Other operator files must never become eligible for recursive retention cleanup.
+    with directory(bundle) as parent:
+        if set(os.listdir(parent)) != {"manifest.json", "database.sqlite3"}:
+            raise RecoveryError()
+
+
 def verify(bundle: Path) -> dict[str, Any]:
     try:
-        with directory(bundle), protected_file(bundle / "manifest.json") as fd:
+        _check_bundle_files(bundle)
+        with protected_file(bundle / "manifest.json") as fd:
             if os.fstat(fd).st_size > 4096:
                 raise RecoveryError()
-            manifest = json.loads(os.read(fd, 4097))
+            manifest = json.loads(os.read(fd, 4097), object_pairs_hook=_manifest_fields)
         if (
             not isinstance(manifest, dict)
             or set(manifest)
@@ -181,7 +197,6 @@ def verify(bundle: Path) -> dict[str, Any]:
             or manifest["keys_included"] is not False
             or manifest["sessions_sanitized"] is not True
             or type(manifest["created"]) not in (int, float)
-            or not math.isfinite(manifest["created"])
             or not 0 <= manifest["created"] <= 253402300799
             or not isinstance(manifest["sha256"], str)
             or re.fullmatch(r"[0-9a-f]{64}", manifest["sha256"]) is None
@@ -195,11 +210,14 @@ def verify(bundle: Path) -> dict[str, Any]:
             with db._connection(readonly=True) as c:
                 if db._version(c, MIGRATIONS) != manifest["schema"]:
                     raise RecoveryError()
+                for table in SANITIZED_TABLES:
+                    if c.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone() is not None:
+                        raise RecoveryError()
                 # Row factory would make equality with tuples misleading.
                 c.row_factory = None
                 integrity(c)
         return manifest
-    except (OSError, ValueError, TypeError, CredentialError, DatabaseError):
+    except (OSError, ValueError, TypeError, RecursionError, CredentialError, DatabaseError):
         raise RecoveryError() from None
 
 
@@ -331,6 +349,8 @@ def backup(
                     # Multiple backups today do not evict yesterday's copy.
                     daily: dict[int, list[tuple[float, Path]]] = {}
                     for candidate in destination.glob("backup-*"):
+                        if not re.fullmatch(r"backup-[0-9a-f]{32}", candidate.name):
+                            continue
                         try:
                             m = verify(candidate)
                         except (RecoveryError, CredentialError):
@@ -353,6 +373,7 @@ def backup(
                         )
                         for _, candidate in copies:
                             if day not in keep_days or candidate != newest:
+                                _check_bundle_files(candidate)
                                 shutil.rmtree(candidate)
                     _retention_health(database, identifier, "successful")
                     return result
@@ -378,14 +399,7 @@ def quarantine(c: sqlite3.Connection, now: float) -> None:
     c.execute(
         "UPDATE operation_state SET maintenance=1,epoch=epoch+1,restored=?,reconciled=NULL", (now,)
     )
-    for table in (
-        "sessions",
-        "browser_csrf",
-        "auth_tokens",
-        "hash_slots",
-        "sync_schedules",
-        "price_schedules",
-    ):
+    for table in (*SANITIZED_TABLES, "sync_schedules", "price_schedules"):
         c.execute(f"DELETE FROM {table}")
     c.execute("UPDATE provider_activations SET enabled=0,revision=revision+1")
     c.execute("UPDATE profile_consent SET status='revoked'")
@@ -398,8 +412,9 @@ def quarantine(c: sqlite3.Connection, now: float) -> None:
         "UPDATE price_jobs SET state='cancelled',lease=NULL,fence=fence+1,outcome='cancelled'"
     )
     c.execute(
-        "UPDATE maintenance_schedules SET lease=NULL,fence=fence+1,due=?,outcome='restored'",
-        (now + 86400,),
+        "UPDATE maintenance_schedules SET lease=NULL,fence=fence+1,"
+        "due=?+cadence,outcome='restored'",
+        (now,),
     )
 
 
@@ -415,8 +430,9 @@ def restore(database: Database, bundle: Path, rollback_directory: Path) -> None:
             verify(bundle)
             # A fresh isolated host may have no current DB; invalid existing state needs
             # separate operator salvage, not silent overwrite.
-            if database.path.exists():
-                if database.status() not in (DatabaseState.INITIALIZED, DatabaseState.OUTDATED):
+            state = database.status()
+            if state != DatabaseState.ABSENT:
+                if state not in (DatabaseState.INITIALIZED, DatabaseState.OUTDATED):
                     raise RecoveryError()
                 with backup_lock(rollback_directory):
                     bind_destination(database, rollback_directory)
@@ -432,11 +448,11 @@ def restore(database: Database, bundle: Path, rollback_directory: Path) -> None:
                 os.fsync(fd)
             # Reject outstanding SQLite sidecars; service/worker lock is already exclusive.
             if any(
-                database.path.with_name(database.path.name + suffix).exists()
+                database.path.with_name(database.path.name + suffix).exists(follow_symlinks=False)
                 for suffix in ("-wal", "-shm", "-journal")
             ):
                 raise RecoveryError()
-            if database.path.exists():
+            if state != DatabaseState.ABSENT:
                 os.link(database.path, prior)  # same filesystem rollback inode
             try:
                 os.replace(staged, database.path)

@@ -91,7 +91,10 @@ def main():
                         page.get_by_role("heading", name="1 matching game", exact=True)
                     ).to_be_visible()
                     page.get_by_role("heading", name="Starfall Caravan", exact=True).click()
-                    page.wait_for_url(ORIGIN + "/wishlist/3100000?profile=1")
+                    page.wait_for_url(ORIGIN + "/wishlist/3100000?profile=1&q=Starfall")
+                    expect(page.get_by_role("link", name="← Wishlist")).to_have_attribute(
+                        "href", "/wishlist?profile=1&q=Starfall"
+                    )
                     page.get_by_label("Personal notes", exact=True).fill(
                         "Invented browser note <safe>"
                     )
@@ -189,6 +192,7 @@ def main():
                     target_form = page.locator("form").filter(
                         has=page.locator('input[name="kind"][value="target"]')
                     )
+                    expect(target_form.get_by_role("checkbox")).to_be_checked()
                     target_form.get_by_role("checkbox").uncheck()
                     target_form.get_by_role(
                         "button", name="Create / reset rule", exact=True

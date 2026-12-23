@@ -5,9 +5,12 @@ from dataclasses import astuple
 from datetime import UTC, datetime
 from typing import Any
 
+from steamcompass.alerts import unread_total
 from steamcompass.auth import Auth
+from steamcompass.library import NAME
 from steamcompass.records import Consent, steamid
 from steamcompass.repository import AccessDenied, Actor, Store
+from steamcompass.wishlist import MEMBER
 
 
 def create_local_profile(c: sqlite3.Connection, sid: str, confirmed: bool, now: float) -> int:
@@ -87,6 +90,22 @@ def overview_data(store: Store, auth: Auth, token: str, selected: str | None) ->
         from steamcompass.backlog import statistics
 
         data["backlog_stats"] = statistics(c, pid)
+        # This is the user's queue order, independent of Discover compatibility scoring.
+        next_game = c.execute(
+            "SELECT b.appid,b.status,b.priority," + NAME + " AS name FROM backlog b "
+            "JOIN library l USING(profile_id,appid) JOIN games g ON g.appid=l.appid "
+            "LEFT JOIN profile_games pg ON pg.profile_id=l.profile_id AND pg.appid=l.appid "
+            "WHERE b.profile_id=? AND b.excluded=0 AND b.status IN ('in-progress','unstarted') "
+            "ORDER BY b.priority DESC,(b.status='in-progress') DESC,b.appid LIMIT 1",
+            (pid,),
+        ).fetchone()
+        data["signals"] = {
+            "next_game": dict(next_game) if next_game else None,
+            "unread": unread_total(c, session.user_id, pid),
+            "wishlist": c.execute(
+                "SELECT count(*) FROM wishlist w WHERE w.profile_id=? AND " + MEMBER, (pid,)
+            ).fetchone()[0],
+        }
         from steamcompass.community import cache_path
         from steamcompass.proton_cache import dataset_health
 
@@ -113,7 +132,7 @@ def overview_data(store: Store, auth: Auth, token: str, selected: str | None) ->
         data["games"] = [
             dict(r)
             for r in c.execute(
-                "SELECT coalesce(pg.name,g.name,'Untitled local game') AS name,"
+                "SELECT l.appid," + NAME + " AS name,"
                 "l.total_minutes,l.recent_minutes,l.source,l.observed_at FROM library l "
                 "JOIN games g USING(appid) LEFT JOIN profile_games pg "
                 "ON pg.profile_id=l.profile_id AND pg.appid=l.appid "

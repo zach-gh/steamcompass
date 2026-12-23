@@ -1,37 +1,98 @@
 {% extends 'shell.html' %}
 {% block content %}
-{% if backlog_stats %}<section class="panel"><p class="eyebrow">YOUR NEXT CHAPTER</p><h2>{{ backlog_stats.explicit_backlog }} applications in your explicit backlog</h2><p>{{ backlog_stats.classified }}/{{ backlog_stats.total }} manually classified · {{ backlog_stats.statuses.unclassified }} unclassified. Playtime never determines completion.</p><a class="button primary" href="/discover?profile={{ pid }}">Find something to play →</a> <a class="button secondary" href="/backlog?profile={{ pid }}">Manage backlog</a></section>{% endif %}
-<div class="page-heading">
-  <div><p class="eyebrow">YOUR COMPASS · LIBRARY OVERVIEW</p><h1>Your library, in sight.</h1>
-  <p class="muted">A quiet place to keep your games in perspective.</p></div>
+<div class="page-heading overview-heading">
+  <div><p class="eyebrow">LIBRARY OVERVIEW</p><h1>Your library, in sight.</h1></div>
   {% include 'profile_picker.html' %}
 </div>
 {% if concept %}<div class="demo-strip"><span class="chip">SYNTHETIC DEMO</span><p>Invented games and local sample records. All external providers are disabled.</p></div>{% endif %}
-<section class="metrics" aria-label="Library summary">
-  <article><p>Games in library</p><strong>{{ count }}</strong><span>Locally recorded ownership</span></article>
-  <article><p>Recent activity recorded</p><strong>{{ recorded if recent_known else 'Unknown' }}</strong><span>{{ recent_known }} games with known recent playtime</span></article>
-  <article><p>Playtime coverage</p><strong>{{ known }}<small> / {{ count }}</small></strong><span>Games with known total playtime</span></article>
+{% if pid %}
+<div class="overview-lead">
+  {% if count %}
+  <section class="next-game">
+    {% set next = signals.next_game %}
+    {% if next %}
+      <p class="eyebrow">UP NEXT · YOUR BACKLOG</p>
+      <h2><a href="/library/{{ next.appid }}?profile={{ pid }}">{{ next.name }}</a></h2>
+      <p>{{ 'In progress' if next.status=='in-progress' else 'Unstarted' }} · {{ ['No priority set','Low priority','Medium priority','High priority'][next.priority] }}</p>
+      <div class="next-actions">
+        <a class="button primary" href="/library/{{ next.appid }}?profile={{ pid }}">View game →</a>
+        <a class="button secondary" href="/discover?profile={{ pid }}">Discover games</a>
+      </div>
+    {% else %}
+      <p class="eyebrow">YOUR BACKLOG</p>
+      <h2>What’s next?</h2>
+      <p>Mark a game as unstarted or in progress and include it in recommendations to see it here.</p>
+      <div class="next-actions">
+        <a class="button primary" href="/backlog?profile={{ pid }}">Manage backlog</a>
+        <a class="button secondary" href="/discover?profile={{ pid }}">Discover games</a>
+      </div>
+    {% endif %}
+  </section>
+  {% else %}
+  <section class="empty">
+    <h2>A clear horizon.</h2>
+    <p>No local games recorded for this profile. {% if s.role=='admin' and not concept %}Start with a small CSV or JSON library. <a href="/library/import?profile={{ pid }}">Import library →</a>{% elif concept %}This demo profile is empty.{% else %}An administrator can import a CSV or JSON library for this profile.{% endif %}</p>
+    <p>You can already <a href="/devices?profile={{ pid }}">add a device</a> or <a href="/wishlist?profile={{ pid }}">track a game</a>.</p>
+  </section>
+  {% endif %}
+  <section class="overview-links" aria-label="Library summary">
+    {% for route,amount,title in [
+      ('library',count,'In library'),
+      ('backlog',backlog_stats.explicit_backlog,'In backlog'),
+      ('wishlist',signals.wishlist,'On wishlist'),
+      ('alerts',signals.unread,'Unread alerts')] %}
+      <a href="/{{ route }}?profile={{ pid }}{{ '&unread=yes' if route=='alerts' and amount else '' }}">
+        <strong>{{ amount }}</strong><span>{{ title }}</span>
+      </a>
+    {% endfor %}
+  </section>
+</div>
+{% else %}
+<section class="empty">
+  <h2>A clear horizon.</h2>
+  <p>No profiles are available to your account. An administrator can create or assign a consenting profile.</p>
+  {% if s.role=='admin' %}<p><a href="/profiles">Set up a local profile →</a></p>{% endif %}
 </section>
-<div class="overview-columns">
+{% endif %}
+<div class="overview-columns dashboard">
+  {% if games %}
   <section class="recent">
-    <div class="section-heading"><div><h2>Back on your radar</h2><p class="muted">Recorded activity · {{ 'Synthetic' if concept else 'Local' }} library</p></div><span class="subtle-label">{{ 'LOCAL SAMPLE' if concept else 'LOCAL RECORDS' }}</span></div>
+    <div class="section-heading">
+      <div><h2>Back on your radar</h2><p class="muted">By recorded recent playtime</p></div>
+      <a href="/library?profile={{ pid }}&amp;sort=recent">All games →</a>
+    </div>
     <div class="game-grid">
     {% for g in games %}
       <article class="game-card">
-        <div class="art art-{{ loop.index }}" role="img" aria-label="Original abstract artwork placeholder for {{ g.name }}">
-          <span class="art-index">SC / 0{{ loop.index }}</span><div class="art-shape"></div><span class="art-title">{{ g.name }}</span><span class="art-caption">LOCAL PLACEHOLDER</span>
-        </div>
-        <div class="game-info"><h3>{{ g.name }}</h3>
-          <p>{% if g.recent_minutes is not none %}{{ (g.recent_minutes/60)|round(1) }}h recent{% else %}Recent playtime unknown{% endif %} <span>·</span> {% if g.total_minutes is not none %}{{ (g.total_minutes/60)|round(1) }}h recorded{% else %}Total playtime unknown{% endif %}</p>
-          <span class="source-label">{{ g.source_label }} · {{ g.freshness }}</span>
-        </div>
+        <a class="game-link" aria-labelledby="game-{{ g.appid }}" href="/library/{{ g.appid }}?profile={{ pid }}">
+          <div class="art art-{{ loop.index }}" aria-hidden="true">
+            <span class="art-index">SC / {{ g.appid }}</span><div class="art-shape"></div><span class="art-title">{{ g.name }}</span><span class="art-caption">LOCAL PLACEHOLDER</span>
+          </div>
+          <div class="game-info">
+            <h3 id="game-{{ g.appid }}">{{ g.name }}</h3>
+            <p>{% if g.recent_minutes is not none %}{{ (g.recent_minutes/60)|round(1) }}h recent{% else %}Recent playtime unknown{% endif %} <span>·</span> {% if g.total_minutes is not none %}{{ (g.total_minutes/60)|round(1) }}h recorded{% else %}Total playtime unknown{% endif %}</p>
+            <span class="source-label">{{ g.source_label }} · <b class="{{ 'stale' if g.freshness=='Stale' else '' }}">{{ g.freshness }}</b></span>
+          </div>
+        </a>
       </article>
-    {% else %}
-      <div class="empty"><h3>A clear horizon.</h3><p>{{ 'No local games recorded for this profile.' if pid else 'No profiles are available to your account. An administrator can create or assign a consenting profile.' }}</p></div>
     {% endfor %}
     </div>
-    <p class="evidence-note">{{ observed }} · Records may retain older field observations. Playtime describes recorded activity, not completion.</p>
+    <p class="evidence-note">{{ observed }}. Individual fields may be older.</p>
   </section>
-  {% include 'health.html' %}
+  {% endif %}
+  <div class="dashboard-sidebar">
+    {% if games %}
+    <section class="health progress-summary">
+      <div class="section-heading"><h2>Backlog status</h2><a href="/backlog?profile={{ pid }}">Manage →</a></div>
+      <p>{{ backlog_stats.classified }} of {{ count }} library entries classified</p>
+      <progress value="{{ backlog_stats.classified }}" max="{{ count }}" aria-label="Entries with a manual status"></progress>
+      {% for status in ['in-progress','unstarted','unclassified'] %}
+      <a href="/backlog?profile={{ pid }}&amp;status={{ status }}"><span>{{ status.replace('-',' ')|capitalize }}</span><b>{{ backlog_stats.statuses[status] }}</b></a>
+      {% endfor %}
+      <p class="help">Your backlog includes unstarted and in-progress entries. Playtime never determines completion.</p>
+    </section>
+    {% endif %}
+    {% with compact_health=true %}{% include 'health.html' %}{% endwith %}
+  </div>
 </div>
 {% endblock %}

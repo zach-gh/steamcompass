@@ -93,7 +93,8 @@ class Database:
                 file_stat = self.path.lstat()
             except FileNotFoundError:
                 raise DatabaseError(DatabaseState.ABSENT) from None
-            if not stat.S_ISREG(file_stat.st_mode):
+            # Hard-link aliases would use distinct service locks and SQLite journals.
+            if not stat.S_ISREG(file_stat.st_mode) or file_stat.st_nlink != 1:
                 raise DatabaseError(DatabaseState.UNAVAILABLE)
             if sqlite3.sqlite_version_info < (3, 37, 0):
                 raise DatabaseError(DatabaseState.UNAVAILABLE)

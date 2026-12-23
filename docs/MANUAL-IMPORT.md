@@ -17,7 +17,15 @@ CSV requires unique header columns schema_version and appid, optional supported 
 
 Implementation additionally rejects NUL text, limits encoded files to 16 MiB and rows to 20,000, JSON nesting to 8 and structural token count to 500,000. Values/filenames/paths never appear in validation diagnostics. Hostile formula/HTML/SQL-looking text remains inert data; no evaluation or rendering. CSV export formula protection belongs to a later export implementation. The JSON Schema describes record shape; encoded size, duplicate identity, parser complexity and NUL rules are enforced by code.
 
-Use the trusted host CLI, with a previously provisioned synthetic local application user/profile and explicit assignment. CLI --operator-user selects an execution identity for a trusted host operator; it is **not login**, and must never become a network impersonation endpoint. Full bootstrap/auth UI is deferred. Choose the database through global --config; global options precede the command:
+### Browser preview
+
+In Library, choose the intended consenting profile and open the import page. A recently authenticated administrator can paste version 1 CSV or JSON, review the validated rows and original input, then explicitly confirm the profile and import. The page accepts up to 100 games and 15,000 encoded bytes within the existing 16 KiB form limit. Special characters and line breaks can take several bytes. For larger batches use the CLI.
+
+The preview expires in ten minutes or when the app restarts. Start again if the content, session, access or consent changes. The app rechecks authority inside the write transaction. The preview validates input, and the stored observations at commit time determine any conflicts. A partial result retains existing values for conflicting fields. Importing is unavailable in the design demo.
+
+### Operator CLI
+
+Use a previously provisioned synthetic local application user and profile with explicit assignment. The trusted host operator selects the execution identity with `--operator-user`. Browser imports always use the authenticated session. Choose the database with the global `--config` option before the command.
 
 ```sh
 steamcompass --config SETTINGS import --operator-user USER_ID --profile PROFILE_ID --file INPUT.json

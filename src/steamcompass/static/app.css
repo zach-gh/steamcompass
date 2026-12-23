@@ -258,13 +258,15 @@ hr {
 }
 .sidebar {
   border-right:1px solid var(--border);
-  padding:27px 17px 18px;
+  padding:18px 17px;
   display:flex;
   flex-direction:column;
   background:#101a26;
   position:sticky;
   top:0;
-  height:100vh
+  height:100vh;
+  overflow-y:auto;
+  scrollbar-width:thin
 }
 .sidebar .brand {
   font-size:17px;
@@ -294,10 +296,8 @@ hr {
   margin-bottom:5px;
   font-size:14px
 }
-.nav-item>span:first-child {
-  font-size:20px;
-  line-height:1
-}
+.nav-item svg { flex-shrink:0 }
+.nav-item:hover { background:var(--raised);color:var(--text) }
 .nav-item.active {
   background:#1b3448;
   color:#99d5f6;
@@ -320,10 +320,11 @@ hr {
   gap:9px;
   border-top:1px solid var(--border);
   padding-top:20px;
-  margin-top:18px;
+  margin-top:12px;
   min-width:0
 }
 .identity b {
+  overflow-wrap:anywhere;
   font-size:12px
 }
 .identity small {
@@ -361,9 +362,9 @@ hr {
   align-items:center;
   justify-content:space-between;
   border-bottom:1px solid var(--border);
-  padding:23px 36px;
+  padding:16px 36px;
   font-size:12px;
-  min-height:70px
+  min-height:58px
 }
 .breadcrumb {
   color:var(--muted)
@@ -408,7 +409,7 @@ hr {
 }
 .profile-picker label {
   margin:0 0 6px;
-  font-size:9px;
+  font-size:11px;
   letter-spacing:1.2px;
   color:var(--muted)
 }
@@ -417,12 +418,12 @@ hr {
   gap:6px
 }
 .profile-picker select {
-  font-size:12px;
+  font-size:14px;
   min-height:40px;
   padding:9px
 }
 .profile-picker button {
-  font-size:11px;
+  font-size:13px;
   padding:7px 10px
 }
 .demo-strip {
@@ -528,6 +529,11 @@ hr {
   color:#bdd4e5
 }
 .art-title {
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:3;
+  overflow:hidden;
+  overflow-wrap:anywhere;
   position:absolute;
   bottom:32px;
   left:15px;
@@ -543,8 +549,8 @@ hr {
   position:absolute;
   bottom:13px;
   left:15px;
-  font-size:7px;
-  letter-spacing:2px
+  font-size:9px;
+  letter-spacing:1.5px
 }
 .art-shape {
   position:absolute;
@@ -594,10 +600,8 @@ hr {
   padding:11px 1px 0
 }
 .game-info h3 {
-  font-size:13px;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis
+  font-size:15px;
+  overflow-wrap:anywhere
 }
 .game-info p {
   font-size:10px;
@@ -766,7 +770,7 @@ footer {
 .compact .app-layout {
   grid-template-columns:80px minmax(0,1fr)
 }
-.compact .sidebar .brand span,.compact .nav-text,.compact .nav-label,.compact .identity>div,.compact .identity form {
+.compact .sidebar .brand span,.compact .nav-text,.compact .nav-label,.compact .identity>div,.compact .identity .avatar {
   display:none
 }
 .compact .sidebar {
@@ -778,6 +782,7 @@ footer {
   padding-left:8px;
   padding-right:8px
 }
+.compact .identity form { margin:auto }
 .compact .brand {
   justify-content:center
 }
@@ -804,7 +809,7 @@ footer {
     padding:28px
   }
   .topbar {
-    padding:22px 28px
+    padding:16px 28px
   }
   .overview-columns {
     grid-template-columns:minmax(0,1fr) 235px;
@@ -839,7 +844,7 @@ footer {
   .app-layout {
     grid-template-columns:80px minmax(0,1fr)
   }
-  .sidebar .brand span,.nav-text,.nav-label,.identity>div,.identity form,.collapse {
+  .sidebar .brand span,.nav-text,.nav-label,.identity>div,.identity .avatar,.collapse {
     display:none
   }
   .sidebar .brand {
@@ -850,11 +855,9 @@ footer {
     padding:14px 8px
   }
   .sidebar nav {
-    margin-top:35px
+    margin-top:18px
   }
-  .identity {
-    justify-content:center
-  }
+  .identity form { margin:auto }
   .page-heading {
     align-items:flex-start
   }
@@ -922,9 +925,7 @@ footer {
   .nav-item small {
     display:none
   }
-  .nav-item>span:first-child {
-    font-size:17px
-  }
+  .sidebar nav .nav-item[aria-label="Devices"] { display:none }
   .topbar {
     padding:13px 18px;
     min-height:58px;
@@ -935,14 +936,15 @@ footer {
     height:32px
   }
   .breadcrumb {
-    font-size:10px;
+    font-size:0;
     margin-right:auto
   }
+  .breadcrumb strong { font-size:12px }
   .breadcrumb>span {
-    padding:0 5px
+    padding:0
   }
   .environment {
-    font-size:8px;
+    font-size:10px;
     gap:5px;
     max-width:80px
   }
@@ -1008,6 +1010,7 @@ footer {
     line-height:1.5;
     display:block
   }
+  .section-heading { flex-wrap:wrap }
   .section-heading h2 {
     font-size:17px
   }
@@ -1030,7 +1033,7 @@ footer {
     bottom:33px
   }
   .art-caption {
-    font-size:6px;
+    font-size:8px;
     left:11px;
     letter-spacing:1px
   }
@@ -1042,7 +1045,7 @@ footer {
     opacity:.45
   }
   .game-info h3 {
-    font-size:12px
+    font-size:14px
   }
   .game-info p {
     font-size:9px
@@ -1131,6 +1134,8 @@ footer {
     margin:0
   }
   .mobile-menu summary {
+    min-width:42px;
+    text-align:center;
     list-style:none;
     color:var(--accent);
     padding:8px;
@@ -1148,6 +1153,7 @@ footer {
     min-width:180px;
     box-shadow:0 8px 24px #080e17
   }
+  .mobile-menu a[aria-current] { background:var(--raised) }
   .mobile-menu a {
     display:block;
     font-size:13px;
@@ -1174,11 +1180,12 @@ button:disabled,select:disabled { opacity:.65; cursor:default; }
 .htmx-request { cursor:progress; }
 @media(min-width:601px) and (max-width:1000px) { .health { display:block; } }
 @media(max-width:600px) {
-  .sidebar { position:sticky;top:0;z-index:6; }
+  .sidebar { position:sticky;top:0;z-index:6;padding:7px 8px;overflow:visible; }
+  html { scroll-padding-top:85px; }
   .sidebar nav { gap:0; }
   .sidebar .nav-item { min-width:0;padding:8px 4px; }
-  .sidebar nav .nav-text { font-size:9px; }
-  .sidebar nav .nav-item { flex:1; }
+  .sidebar nav .nav-text { font-size:11px; }
+  .sidebar nav .nav-item { flex:1;outline-offset:-2px; }
   .game-info p,.source-label,.evidence-note { font-size:11px; }
 }
 
@@ -1227,10 +1234,12 @@ button:disabled,select:disabled { opacity:.65; cursor:default; }
   gap:20px
 }
 .library-grid .art {
-  height:240px
+  height:clamp(150px,14vw,220px)
 }
 .game-link {
   display:block;
+  height:100%;
+  border-radius:inherit;
   color:inherit;
   text-decoration:none
 }
@@ -1292,6 +1301,7 @@ button:disabled,select:disabled { opacity:.65; cursor:default; }
   padding:9px 0;
   border-bottom:1px solid var(--border)
 }
+.fact-list dt,.fact-list dd { overflow-wrap:anywhere;min-width:0 }
 .fact-list dd {
   margin:0;
   text-align:right
@@ -1329,10 +1339,10 @@ button:disabled,select:disabled { opacity:.65; cursor:default; }
   gap:12px
 }
 .library-grid .art {
-  height:210px
+  height:150px
 }
 .library-grid .art-title {
-  font-size:20px
+  font-size:17px
 }
 .library-grid .game-info {
   padding:12px
@@ -1391,21 +1401,28 @@ textarea:focus-visible {
 .library-filters .search-row {
   align-items:end
 }
-.library-grid .game-card {
+.game-card {
   border:1px solid var(--border);
   border-radius:12px;
   overflow:hidden;
   background:var(--panel)
 }
-.library-grid .game-info {
+.game-card .game-info {
   padding:14px
 }
 .library-grid .game-info p,.library-grid .source-label {
   font-size:13px
 }
-.game-link:focus-visible {
-  outline-offset:-3px
+.game-card:focus-within {
+  outline:3px solid #a2d9fa;
+  outline-offset:2px
 }
+.game-card:hover { border-color:var(--accent) }
+.game-card:hover h3 { color:#99d5f6 }
+.game-body { padding:14px;overflow-wrap:anywhere;font-size:14px }
+.game-body h3 { margin-bottom:8px }
+.game-body p+p { margin-top:6px }
+
 .detail-columns .muted {
   font-size:14px
 }
@@ -1432,7 +1449,7 @@ textarea:focus-visible {
 /* Phase 4 personal workflows, using the accepted palette and system typography. */
 .personal-filters { display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;align-items:end }
 .personal-list article { display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--border,#304151) }
-.personal-list article > div { min-width:0;overflow-wrap:anywhere }
+.personal-list article > div { flex:1;min-width:0;overflow-wrap:anywhere }
 .recommendation-grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:1rem }
 .recommendation h2 { overflow-wrap:anywhere }
 .check-label { display:flex;gap:.65rem;align-items:center;margin:1rem 0 }
@@ -1448,3 +1465,178 @@ textarea:focus-visible {
 @media(max-width:700px) { .metrics.backlog-metrics { grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem } .backlog-metrics article:nth-child(3) { border-left:0 } }
 
 .licensed-notice { overflow-wrap:anywhere; min-width:0 }
+
+/* Profile overview */
+.overview-lead,.dashboard {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(300px,29%);
+  gap:24px;
+  margin-bottom:24px
+}
+.overview-lead .empty,.dashboard-sidebar {
+  overflow-wrap:anywhere
+}
+.dashboard-sidebar:only-child {
+  grid-column:1/-1
+}
+.content>.empty { margin-bottom:24px }
+.overview-lead .empty { grid-column:auto }
+.next-game {
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  padding:24px 28px;
+  border:1px solid #385671;
+  border-radius:14px;
+  background:linear-gradient(110deg,#162332 35%,#1c425b);
+  overflow-wrap:anywhere
+}
+.next-game::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  background:url(steamcompass.svg) no-repeat right 4% center / 250px;
+  opacity:.32
+}
+.next-game h2 { font-size:30px;letter-spacing:-.7px }
+.next-game h2 a { color:var(--text) }
+.next-game h2 a:hover { text-decoration:underline }
+.next-game h2+p { margin-top:6px;color:#c8dae9 }
+.next-game .eyebrow { margin-bottom:6px;color:#91d4f9 }
+.next-actions,.active-filters,.game-actions {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px
+}
+.next-actions { margin-top:20px }
+.overview-links {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px
+}
+.overview-links a {
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:10px;
+  padding:12px 18px;
+  font-size:14px;
+  color:#c3d1dd
+}
+.overview-links a:hover { background:var(--raised);border-color:var(--accent) }
+.overview-links strong {
+  font-size:28px;
+  line-height:1.2;
+  letter-spacing:-.6px;
+  color:var(--text);
+  overflow-wrap:anywhere
+}
+.overview-links span::after { content:" →";color:var(--accent) }
+.dashboard-sidebar { display:grid;align-content:start;gap:20px }
+.dashboard .health .section-heading { margin-bottom:14px }
+.dashboard .health .section-heading h2 { font-size:17px }
+.dashboard .section-heading a { font-size:14px;font-weight:600 }
+.dashboard .source-label,.dashboard .game-info p { font-size:13px }
+.stale,.health-state.stale b { color:#efc47d }
+.stale .status-dot { background:#efc47d }
+.progress-summary progress { width:100%;accent-color:var(--accent) }
+.progress-summary p { font-size:14px;color:var(--muted) }
+.progress-summary>a {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  padding:9px 0;
+  border-bottom:1px solid var(--border);
+  font-size:14px
+}
+.progress-summary>a b { color:var(--text) }
+.dashboard a:not(.button,.game-link):hover { text-decoration:underline }
+
+/* Browse and organize */
+.page-heading>div,.game-actions+p,.panel,.notice,.content>p { min-width:0;overflow-wrap:anywhere }
+.page-heading>.button { flex-shrink:0 }
+input,select,textarea { min-width:0;max-width:100% }
+input[type=checkbox] { width:20px;height:20px;min-height:0;vertical-align:middle;accent-color:var(--accent) }
+.active-filters { margin-top:16px }
+.active-filters .button {
+  padding:7px 12px;
+  font-size:14px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  max-width:100%
+}
+.active-filters .secondary:hover,.button.secondary:hover { border-color:var(--accent) }
+.personal-list .backlog-select {
+  display:grid;
+  place-items:center;
+  margin:0;
+  width:44px;
+  height:44px;
+  cursor:pointer
+}
+.personal-list .backlog-select input { cursor:pointer }
+.personal-list article:has(input:checked) { background:var(--raised) }
+.personal-list+.search-row,.filter-details p { margin-top:16px }
+.filter-details p { margin-bottom:12px }
+.personal-filters label { margin:0;min-width:0 }
+.personal-filters label :is(input,select) { margin-top:6px }
+h2+.personal-filters,.personal-filters+p,.content>.panel+.panel,.panel+p,details+.panel,
+.content>.panel+.section-heading,.content>.panel+section,.content>p+.section-heading,.notice p+.button,.recommendation-grid,
+.game-actions+p,.game-actions+p+.detail-columns { margin-top:16px }
+.game-actions { color:var(--quiet);font-size:14px }
+.game-actions a { padding:5px 0;font-weight:600 }
+.game-actions a:hover,.personal-list a:not(.button):hover { text-decoration:underline }
+:target { scroll-margin-top:12px }
+@media(max-width:1000px) {
+  .overview-lead,.dashboard { grid-template-columns:minmax(0,1fr);gap:16px }
+  .overview-links { grid-template-columns:repeat(4,minmax(0,1fr)) }
+  .overview-links a { padding:14px }
+  .overview-links span::after { content:none }
+  .dashboard-sidebar { grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr)) }
+}
+@media(max-width:600px) {
+  .overview-heading { gap:12px }
+  .overview-heading .eyebrow { display:none }
+  .overview-lead { gap:12px;margin-bottom:18px }
+  .overview-links { gap:6px }
+  .overview-links a { padding:10px 6px;font-size:12px;justify-content:start }
+  .overview-links strong { font-size:23px }
+  .next-game,.overview-lead .empty { padding:18px }
+  .next-game::before { background-size:170px;background-position:right -45px top -12px;opacity:.2 }
+  .next-game h2 { font-size:24px }
+  .next-actions { margin-top:14px;gap:8px }
+  .next-actions .button { padding:10px;font-size:14px }
+  .dashboard .game-info,.game-card .game-info,.game-body { padding:10px }
+  .dashboard .game-info p,.dashboard .source-label,.library-grid .game-info p,.library-grid .source-label { font-size:12px }
+  .panel,.library-filters { padding:16px }
+  .personal-list article { gap:8px }
+  .active-filters { gap:6px }
+  .active-filters .button { padding:8px;font-size:13px }
+  .game-actions { gap:4px 8px }
+  .notice .button+.button { margin-top:10px }
+  .button { max-width:100%;white-space:normal }
+  .content { padding-top:18px }
+  .dashboard .art { height:130px }
+  .dashboard .game-info p span { display:block;height:0;overflow:hidden }
+  .dashboard .art-title { font-size:16px }
+  .recommendation details { padding:12px }
+}
+@media(max-width:360px) {
+  .sidebar nav .nav-text { font-size:10px }
+  .overview-links { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  .overview-links a { padding:8px 12px }
+  .library-grid,.game-grid { grid-template-columns:minmax(0,1fr) }
+}
+.recommendation { min-width:0;overflow-wrap:anywhere }
+.recommendation h2+p { margin-top:10px }
+.recommendation p.notice { margin:12px 0;padding:10px;color:#efc47d }
+.recommendation details { margin-top:16px }
+.recommendation details a { display:inline-block;margin-top:14px }
+::placeholder { color:var(--muted);opacity:1 }
+
+.discovery-results { margin-top:20px }

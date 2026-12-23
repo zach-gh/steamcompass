@@ -21,3 +21,30 @@ document.addEventListener('htmx:beforeSwap', function (event) {
     event.detail.isError = false;
   }
 });
+
+// Switching profile also replaces the navigation. Keep the collapsed state
+// and return keyboard users to the new profile's content.
+document.addEventListener('htmx:afterSettle', function (event) {
+  const form = event.detail.requestConfig?.elt;
+  if (form?.matches('.library-filters')) {
+    document.querySelector('#main .section-heading h2[tabindex="-1"]')?.focus();
+  }
+  if (!form?.matches('.profile-picker')) return;
+  const collapse = document.querySelector('.collapse');
+  if (collapse && document.body.classList.contains('compact')) {
+    collapse.setAttribute('aria-expanded', 'false');
+    collapse.setAttribute('aria-label', 'Expand navigation');
+  }
+  document.querySelector('#main')?.focus();
+});
+
+function showSelectionCount() {
+  const counter = document.querySelector('#selection-count');
+  if (!counter) return;
+  const count = document.querySelectorAll('.backlog-select input:checked').length;
+  counter.textContent = count ? ' (' + count + ')' : '';
+}
+document.addEventListener('change', function (event) {
+  if (event.target.matches('.backlog-select input')) showSelectionCount();
+});
+window.addEventListener('pageshow', showSelectionCount);

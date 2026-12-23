@@ -1,64 +1,94 @@
 {% extends 'base.html' %}
-{% block body %}<div class="app-layout">
-<aside class="sidebar" aria-label="Primary navigation">
-<a href="/" class="brand">
-<img src="/static/steamcompass.svg" width="40" height="40" alt="">
-<span>SteamCompass</span>
-</a>
-<button class="collapse" type="button" aria-label="Collapse navigation" aria-expanded="true">⇤</button>
-<div class="nav-label">YOUR COMPASS</div>
-<nav>
-<a href="/{% if pid %}?profile={{ pid }}{% endif %}" aria-label="Overview" class="nav-item {{ 'active' if request.url.path=='/' else '' }}">
-<span aria-hidden="true">◈</span>
-<span class="nav-text">Overview</span>
-</a><a href="/library{% if pid %}?profile={{ pid }}{% endif %}" class="nav-item {{ 'active' if request.url.path.startswith('/library') else '' }}" aria-label="Library"><span aria-hidden="true">▦</span><span class="nav-text">Library</span></a><a href="/wishlist{% if pid %}?profile={{ pid }}{% endif %}" class="nav-item {{ 'active' if request.url.path.startswith('/wishlist') else '' }}" aria-label="Wishlist"><span aria-hidden="true">◇</span><span class="nav-text">Wishlist</span></a><a href="/alerts{% if pid %}?profile={{ pid }}{% endif %}" class="nav-item {{ 'active' if request.url.path.startswith('/alerts') else '' }}" aria-label="Alerts"><span aria-hidden="true">◷</span><span class="nav-text">Alerts</span></a>{% for symbol,label,path in [('⌁','Discover','discover'),('☷','Backlog','backlog'),('▱','Devices','devices')] %}<a href="/{{ path }}{% if pid %}?profile={{ pid }}{% endif %}" class="nav-item {{ 'active' if request.url.path=='/'+path else '' }}" aria-label="{{ label }}"><span aria-hidden="true">{{ symbol }}</span><span class="nav-text">{{ label }}</span></a>{% endfor %}</nav>
-<div class="sidebar-bottom"><a class="nav-item {{ 'active' if request.url.path=='/profiles' else '' }}" aria-label="Profiles" href="/profiles{% if pid %}?profile={{ pid }}{% endif %}"><span aria-hidden="true">♧</span><span class="nav-text">Profiles</span></a><a class="nav-item {{ 'active' if request.url.path=='/settings' else '' }}" aria-label="Settings / health" href="/settings{% if pid %}?profile={{ pid }}{% endif %}"><span aria-hidden="true">⌁</span><span class="nav-text">Settings / health</span></a>
-<a class="nav-item {{ 'active' if request.url.path=='/account' else '' }}" aria-label="Account" href="/account">
-<span aria-hidden="true">⚙</span>
-<span class="nav-text">Account</span>
-</a>{% if s.role=='admin' %}<a class="nav-item {{ 'active' if request.url.path=='/admin' else '' }}" aria-label="Administration" href="/admin">
-<span aria-hidden="true">♙</span>
-<span class="nav-text">Administration</span>
-</a>{% endif %}<div class="identity">
-<span class="avatar">{{ s.username[0]|upper }}</span>
-<div>
-<b>{{ s.username }}</b>
-<small>{{ 'Administrator' if s.role=='admin' else 'Standard account' }}</small>
-</div>
-<form hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" method="post" action="/logout">
-<input type="hidden" name="csrf" value="{{ csrf }}">
-<button aria-label="Sign out" class="icon-button">↪</button>
-</form>
-</div>
-</div>
-</aside>
-<div class="workspace">
-<header class="topbar">
-<a class="mobile-brand" href="/">
-<img src="/static/steamcompass.svg" width="32" height="32" alt="SteamCompass">
-</a>
-<span class="breadcrumb">Your compass <span>/</span> <strong>{{ 'Overview' if request.url.path=='/' else 'Library' if request.url.path.startswith('/library') else 'Wishlist' if request.url.path.startswith('/wishlist') else 'Alerts' if request.url.path.startswith('/alerts') else 'Discover' if request.url.path=='/discover' else 'Backlog' if request.url.path=='/backlog' else 'Devices' if request.url.path=='/devices' else 'Privacy' if request.url.path=='/privacy' else 'Credentials' if request.url.path=='/credentials' else 'Setup' if request.url.path=='/onboarding' else 'Settings / health' if request.url.path=='/settings' else 'Profiles & consent' if request.url.path=='/profiles' else 'Account & access' }}</strong>
-</span>
-<span class="environment">
-<span class="status-dot">
-</span>{{ 'Synthetic design concept' if concept else 'Protected HTTPS' if production else 'Local development' }}</span>
-<details class="mobile-menu">
-<summary aria-label="Account menu">•••</summary>
-<div>
-<a href="/profiles{% if pid %}?profile={{ pid }}{% endif %}">Profiles</a><a href="/settings{% if pid %}?profile={{ pid }}{% endif %}">Settings / health</a>
-<a href="/library{% if pid %}?profile={{ pid }}{% endif %}">Library</a><a href="/wishlist{% if pid %}?profile={{ pid }}{% endif %}">Wishlist</a><a href="/alerts{% if pid %}?profile={{ pid }}{% endif %}">Alerts</a><a href="/backlog?profile={{ pid }}">Backlog</a><a href="/discover?profile={{ pid }}">Discover</a><a href="/devices?profile={{ pid }}">Devices</a><a href="/account">Account</a>{% if s.role=='admin' %}<a href="/admin">Administration</a>{% endif %}<form hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" method="post" action="/logout">
-<input type="hidden" name="csrf" value="{{ csrf }}">
-<button class="secondary">Sign out</button>
-</form>
-</div>
-</details>
-</header>
-<main id="main" class="content">
-{% block content %}
-{% endblock %}
-</main>
-<footer>Know what you own. Know what runs. Know what to play.<span>Independent · Local · No telemetry</span>
-</footer>
-</div>
+{% set section = request.url.path.split('/')[1] %}
+{% set profile_query = '?profile=' ~ pid if pid else '' %}
+{% set destinations = [
+  ('', 'Overview', 'M3 3h7v7H3zM14 3h7v4h-7zM3 14h7v7H3zM14 11h7v10h-7z'),
+  ('library', 'Library', 'M3 4h5v16H3zM11 4v16M15 5l4-1 3 15-4 1z'),
+  ('discover', 'Discover', 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M17 7l-3 7-7 3 3-7z'),
+  ('backlog', 'Backlog', 'M9 5h12M9 12h12M9 19h12M2 5l1.5 1.5L6 3M2 12h3M2 19h3'),
+  ('wishlist', 'Wishlist', 'M12 21L4 13C-3 6 6-1 12 6c6-7 15 0 8 7z'),
+  ('alerts', 'Alerts', 'M3 17h18l-2-4V9a7 7 0 0 0-14 0v4zM10 20q2 3 4 0'),
+  ('devices', 'Devices', 'M11 17H2V4h17v4M8 17v3m-3 0h6M14 11h8v10h-8z')] %}
+{% set controls = [
+  ('profiles', 'Profiles', 'M13 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M2 21a7 6 0 0 1 14 0M16 4q6 4 0 8M17 15q5 1 5 6'),
+  ('settings', 'Settings / health', 'M2 7h4m5 0h11M2 17h11m5 0h4M6 5h5v4H6zM13 15h5v4h-5z'),
+  ('account', 'Account', 'M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0M4 21a8 7 0 0 1 16 0z')
+] + ([('admin', 'Administration', 'M12 2l8 3v7q0 5-8 10-8-5-8-10V5zM8 12l3 3 5-6')] if s.role=='admin' else []) %}
+{% set titles = {
+  'privacy':'Privacy', 'credentials':'Credentials', 'notifications':'Notifications',
+  'onboarding':'Setup', 'reauth':'Confirm account', 'profiles':'Profiles & consent',
+  'account':'Account & access'} %}
+{% macro label() -%}
+  {%- if section in titles -%}{{ titles[section] }}
+  {%- else -%}
+    {%- for path,name,icon in destinations + controls if path==section -%}{{ name }}{%- endfor -%}
+  {%- endif -%}
+{%- endmacro %}
+{% macro destination(path,name,icon) %}
+  <a href="/{{ path }}{{ profile_query if path not in ('account','admin') else '' }}"
+     class="nav-item {{ 'active' if section==path else '' }}" aria-label="{{ name }}"
+     title="{{ name }}"{% if section==path %} aria-current="page"{% endif %}>
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor"
+         stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="{{ icon }}"/>
+    </svg>
+    <span class="nav-text">{{ name }}</span>
+  </a>
+{% endmacro %}
+{% block title %}{{ label() }} · SteamCompass{% endblock %}
+{% block body %}
+<div class="app-layout">
+  <aside class="sidebar" aria-label="Primary navigation">
+    <a href="/{{ profile_query }}" class="brand" aria-label="SteamCompass">
+      <img src="/static/steamcompass.svg" width="40" height="40" alt="">
+      <span>SteamCompass</span>
+    </a>
+    <button class="collapse" type="button" aria-label="Collapse navigation" aria-expanded="true">⇤</button>
+    <div class="nav-label">YOUR COMPASS</div>
+    <nav aria-label="Main">
+      {% for item in destinations %}{{ destination(*item) }}{% endfor %}
+    </nav>
+    <div class="sidebar-bottom">
+      {% for item in controls %}{{ destination(*item) }}{% endfor %}
+      <div class="identity">
+        <span class="avatar">{{ s.username[0]|upper }}</span>
+        <div>
+          <b>{{ s.username }}</b>
+          <small>{{ 'Administrator' if s.role=='admin' else 'Standard account' }}</small>
+        </div>
+        <form hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" method="post" action="/logout">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <button aria-label="Sign out" class="icon-button" title="Sign out">↪</button>
+        </form>
+      </div>
+    </div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar">
+      <a class="mobile-brand" href="/{{ profile_query }}">
+        <img src="/static/steamcompass.svg" width="32" height="32" alt="SteamCompass">
+      </a>
+      <span class="breadcrumb">Your compass <span>/</span> <strong>{{ label() }}</strong></span>
+      <span class="environment">
+        <span class="status-dot"></span>{{ 'Synthetic design concept' if concept else 'Protected HTTPS' if production else 'Local development' }}
+      </span>
+      <details class="mobile-menu">
+        <summary aria-label="Account menu">•••</summary>
+        <div>
+          {% for path,name,icon in [destinations[-1]] + controls %}
+          <a href="/{{ path }}{{ profile_query if path not in ('account','admin') else '' }}"{% if section==path %} aria-current="page"{% endif %}>{{ name }}</a>
+          {% endfor %}
+          <form hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" method="post" action="/logout">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button class="secondary">Sign out</button>
+          </form>
+        </div>
+      </details>
+    </header>
+    <main id="main" class="content" tabindex="-1">
+      {% block content %}{% endblock %}
+    </main>
+    <footer>Know what you own. Know what runs. Know what to play.<span>Independent · Local · No telemetry</span></footer>
+  </div>
 </div>
 {% endblock %}

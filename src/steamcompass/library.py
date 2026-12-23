@@ -16,15 +16,22 @@ from steamcompass.qualification_reader import qualification_read
 from steamcompass.records import ValidationError, integer, text
 from steamcompass.repository import AccessDenied, Actor, Store
 
+STATUSES = ("unclassified", "unstarted", "in-progress", "completed", "abandoned")
 SORTS = {
     "name": "name COLLATE NOCASE ASC",
+    "name_desc": "name COLLATE NOCASE DESC",
+    "priority": "coalesce(b.priority,0) DESC",
     "playtime": "l.total_minutes DESC NULLS LAST",
+    "least_played": "l.total_minutes ASC NULLS LAST",
     "recent": "l.recent_minutes DESC NULLS LAST",
     "activity": "l.last_played_raw DESC NULLS LAST",
     "reviews": "(100.0*r.review_positive/nullif(r.review_total,0)) DESC NULLS LAST",
+    "lowest_reviews": "(100.0*r.review_positive/nullif(r.review_total,0)) ASC NULLS LAST",
     "review_count": "r.review_total DESC NULLS LAST",
 }
 FILTERS = {
+    "status": STATUSES,
+    "excluded": ("yes", "no"),
     **{name: ("yes", "no", "unknown") for name in BOOLEAN_FIELDS},
     "community": (
         "context",
@@ -42,10 +49,17 @@ FILTERS = {
     "total": ("played", "zero", "unknown"),
     "recent": ("played", "zero", "unknown"),
 }
-LABELS = {name: name.replace("_", " ").capitalize() for name in FILTERS}
+LABELS = {name: name.replace("_", " ").capitalize() for name in FILTERS} | {
+    "status": "Backlog status",
+    "excluded": "Excluded from picks",
+    "total": "Total playtime",
+    "recent": "Recent playtime",
+    "deck": "Steam Deck",
+}
 JOIN = (
     " FROM library l JOIN games g ON g.appid=l.appid "
     "LEFT JOIN profile_games pg ON pg.profile_id=l.profile_id AND pg.appid=l.appid "
+    "LEFT JOIN backlog b ON b.profile_id=l.profile_id AND b.appid=l.appid "
     "LEFT JOIN game_enrichment e ON e.appid=l.appid AND e.scope=? "
     "LEFT JOIN game_enrichment r ON r.appid=l.appid AND r.scope=e.scope AND r.review_scope=? "
 )
@@ -57,6 +71,8 @@ SELECT = (
     + ",".join("e." + k for k in COLUMNS if not k.startswith("review_"))
     + ",r.review_positive,r.review_negative,r.review_total,r.review_scope,"
     "e.review_scope AS recorded_review_scope,l.appid AS appid,"
+    "coalesce(b.status,'unclassified') AS status,coalesce(b.priority,0) AS priority,"
+    "coalesce(b.excluded,0) AS excluded,"
     "pc.total AS community_count,pc.latest AS community_latest,pc.works AS community_outcome"
 )
 
@@ -147,9 +163,13 @@ class Browse:
         clauses = ["l.profile_id=?"]
         args: list[Any] = [pid]
         if self.q:
-            clauses.append(NAME + " LIKE ? ESCAPE '\\'")
+            match = NAME + " LIKE ? ESCAPE '\\'"
             escaped = self.q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
             args.append("%" + escaped + "%")
+            if self.q.isascii() and self.q.isdecimal() and len(self.q) <= 10:
+                match += " OR l.appid=?"
+                args.append(int(self.q))
+            clauses.append(match)
         if self.genre:
             if self.genre == "unknown":
                 clauses.append("e.genres IS NULL")
@@ -157,7 +177,13 @@ class Browse:
                 clauses.append("EXISTS(SELECT 1 FROM json_each(e.genres) WHERE value=?)")
                 args.append(self.genre)
         for key, value in self.filters.items():
-            if key in BOOLEAN_FIELDS:
+            if key == "status":
+                clauses.append("coalesce(b.status,'unclassified')=?")
+                args.append(value)
+            elif key == "excluded":
+                clauses.append("coalesce(b.excluded,0)=?")
+                args.append(int(value == "yes"))
+            elif key in BOOLEAN_FIELDS:
                 clauses.append(f"e.{key} IS NULL" if value == "unknown" else f"e.{key}=?")
                 if value != "unknown":
                     args.append(int(value == "yes"))
@@ -214,6 +240,12 @@ class Browse:
                     }[value]
                 )
         return " AND ".join("(" + clause + ")" for clause in clauses), args
+
+    def without(self, pid: int, key: str) -> str:
+        """Remove a single search term without losing the rest of the browse context."""
+        if key in ("q", "genre"):
+            return self.query(pid, page=1, **{key: ""})
+        return self.query(pid, page=1, filters={k: v for k, v in self.filters.items() if k != key})
 
 
 def context(
@@ -274,13 +306,16 @@ def browse_data(
         if pid is None:
             return data
         join = joins(c, store)
-        where, args = b.where(pid, auth.clock())
+        now = auth.clock()
+        where, args = b.where(pid, now)
         data["total"] = c.execute(
             "SELECT count(*) FROM library WHERE profile_id=?", (pid,)
         ).fetchone()[0]
-        data["count"] = c.execute(
-            "SELECT count(*)" + join + "WHERE " + where, [SCOPE, REVIEW_SCOPE, *args]
-        ).fetchone()[0]
+        data["count"] = data["total"]
+        if b.q or b.genre or b.filters:
+            data["count"] = c.execute(
+                "SELECT count(*)" + join + "WHERE " + where, [SCOPE, REVIEW_SCOPE, *args]
+            ).fetchone()[0]
         data["games"] = [
             decorate(r)
             for r in c.execute(
@@ -294,6 +329,7 @@ def browse_data(
                 [SCOPE, REVIEW_SCOPE, *args, b.size, (b.page - 1) * b.size],
             )
         ]
+        annotate_evidence(c, data["games"], now)
         data["genres"] = [
             r[0]
             for r in c.execute(
@@ -304,6 +340,37 @@ def browse_data(
             )
         ]
         return data
+
+
+def freshness(field: str, observed: float, now: float) -> str:
+    age = now - observed
+    lifetime = 86400 if field.startswith("review_") else 7 * 86400
+    return "Uncertain" if age < 0 else "Stale" if age > lifetime else "Available"
+
+
+def annotate_evidence(c: sqlite3.Connection, games: list[dict[str, Any]], now: float) -> None:
+    """Read evidence warnings only for the visible page, in one bounded query."""
+    if not games:
+        return
+    page = {game["appid"]: game for game in games}
+    for game in games:
+        game["warnings"] = {}
+    placeholders = ",".join("?" for _ in page)
+    for appid, fact, observed, conflict in c.execute(
+        "SELECT appid,field,observed,conflicted FROM public_fields WHERE scope=? "
+        f"AND appid IN ({placeholders}) AND field IN "
+        "('deck','native_linux','review_positive','review_negative','review_total','review_scope')",
+        [SCOPE, *page],
+    ):
+        key = "reviews" if fact.startswith("review_") else fact
+        if key == "reviews" and page[appid]["review_total"] is None:
+            continue
+        state = freshness(fact, observed, now)
+        warnings = page[appid]["warnings"]
+        if conflict:
+            warnings[key] = "Conflicting"
+        elif state != "Available":
+            warnings.setdefault(key, state)
 
 
 class GameMissing(Exception):
@@ -359,11 +426,7 @@ def detail_data(
             fact["date"] = datetime.fromtimestamp(fact["observed"], UTC).strftime(
                 "%d %b %Y · %H:%M UTC"
             )
-            age = auth.clock() - fact["observed"]
-            freshness = 86400 if fact["field"].startswith("review_") else 7 * 86400
-            fact["freshness"] = (
-                "Uncertain" if age < 0 else "Stale" if age > freshness else "Available"
-            )
+            fact["freshness"] = freshness(fact["field"], fact["observed"], auth.clock())
         data["achievement"] = c.execute(
             "SELECT * FROM achievement_status WHERE profile_id=? AND appid=?",
             (data["pid"], appid),

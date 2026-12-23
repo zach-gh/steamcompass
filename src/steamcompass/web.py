@@ -46,6 +46,7 @@ from steamcompass.devices import (
     stamp,
 )
 from steamcompass.library import Browse, GameMissing, browse_data, detail_data, save_note
+from steamcompass.library_import import LibraryImport
 from steamcompass.notification_settings import NotificationSettings
 from steamcompass.ntfy import Destination
 from steamcompass.operations import Operations
@@ -229,22 +230,46 @@ def create_app(
 
     @app.exception_handler(ValidationError)
     async def invalid_library(request: Request, exc: ValidationError) -> Response:
-        return problem(
-            request,
-            "Check the submitted values",
-            (
+        path = request.url.path
+        message = "Choose valid filters and a page size from 1 to 100."
+        if path == "/library/import":
+            message = (
+                "Preview again from Library. Use version 1 CSV or JSON with unique AppIDs, "
+                "up to 100 games and 15,000 encoded bytes. Confirm the unchanged preview "
+                "within ten minutes."
+            )
+        elif path.startswith("/wishlist"):
+            message = (
                 "Review the AppID, import schema or USD target (at most two decimal places). "
-                "Reload the record if its revision changed."
-                if request.url.path.startswith("/wishlist")
-                else (
-                    "Use an invented HTTPS .example destination, approved connect addresses "
-                    "and confirmed restricted-topic scope. Reload if its revision changed."
-                    if request.url.path == "/notifications"
-                    else "Choose valid filters and a page size from 1 to 100."
-                )
-            ),
-            400,
-        )
+                "Set a target before enabling its rule. Reload if the record changed."
+            )
+        elif path == "/notifications":
+            message = (
+                "Use an invented HTTPS .example destination, approved connect addresses "
+                "and confirmed restricted-topic scope. Reload if its revision changed."
+            )
+        elif path == "/backlog-bulk":
+            message = (
+                "Select games on this page and choose a status. If a record changed, "
+                "reload the backlog and select again. No changes were saved."
+            )
+        elif path.startswith("/backlog/"):
+            message = (
+                "Review your status, tags and duration estimates. Use up to 20 tags, "
+                "each at most 32 characters. Reload if your preferences changed."
+            )
+        elif path == "/discover":
+            message = (
+                "Choose a valid device and filters. Use 1 to 1,440 minutes per session "
+                "and narrow the search to at most 20,000 applications."
+            )
+        elif path.startswith("/devices") or path.endswith("/experience"):
+            message = "Review the device and its settings. Reload if the device changed."
+        elif path == "/saved-searches":
+            message = "Check the search name and filters. Each profile can save up to 50 searches."
+        elif path == "/operations":
+            message = "Choose a maintenance interval between 1 and 168 hours."
+        return problem(request, "Check the submitted values", message, 400)
 
     @app.exception_handler(GameMissing)
     async def missing_game(request: Request, exc: GameMissing) -> Response:
@@ -318,7 +343,9 @@ def create_app(
     async def form(
         request: Request, *, private: bool = False
     ) -> tuple[dict[str, str], Session | None]:
-        parsed = await request.form(max_fields=20, max_files=0, max_part_size=16384)
+        # A full backlog page can submit 100 selections plus CSRF and status.
+        max_fields = 102 if request.url.path == "/backlog-bulk" else 20
+        parsed = await request.form(max_fields=max_fields, max_files=0, max_part_size=16384)
         if len(parsed.multi_items()) != len(parsed) or any(
             not isinstance(v, str) for v in parsed.values()
         ):
@@ -520,6 +547,19 @@ def create_app(
         )
         return page(request, "library", **data)
 
+    imports = LibraryImport(store, auth)
+
+    @app.api_route("/library/import", methods=["GET", "POST"])
+    async def library_import(request: Request) -> Response:
+        if _concept or len(request.query_params.multi_items()) != 1:
+            raise AccessDenied()
+        pid = wish_profile(request)
+        values = None
+        if request.method == "POST":
+            values, _ = await form(request, private=True)
+        data = await run_in_threadpool(imports.review, request.cookies.get(cookie, ""), pid, values)
+        return page(request, "library_import", **data)
+
     @app.get("/library/{appid}")
     def game_page(request: Request, appid: int) -> Response:
         session(request)
@@ -694,14 +734,22 @@ def create_app(
     async def backlog_bulk(request: Request) -> Response:
         values, _ = await form(request, private=True)
         pid = personal_profile(request)
-        # Explicit AppID:revision pairs; no filter-based whole-library mutation.
-        raw = values.get("selected", "")
-        if len(raw) > 4096:
-            raise ValidationError("selection too large")
-        pairs = raw.split(",")
-        if any(len(p.split(":")) != 2 for p in pairs):
-            raise ValidationError("select explicit AppID:revision pairs")
-        selected = [(number(p.split(":")[0]), number(p.split(":")[1], zero=True)) for p in pairs]
+        query = personal_query(request)
+        # Unique checkbox names retain duplicate-field rejection. No filter matches
+        # are inferred, and the prior explicit AppID:revision format remains usable.
+        fields = values.keys() - {"csrf", "status"}
+        if fields == {"selected"}:
+            raw = values["selected"]
+            if len(raw) > 4096:
+                raise ValidationError("selection too large")
+            pairs = [pair.partition(":") for pair in raw.split(",")]
+            selected = [(number(aid), number(revision, zero=True)) for aid, _, revision in pairs]
+        else:
+            if len(fields) > 100 or any(not k.startswith("select_") for k in fields):
+                raise ValidationError("invalid selection")
+            selected = [
+                (number(k.removeprefix("select_")), number(values[k], zero=True)) for k in fields
+            ]
         await run_in_threadpool(
             backlog.bulk,
             request.cookies.get(cookie, ""),
@@ -709,7 +757,7 @@ def create_app(
             selected,
             {"status": values.get("status", "")},
         )
-        return RedirectResponse(f"/backlog?profile={pid}", 303)
+        return RedirectResponse(query.url(pid), 303)
 
     @app.post("/saved-searches")
     async def saved_search(request: Request) -> Response:
@@ -910,6 +958,7 @@ def create_app(
         data = wishes.detail(
             request.cookies.get(cookie, ""), request.query_params.get("profile"), appid
         )
+        data["browse_params"] = wish_query(request).params(data["pid"])
         data["pricing"] = price_detail(
             store, auth, request.cookies.get(cookie, ""), data["pid"], appid
         )
@@ -943,6 +992,7 @@ def create_app(
     async def wishlist_edit(request: Request, appid: int) -> Response:
         data, _ = await form(request, private=True)
         pid = wish_profile(request)
+        params = wish_query(request).params(pid)
         raw = data.get("revision", "")
         if not raw.isascii() or not raw.isdecimal() or len(raw) > 10:
             raise ValidationError("invalid wishlist revision")
@@ -951,7 +1001,7 @@ def create_app(
             if data.get("confirm") != "yes":
                 raise ValidationError("confirm wishlist removal")
             await run_in_threadpool(wishes.remove, token, pid, appid, int(raw))
-            return RedirectResponse(f"/wishlist?profile={pid}", 303)
+            return RedirectResponse(f"/wishlist?{params}", 303)
         values = {
             "name": data.get("name") or None,
             "note": data.get("note", ""),
@@ -961,7 +1011,7 @@ def create_app(
             "alerts": data.get("alerts") == "on",
         }
         await run_in_threadpool(wishes.edit, token, pid, appid, int(raw), values)
-        return RedirectResponse(f"/wishlist/{appid}?profile={pid}", 303)
+        return RedirectResponse(f"/wishlist/{appid}?{params}", 303)
 
     alerts = Alerts(store, auth)
     credential_files = {}
@@ -984,6 +1034,7 @@ def create_app(
     async def price_rule(request: Request, appid: int) -> Response:
         data, _ = await form(request, private=True)
         pid = wish_profile(request)
+        params = wish_query(request).params(pid)
         raw = data.get("revision", "")
         if not raw.isascii() or not raw.isdecimal() or len(raw) > 10:
             raise ValidationError("invalid wishlist revision")
@@ -1000,7 +1051,7 @@ def create_app(
             int(raw),
             int(rule_raw),
         )
-        return RedirectResponse(f"/wishlist/{appid}?profile={pid}", 303)
+        return RedirectResponse(f"/wishlist/{appid}?{params}", 303)
 
     @app.get("/alerts")
     def alerts_page(request: Request) -> Response:
@@ -1026,6 +1077,8 @@ def create_app(
     async def alert_read(request: Request) -> Response:
         data, _ = await form(request, private=True)
         pid = wish_profile(request)
+        page_number = wish_query(request).page
+        unread_only = request.query_params.get("unread") == "yes"
         await run_in_threadpool(
             alerts.mark,
             request.cookies.get(cookie, ""),
@@ -1033,7 +1086,12 @@ def create_app(
             data.get("event") or None,
             data.get("read") == "yes",
         )
-        return RedirectResponse(f"/alerts?profile={pid}", 303)
+        location = f"/alerts?profile={pid}"
+        if unread_only:
+            location += "&unread=yes"
+        if page_number > 1:
+            location += f"&page={page_number}"
+        return RedirectResponse(location, 303)
 
     notification_settings = NotificationSettings(store, auth, vault)
 
@@ -1346,6 +1404,8 @@ def create_app(
                     auth.reissue, token, target_id(data.get("user", "0"))
                 )
             elif action == "manage":
+                if data.get("enabled") not in ("yes", "no"):
+                    raise ValueError()
                 await run_in_threadpool(
                     auth.manage,
                     token,
@@ -1354,6 +1414,8 @@ def create_app(
                     data.get("enabled") == "yes",
                 )
             elif action == "assign":
+                if data.get("grant") not in ("yes", "no"):
+                    raise ValueError()
                 await run_in_threadpool(
                     auth.assign,
                     token,

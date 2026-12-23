@@ -86,6 +86,9 @@ def main():
                         page.get_by_role("heading", name="1 matching game", exact=True)
                     ).to_be_visible()
                     assert "q=Signal" in page.url
+                    expect(
+                        page.get_by_role("heading", name="1 matching game", exact=True)
+                    ).to_be_focused()
                     page.get_by_role("heading", name="Signal Frontier", exact=True).click()
                     expect(page.get_by_role("heading", name="Personal notes")).to_be_visible()
                     page.get_by_label("Notes for this profile", exact=True).fill(
@@ -113,6 +116,13 @@ def main():
                         == "solid"
                     )
                     assert page.evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches')
+                    page.goto(ORIGIN + "/backlog?profile=1")
+                    selection = page.locator(".backlog-select input").first
+                    selection.focus()
+                    page.keyboard.press("Space")
+                    expect(page.locator("#selection-count")).to_have_text("(1)")
+                    page.keyboard.press("Space")
+                    expect(page.locator("#selection-count")).to_be_empty()
                     report["checks"].append(
                         f"{'normal' if normal else 'demo'} {label}: "
                         "search, HTMX, detail, notes, context, focus, motion, overflow"

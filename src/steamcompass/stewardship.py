@@ -2,6 +2,7 @@
 
 import csv
 import gzip
+import hashlib
 import io
 import json
 import sqlite3
@@ -121,7 +122,43 @@ def _datasets(
         yield table, map(dict, c.execute(query, (*parameters, limit)))
 
 
-def _compressed(c: sqlite3.Connection, pid: int, uid: int, manifest: dict[str, Any]) -> bytes:
+# A successful import or sync contains at most 20,000 games. Keep each part
+# below the compressed row ceiling and independently enforce all byte limits.
+HISTORY_BATCH = 20
+MAX_SNAPSHOTS = 25_000
+
+
+def _parts(c: sqlite3.Connection, pid: int) -> tuple[str, list[str]]:
+    # Membership rows are immutable within each completed snapshot. Order by
+    # identity rather than timestamp (including equal and backdated imports).
+    ids = [
+        row[0]
+        for row in c.execute(
+            "SELECT id FROM snapshots WHERE profile_id=? ORDER BY id LIMIT ?",
+            (pid, MAX_SNAPSHOTS + 1),
+        )
+    ]
+    if len(ids) > MAX_SNAPSHOTS:
+        return "", ids
+    if not ids:
+        return "", []
+    binding = json.dumps([pid, HISTORY_BATCH, ids]).encode()
+    return hashlib.sha256(binding).hexdigest(), ids
+
+
+def _history(c: sqlite3.Connection, pid: int, ids: list[str]) -> Iterator[dict[str, Any]]:
+    for key in ids:
+        for row in c.execute(
+            "SELECT i.* FROM snapshot_items i JOIN snapshots s ON s.id=i.snapshot_id "
+            "WHERE s.profile_id=? AND i.snapshot_id=? ORDER BY i.appid LIMIT ?",
+            (pid, key, MAX_COMPRESSED_ROWS + 1),
+        ):
+            yield dict(row)
+
+
+def _compressed(
+    manifest: dict[str, Any], datasets: Iterator[tuple[str, Iterator[dict[str, Any]]]]
+) -> bytes:
     """Stream one bounded SQLite snapshot into memory. Never serve a partial archive."""
     output = io.BytesIO()
     size = total = 0
@@ -136,7 +173,7 @@ def _compressed(c: sqlite3.Connection, pid: int, uid: int, manifest: dict[str, A
 
         header = json.dumps({k: v for k, v in manifest.items() if k != "records"}).encode()
         emit(header[:-1] + b',"records":{')
-        for index, (table, records) in enumerate(_datasets(c, pid, uid, MAX_COMPRESSED_ROWS + 1)):
+        for index, (table, records) in enumerate(datasets):
             emit((b"," if index else b"") + json.dumps(table).encode() + b":[")
             for number, record in enumerate(records):
                 total += 1
@@ -154,7 +191,16 @@ class Stewardship:
     def __init__(self, store: Store, auth: Auth) -> None:
         self.store, self.auth = store, auth
 
-    def export(self, token: str, pid: int, kind: str) -> bytes:
+    def parts(self, token: str, pid: int) -> tuple[str, int]:
+        with self.store.database.transaction() as c:
+            session = self.auth._session(c, token)
+            self.store._authorize(c, Actor(session.user_id, self.store._authority), pid)
+            plan, ids = _parts(c, pid)
+            return plan, (len(ids) + HISTORY_BATCH - 1) // HISTORY_BATCH
+
+    def export(
+        self, token: str, pid: int, kind: str, *, plan: str = "", part: int | None = None
+    ) -> bytes:
         integer(pid)
         if kind not in ("json", "csv", "json.gz"):
             raise ValidationError("unsupported export format")
@@ -177,8 +223,39 @@ class Stewardship:
                 "scope": "personal records; excludes credentials and licensed community records",
                 "records": {},
             }
+            if part is not None or plan:
+                if kind != "json.gz" or part is None or not plan:
+                    raise ValidationError("invalid split download")
+                expected, ids = _parts(c, pid)
+                count = (len(ids) + HISTORY_BATCH - 1) // HISTORY_BATCH
+                integer(part, count, minimum=0)
+                if plan != expected:
+                    raise ValidationError("history changed")
+                result.update(
+                    format="steamcompass-personal-part-v1",
+                    history_set=plan,
+                    history_parts=count,
+                    part=part,
+                    contents="snapshot_items" if part else "all except snapshot_items",
+                )
+                if part:
+                    batch = ids[(part - 1) * HISTORY_BATCH : part * HISTORY_BATCH]
+                    result["snapshot_ids"] = batch
+                    return _compressed(result, iter([("snapshot_items", _history(c, pid, batch))]))
+                return _compressed(
+                    result,
+                    (
+                        (name, rows)
+                        for name, rows in _datasets(
+                            c, pid, session.user_id, MAX_COMPRESSED_ROWS + 1
+                        )
+                        if name != "snapshot_items"
+                    ),
+                )
             if kind == "json.gz":
-                return _compressed(c, pid, session.user_id, result)
+                return _compressed(
+                    result, _datasets(c, pid, session.user_id, MAX_COMPRESSED_ROWS + 1)
+                )
             total = estimated = 0
             for table, rows in _datasets(c, pid, session.user_id, MAX_ROWS + 1):
                 records = []

@@ -176,7 +176,15 @@ def main():
             page.get_by_label("Account menu", exact=True).focus()
             page.keyboard.press("Enter")
             expect(page.locator(".mobile-menu a[href='/account']")).to_be_visible()
+            page.keyboard.press("Tab")
+            page.keyboard.press("Escape")
+            expect(page.locator(".mobile-menu summary")).to_be_focused()
+            expect(page.locator(".mobile-menu a[href='/account']")).to_be_hidden()
             page.keyboard.press("Enter")
+            page.locator(".mobile-menu button").focus()
+            page.keyboard.press("Tab")
+            expect(page.locator(".mobile-menu a[href='/account']")).to_be_hidden()
+            assert page.locator("#main :focus").count() == 1
             page.set_viewport_size({"width": 1440, "height": 900})
             page.get_by_role("button", name="Collapse navigation").click()
             assert page.locator("body").evaluate("e=>e.classList.contains('compact')")
@@ -341,7 +349,13 @@ def main():
             expect(page.get_by_role("heading", name="2 eligible matches")).to_be_visible()
             expect(page.get_by_role("link", name="North & South")).to_be_visible()
             page.goto(ORIGIN + "/backlog?profile=2")
-            page.locator('input[name="select_4001000"]').check()
+            first = page.locator('input[name="select_4001000"]')
+            first.focus()
+            page.keyboard.press("Space")
+            page.keyboard.press("Tab")
+            expect(page.locator('a[href="#bulk-status"]:focus')).to_be_in_viewport()
+            page.keyboard.press("Enter")
+            expect(page.locator("#bulk-status")).to_be_focused()
             page.locator('input[name="select_4001001"]').check()
             page.get_by_label("New manual status").select_option("unstarted")
             page.get_by_role("button", name="Apply to selected games").click()
@@ -405,6 +419,35 @@ def main():
             report["checks"].append(
                 "Large file cancel, confirm, conflict review, update and duplicate refusal"
             )
+            page.goto(ORIGIN + "/library?profile=2&size=100")
+            page.get_by_role("link", name="Skip to page controls").focus()
+            page.keyboard.press("Enter")
+            expect(page.locator("#pages")).to_be_focused()
+            page.keyboard.press("Tab")
+            expect(page.locator("#pages :focus")).to_have_text("Next")
+            assert page.evaluate(
+                "matchMedia('(prefers-reduced-motion: reduce)').matches && "
+                "getComputedStyle(document.documentElement).scrollBehavior === 'auto' && "
+                "document.getAnimations().length === 0"
+            )
+            report["checks"].append(
+                "Mobile menu dismissal, selected-game status jump, pagination and reduced motion"
+            )
+            plain = browser.new_context(
+                java_script_enabled=False, viewport={"width": 390, "height": 844}
+            )
+            plain.route("**/*", route_request)
+            basic = plain.new_page()
+            basic.goto(ORIGIN + "/login")
+            basic.get_by_label("Username", exact=True).fill("explorer")
+            basic.get_by_label("Password", exact=True).fill(secret)
+            basic.get_by_role("button", name="Sign in", exact=True).click()
+            basic.wait_for_url(ORIGIN + "/")
+            expect(basic.locator(".basic-mode")).to_be_visible()
+            basic.get_by_label("Account menu", exact=True).press("Enter")
+            expect(basic.locator(".mobile-menu[open]>div")).to_have_css("position", "static")
+            plain.close()
+            report["checks"].append("No-script mobile navigation keeps content below open menu")
             page.wait_for_load_state("networkidle")
         browser.close()
         report["external_requests"] = len(unexpected)

@@ -245,7 +245,8 @@ def create_app(
         elif path == "/privacy/export":
             message = (
                 "Check your profile and format. If a plain download is too large, choose "
-                "compressed JSON. If that also exceeds the limit, contact your operator. "
+                "compressed JSON. For long histories, reopen Privacy and download separate parts. "
+                "If history changed, restart the set. If limits persist, contact your operator. "
                 "No partial download was sent."
             )
         elif path.startswith("/wishlist"):
@@ -1223,6 +1224,7 @@ def create_app(
             "privacy",
             **data,
             consents=consent,
+            export_parts=stewardship.parts(token, data["pid"]) if data["pid"] else ("", 0),
             notice_version=NOTICE_VERSION,
             account_choices=[dict(r) for r in _privacy_accounts(token)],
         )
@@ -1232,9 +1234,19 @@ def create_app(
         data, _ = await form(request, private=True)
         pid = app_id(data.get("profile", ""))
         kind = data.get("format", "json")
+        part = None
+        filename = "personal-data"
+        plan = data.get("plan", "")
+        if "part" in data or "plan" in data:
+            raw = data.get("part", "")
+            if not (plan and raw.isascii() and raw.isdecimal() and len(raw) <= 5):
+                raise ValidationError("invalid download part")
+            part = int(raw)
         body = await run_in_threadpool(
-            stewardship.export, request.cookies.get(cookie, ""), pid, kind
+            stewardship.export, request.cookies.get(cookie, ""), pid, kind, plan=plan, part=part
         )
+        if part is not None:
+            filename += f"-{plan[:10]}-part-{part}"
         return Response(
             body,
             media_type={
@@ -1242,7 +1254,7 @@ def create_app(
                 "csv": "text/csv",
                 "json.gz": "application/gzip",
             }[kind],
-            headers={"Content-Disposition": 'attachment; filename="personal-data.' + kind + '"'},
+            headers={"Content-Disposition": 'attachment; filename="' + filename + "." + kind + '"'},
         )
 
     @app.post("/privacy/consent")

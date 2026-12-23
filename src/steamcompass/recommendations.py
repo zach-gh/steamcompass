@@ -43,6 +43,7 @@ class Query:
     unknown_type: bool = False
     page: int = 1
     size: int = 20
+    group: int | None = None
 
     def __post_init__(self) -> None:
         for key in ("device", "session", "completion"):
@@ -55,8 +56,10 @@ class Query:
         for value in (self.tag, self.without_tag):
             text(value, 32, allow_empty=True)
         text(self.genre, 64, allow_empty=True)
-        integer(self.page, 1000)
+        if self.group is not None:
+            integer(self.group, 2**32 - 1)
         integer(self.size, 100)
+        integer(self.page, max(1000, (MAX_CANDIDATES + self.size - 1) // self.size))
         if (
             self.status not in ("", *STATUSES)
             or self.mode not in ("", *MODES)
@@ -73,7 +76,7 @@ class Query:
                 raise ValidationError("invalid discovery switch")
         nums: dict[str, Any] = {
             k: app_id(values[k]) if values.get(k) else None
-            for k in ("device", "session", "completion")
+            for k in ("device", "session", "completion", "group")
         }
         return cls(
             **nums,
@@ -92,6 +95,7 @@ class Query:
         values = {
             k: ("yes" if v else "") if type(v) is bool else v if v is not None else ""
             for k, v in asdict(self).items()
+            if k != "group" or v is not None
         }
         return "/discover?" + urlencode({**values, "profile": pid, "page": page})
 
@@ -200,6 +204,19 @@ def assess(
     return label, state == Outcome.FAVORABLE
 
 
+def _components(q: Query, row: dict[str, Any], suitability: str, positive: bool) -> dict[str, int]:
+    return {
+        "personal": 40 if suitability.startswith("personally confirmed") else 0,
+        "community": 25 if positive and suitability.startswith("relevant") else 0,
+        "priority": 5 * row["priority"],
+        "status": {"in-progress": 8, "unstarted": 5}.get(row["status"], 0),
+        "session": 6 if q.session and row["session_minutes"] is not None else 0,
+        "mode": 4 if q.mode else 0,
+        "genre": 3 if q.genre else 0,
+        "tag": 3 if q.tag else 0,
+    }
+
+
 class Recommendations:
     def __init__(self, store: Store, auth: Auth) -> None:
         self.store, self.auth = store, auth
@@ -233,6 +250,9 @@ class Recommendations:
                 policy=POLICY,
                 device=None,
                 host=None,
+                over_limit=False,
+                rank_limit=MAX_CANDIDATES,
+                groups=[],
             )
             pid = data["pid"]
             if pid is None:
@@ -252,6 +272,37 @@ class Recommendations:
             host = execution(c, pid, device) if device else None
             current_stamp = stamp(device, host) if device else None
             data.update(device=device, host=host)
+            total = data["library_total"]
+            data["scope_total"] = total
+            if total > MAX_CANDIDATES or q.group:
+                last = (total + MAX_CANDIDATES - 1) // MAX_CANDIDATES
+                current = q.group or 1
+                # Limit rendered links even for a very large profile.
+                data["groups"] = [
+                    (n, replace(q, group=n).url(pid, 1))
+                    for n in sorted({1, current - 1, current, current + 1, last})
+                    if 1 <= n <= last
+                ]
+                data["group_count"] = last
+                data["whole_url"] = replace(q, group=None).url(pid, 1)
+            where, args = BacklogQuery(status=q.status, tag=q.tag, excluded="no").where(pid)
+            if q.group:
+                # Partition the authorized library before any preferences so changing
+                # filters cannot shift a game into another group.
+                offset = (q.group - 1) * MAX_CANDIDATES
+                if offset >= total:
+                    data["scope_total"] = 0
+                    return data
+                data["scope_total"] = min(MAX_CANDIDATES, total - offset)
+                for edge, op in ((offset, ">="), (offset + MAX_CANDIDATES, "<")):
+                    if 0 < edge < total:
+                        boundary = c.execute(
+                            "SELECT appid FROM library WHERE profile_id=? ORDER BY appid "
+                            "LIMIT 1 OFFSET ?",
+                            (pid, edge),
+                        ).fetchone()[0]
+                        where += " AND l.appid " + op + " ?"
+                        args.append(boundary)
             # Attach immutable completed inode once, under this authorized read snapshot.
             joins(c, self.store)
             community = (
@@ -261,7 +312,6 @@ class Recommendations:
                 if self.store._qualification is not None
                 else community_projection(c, pid, host, self.auth.clock())
             )
-            where, args = BacklogQuery(status=q.status, tag=q.tag, excluded="no").where(pid)
             clauses = [
                 where,
                 "(e.app_type='game'" + (" OR e.app_type IS NULL)" if q.unknown_type else ")"),
@@ -299,55 +349,44 @@ class Recommendations:
                 # Unknown estimates do not satisfy an explicit total-duration constraint.
                 clauses.append("coalesce(b.normal_minutes,ce.normal_seconds/60.0)<=?")
                 args.append(q.completion)
-            sql = (
-                "SELECT l.appid,"
-                + NAME
-                + " name,e.app_type,"
-                + PERSONAL
-                + ",ce.normal_seconds,x.assessment,x.context_stamp,"
-                "EXISTS(SELECT 1 FROM memberships m WHERE "
-                "m.profile_id=l.profile_id AND m.appid=l.appid AND m.state IN "
-                "('present','local') AND m.conflicted=0) positive_membership,"
-                "EXISTS(SELECT 1 FROM memberships m WHERE m.profile_id=l.profile_id "
-                "AND m.appid=l.appid AND (m.conflicted=1 OR m.state='not_observed')) "
-                "ownership_conflict"
-                + JOIN
-                + "LEFT JOIN device_experience x ON x.profile_id=l.profile_id "
+            joins_sql = (
+                JOIN + "LEFT JOIN device_experience x ON x.profile_id=l.profile_id "
                 "AND x.appid=l.appid AND x.device_id=? "
                 "LEFT JOIN completion_estimates ce ON ce.appid=l.appid "
-                "AND ce.retrieved BETWEEN ? AND ? WHERE "
-                + " AND ".join(clauses)
-                + " ORDER BY l.appid LIMIT ?"
+                "AND ce.retrieved BETWEEN ? AND ? WHERE " + " AND ".join(clauses)
             )
+            now = self.auth.clock()
+            params = [SCOPE, q.device, now - 30 * 86400, now, *args]
             rows = c.execute(
-                sql,
-                [
-                    SCOPE,
-                    q.device,
-                    self.auth.clock() - 30 * 86400,
-                    self.auth.clock(),
-                    *args,
-                    MAX_CANDIDATES + 1,
-                ],
+                "SELECT l.appid, coalesce(b.status,'unclassified') status, "
+                "coalesce(b.priority,0) priority,b.session_minutes,x.assessment,x.context_stamp"
+                + joins_sql
+                + " ORDER BY l.appid LIMIT ?",
+                [*params, MAX_CANDIDATES + 1],
             )
-            ranked = []
+            licensed = bool(
+                self.store._qualification
+                and not self.store._qualification.manifest["source"]["identity"].startswith(
+                    ("synthetic:", "authored:")
+                )
+            )
+            # SQL yields AppID order, so each score bucket already has the exact
+            # policy tie order. Keep only IDs until the page and draw are known.
+            buckets: dict[int, list[int]] = {}
             for index, raw in enumerate(rows):
                 if index == MAX_CANDIDATES:
-                    raise ValidationError("candidate population exceeds bounded ranking limit")
+                    data.update(
+                        over_limit=True,
+                        count=None,
+                        pool=None,
+                        ruled_out=None,
+                        without_evidence=None,
+                    )
+                    return data
                 row = dict(raw)
                 data["pool"] += 1
                 ev = community.get(row["appid"])
-                suitability, positive = assess(
-                    row,
-                    ev,
-                    current_stamp,
-                    _licensed=bool(
-                        self.store._qualification
-                        and not self.store._qualification.manifest["source"]["identity"].startswith(
-                            ("synthetic:", "authored:")
-                        )
-                    ),
-                )
+                suitability, positive = assess(row, ev, current_stamp, _licensed=licensed)
                 if row["assessment"] in ("avoid", "fails") or suitability in (
                     "personal issues on this device",
                     "mixed relevant synthetic observations",
@@ -360,16 +399,45 @@ class Recommendations:
                 if not positive and q.uncertainty != "explore":
                     data["without_evidence"] += 1
                     continue
-                components = {
-                    "personal": 40 if suitability.startswith("personally confirmed") else 0,
-                    "community": 25 if positive and suitability.startswith("relevant") else 0,
-                    "priority": 5 * row["priority"],
-                    "status": {"in-progress": 8, "unstarted": 5}.get(row["status"], 0),
-                    "session": 6 if q.session and row["session_minutes"] is not None else 0,
-                    "mode": 4 if q.mode else 0,
-                    "genre": 3 if q.genre else 0,
-                    "tag": 3 if q.tag else 0,
-                }
+                score = sum(_components(q, row, suitability, positive).values())
+                buckets.setdefault(score, []).append(row["appid"])
+
+            ranked = [aid for score in sorted(buckets, reverse=True) for aid in buckets[score]]
+            data["count"] = len(ranked)
+            start = (q.page - 1) * q.size
+            page = ranked[start : start + q.size]
+            selected_ids = page.copy()
+            chosen = None
+            if pick and ranked:
+                chosen = ranked[(rng or random.SystemRandom()).randrange(len(ranked))]
+                selected_ids.append(chosen)
+            if not selected_ids:
+                return data
+            # Reuse the same transaction, time window, authority and filters.
+            details = c.execute(
+                "SELECT l.appid,"
+                + NAME
+                + " name,e.app_type,"
+                + PERSONAL
+                + ",ce.normal_seconds,x.assessment,x.context_stamp,"
+                "EXISTS(SELECT 1 FROM memberships m WHERE "
+                "m.profile_id=l.profile_id AND m.appid=l.appid AND m.state IN "
+                "('present','local') AND m.conflicted=0) positive_membership,"
+                "EXISTS(SELECT 1 FROM memberships m WHERE m.profile_id=l.profile_id "
+                "AND m.appid=l.appid AND (m.conflicted=1 OR m.state='not_observed')) "
+                "ownership_conflict"
+                + joins_sql
+                + " AND l.appid IN ("
+                + ",".join("?" for _ in selected_ids)
+                + ")",
+                [*params, *selected_ids],
+            )
+            cards = {}
+            for raw in details:
+                row = dict(raw)
+                ev = community.get(row["appid"])
+                suitability, positive = assess(row, ev, current_stamp, _licensed=licensed)
+                components = _components(q, row, suitability, positive)
                 reasons = [suitability]
                 if row["priority"]:
                     reasons.append("explicit backlog priority")
@@ -409,11 +477,8 @@ class Recommendations:
                     suitability=suitability,
                     evidence=ev,
                 )
-                ranked.append(row)
-            ranked.sort(key=lambda r: (-r["score"], r["appid"]))
-            data["count"] = len(ranked)
-            if pick and ranked:
-                data["picked"] = ranked[(rng or random.SystemRandom()).randrange(len(ranked))]
-            start = (q.page - 1) * q.size
-            data["games"] = ranked[start : start + q.size]
+                cards[row["appid"]] = row
+            data["games"] = [cards[aid] for aid in page]
+            if chosen is not None:
+                data["picked"] = cards[chosen]
             return data

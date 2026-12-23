@@ -151,6 +151,21 @@ class Database:
             (migration.version, migration.checksum) for migration in migrations[:version]
         ]:
             raise DatabaseError(DatabaseState.INVALID)
+        # Catalog checks, SQLite integrity and foreign keys all allow the loss
+        # of singleton controls. Refuse that state before normal use or upgrade.
+        if (
+            version >= 4
+            and not connection.execute("SELECT 1 FROM auth_state WHERE id=1").fetchone()
+        ):
+            raise DatabaseError(DatabaseState.INVALID)
+        if version >= 20:
+            if not connection.execute("SELECT 1 FROM operation_state WHERE id=1").fetchone():
+                raise DatabaseError(DatabaseState.INVALID)
+            if {r[0] for r in connection.execute("SELECT kind FROM maintenance_schedules")} != {
+                "backup",
+                "retention",
+            }:
+                raise DatabaseError(DatabaseState.INVALID)
         return int(version)
 
     @contextmanager

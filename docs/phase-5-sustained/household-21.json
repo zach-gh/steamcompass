@@ -1,0 +1,185 @@
+{
+  "shared_games": 10000,
+  "days": 21,
+  "elapsed_s": 120.03,
+  "cpu_s": 71.6,
+  "busy_reads": 0,
+  "forced_writer_conflicts_recovered": 21,
+  "jobs": {
+    "interrupted": 7,
+    "partial": 5,
+    "successful": 16
+  },
+  "rows": {
+    "library": 20012,
+    "snapshot_items": 41000,
+    "wishlist": 22,
+    "sync_jobs": 28
+  },
+  "history": [
+    {
+      "before_day": 1,
+      "bytes": 13578240,
+      "VmRSS": 105.73,
+      "VmHWM": 111.29
+    },
+    {
+      "before_day": 2,
+      "bytes": 13766656,
+      "VmRSS": 111.74,
+      "VmHWM": 111.74
+    },
+    {
+      "before_day": 3,
+      "bytes": 13963264,
+      "VmRSS": 111.79,
+      "VmHWM": 111.79
+    },
+    {
+      "before_day": 4,
+      "bytes": 14069760,
+      "VmRSS": 111.8,
+      "VmHWM": 111.8
+    },
+    {
+      "before_day": 5,
+      "bytes": 14163968,
+      "VmRSS": 111.83,
+      "VmHWM": 111.83
+    },
+    {
+      "before_day": 6,
+      "bytes": 14270464,
+      "VmRSS": 111.85,
+      "VmHWM": 111.85
+    },
+    {
+      "before_day": 7,
+      "bytes": 14368768,
+      "VmRSS": 111.86,
+      "VmHWM": 111.86
+    },
+    {
+      "before_day": 8,
+      "bytes": 14467072,
+      "VmRSS": 111.87,
+      "VmHWM": 111.87
+    },
+    {
+      "before_day": 9,
+      "bytes": 14565376,
+      "VmRSS": 111.88,
+      "VmHWM": 111.88
+    },
+    {
+      "before_day": 10,
+      "bytes": 14659584,
+      "VmRSS": 111.88,
+      "VmHWM": 111.88
+    },
+    {
+      "before_day": 11,
+      "bytes": 14757888,
+      "VmRSS": 111.88,
+      "VmHWM": 111.88
+    },
+    {
+      "before_day": 12,
+      "bytes": 14864384,
+      "VmRSS": 111.88,
+      "VmHWM": 111.88
+    },
+    {
+      "before_day": 13,
+      "bytes": 14970880,
+      "VmRSS": 111.88,
+      "VmHWM": 111.88
+    },
+    {
+      "before_day": 14,
+      "bytes": 15081472,
+      "VmRSS": 111.88,
+      "VmHWM": 111.88
+    },
+    {
+      "before_day": 15,
+      "bytes": 15192064,
+      "VmRSS": 111.88,
+      "VmHWM": 111.88
+    },
+    {
+      "before_day": 16,
+      "bytes": 15290368,
+      "VmRSS": 111.88,
+      "VmHWM": 111.88
+    },
+    {
+      "before_day": 17,
+      "bytes": 15388672,
+      "VmRSS": 111.88,
+      "VmHWM": 111.88
+    },
+    {
+      "before_day": 18,
+      "bytes": 15482880,
+      "VmRSS": 111.88,
+      "VmHWM": 111.88
+    },
+    {
+      "before_day": 19,
+      "bytes": 15577088,
+      "VmRSS": 111.88,
+      "VmHWM": 111.88
+    },
+    {
+      "before_day": 20,
+      "bytes": 15675392,
+      "VmRSS": 111.88,
+      "VmHWM": 111.88
+    },
+    {
+      "before_day": 21,
+      "bytes": 15785984,
+      "VmRSS": 111.88,
+      "VmHWM": 111.88
+    },
+    {
+      "after_day": 21,
+      "bytes": 15896576,
+      "VmRSS": 111.88,
+      "VmHWM": 111.88
+    }
+  ],
+  "timings": {
+    "daily_writes": {
+      "requests": 21,
+      "p50_ms": 169.62,
+      "p95_ms": 283.97,
+      "max_ms": 300.07
+    },
+    "scheduled": {
+      "requests": 21,
+      "p50_ms": 471.63,
+      "p95_ms": 526.12,
+      "max_ms": 546.59
+    },
+    "browse": {
+      "requests": 2775,
+      "p50_ms": 6.61,
+      "p95_ms": 13.82,
+      "max_ms": 121.91
+    },
+    "filter": {
+      "requests": 3320,
+      "p50_ms": 8.84,
+      "p95_ms": 16.3,
+      "max_ms": 140.28
+    },
+    "discover": {
+      "requests": 574,
+      "p50_ms": 23.77,
+      "p95_ms": 46.38,
+      "max_ms": 155.56
+    }
+  }
+}

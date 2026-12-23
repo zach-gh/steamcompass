@@ -60,6 +60,7 @@
     <a href="/backlog?profile={{ pid }}#browse">Reset</a>
   </form>
   <p>{{ count }} matching applications · page {{ query.page }} of {{ [1, (count+query.size-1)//query.size]|max }}</p>
+{% if games and count>query.size %}<a class="skip" href="#pages">Skip to page controls</a>{% endif %}
   {% if games %}
   <form class="bulk-edit" action="/backlog-bulk?{{ query.url(pid).split('?')[1] }}" method="post">
     <input type="hidden" name="csrf" value="{{ csrf }}">
@@ -79,6 +80,7 @@
 <input type="checkbox" name="select_{{ g.appid }}" value="{{ g.revision }}">
 <span class="sr-only">Select {{ g.name }} (AppID {{ g.appid }})</span>
 </label>
+<a class="skip" href="#bulk-status">Choose status for selected games</a>
 <div>
 <a href="/library/{{ g.appid }}?profile={{ pid }}">{{ g.name }}</a>
 <p class="muted">{{ g.status.replace('-',' ')|capitalize }} · {{ ['No priority set','Low priority','Medium priority','High priority'][g.priority] }}{{ ' · Excluded from recommendations' if g.excluded else '' }}</p>
@@ -91,7 +93,7 @@
 {% elif count %}<p>This page is empty. <a href="{{ query.url(pid,1) }}">Go to the first page</a>.</p>
 {% elif stats.total %}<p>No applications match. <a href="/backlog?profile={{ pid }}">Reset filters</a>.</p>
 {% else %}<p>No applications have been added to this profile’s library.</p>{% endif %}
-<nav class="pagination" aria-label="Backlog pages">{% if query.page>1 %}<a href="{{ query.url(pid,query.page-1) }}#browse">← Previous</a>{% endif %}{% if query.page*query.size<count %}<a href="{{ query.url(pid,query.page+1) }}#browse">Next →</a>{% endif %}</nav>
+<nav class="pagination" id="pages" tabindex="-1" aria-label="Backlog pages">{% if query.page>1 %}<a href="{{ query.url(pid,query.page-1) }}#browse">← Previous</a>{% endif %}{% if query.page*query.size<count %}<a href="{{ query.url(pid,query.page+1) }}#browse">Next →</a>{% endif %}</nav>
 </section>
 <section id="saved" class="panel"><h2>Saved searches</h2><p><a href="#browse">Return to filters ↑</a></p><form method="post" action="/saved-searches?{{ query.url(pid).split('?')[1] }}"><input type="hidden" name="csrf" value="{{ csrf }}"><label>Name for these filters<input name="name" maxlength="64" required></label><button class="secondary">Save current search</button></form>
 {% for search in searches %}<details><summary>{{ search.name }}</summary><p><a href="/backlog?profile={{ pid }}&amp;search={{ search.id }}">Apply saved search</a></p><form method="post" action="/saved-searches?{{ query.url(pid).split('?')[1] }}"><input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="id" value="{{ search.id }}"><input type="hidden" name="revision" value="{{ search.revision }}"><label>Search name<input name="name" maxlength="64" value="{{ search.name }}" required></label><p class="muted">Updating replaces its filters with the current browse filters.</p><button name="action" value="update" class="secondary">Update name and filters</button><button name="action" value="delete" class="secondary">Delete search</button></form></details>{% endfor %}</section>

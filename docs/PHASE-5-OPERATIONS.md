@@ -32,6 +32,18 @@ Use a direct local pool path for the database and its lock files. Exclude live s
 
 Unraid qualification requires a named target, recorded Engine and Compose versions, verified effective mounts and service locking, and a disposable upgrade, restore and rollback exercise. A successful Compose render alone leaves those checks open.
 
+## Check before starting or upgrading
+
+Use the same explicit config for every command. Run `config-check`, then `status`, then `db status`. The first checks syntax, the second reports local conditions and the third returns zero only for the current validated schema. None probes a running server. Top-level `status` permits absent storage before installation, exits 2 for bad configuration, 3 for invalid or incompatible databases and 4 for busy or unavailable storage. A maintenance hold still requires review even if the schema passes.
+
+| Observation | Next step |
+| --- | --- |
+| Absent on an existing installation | Stop and verify the selected path and mounts. Initializing a blank database can hide a missing volume. |
+| Outdated | Preserve a verified compatible backup, key, configuration and rollback package. Stop both processes before migration. Repeat the checks using the new package. |
+| Newer or invalid | Preserve the original. Match the package to the schema or restore a verified copy into isolated storage. Missing required control rows also fail validation. Never fabricate replacements. |
+| Busy, unavailable or backup failed | Check active maintenance, local mounts, owner access, free space and separation of database and backup directories. Preserve prior copies and retry after resolving the cause. |
+| Review required after restore | Run `maintenance status` and complete offline reconciliation below before login. Check the restored profile, edits and schedules before resuming any separately approved work. |
+
 ## Explicit database setup, serving and recovery
 
 Provision a dedicated owner-only local state directory and separate key/backup directories; do not change ownership of existing unrelated paths. Select them in private non-secret TOML. No raw provider secret belongs in TOML, Compose, build arguments or command arguments. `examples/production.toml` contains reserved example values only and must not be mistaken for actual host configuration.
@@ -70,6 +82,8 @@ Privacy is available in onboarding and Settings. Notice privacy-v2 explains admi
 Privacy offers versioned JSON, compressed JSON and tall CSV records for the selected authorized profile after recent authentication. The download uses a generic filename, no persistent unprotected temporary file and no credentials, session or activation material, foreign profiles or licensed community tables. CSV record cells preserve typed JSON and mitigate spreadsheet formulas. Compression provides no confidentiality. Protect downloaded data like the original.
 
 Every download stops at 32 MiB. Plain formats also stop at 250,000 records or a conservative 128 MiB collection estimate. For large profiles choose compressed JSON. The app reads the same scoped records incrementally under one transaction and checks the completed archive before sending it. The compressed path accepts up to 500,000 records and 128 MiB expanded. Exceeding any limit fails without a partial download. A personal export cannot restore an installation. Use the verified backup procedure for recovery.
+
+For long sync histories, expand **Download separate parts** in Privacy. Save part 0 and all numbered history files. Part 0 contains the profile as of that download, including snapshot headers. Each subsequent file contains retained game IDs for up to 20 snapshots. Match the full `history_set` field, profile and requesting account, check parts 1 through `history_parts` and combine their `snapshot_items` arrays. A changed snapshot list invalidates pending requests. Reload Privacy and restart the set. A set ID identifies the history. Edits to notes or preferences leave it unchanged. Earlier schemas may lack full historical membership. Each part keeps the compressed limits above. More than 25,000 snapshots or an oversized part requires operator review. Never substitute an installation backup for an individual export.
 
 The [browser file importer](MANUAL-IMPORT.md#browser-preview) assumes one web process. Unconfirmed drafts expire in memory and vanish on shutdown. Keep the 16 KiB request limit and avoid request-body logging. After interruption, preview the same file again to check for committed changes.
 

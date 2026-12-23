@@ -101,6 +101,7 @@ Community · {{ (g.community_count|string + ' local report occurrences') if g.co
 {% endfor %}
 </div>
 </div>
+{% if games and count>b.size %}<a class="skip" href="#pages">Skip to page controls</a>{% endif %}
 {% if games %}
 {% if b.view=='grid' %}
 <div class="library-grid">
@@ -174,7 +175,7 @@ Community · {{ (g.community_count|string + ' local report occurrences') if g.co
 {% endif %}
 {% if games and count>b.size %}
 {% set pages = (count + b.size - 1) // b.size %}
-<nav class="pagination" aria-label="Library pages">
+<nav class="pagination" id="pages" tabindex="-1" aria-label="Library pages">
 {% if b.page>2 %}<a href="/library?{{ b.query(pid,page=1) }}">First</a>{% endif %}
 {% if b.page>1 %}<a class="button secondary" href="/library?{{ b.query(pid,page=b.page-1) }}">Previous</a>{% endif %}
 <span>Page {{ b.page }} of {{ pages }}</span>

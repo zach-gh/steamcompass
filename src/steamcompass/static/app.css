@@ -131,14 +131,17 @@ hr {
 .skip {
   position:fixed;
   left:10px;
-  top:-80px;
+  bottom:100%;
+  max-width:calc(100vw - 20px);
+  overflow-wrap:anywhere;
   background:var(--accent);
   color:#102231;
   padding:12px;
   z-index:10
 }
 .skip:focus {
-  top:10px
+  top:10px;
+  bottom:auto
 }
 .status-dot {
   display:inline-block;
@@ -147,6 +150,12 @@ hr {
   border-radius:50%;
   background:var(--green);
   flex-shrink:0
+}
+.basic-mode {
+  background:var(--raised);
+  color:var(--muted);
+  padding:8px 16px;
+  font-size:13px
 }
 .error {
   background:#3b222c;
@@ -1163,6 +1172,10 @@ footer {
     margin-top:10px;
     width:100%
   }
+  /* Without automatic dismissal, keep open links in the reading order and layout. */
+  body:has(.basic-mode) .topbar { flex-wrap:wrap }
+  body:has(.basic-mode) .mobile-menu[open] { width:100% }
+  body:has(.basic-mode) .mobile-menu[open]>div { position:static;box-shadow:none }
 }
 
 /* Approved design refinements: readable metadata, modest density, sticky short mobile nav. */
@@ -1580,6 +1593,8 @@ input[type=checkbox] { width:20px;height:20px;min-height:0;vertical-align:middle
   cursor:pointer
 }
 .personal-list .backlog-select input { cursor:pointer }
+.backlog-select:not(:has(input:checked)) + .skip { display:none }
+#bulk-status { scroll-margin-top:30px }
 .personal-list article:has(input:checked) { background:var(--raised) }
 .personal-list+.search-row,.filter-details p { margin-top:16px }
 .filter-details p { margin-bottom:12px }

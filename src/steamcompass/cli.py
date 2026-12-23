@@ -31,6 +31,25 @@ class SafeParser(argparse.ArgumentParser):
         self.exit(2, "Invalid command arguments; run steamcompass --help\n")
 
 
+def _database_status(state: DatabaseState) -> None:
+    print(f"Database: {state.value}")
+    guidance = {
+        DatabaseState.ABSENT: "Check config and mounts. Use db init only for a new install.",
+        DatabaseState.OUTDATED: (
+            "Verify a backup and rollback package. Stop web and worker before db migrate."
+        ),
+        DatabaseState.NEWER: "Use a compatible newer package. Never downgrade in place.",
+        DatabaseState.INVALID: (
+            "Preserve the original. Check the selected file and verify a backup "
+            "before isolated recovery."
+        ),
+        DatabaseState.BUSY: "Wait for active writes or maintenance to finish and retry.",
+        DatabaseState.UNAVAILABLE: "Check the selected local storage and owner permissions.",
+    }
+    if state in guidance:
+        print(guidance[state])
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = SafeParser(prog="steamcompass", description="SteamCompass local operator CLI")
     parser.add_argument("--version", action="version", version=f"SteamCompass {__version__}")
@@ -381,7 +400,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             database = Database(database_path(config.settings, args.path))
             if args.db_command == "status":
                 state = database.status()
-                print(f"Database: {state.value}")
+                _database_status(state)
                 return 0 if state == DatabaseState.INITIALIZED else 3
             if args.db_command == "init":
                 database.path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
@@ -414,21 +433,53 @@ def main(argv: Sequence[str] | None = None) -> int:
         print(f"SteamCompass {__version__}; configuration: {config.source}")
         print("Runtime mode: " + config.settings.runtime_mode)
         print("Providers: actual transport closed; service readiness: not probed")
-        operation_db = Database(database_path(config.settings))
+        try:
+            operation_db = Database(database_path(config.settings))
+        except ConfigError:
+            print("Check the configured database path and XDG_DATA_HOME.", file=sys.stderr)
+            return 2
         state = operation_db.status()
-        print("Database: " + state.value)
-        if state == DatabaseState.INITIALIZED:
+        if state != DatabaseState.INITIALIZED:
+            _database_status(state)
+            # A fresh installation can inspect the effective config before db init.
+            if state == DatabaseState.ABSENT:
+                return 0
+            return 4 if state in (DatabaseState.BUSY, DatabaseState.UNAVAILABLE) else 3
+        try:
             with operation_db.transaction() as c:
                 held = c.execute("SELECT maintenance FROM operation_state").fetchone()[0]
-                print("Maintenance: " + ("review required" if held else "released"))
-                for row in c.execute("SELECT kind,outcome,last_success FROM maintenance_schedules"):
-                    print(
-                        row["kind"]
-                        + ": "
-                        + row["outcome"]
-                        + "; verified success: "
-                        + ("recorded" if row["last_success"] is not None else "none")
-                    )
+                schedules = list(
+                    c.execute("SELECT kind,outcome,last_success FROM maintenance_schedules")
+                )
+        except DatabaseError as exc:
+            _database_status(exc.state)
+            return 4 if exc.state in (DatabaseState.BUSY, DatabaseState.UNAVAILABLE) else 3
+        _database_status(state)
+        print("Maintenance: " + ("review required" if held else "released"))
+        if held:
+            print("Review restored data and deletions offline with maintenance status.")
+        outcomes = {
+            "pending",
+            "unconfigured",
+            "configured",
+            "running",
+            "successful",
+            "failed",
+            "interrupted",
+            "restored",
+        }
+        for row in schedules:
+            print(
+                row["kind"]
+                + ": "
+                + (row["outcome"] if row["outcome"] in outcomes else "unknown")
+                + "; verified success: "
+                + ("recorded" if row["last_success"] is not None else "none")
+            )
+            if row["kind"] == "backup" and row["outcome"] in ("failed", "unconfigured"):
+                print(
+                    "Check separate backup storage, permissions and free space. Keep prior copies."
+                )
     else:
         uvicorn.run(
             create_app(config.settings),

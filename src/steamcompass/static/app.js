@@ -59,3 +59,19 @@ document.addEventListener('click', function (event) {
 });
 window.addEventListener('pageshow', showSelectionCount);
 document.addEventListener('htmx:afterSettle', showSelectionCount);
+
+// Let the next control receive focus without leaving the account menu over it.
+function dismissOutsideMenu(event) {
+  const menu = document.querySelector('.mobile-menu[open]');
+  if (menu && !menu.contains(event.target)) menu.open = false;
+}
+document.addEventListener('focusin', dismissOutsideMenu);
+document.addEventListener('pointerdown', dismissOutsideMenu);
+document.addEventListener('keydown', function (event) {
+  if (event.key !== 'Escape') return;
+  const menu = event.target.closest('.mobile-menu[open]');
+  if (menu) {
+    menu.open = false;
+    menu.querySelector('summary').focus();
+  }
+});

@@ -118,7 +118,15 @@ def main():
                         page.get_by_role("heading", name="Check the submitted values", exact=True)
                     ).to_be_visible()
                     page.goto(ORIGIN + "/alerts?profile=1")
-                    page.get_by_role("button", name="Mark all read", exact=True).click()
+                    mark_all = page.get_by_role("button", name="Mark all read", exact=True)
+                    # The previous viewport leaves the same profile caught up.
+                    if not normal or label != "desktop":
+                        expect(mark_all).to_be_disabled()
+                        page.get_by_role("button", name="Mark unread", exact=True).first.click()
+                        expect(mark_all).to_be_enabled()
+                        page.wait_for_load_state("networkidle")
+                    mark_all.click()
+                    expect(mark_all).to_be_disabled()
                     expect(
                         page.get_by_text(
                             "0 unread · Local history is independent of external delivery.",

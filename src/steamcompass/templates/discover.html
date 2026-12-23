@@ -38,15 +38,42 @@
 {% else %}
 <section class="panel" id="preferences"><form method="get" action="/discover#matches" class="discover-form"><input type="hidden" name="profile" value="{{ pid or '' }}"><div class="personal-filters"><label>Play on<select name="device"><option value="">No device selected</option>{% for d in devices %}<option value="{{ d.id }}" {{ 'selected' if query.device==d.id else '' }}>{{ d.name }}</option>{% endfor %}</select></label><label>Time available (minutes)<input type="number" name="session" min="1" max="1440" value="{{ query.session or '' }}"></label><label>Play mode<select name="mode"><option value="">Any mode</option>{% for mode in modes %}<option value="{{ mode }}" {{ 'selected' if query.mode==mode else '' }}>{{ mode.replace('_',' ')|capitalize }}</option>{% endfor %}</select></label><label>Compatibility<select name="uncertainty"><option value="confirmed" {{ 'selected' if query.uncertainty=='confirmed' else '' }}>Require favorable evidence</option><option value="explore" {{ 'selected' if query.uncertainty=='explore' else '' }}>Explore unknown compatibility</option></select></label></div>
 <p class="help">Games with no session estimate may still appear. Set your usual session length in each game’s backlog preferences.</p>
-<details><summary>Backlog and advanced preferences{% if query.status or query.tag or query.without_tag or query.genre or query.controller or query.completion or query.unknown_type or query.retained %} · Filters applied{% endif %}</summary><div class="personal-filters"><label>Manual status<select name="status"><option value="">All statuses</option>{% for state in statuses %}<option value="{{ state }}" {{ 'selected' if query.status==state else '' }}>{{ state.replace('-',' ')|capitalize }}</option>{% endfor %}</select></label>{% for field,label in [('tag','Required personal tag'),('without_tag','Exclude personal tag'),('genre','Required genre')] %}<label>{{ label }}<input name="{{ field }}" maxlength="{{ 64 if field=='genre' else 32 }}" value="{{ query[field] }}"></label>{% endfor %}<label>Maximum total normal playthrough (minutes)<input type="number" name="completion" min="1" max="600000" value="{{ query.completion or '' }}"></label></div><label class="check-label"><input type="checkbox" name="controller" value="yes" {{ 'checked' if query.controller else '' }}>Require confirmed full controller support</label><label class="check-label"><input type="checkbox" name="unknown_type" value="yes" {{ 'checked' if query.unknown_type else '' }}>Include unknown application types</label><label class="check-label"><input type="checkbox" name="retained" value="yes" {{ 'checked' if query.retained else '' }}>Include retained ownership with uncertain current membership</label><p class="muted">Unknown mode/controller evidence never satisfies an explicit requirement. Completion time is total playthrough duration, separate from a useful session.</p></details>
+<details id="advanced"{% if over_limit %} open{% endif %}><summary>Backlog and advanced preferences{% if query.status or query.tag or query.without_tag or query.genre or query.controller or query.completion or query.unknown_type or query.retained %} · Filters applied{% endif %}</summary><div class="personal-filters"><label>Manual status<select name="status"><option value="">All statuses</option>{% for state in statuses %}<option value="{{ state }}" {{ 'selected' if query.status==state else '' }}>{{ state.replace('-',' ')|capitalize }}</option>{% endfor %}</select></label>{% for field,label in [('tag','Required personal tag'),('without_tag','Exclude personal tag'),('genre','Required genre')] %}<label>{{ label }}<input name="{{ field }}" maxlength="{{ 64 if field=='genre' else 32 }}" value="{{ query[field] }}"></label>{% endfor %}<label>Maximum total normal playthrough (minutes)<input type="number" name="completion" min="1" max="600000" value="{{ query.completion or '' }}"></label></div><label class="check-label"><input type="checkbox" name="controller" value="yes" {{ 'checked' if query.controller else '' }}>Require confirmed full controller support</label><label class="check-label"><input type="checkbox" name="unknown_type" value="yes" {{ 'checked' if query.unknown_type else '' }}>Include unknown application types</label><label class="check-label"><input type="checkbox" name="retained" value="yes" {{ 'checked' if query.retained else '' }}>Include retained ownership with uncertain current membership</label><p class="muted">Unknown mode/controller evidence never satisfies an explicit requirement. Completion time is total playthrough duration, separate from a useful session.</p></details>
+{% if query.group and scope_total %}
+<input name="group" type="hidden" value="{{ query.group }}">
+<p class="notice">Ranking and random picks cover group {{ query.group }} of {{ group_count }} only. <a href="{{ whole_url }}#matches">Search your whole library</a></p>
+{% endif %}
 <button class="primary">Find games</button><button class="secondary" name="pick" value="yes">Pick one at random</button><a href="/discover?profile={{ pid }}">Reset</a> · <a href="/devices?profile={{ pid }}">Manage devices</a></form></section>
 {% if device and device.kind=='streaming' %}<p class="notice">Streaming execution host: {{ host.name if host else 'Unresolved — compatibility unknown' }}. Client GPU is never used as host compatibility evidence.</p>{% endif %}
-<div class="section-heading discovery-results" id="matches" tabindex="-1">
-  <div><h2>{{ count }} eligible {{ 'match' if count==1 else 'matches' }}</h2>
-  <p class="muted">{{ pool }} of {{ library_total }} applications passed your library and preference filters.{% if ruled_out %} {{ ruled_out }} ruled out by device evidence.{% endif %}{% if without_evidence %} {{ without_evidence }} without favorable device evidence.{% endif %} Random picks use the entire eligible pool.</p></div>
+<div id="matches" tabindex="-1"{% if over_limit or query.group %} class="discovery-results"{% endif %}>
+{% if over_limit or query.group %}
+<section class="panel" aria-labelledby="scope-heading">
+  {% if over_limit %}
+  <h2 id="scope-heading">Narrow your search or choose a group</h2>
+  <p>More than {{ "{:,}".format(rank_limit) }} applications match before device checks. No ranking or random pick was made.</p>
+  <p>Use a <a href="#advanced">backlog status or personal tag</a> to search across all {{ "{:,}".format(library_total) }} applications. You can also choose one group below with your current filters.</p>
+  {% elif not scope_total %}
+  <h2 id="scope-heading">This group is unavailable</h2>
+  <p>Your library may have changed. Choose another group or search your whole library.</p>
+  {% else %}
+  <h2 id="scope-heading">Group {{ query.group }} of {{ group_count }} · {{ "{:,}".format(scope_total) }} applications</h2>
+  {% endif %}
+  <p class="muted">Groups follow Steam AppID order, up to {{ "{:,}".format(rank_limit) }} applications each. Rankings and random picks apply only to the chosen group.</p>
+  <nav class="candidate-actions" aria-label="Choose a library group">
+    {% for number,url in groups %}
+    <a class="button {{ 'primary' if number==query.group else 'secondary' }}" href="{{ url }}#matches"{% if number==query.group %} aria-current="true"{% endif %}>Group {{ number }}</a>
+    {% endfor %}
+    {% if query.group %}<a href="{{ whole_url }}#matches">Whole library</a>{% endif %}
+  </nav>
+</section>
+{% endif %}
+{% if not over_limit and scope_total %}
+<div class="section-heading discovery-results">
+  <div><h2>{{ "{:,}".format(count) }} eligible {{ 'match' if count==1 else 'matches' }}</h2>
+  <p class="muted">{{ "{:,}".format(pool) }} of {{ "{:,}".format(scope_total) }} applications passed your library and preference filters.{% if ruled_out %} {{ "{:,}".format(ruled_out) }} ruled out by device evidence.{% endif %}{% if without_evidence %} {{ "{:,}".format(without_evidence) }} without favorable device evidence.{% endif %} Random picks use the entire eligible pool{% if query.group %} in this group{% endif %}.</p></div>
   <a href="#preferences">Change filters ↑</a>
 </div>
-{% if picked %}<section aria-label="Random selection"><p class="chip">UNIFORM RANDOM PICK · {{ count }} ELIGIBLE</p>{{ candidate(picked) }}<a class="button secondary" href="{{ query.url(pid,query.page) }}&amp;pick=yes#matches">Pick again</a></section>{% endif %}
+{% if picked %}<section aria-label="Random selection"><p class="chip">UNIFORM RANDOM PICK · {{ "{:,}".format(count) }} ELIGIBLE</p>{{ candidate(picked) }}<a class="button secondary" href="{{ query.url(pid,query.page) }}&amp;pick=yes#matches">Pick again</a></section>{% endif %}
 <div class="recommendation-grid">
 {% for g in games %}{{ candidate(g,(query.page-1)*query.size+loop.index) }}
 {% else %}
@@ -64,6 +91,8 @@
 {% endfor %}
 </div>
 {% if not licensed_notice %}<p class="muted">Community examples are synthetic. Actual-source community suitability is not enabled. Personal device experience is tracked separately.</p>{% endif %}
-<nav class="pagination" aria-label="Recommendation pages">{% if query.page>1 %}<a href="{{ query.url(pid,query.page-1) }}">← Previous</a>{% endif %}{% if query.page*query.size<count %}<a href="{{ query.url(pid,query.page+1) }}">Next →</a>{% endif %}</nav>
+<nav class="pagination" aria-label="Recommendation pages">{% if query.page>1 %}<a href="{{ query.url(pid,query.page-1) }}#matches">← Previous</a>{% endif %}{% if query.page*query.size<count %}<a href="{{ query.url(pid,query.page+1) }}#matches">Next →</a>{% endif %}</nav>
+{% endif %}
+</div>
 {% endif %}
 {% endblock %}

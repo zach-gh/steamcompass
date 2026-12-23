@@ -1,0 +1,32 @@
+{
+  "parts": [
+    {
+      "part": 0,
+      "bytes": 340705,
+      "seconds": 0.14,
+      "rows": 50052
+    },
+    {
+      "part": 1,
+      "bytes": 870288,
+      "seconds": 0.34,
+      "rows": 200000
+    },
+    {
+      "part": 2,
+      "bytes": 870265,
+      "seconds": 0.33,
+      "rows": 200000
+    },
+    {
+      "part": 3,
+      "bytes": 478769,
+      "seconds": 0.18,
+      "rows": 110000
+    }
+  ],
+  "including_decode_mib": {
+    "VmRSS": 120.0,
+    "VmHWM": 165.81
+  }
+}

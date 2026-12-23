@@ -27,11 +27,12 @@ EVIDENCE = PROJECT / "docs/phase-2a-evidence"
 
 
 @contextmanager
-def server(path, *, normal=False):
+def server(path, *, normal=False, steam_demo=False):
     env = {**os.environ, "PYTHONPATH": str(PROJECT / "tests/network_guard")}
     process = subprocess.Popen(
         [sys.executable, str(PROJECT / "tools/browser_server.py"), str(path)]
-        + (["--normal"] if normal else []),
+        + (["--normal"] if normal else [])
+        + (["--steam-demo"] if steam_demo else []),
         env=env,
     )
     try:

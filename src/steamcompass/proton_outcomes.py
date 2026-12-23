@@ -267,11 +267,15 @@ def projection(
     }
 
 
-def evidence(c: sqlite3.Connection, appid: int, now: float) -> dict[str, Any] | None:
+def evidence(
+    c: sqlite3.Connection, appid: int, now: float, *, attached: bool = False
+) -> dict[str, Any] | None:
+    prefix = "report_cache." if attached else ""
     rows = [
         (json.loads(r[0]), r[1])
         for r in c.execute(
-            "SELECT content,n FROM outcomes WHERE json_extract(content,'$.appid')=? LIMIT 10001",
+            f"SELECT content,n FROM {prefix}outcomes "
+            "WHERE json_extract(content,'$.appid')=? LIMIT 10001",
             (appid,),
         )
     ]

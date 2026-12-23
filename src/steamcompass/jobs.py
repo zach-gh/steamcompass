@@ -72,6 +72,12 @@ class Jobs:
         # Principal originated from authorized submission, never a worker-supplied role.
         return Actor(int(row["principal"]), self.store._authority)
 
+    def _check_key(self, c: sqlite3.Connection) -> None:
+        assert self.gate.credentials is not None
+        key = self.gate.credentials.key()
+        if not isinstance(key, str) or not key:
+            raise GuardDenied(Outcome.UNCONFIGURED)
+
     def _prerequisites(
         self, c: sqlite3.Connection, actor: Actor, profile: int, scope: Scope
     ) -> None:
@@ -90,16 +96,15 @@ class Jobs:
         try:
             if row is None or Consent(**dict(row)).status != "granted":
                 raise GuardDenied()
-            key = self.gate.credentials.key()
-            if not isinstance(key, str) or not key:
-                raise GuardDenied(Outcome.UNCONFIGURED)
+            self._check_key(c)
         except GuardDenied:
             raise
         except Exception:
             raise GuardDenied(Outcome.UNCONFIGURED) from None
 
-    @staticmethod
-    def _authorization(c: sqlite3.Connection, actor: Actor, profile: int, scope: Scope) -> str:
+    def _authorization(
+        self, c: sqlite3.Connection, actor: Actor, profile: int, scope: Scope
+    ) -> str:
         revisions = []
         for kind, principal, target, key in (
             ("identity", actor.user_id, 0, ""),
@@ -420,7 +425,8 @@ class Jobs:
             c.execute(
                 "INSERT INTO sync_schedules VALUES (?,?,?,?,?,?) ON "
                 "CONFLICT(principal,profile_id,scope) "
-                "DO UPDATE SET cadence=excluded.cadence,authorization=excluded.authorization",
+                "DO UPDATE SET due=CASE WHEN cadence!=excluded.cadence THEN excluded.due "
+                "ELSE due END,cadence=excluded.cadence,authorization=excluded.authorization",
                 (
                     actor.user_id,
                     profile,
@@ -431,13 +437,15 @@ class Jobs:
                 ),
             )
 
+    def _due(self, c: sqlite3.Connection) -> list[sqlite3.Row]:
+        return c.execute(
+            "SELECT * FROM sync_schedules WHERE due<=? ORDER BY due LIMIT 100", (self.clock(),)
+        ).fetchall()
+
     def tick(self) -> int:
         submitted = 0
         with self.store.database.transaction(write=True) as c:
-            rows = c.execute(
-                "SELECT * FROM sync_schedules WHERE due<=? ORDER BY due LIMIT 100", (self.clock(),)
-            ).fetchall()
-            for row in rows:
+            for row in self._due(c):
                 try:
                     self._check_authorization(c, row)
                     self._submit(

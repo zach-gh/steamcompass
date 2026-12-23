@@ -70,6 +70,36 @@ CONSENT_SCOPES = (
 )
 
 
+def cancel_steam(c: sqlite3.Connection, pid: int, operation: str, now: float) -> None:
+    """Retire only this grant's schedules and outstanding work, never game records."""
+    c.execute(
+        "UPDATE provider_activations SET enabled=0,revision=revision+1 "
+        "WHERE provider='steam' AND profile_id=? AND operation=? AND enabled=1",
+        (pid, operation),
+    )
+    scope = operation.removeprefix("steam.")
+    if scope in ("reviews", "achievements"):
+        c.execute(
+            "UPDATE enrichment_jobs SET state='cancelled',outcome='cancelled',"
+            "payload=NULL,lease=NULL WHERE profile_id=? AND kind=? "
+            "AND state IN ('pending','running')",
+            (pid, scope),
+        )
+    else:
+        c.execute(
+            "UPDATE sync_health SET outcome='cancelled' WHERE profile_id=? AND scope=? "
+            "AND outcome='running'",
+            (pid, scope),
+        )
+        c.execute("DELETE FROM sync_schedules WHERE profile_id=? AND scope=?", (pid, scope))
+        c.execute(
+            "UPDATE sync_jobs SET state='cancelled',outcome='cancelled',fence=fence+1,"
+            "lease=NULL,completed=? WHERE profile_id=? AND scope=? "
+            "AND state IN ('pending','running')",
+            (now, pid, scope),
+        )
+
+
 def csv_cell(value: str) -> str:
     return (
         "'" + value if value.lstrip().startswith(("=", "+", "-", "@", "\t", "\r", "\n")) else value
@@ -318,8 +348,15 @@ class Stewardship:
                     "owner-confirmed" if grant else "operator-revoked",
                 ),
             )
+            for row in c.execute(
+                "SELECT operation FROM provider_activations WHERE profile_id=? "
+                "AND provider='steam' AND enabled=1",
+                (pid,),
+            ).fetchall():
+                cancel_steam(c, pid, row[0], self.auth.clock())
             c.execute(
-                "UPDATE provider_activations SET enabled=0,revision=revision+1 WHERE profile_id=?",
+                "UPDATE provider_activations SET enabled=0,revision=revision+1 "
+                "WHERE profile_id=? AND enabled=1",
                 (pid,),
             )
             if not grant:

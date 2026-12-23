@@ -1,5 +1,7 @@
 # Requirements — original agreed product direction
 
+**Current scope under [D-064](V1-ACCEPTANCE-SPEC.md#current-release-allocation)** · The earlier provider list describes product direction. Ordinary Steam library sync, aggregates, community compatibility and non-pricing alerts remain v1.0 obligations. Preserve manual wishlist import, targets and alert preferences. Commercial pricing, historical pricing and automatic deal alerts are provisional v1.1. Keep existing controls for any enabled data.
+
 Current S-1 results checkpoint: accepted R-1 remains PASS_FINITE_AGGREGATE/spent. Exact approved `752fcd1` S-1 completed two normalized complete responses/zero retries and protected owner comparison; authority permanently spent. Seven additional nonprivileged plus three operator-admin firewall reads completed. See [S-1 results and infrastructure review](PHASE-5-S1-RESULTS.md). Preserve1179 prior cases/v1-v21/locks/contracts/history/security decisions/E-3/E-6. No ongoing personal/provider access, A-1/C-1, activation, host change/deployment, PR/merge/release; full production/security/v1 HOLD.
 
 The accepted consolidated release allocation and acceptance matrix is [v1.0 requirements and implementation acceptance specification](V1-ACCEPTANCE-SPEC.md). It supersedes the detailed proposals and open release-allocation questions below. The original feature direction is preserved for traceability. D-011 security is accepted; core Steam and ITAD limited live checks passed; remaining provider tests are allocated to relevant development phases. No implementation authorization is implied.
@@ -33,8 +35,8 @@ The maintainer has agreed in principle to the original fourteen-feature product 
 | BACK-01 | Backlog | Manual statuses, tags, exclusions, saved searches and statistics; playtime is not completion. |
 | REC-01 | Game picker | Filter and rank candidates by device, mode, preferences and backlog; explain scoring and allow random selection. |
 | WISH-01 | Wishlist | Import or manually maintain wishlist; preserve local targets and notes across syncs. |
-| PRICE-01 | Prices | Show current offers, currency, region, retailer, edition/DRM and historical-low scope; unknown or stale prices are labeled. |
-| ALERT-01 | Notifications | Optional target price, historical low and material compatibility change alerts; persistent deduplication and history. |
+| PRICE-01 | Prices · provisional 1.1 | Show current offers, currency, region, retailer, edition/DRM and historical-low scope; unknown or stale prices are labeled. |
+| ALERT-01 | Notifications | Material compatibility alerts with persistent deduplication and history. Saved pricing preferences in 1.0, automatic target and historical alerts provisionally in 1.1. |
 | OPS-01 | Unattended refresh | Independent provider cadences, manual refresh, bounded requests, retries, visible health and last success. |
 | OPS-02 | Persistence | Versioned SQLite migrations, transactional writes, consistent backup/restore, and restart recovery. |
 | SEC-01 | Security | No credentials in source, frontend or logs; local-only default, authenticated LAN access when enabled, least privilege. Detailed accepted SEC-02 through SEC-09 requirements and acceptance tests: [security specification](SECURITY-PRIVACY.md). |

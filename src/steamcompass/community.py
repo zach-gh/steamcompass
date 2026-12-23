@@ -389,30 +389,41 @@ def evidence(
         with _qualification.connection() as c:
             return restricted_evidence(c, appid)
     path = cache / "reports.sqlite3"
-    if not path.is_file():
-        return None
     try:
-        c = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
-    except sqlite3.Error:
-        return None
-    try:
-        from steamcompass.proton_cache import evidence as field_evidence
-        from steamcompass.proton_cache import ordinary_cache_allowed
-
-        if not ordinary_cache_allowed(c):
+        if not path.is_file():
             return None
-        if c.execute("PRAGMA user_version").fetchone()[0] == 2:
-            return field_evidence(cache, appid, now)
-        if c.execute("PRAGMA user_version").fetchone()[0] == 5:
+        c = sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
+    except (sqlite3.Error, OSError):
+        return None
+    try:
+        return read_evidence(c, appid, now, attached=False)
+    finally:
+        c.close()
+
+
+def read_evidence(
+    c: sqlite3.Connection, appid: int, now: float, *, attached: bool
+) -> dict[str, Any] | None:
+    """Only ordinary synthetic generations, never reopen a path mid-read."""
+    prefix = "report_cache." if attached else ""
+    try:
+        from steamcompass.proton_cache import field_evidence, ordinary_cache_allowed
+
+        if not ordinary_cache_allowed(c, prefix):
+            return None
+        version = c.execute(f"PRAGMA {prefix}user_version").fetchone()[0]
+        if version == 2:
+            return field_evidence(c, appid, now, attached=attached)
+        if version == 5:
             from steamcompass.restricted_outcomes import evidence as restricted_evidence
 
-            return restricted_evidence(c, appid)
-        if c.execute("PRAGMA user_version").fetchone()[0] == 3:
+            return restricted_evidence(c, appid, attached=attached)
+        if version == 3:
             from steamcompass.proton_outcomes import evidence as outcome_evidence
 
-            return outcome_evidence(c, appid, now)
+            return outcome_evidence(c, appid, now, attached=attached)
         rows = c.execute(
-            "SELECT outcome,sum(n),max(stamp),proton FROM reports WHERE appid=? "
+            f"SELECT outcome,sum(n),max(stamp),proton FROM {prefix}reports WHERE appid=? "
             "GROUP BY outcome,proton ORDER BY outcome,proton LIMIT 15",
             (appid,),
         ).fetchall()
@@ -429,7 +440,7 @@ def evidence(
             "SELECT count(*),coalesce(sum(n),0),"
             "coalesce(sum(CASE WHEN outcome='works' THEN n ELSE 0 END),0),"
             "coalesce(sum(CASE WHEN outcome IN ('problems','fails') THEN n ELSE 0 END),0) "
-            "FROM reports WHERE appid=? AND stamp BETWEEN ? AND ?",
+            f"FROM {prefix}reports WHERE appid=? AND stamp BETWEEN ? AND ?",
             (appid, now - 365 * 86400, now),
         ).fetchone()
         typed = classify(
@@ -452,7 +463,7 @@ def evidence(
             if typed == Outcome.MIXED
             else "Compatible local observations"
         )
-        manifest = json.loads(c.execute("SELECT value FROM manifest").fetchone()[0])
+        manifest = json.loads(c.execute(f"SELECT value FROM {prefix}manifest").fetchone()[0])
         return {
             "generation": manifest["identity"],
             "date": datetime.fromtimestamp(latest, UTC).strftime("%d %b %Y · %H:%M UTC"),
@@ -466,8 +477,6 @@ def evidence(
         }
     except (sqlite3.Error, ValueError, TypeError, KeyError, OverflowError, OSError):
         return None
-    finally:
-        c.close()
 
 
 def cache_path(database: Path) -> Path:

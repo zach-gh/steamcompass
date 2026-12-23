@@ -152,8 +152,12 @@ class SteamAdapter:
         request = RedactedRequest(
             "GET",
             ORIGIN + ENDPOINTS[scope.kind],
-            params={"key": key, "format": "json", "input_json": json.dumps(parameters)},
-            headers={"accept": "application/json", "accept-encoding": "identity"},
+            params={"format": "json", "input_json": json.dumps(parameters)},
+            headers={
+                "x-webapi-key": key,
+                "accept": "application/json",
+                "accept-encoding": "identity",
+            },
             extensions={"timeout": {"connect": 3.0, "read": 3.0, "write": 3.0, "pool": 1.0}},
         )
         response = None

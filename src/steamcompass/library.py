@@ -2,7 +2,8 @@
 
 import json
 import sqlite3
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from types import MappingProxyType
@@ -10,7 +11,7 @@ from typing import Any
 from urllib.parse import urlencode
 
 from steamcompass.auth import Auth
-from steamcompass.community import cache_path, evidence
+from steamcompass.community import cache_path, evidence, read_evidence
 from steamcompass.enrichment import BOOLEAN_FIELDS, COLUMNS, REVIEW_SCOPE, SCOPE
 from steamcompass.qualification_reader import qualification_read
 from steamcompass.records import ValidationError, integer, text
@@ -38,6 +39,7 @@ FILTERS = {
         "outcomes_unknown",
         "qualified_outcomes",
         "compatible",
+        "unfavorable",
         "mixed",
         "insufficient",
         "obsolete",
@@ -82,8 +84,8 @@ def joins(c: sqlite3.Connection, store: Store) -> str:
         store._qualification.attach(c, store.database.path)
         return JOIN + "LEFT JOIN report_cache.app_summary pc ON pc.appid=l.appid "
     path = cache_path(store.database.path) / "reports.sqlite3"
-    if path.is_file():
-        try:
+    try:
+        if path.is_file():
             c.execute("ATTACH DATABASE ? AS report_cache", (path.as_uri() + "?mode=ro",))
             c.execute(
                 "SELECT appid,total,latest,works,problems,fails FROM report_cache.app_summary "
@@ -93,8 +95,8 @@ def joins(c: sqlite3.Connection, store: Store) -> str:
 
             if ordinary_cache_allowed(c, "report_cache."):
                 return JOIN + "LEFT JOIN report_cache.app_summary pc ON pc.appid=l.appid "
-        except sqlite3.Error:
-            pass
+    except (OSError, sqlite3.Error):
+        pass
     return JOIN + (
         "LEFT JOIN (SELECT NULL appid,NULL total,NULL latest,NULL works,NULL problems,NULL "
         "fails) pc "
@@ -159,7 +161,9 @@ class Browse:
             }
         )
 
-    def where(self, pid: int, now: float = 0) -> tuple[str, list[Any]]:
+    def where(
+        self, pid: int, now: float = 0, *, legacy_reports: bool = False
+    ) -> tuple[str, list[Any]]:
         clauses = ["l.profile_id=?"]
         args: list[Any] = [pid]
         if self.q:
@@ -202,25 +206,33 @@ class Browse:
                 if value == "unknown":
                     clauses.append("pc.total IS NULL")
                 elif value == "context":
-                    clauses.append("pc.total>0 AND pc.works IS NULL AND pc.latest>=?")
-                    args.append(now - 365 * 86400)
+                    clauses.append("pc.total>0 AND pc.works IS NULL AND pc.latest BETWEEN ? AND ?")
+                    args.extend([now - 365 * 86400, now])
                 elif value == "outcomes_unknown":
                     clauses.append("pc.total>0 AND pc.works IS NULL")
-                elif value == "qualified_outcomes":
-                    clauses.append("pc.total>0 AND pc.works IS NOT NULL")
                 elif value == "obsolete":
                     clauses.append("pc.latest<?")
                     args.append(now - 365 * 86400)
-                else:
-                    clauses.append("pc.latest>=?")
-                    args.append(now - 365 * 86400)
+                elif legacy_reports:
+                    # Only the authored v1 schema supports all-context outcomes.
+                    # Count distinct recent observations, not all-time support.
+                    threshold = {
+                        "qualified_outcomes": "count(*)>=3",
+                        "compatible": "count(*)>=3 AND min(outcome='works')=1",
+                        "unfavorable": "count(*)>=3 AND max(outcome='works')=0",
+                        "mixed": "count(*)>=3 AND min(outcome='works')<>max(outcome='works')",
+                        "insufficient": "count(*) BETWEEN 1 AND 2",
+                    }[value]
                     clauses.append(
-                        {
-                            "compatible": "pc.total>=3 AND pc.problems=0 AND pc.fails=0",
-                            "mixed": "pc.total>=3 AND (pc.problems>0 OR pc.fails>0)",
-                            "insufficient": "(pc.total<3 OR pc.works IS NULL)",
-                        }[value]
+                        "EXISTS (SELECT count(*) FROM report_cache.reports "
+                        "WHERE appid=l.appid AND stamp BETWEEN ? AND ? HAVING " + threshold + ")"
                     )
+                    args.extend([now - 365 * 86400, now])
+                elif value == "insufficient":
+                    clauses.append("pc.latest BETWEEN ? AND ? AND pc.works IS NULL")
+                    args.extend([now - 365 * 86400, now])
+                else:
+                    clauses.append("0")
             elif key == "reviews":
                 clauses.append(
                     {
@@ -307,7 +319,19 @@ def browse_data(
             return data
         join = joins(c, store)
         now = auth.clock()
-        where, args = b.where(pid, now)
+        legacy = False
+        if b.filters.get("community") in {
+            "qualified_outcomes",
+            "compatible",
+            "unfavorable",
+            "mixed",
+            "insufficient",
+        }:
+            from steamcompass.proton_cache import ordinary_cache_allowed
+
+            if store._qualification is None and ordinary_cache_allowed(c, "report_cache."):
+                legacy = c.execute("PRAGMA report_cache.user_version").fetchone()[0] == 1
+        where, args = b.where(pid, now, legacy_reports=legacy)
         if data["s"].role == "admin" and store._qualification is None:
             data["can_import"] = (
                 c.execute(
@@ -339,6 +363,11 @@ def browse_data(
             )
         ]
         annotate_evidence(c, data["games"], now)
+        for game in data["games"]:
+            latest = game["community_latest"]
+            game["community_stale"] = (
+                isinstance(latest, (int, float)) and latest < now - 365 * 86400
+            )
         data["genres"] = [
             r[0]
             for r in c.execute(
@@ -389,6 +418,15 @@ class GameMissing(Exception):
 def detail_data(
     store: Store, auth: Auth, token: str, selected: str | None, appid: int, b: Browse
 ) -> dict[str, Any]:
+    with detail_snapshot(store, auth, token, selected, appid, b) as (data, _):
+        return data
+
+
+@contextmanager
+def detail_snapshot(
+    store: Store, auth: Auth, token: str, selected: str | None, appid: int, b: Browse
+) -> Iterator[tuple[dict[str, Any], sqlite3.Connection]]:
+    """Keep summary, device evidence and personal overrides on the same snapshot."""
     integer(appid, 2**32 - 1)
     with (
         qualification_read(store._qualification, store.database.path),
@@ -408,12 +446,20 @@ def detail_data(
         if row is None:
             raise GameMissing()
         data.update(g=decorate(row), b=b)
-        data["community"] = evidence(
-            cache_path(store.database.path),
-            appid,
-            auth.clock(),
-            _qualification=store._qualification,
-        )
+        now = auth.clock()
+        data["evaluated_at"] = now
+        if store._qualification is not None:
+            data["community"] = evidence(
+                cache_path(store.database.path), appid, now, _qualification=store._qualification
+            )
+        else:
+            data["community"] = read_evidence(c, appid, now, attached=True)
+        if data["community"] is not None:
+            latest = data["g"]["community_latest"]
+            data["community"]["stale"] = (
+                isinstance(latest, (int, float)) and latest < now - 365 * 86400
+            )
+            data["community"]["observed"] = latest
         data["health"] = [
             dict(r)
             for r in c.execute(
@@ -449,7 +495,7 @@ def detail_data(
                 (data["pid"], appid),
             )
         ]
-        return data
+        yield data, c
 
 
 def save_note(store: Store, auth: Auth, token: str, pid: int, appid: int, note: str) -> None:

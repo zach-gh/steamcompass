@@ -14,6 +14,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.concurrency import run_in_threadpool
 from starlette.responses import Response
 
+from steamcompass.activation import ActivationRefused
 from steamcompass.alerts import Alerts
 from steamcompass.auth import (
     Auth,
@@ -34,6 +35,7 @@ from steamcompass.config import ConfigError, Settings, database_path
 from steamcompass.credentials import CredentialError, ProtectedVault, Vault
 from steamcompass.dashboard import create_local_profile, overview_data
 from steamcompass.database import Database, DatabaseError, DatabaseState
+from steamcompass.demo_steam import respond
 from steamcompass.devices import (
     ASSESSMENTS,
     ENUMS,
@@ -46,7 +48,15 @@ from steamcompass.devices import (
     stamp,
 )
 from steamcompass.file_import import FileImports
-from steamcompass.library import Browse, GameMissing, browse_data, detail_data, save_note
+from steamcompass.jobs import GuardDenied
+from steamcompass.library import (
+    Browse,
+    GameMissing,
+    browse_data,
+    context,
+    detail_snapshot,
+    save_note,
+)
 from steamcompass.library_import import LibraryImport
 from steamcompass.notification_settings import NotificationSettings
 from steamcompass.ntfy import Destination
@@ -58,6 +68,7 @@ from steamcompass.recommendations import Query as DiscoverQuery
 from steamcompass.recommendations import Recommendations
 from steamcompass.records import ValidationError
 from steamcompass.repository import AccessDenied, Actor, Store
+from steamcompass.steam_workflow import LIBRARY, SteamWorkflow
 from steamcompass.stewardship import CONSENT_SCOPES, NOTICE_VERSION, Stewardship
 from steamcompass.wishlist import Query, Wishlist, app_id, parse_import, target
 
@@ -591,15 +602,14 @@ def create_app(
         session(request)
         if not 1 <= appid <= 2**32 - 1:
             raise GameMissing()
-        data = detail_data(
+        with detail_snapshot(
             store,
             auth,
             request.cookies.get(cookie, ""),
             request.query_params.get("profile"),
             appid,
             browse_query(request),
-        )
-        with database.transaction() as c:
+        ) as (data, c):
             backlog.authorize(c, request.cookies.get(cookie, ""), data["pid"])
             data["personal"] = personal(c, data["pid"], appid)
             data["estimate"] = c.execute(
@@ -630,15 +640,14 @@ def create_app(
                         (data["pid"], appid, device["id"]),
                     ).fetchone(),
                 )
-                from steamcompass.library import joins
                 from steamcompass.recommendations import assess, community_projection
 
-                joins(c, store)
                 ev = community_projection(
                     c,
                     data["pid"],
                     execution(c, data["pid"], device),
-                    auth.clock(),
+                    data["evaluated_at"],
+                    appids=[appid],
                     _qualification=_qualification,
                 ).get(appid)
                 data["selected_evidence"] = ev
@@ -1056,6 +1065,70 @@ def create_app(
         credential_files,
     )
 
+    steam = SteamWorkflow(
+        store,
+        auth,
+        vault,
+        respond if _concept and settings.credential_directory and not credential_files else None,
+    )
+
+    @app.get("/steam")
+    def steam_page(request: Request) -> Response:
+        token = request.cookies.get(cookie, "")
+        with database.transaction() as c:
+            data = context(c, store, auth, token, request.query_params.get("profile"))
+            if _concept and "appid" in request.query_params and data["s"].role == "admin":
+                aid = app_id(request.query_params["appid"])
+                if c.execute(
+                    "SELECT 1 FROM library WHERE profile_id=? AND appid=?", (data["pid"], aid)
+                ).fetchone():
+                    data["prefill"] = aid
+        if data["pid"]:
+            data.update(steam.status(token, data["pid"]))
+        return page(request, "steam", **data)
+
+    @app.post("/steam")
+    async def steam_control(request: Request) -> Response:
+        data, _ = await form(request, private=True)
+        pid = personal_profile(request)
+        token = request.cookies.get(cookie, "")
+        intent, kind = data.get("intent"), data.get("kind", "")
+        try:
+            if intent in ("grant", "revoke"):
+                await run_in_threadpool(
+                    steam.authorize,
+                    token,
+                    pid,
+                    kind,
+                    intent == "grant",
+                    data.get("owner") == "yes",
+                    data.get("confirmation", ""),
+                )
+            elif intent == "refresh":
+                aid = None if kind in LIBRARY else app_id(data.get("appid", ""))
+                await run_in_threadpool(steam.request, token, pid, kind, appid=aid)
+            elif intent == "schedule" and kind in LIBRARY:
+                await run_in_threadpool(
+                    steam.request, token, pid, kind, hours=number(data.get("hours", ""), zero=True)
+                )
+            else:
+                raise ValidationError("unknown operation")
+        except (ActivationRefused, GuardDenied, CredentialError, ValidationError):
+            return problem(
+                request,
+                "Steam check unavailable",
+                "Check profile consent, the demo key and library AppID. "
+                "Schedules accept 0 to 168 hours. If the queue is full, wait and retry. "
+                "Your library is unchanged.",
+                409,
+            )
+        prefill = ""
+        if kind in ("reviews", "achievements") and data.get("appid"):
+            raw = data["appid"]
+            if raw.isascii() and raw.isdecimal() and len(raw) <= 10:
+                prefill = f"&appid={raw}"
+        return RedirectResponse(f"/steam?profile={pid}{prefill}#{kind}", status_code=303)
+
     @app.post("/wishlist/{appid}/rules")
     async def price_rule(request: Request, appid: int) -> Response:
         data, _ = await form(request, private=True)
@@ -1158,11 +1231,13 @@ def create_app(
     def credentials_page(request: Request) -> Response:
         token = request.cookies.get(cookie, "")
         rows = vault.status(token, include_conditional=True)
-        return page(request, "credentials", s=auth.resolve(token), pid=None, statuses=rows)
+        pid = personal_profile(request) if _concept and "profile" in request.query_params else None
+        return page(request, "credentials", s=auth.resolve(token), pid=pid, statuses=rows)
 
     @app.post("/credentials")
     async def credentials_change(request: Request) -> Response:
         data, _ = await form(request, private=True)
+        pid = personal_profile(request) if _concept and "profile" in request.query_params else None
         # Real entry is never exercised by initial engineering verification. Storage
         # capability is restricted to the explicit HTTPS deployment boundary.
         if not (_concept or production):
@@ -1191,7 +1266,7 @@ def create_app(
             )
         else:
             raise CredentialError("unsupported operation")
-        return RedirectResponse("/credentials", 303)
+        return RedirectResponse(f"/credentials?profile={pid}" if pid else "/credentials", 303)
 
     def _privacy_accounts(token: str) -> list[Any]:
         with database.transaction() as c:

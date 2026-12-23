@@ -107,8 +107,9 @@ def community_projection(
     now: float,
     *,
     _qualification: QualificationReader | None = None,
+    appids: list[int] | None = None,
 ) -> dict[int, dict[str, Any]]:
-    """Authored synthetic schema1/v3 only; context-v2 never promotes outcomes.
+    """Authored data or an explicit finite reader. Context-v2 never promotes outcomes.
 
     Legacy schema1 has normalized-dedup counts, not occurrence/canonical reporter claims.
     Lack of handheld hardware evidence prevents handheld-specific conclusions.
@@ -132,9 +133,9 @@ def community_projection(
             return {}
         manifest = json.loads(c.execute("SELECT value FROM report_cache.manifest").fetchone()[0])
         if manifest.get("schema") == 5:
-            from steamcompass.restricted_outcomes import projection
+            from steamcompass.restricted_outcomes import projection as restricted_projection
 
-            return projection(c, pid, host, now)
+            return restricted_projection(c, pid, host, now, appids=appids)
         if manifest.get("schema") == "sc-proton-outcomes-v3":
             from steamcompass.proton_outcomes import projection
 
@@ -148,7 +149,12 @@ def community_projection(
                     (pid,),
                 )
             }
-        if proton is None or manifest.get("schema") != "sc-synthetic-v1":
+        # Legacy summaries never included an exact Proton version.
+        if (
+            proton is None
+            or spec.get("proton_version")
+            or manifest.get("schema") != "sc-synthetic-v1"
+        ):
             return {}
         rows = c.execute(
             "SELECT r.appid,count(*) distinct_support,sum(r.n) retained_count,"
@@ -166,7 +172,11 @@ def community_projection(
             "SELECT r.appid,count(*) distinct_support,sum(r.n) retained_count,"
             "sum(CASE WHEN outcome='works' THEN r.n ELSE 0 END) favorable,"
             "sum(CASE WHEN outcome IN ('problems','fails') THEN r.n ELSE 0 END) unfavorable,"
-            "max(stamp) latest FROM report_cache.reports r JOIN library l "
+            "max(stamp) latest,max(stamp) latest_qualified,"
+            "max(CASE WHEN outcome='works' THEN stamp ELSE 0 END) latest_favorable,"
+            "max(CASE WHEN outcome IN ('problems','fails') THEN stamp ELSE 0 END) "
+            "latest_unfavorable "
+            "FROM report_cache.reports r JOIN library l "
             "ON l.appid=r.appid AND l.profile_id=? WHERE r.os='linux' AND r.gpu=? "
             "AND r.proton=? AND r.stamp BETWEEN ? AND ? GROUP BY r.appid",
             (pid, spec["gpu"], proton, now - 365 * 86400, now),
@@ -305,13 +315,6 @@ class Recommendations:
                         args.append(boundary)
             # Attach immutable completed inode once, under this authorized read snapshot.
             joins(c, self.store)
-            community = (
-                community_projection(
-                    c, pid, host, self.auth.clock(), _qualification=self.store._qualification
-                )
-                if self.store._qualification is not None
-                else community_projection(c, pid, host, self.auth.clock())
-            )
             clauses = [
                 where,
                 "(e.app_type='game'" + (" OR e.app_type IS NULL)" if q.unknown_type else ")"),
@@ -357,6 +360,35 @@ class Recommendations:
             )
             now = self.auth.clock()
             params = [SCOPE, q.device, now - 30 * 86400, now, *args]
+            # For a large profile, apply preference and group limits before
+            # projecting evidence. A single authorized group must not lose
+            # its evidence because the *entire* library exceeds the cap.
+            if host and total > MAX_CANDIDATES:
+                ids = [
+                    r[0]
+                    for r in c.execute(
+                        "SELECT l.appid" + joins_sql + " LIMIT ?",
+                        [*params, MAX_CANDIDATES + 1],
+                    )
+                ]
+                if len(ids) > MAX_CANDIDATES:
+                    data.update(
+                        over_limit=True,
+                        count=None,
+                        pool=None,
+                        ruled_out=None,
+                        without_evidence=None,
+                    )
+                    return data
+                community = community_projection(
+                    c, pid, host, now, _qualification=self.store._qualification, appids=ids
+                )
+            elif self.store._qualification is not None:
+                community = community_projection(
+                    c, pid, host, now, _qualification=self.store._qualification
+                )
+            else:
+                community = community_projection(c, pid, host, now)
             rows = c.execute(
                 "SELECT l.appid, coalesce(b.status,'unclassified') status, "
                 "coalesce(b.priority,0) priority,b.session_minutes,x.assessment,x.context_stamp"

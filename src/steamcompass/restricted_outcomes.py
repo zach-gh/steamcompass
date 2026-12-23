@@ -595,7 +595,12 @@ def usefulness(c: sqlite3.Connection, now: float) -> list[dict[str, Any]]:
 
 
 def projection(
-    c: sqlite3.Connection, pid: int, host: dict[str, Any], now: float
+    c: sqlite3.Connection,
+    pid: int,
+    host: dict[str, Any],
+    now: float,
+    *,
+    appids: list[int] | None = None,
 ) -> dict[int, dict[str, Any]]:
     """One indexed aggregate query over the authorized library, no per-candidate reads."""
     m = json.loads(c.execute("SELECT value FROM report_cache.manifest").fetchone()[0])
@@ -613,6 +618,11 @@ def projection(
     ]
     if version_sql:
         args.append(spec["proton_version"])
+    if appids is not None:
+        if len(appids) > 20000:
+            raise ValidationError("candidate population exceeds bounded projection limit")
+        version_sql += " AND o.appid IN (SELECT value FROM json_each(?))"
+        args.append(json.dumps(appids))
     recent = "recent=1"
     qualified = "recent=1 AND subjective IN ('yes','no')"
     adverse = "recent=1 AND adverse=1"
@@ -715,8 +725,11 @@ def projection(
     return result
 
 
-def evidence(c: sqlite3.Connection, appid: int) -> dict[str, Any] | None:
-    row = c.execute("SELECT total,latest FROM app_summary WHERE appid=?", (appid,)).fetchone()
+def evidence(c: sqlite3.Connection, appid: int, *, attached: bool = False) -> dict[str, Any] | None:
+    prefix = "report_cache." if attached else ""
+    row = c.execute(
+        f"SELECT total,latest FROM {prefix}app_summary WHERE appid=?", (appid,)
+    ).fetchone()
     if row is None:
         return None
     return {

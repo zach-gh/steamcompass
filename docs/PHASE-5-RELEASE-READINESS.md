@@ -1,5 +1,9 @@
 # Phase 5 release-readiness register
 
+## Product allocation update · 23 December 2026
+
+[D-064](V1-ACCEPTANCE-SPEC.md#current-release-allocation) removes unqualified pricing, pricing history and automatic deal alerts from the mandatory public v1.0 path. Preserve the failed qualification, private-only boundaries, D-010 and future standards. This supersedes contrary pricing allocations below and in earlier matrices. All other gates including community evidence, non-pricing alerts, supported platforms and security remain. [Integration status and remaining gates](phase-5-integration/README.md). The operational handoff below is unchanged.
+
 ## Current handoff · December 13, 2026 Eastern
 
 **Mojito first-start NO-GO. LAN deployment and public v1.0 HOLD. Window 2 paused.** The next deployment milestone is the existing provider-disabled application on Mojito, with one ordinary Brave smoke test on awcachy. This review continues published checkpoint `b323089c983a03a3b8a3940de1a53e83b58554aa`. The accepted v1.0 criteria, narrow E-3 and E-6 exceptions and N-1 deferral still apply. [Acceptance specification](V1-ACCEPTANCE-SPEC.md)

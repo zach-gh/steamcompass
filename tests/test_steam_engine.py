@@ -24,7 +24,8 @@ def test_official_request_construction(scope):
         assert "10001" not in repr(request)
         assert str(request.url).startswith(ORIGIN + "/IPlayerService/")
         assert request.method == "GET"
-        assert request.url.params["key"] == "synthetic-only"
+        assert request.headers["x-webapi-key"] == "synthetic-only"
+        assert "key" not in request.url.params and "synthetic-only" not in str(request.url)
         assert request.url.params["format"] == "json"
         params = json.loads(request.url.params["input_json"])
         assert params["steamid"] == "10001"

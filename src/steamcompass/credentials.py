@@ -360,6 +360,9 @@ class Vault:
             )
             c.execute("UPDATE credential_state SET revision=revision+1")
 
+            if (provider, slot) == ("steam", "api-key") and (provider, slot) not in self.files:
+                _cancel_grants(c, self.auth.clock(), key_only=True)
+
     def rotate(self, token: str, csrf: str) -> None:
         with self._lock() as parent, self.db.transaction(write=True) as c:
             self._admin(c, token, csrf)
@@ -535,7 +538,9 @@ class Vault:
             path = self.files[provider, slot]
             with directory(path.parent) as parent:
                 try:
-                    self._validate(read_file(parent, path.name).decode("ascii").removesuffix("\n"))
+                    raw = read_file(parent, path.name).decode("ascii").removesuffix("\n")
+                    self._validate(raw)
+                    length = len(raw)
                 except UnicodeError:
                     raise CredentialError("secret file invalid") from None
         else:
@@ -549,7 +554,10 @@ class Vault:
                 ).fetchone()
                 if not row or row["key_id"] != current:
                     raise CredentialError("credential unavailable")
-                decrypt(row, keys, validator=self._validate)
+                value = decrypt(row, keys, validator=self._validate)
+                length = len(value.value)
+        if provider == "steam" and slot == "api-key" and length > 128:
+            raise CredentialError("unsupported key length")
         if self.stamp(c, provider, slot) != before:
             raise CredentialError("credential generation changed")
 
@@ -624,6 +632,18 @@ class ProtectedVault(Vault):
         super().replace(token, csrf, provider, slot, value)
 
 
+def _cancel_grants(c: sqlite3.Connection, now: float, *, key_only: bool) -> None:
+    from steamcompass.stewardship import cancel_steam
+
+    # Retire staged personal work even if no worker restarts to discover
+    # the new generation. Anonymous summaries use a separate permission.
+    for row in c.execute(
+        "SELECT profile_id,operation FROM provider_activations WHERE provider='steam' AND enabled=1"
+    ).fetchall():
+        if not key_only or row["operation"] != "steam.reviews":
+            cancel_steam(c, row["profile_id"], row["operation"], now)
+
+
 def discard_unrecoverable(database: Database, path: Path, confirmation: str) -> None:
     """Trusted offline operator recovery; never called from a web route.
 
@@ -650,6 +670,9 @@ def discard_unrecoverable(database: Database, path: Path, confirmation: str) -> 
                 (vault.auth.clock(),),
             )
             c.execute("DELETE FROM credential_state")
-            c.execute("UPDATE provider_activations SET enabled=0,revision=revision+1")
+            _cancel_grants(c, vault.auth.clock(), key_only=False)
+            c.execute(
+                "UPDATE provider_activations SET enabled=0,revision=revision+1 WHERE enabled=1"
+            )
             c.execute("UPDATE operation_state SET epoch=epoch+1")
             c.execute("UPDATE notification_configuration SET enabled=0,revision=revision+1")

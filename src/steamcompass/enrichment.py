@@ -18,6 +18,7 @@ from steamcompass.repository import Actor, Store
 SCOPE = "en-US:US"
 # Official enum 0 is Steam purchases only; this existing numeric identity is unchanged.
 REVIEW_SCOPE = "languages=all:review_type=0:purchase_type=0:offtopic=excluded"
+REVIEW_FIELDS = ("review_positive", "review_negative", "review_total", "review_scope")
 BOOLEAN_FIELDS = (
     "single_player",
     "local_multiplayer",
@@ -63,12 +64,24 @@ class PublicObservation:
         moment(self.observed)
         if self.scope != SCOPE or self.source not in (
             "synthetic",
+            "synthetic.valve-deck",
             "steam.reviews",
             "qualified-public",
         ):
             raise ValidationError("unqualified public scope/source")
         if set(self.fields) - set(COLUMNS):
             raise ValidationError("unknown public field")
+        if self.source == "steam.reviews" and (
+            set(self.fields).difference(REVIEW_FIELDS)
+            or any(self.fields.get(k) is None for k in REVIEW_FIELDS[:3])
+        ):
+            raise ValidationError("Steam reviews require a complete aggregate only")
+        if self.source == "synthetic.valve-deck" and set(self.fields) != {"deck"}:
+            raise ValidationError("Deck observations require a separate assessment")
+        if self.source == "qualified-public" and set(self.fields).intersection(
+            ("deck", *REVIEW_FIELDS)
+        ):
+            raise ValidationError("distinct source required for ratings and assessments")
         for name, value in self.fields.items():
             if value is None:
                 continue
@@ -100,6 +113,8 @@ class PublicObservation:
             if name.startswith("review_") and name != "review_scope":
                 integer(value, minimum=0)
         counts = [self.fields.get("review_" + key) for key in ("positive", "negative", "total")]
+        if self.fields.get("review_scope") is not None and counts[2] is None:
+            raise ValidationError("missing review denominator")
         if any(v is not None for v in counts):
             if (
                 any(v is None for v in counts)
@@ -186,7 +201,17 @@ class Enrichment:
     ) -> None:
         integer(appid, 2**32 - 1)
         moment(observed)
-        if state not in ("supported", "none", "private", "denied", "unsupported", "invalid"):
+        if state not in (
+            "supported",
+            "none",
+            "private",
+            "denied",
+            "unsupported",
+            "invalid",
+            "unavailable",
+            "private_or_unavailable",
+            "unsupported_or_unavailable",
+        ):
             raise ValidationError("invalid achievement state")
         if len(definitions) > 5000 or len(progress) > 5000 or set(progress) - set(definitions):
             raise ValidationError("invalid achievement denominator")
@@ -195,7 +220,7 @@ class Enrichment:
             text(title, 256)
         for unlocked, stamp in progress.values():
             if type(unlocked) is not bool or (
-                stamp is not None and (type(stamp) is not int or stamp < 0)
+                stamp is not None and (type(stamp) is not int or stamp < 0 or not unlocked)
             ):
                 raise ValidationError("invalid achievement progress")
         with (
@@ -242,7 +267,7 @@ class Enrichment:
                 # Failure state cannot erase or freshen last-known-good personal progress.
                 return
             if (state == "none" and (definitions or progress)) or (
-                state == "supported" and set(progress) != set(definitions)
+                state == "supported" and (not definitions or set(progress) != set(definitions))
             ):
                 raise ValidationError("incomplete achievement observation")
             c.execute(

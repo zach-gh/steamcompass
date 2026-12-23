@@ -424,7 +424,10 @@ def quarantine(c: sqlite3.Connection, now: float) -> None:
     c.execute("UPDATE notification_configuration SET enabled=0,revision=revision+1")
     c.execute("UPDATE delivery_outbox SET state='cancelled',lease=NULL,outcome='restored'")
     c.execute("UPDATE sync_jobs SET state='cancelled',lease=NULL,fence=fence+1,outcome='cancelled'")
-    c.execute("UPDATE enrichment_jobs SET state='cancelled',lease=NULL,outcome='cancelled'")
+    c.execute("UPDATE sync_health SET outcome='cancelled' WHERE outcome='running'")
+    c.execute(
+        "UPDATE enrichment_jobs SET state='cancelled',lease=NULL,payload=NULL,outcome='cancelled'"
+    )
     c.execute(
         "UPDATE price_jobs SET state='cancelled',lease=NULL,fence=fence+1,outcome='cancelled'"
     )

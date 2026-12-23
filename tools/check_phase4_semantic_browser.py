@@ -74,6 +74,9 @@ def main():
                     assert login.value.status == (200 if js else 303)
                     page.wait_for_url(ORIGIN + "/")
                     page.goto(ORIGIN + "/library/3000000?profile=1&device=1")
+                    answers = page.get_by_text("Report answers and qualification counts")
+                    expect(answers).to_be_visible()
+                    answers.press("Enter")
                     expect(page.get_by_text("configured: favorable", exact=False)).to_be_visible()
                     expect(
                         page.get_by_text("untinkered: insufficient", exact=False)

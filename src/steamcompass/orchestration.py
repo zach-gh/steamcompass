@@ -5,6 +5,7 @@ activation check is inside the same transaction as each protected commit, and th
 mock dispatch separately reserves its installation quota outside write transactions.
 """
 
+import json
 import sqlite3
 from collections.abc import Callable
 
@@ -34,9 +35,37 @@ def guarded_mock(
 
 class ActivatedLibraryJobs(Jobs):
     def bind_activation(self, coordinator: Activations, permit: Permit) -> None:
-        if not self.adapter.synthetic or permit.provider != "steam":
+        if (
+            not self.adapter.synthetic
+            or permit.provider != "steam"
+            or coordinator.store.database is not self.store.database
+            or hasattr(self, "permit")
+        ):
             raise ActivationRefused("actual transport closed")
         self.activation, self.permit = coordinator, permit
+
+    def _authorization(
+        self, c: sqlite3.Connection, actor: Actor, profile: int, scope: Scope
+    ) -> str:
+        return json.dumps(
+            [
+                super()._authorization(c, actor, profile, scope),
+                self.permit.revision,
+                self.permit.principal,
+            ]
+        )
+
+    def _due(self, c: sqlite3.Connection) -> list[sqlite3.Row]:
+        return c.execute(
+            "SELECT * FROM sync_schedules WHERE due<=? AND profile_id=? AND "
+            "principal=? AND scope=?",
+            (
+                self.clock(),
+                self.permit.profile,
+                self.permit.principal,
+                self.permit.operation.removeprefix("steam."),
+            ),
+        ).fetchall()
 
     def _prerequisites(
         self, c: sqlite3.Connection, actor: Actor, profile: int, scope: Scope
@@ -48,6 +77,12 @@ class ActivatedLibraryJobs(Jobs):
             or self.permit.principal != actor.user_id
             or self.permit.operation != scope.consent
         ):
+            raise GuardDenied()
+
+    def _check_key(self, c: sqlite3.Connection) -> None:
+        # Validate inside the transaction. Acquire the vault lock to read the
+        # actual synthetic value only after releasing the database lock.
+        if not hasattr(self, "permit"):
             raise GuardDenied()
         try:
             self.activation.check(
@@ -84,10 +119,18 @@ def library_pump(jobs: ActivatedLibraryJobs) -> Callable[[], int]:
         jobs.recover()
         jobs.tick()
         with jobs.store.database.transaction() as c:
+            permit = jobs.permit
+            if jobs.activation.next_eligible(c, permit) > jobs.clock():
+                return 0
             row = c.execute(
                 "SELECT id FROM sync_jobs WHERE state='pending' AND eligible<=? "
-                "ORDER BY created,id LIMIT 1",
-                (jobs.clock(),),
+                "AND profile_id=? AND principal=? AND scope=? ORDER BY created,id LIMIT 1",
+                (
+                    jobs.clock(),
+                    permit.profile,
+                    permit.principal,
+                    permit.operation.removeprefix("steam."),
+                ),
             ).fetchone()
         if row is None:
             return 0

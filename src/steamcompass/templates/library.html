@@ -1,6 +1,6 @@
 {% extends 'shell.html' %}
 {% macro filter_value(key, value) -%}
-{{ {'context':'Available community context','outcomes_unknown':'Unknown interpreted outcomes','qualified_outcomes':'Qualified outcome evidence','compatible':'Positive outcome evidence','mixed':'Mixed outcome evidence','insufficient':'Insufficient outcome evidence','obsolete':'Obsolete evidence','unknown':'No community evidence'}.get(value,value|capitalize) if key=='community' else value.replace('-',' ')|capitalize }}
+{{ {'context':'Available community context','outcomes_unknown':'Unknown interpreted outcomes','qualified_outcomes':'Qualified outcome evidence','compatible':'Positive outcome evidence','unfavorable':'Unfavorable outcome evidence','mixed':'Mixed outcome evidence','insufficient':'Insufficient outcome evidence','obsolete':'Obsolete evidence','unknown':'No community evidence'}.get(value,value|capitalize) if key=='community' else value.replace('-',' ')|capitalize }}
 {%- endmacro %}
 {% macro personal(g) -%}
 {{ g.status.replace('-',' ')|capitalize }}{% if g.priority %} · Priority {{ g.priority }}{% endif %}{% if g.excluded %} · Excluded from picks{% endif %}
@@ -13,7 +13,7 @@ Deck · {{ (g.deck or 'unknown')|capitalize }}{{ warning(g, 'deck') }}<br>
 Native Linux · {{ 'Unknown' if g.native_linux is none else 'Yes' if g.native_linux else 'No' }}{{ warning(g, 'native_linux') }}
 {%- endmacro %}
 {% macro community(g) -%}
-Community · {{ (g.community_count|string + ' local report occurrences') if g.community_count is not none else 'Unknown' }}{% if g.community_count is not none and g.community_outcome is none %} · Outcomes unknown{% endif %}
+Community · {{ (g.community_count|string + ' local report occurrences') if g.community_count is not none else 'Unknown' }}{% if g.community_count is not none and g.community_outcome is none %} · Outcomes unknown{% endif %}{% if g.community_stale %} · Stale (over 365 days){% endif %}
 {%- endmacro %}
 {% block content %}
 <div class="page-heading">

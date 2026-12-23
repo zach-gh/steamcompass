@@ -1,0 +1,108 @@
+{
+  "base": "322034f",
+  "environment": "Local Python 3.14, installed noneditable wheel, synthetic inputs only",
+  "baseline": {
+    "count": 1514
+  },
+  "regression": {
+    "count": 1585,
+    "added": 71,
+    "missing": 0,
+    "passed": 1585,
+    "skipped": 0,
+    "warnings": [
+      "Python 3.14 forkpty deprecation in existing authored hidden-terminal test"
+    ]
+  },
+  "guarded_chromium": [
+    "check_browser",
+    "check_phase2b_browser",
+    "check_phase3_browser",
+    "check_phase4_browser",
+    "check_phase4_semantic_browser",
+    "check_qualification_browser",
+    "check_semantic_browser",
+    "check_steam_browser"
+  ],
+  "static_firefox": "Layout only, shutdown timed out",
+  "installed_wall_rehearsal": [
+    {
+      "VmHWM": 112.11,
+      "VmRSS": 108.02,
+      "backup_bytes": 0,
+      "cpu_s": 0.0,
+      "db_bytes": 14098432,
+      "elapsed_s": 0.0,
+      "event": "start",
+      "mode": "wall-smoke",
+      "size": 10000,
+      "timings": {}
+    },
+    {
+      "VmHWM": 119.27,
+      "VmRSS": 119.27,
+      "backup_bytes": 14282752,
+      "backups_verified": 1,
+      "cpu_s": 29.85,
+      "day": 1,
+      "db_bytes": 14282752,
+      "elapsed_s": 90.12,
+      "event": "cycle",
+      "expired": 0,
+      "forced_busy_recovered": 1,
+      "interrupted": 1,
+      "mock_retries": 0,
+      "mode": "wall-smoke",
+      "partial_results": 0,
+      "timings": {
+        "daily_work": {
+          "max_ms": 71851.13,
+          "n": 1,
+          "p95_ms": 71851.13
+        },
+        "denied": {
+          "max_ms": 41.94,
+          "n": 482,
+          "p95_ms": 5.81
+        },
+        "detail": {
+          "max_ms": 26.66,
+          "n": 482,
+          "p95_ms": 6.59
+        },
+        "discover": {
+          "max_ms": 41.59,
+          "n": 482,
+          "p95_ms": 32.48
+        },
+        "filter": {
+          "max_ms": 40.78,
+          "n": 482,
+          "p95_ms": 15.03
+        },
+        "library": {
+          "max_ms": 46.7,
+          "n": 482,
+          "p95_ms": 13.08
+        }
+      },
+      "verified_alerts": 1
+    },
+    {
+      "VmHWM": 119.35,
+      "VmRSS": 119.35,
+      "backup_bytes": 14282752,
+      "cpu_s": 30.05,
+      "db_bytes": 14282752,
+      "elapsed_s": 90.32,
+      "event": "finished",
+      "mode": "wall-smoke",
+      "restored_under_hold": true,
+      "timings": {}
+    }
+  ],
+  "seven_day_exercise": false,
+  "live_requests": 0,
+  "hosted_checks": "See GitHub Actions run for this commit",
+  "identity_check": "Multiset comparison of sorted pytest -q --collect-only node IDs against 322034f"
+}

@@ -15,6 +15,10 @@ SteamCompass is a planned self-hosted gaming library intelligence dashboard for 
 
 ## Project status
 
+[Practical v1.0 integration status](docs/phase-5-integration/README.md) · Offline features frozen at `322034f`. Steam sync, aggregate reviews, community evidence and non-pricing notifications remain required. Saved targets and preferences stay in v1.0. Commercial pricing and automated deal alerts are provisional v1.1. [Accepted allocation](docs/V1-ACCEPTANCE-SPEC.md#current-release-allocation). Live activation, deployment and release remain on hold.
+
+### Earlier checkpoints
+
 Current direction (December 10, 2026 Eastern). [Mojito delivery checkpoint](docs/PHASE-5-MOJITO-CHECKPOINT.md) prioritizes a provider-disabled LAN milestone and keeps the finite private ITAD pricing check separately gated. Awcachy connected-preview work is paused. Mojito first-start, deployment and public v1.0 remain held.
 
 Current review package (December 9, 2026 Eastern). The [five scoped IPv4 reads](docs/PHASE-5-HTTPS-IPV4-SCOPED-REVIEW.md) close the recorded decoding gap. The [original preparation report](docs/PHASE-5-HTTPS-PREPARATION-RESULTS.md) retains its INCOMPLETE receipt. Acquisition, installation and connected launch remain HOLD.

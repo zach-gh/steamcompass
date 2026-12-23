@@ -119,9 +119,13 @@ class CompatibilityAlerts(Backlog):
             ).fetchall()
             if len(rules) > 1000:
                 raise ValidationError("bounded rule evaluation exceeded")
+            targets: dict[int, list[int]] = {}
             for rule in rules:
-                if len(projections) > 32:
-                    raise ValidationError("bounded device evaluation exceeded")
+                targets.setdefault(rule["device_id"], []).append(rule["appid"])
+            if len(targets) > 32:
+                raise ValidationError("bounded device evaluation exceeded")
+            now = self.auth.clock()
+            for rule in rules:
                 try:
                     self.store._authorize(c, Actor(rule["principal"], self.store._authority), pid)
                     if rule["authority"] != json.dumps(
@@ -154,7 +158,7 @@ class CompatibilityAlerts(Backlog):
                     continue
                 if device["id"] not in projections:
                     projections[device["id"]] = community_projection(
-                        c, pid, host, self.auth.clock()
+                        c, pid, host, now, appids=targets[device["id"]]
                     )
                 ev = projections[device["id"]].get(rule["appid"])
                 state = observation(ev)
@@ -202,7 +206,6 @@ class CompatibilityAlerts(Backlog):
                             continue
                     episode += 1
                     eid = uuid4().hex
-                    now = self.auth.clock()
                     c.execute(
                         "INSERT INTO notification_events VALUES(?,?,?,'compatibility',?)",
                         (eid, pid, rule["appid"], now),

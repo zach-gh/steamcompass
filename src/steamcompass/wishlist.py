@@ -550,12 +550,23 @@ def apply_snapshot(c: sqlite3.Connection, pid: int, snap: Snapshot) -> None:
         return
     # Equal-time partial pages may repeat positives, but never silently change their
     # attributes or add a positive contradicting an authoritative complete head.
+    positives = []
     for aid, priority, added in snap.rows:
         prior = c.execute(
             "SELECT present,priority,added,observed FROM wishlist_sources WHERE profile_id=? "
             "AND appid=? AND source='steam' AND scope=?",
             (pid, aid, snap.scope),
         ).fetchone()
+        if prior and not snap.authoritative:
+            if prior["observed"] > snap.observed:
+                continue
+            if prior["present"]:
+                # A sparse page can confirm membership without re-stating attributes.
+                # Do not carry these across an observed absence and later re-add.
+                if priority is None:
+                    priority = prior["priority"]
+                if added is None:
+                    added = prior["added"]
         if (
             prior
             and prior["observed"] == snap.observed
@@ -564,17 +575,12 @@ def apply_snapshot(c: sqlite3.Connection, pid: int, snap: Snapshot) -> None:
             raise ValidationError("conflicting equal-time wishlist source row")
         if head and head[0] == snap.observed and (not prior or not prior["present"]):
             raise ValidationError("partial snapshot conflicts with complete head")
+        positives.append((aid, priority, added))
     if head and snap.observed <= head[0]:
         if snap.observed == head[0] and snap.authoritative and digest != head[1]:
             raise ValidationError("conflicting equal-time wishlist snapshot")
         return
-    affected = {
-        r[0]
-        for r in c.execute(
-            "SELECT appid FROM wishlist_sources WHERE profile_id=? AND source='steam' AND scope=?",
-            (pid, snap.scope),
-        )
-    } | {r[0] for r in snap.rows}
+    affected = {r[0] for r in positives}
     if snap.authoritative:
         # Older partial positives must not overwrite newer source membership either.
         latest = c.execute(
@@ -584,13 +590,21 @@ def apply_snapshot(c: sqlite3.Connection, pid: int, snap: Snapshot) -> None:
         ).fetchone()[0]
         if latest is not None and latest >= snap.observed:
             raise ValidationError("snapshot predates or conflicts with source observations")
-        present = {r[0] for r in snap.rows}
+        removed = {
+            r[0]
+            for r in c.execute(
+                "SELECT appid FROM wishlist_sources WHERE profile_id=? AND source='steam' "
+                "AND scope=? AND present=1",
+                (pid, snap.scope),
+            )
+        } - affected
         c.executemany(
             "UPDATE wishlist_sources SET present=0,observed=? WHERE profile_id=? "
             "AND source='steam' AND scope=? AND appid=?",
-            [(snap.observed, pid, snap.scope, aid) for aid in affected - present],
+            [(snap.observed, pid, snap.scope, aid) for aid in removed],
         )
-    for aid, priority, added in snap.rows:
+        affected.update(removed)
+    for aid, priority, added in positives:
         c.execute(
             "INSERT INTO wishlist(profile_id,appid,manual,changed) VALUES(?,?,0,?) "
             "ON CONFLICT(profile_id,appid) DO NOTHING",

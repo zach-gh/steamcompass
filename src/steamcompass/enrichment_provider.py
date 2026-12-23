@@ -33,6 +33,8 @@ class Reply:
 def review_summary(appid: int, data: Any, observed: float) -> PublicObservation:
     try:
         wrapper = data["response"]
+        if "appid" in wrapper and integer(wrapper["appid"], 2**32 - 1) != appid:
+            raise ValidationError("review identity mismatch")
         summary = wrapper["query_summary"]
         counts = {
             f"review_{key}": summary[f"total_{key}" if key != "total" else "total_reviews"]
@@ -81,6 +83,8 @@ def achievement_progress(
             stamp = row.get("unlocktime")
             if stamp is not None:
                 integer(stamp, 253402300799, minimum=0)
+                if stamp and not unlocked:
+                    raise ValidationError("locked achievement has an unlock time")
             progress[name] = (bool(unlocked), stamp if stamp else None)
         if set(progress) != set(definitions):
             raise ValidationError("incomplete achievement denominator")
@@ -114,6 +118,8 @@ class EnrichmentAdapter:
             if kind == "reviews":
                 params.update(
                     languages=["all"],
+                    filter=0,
+                    display_language="english",
                     review_type=0,
                     purchase_type=0,
                     num_per_page=1,
@@ -122,22 +128,45 @@ class EnrichmentAdapter:
                 params = {"input_json": json.dumps(params, separators=(",", ":"))}
             else:
                 text(synthetic_key, 128)
-                params.update(key=synthetic_key, l="english")
+                params.update(l="english")
                 if kind == "achievements":
                     steamid(sid)
                     params["steamid"] = sid
-            reply = asyncio.run(self._request(kind, params))
+            reply = asyncio.run(
+                self._request(kind, params, "" if kind == "reviews" else synthetic_key)
+            )
             if reply.state != "available":
                 return reply
             if kind == "reviews":
+                if not isinstance(reply.data.get("response"), dict) or not reply.data[
+                    "response"
+                ].get("query_summary"):
+                    return Reply("unavailable", reply.observed)
                 data = dict(review_summary(appid, reply.data, reply.observed).fields)
             elif kind == "schema":
-                data = achievement_schema(reply.data)
+                game = reply.data.get("game")
+                if not isinstance(game, dict):
+                    return Reply("unsupported_or_unavailable", reply.observed)
+                if "appid" in game and integer(game["appid"], 2**32 - 1) != appid:
+                    raise ValidationError("achievement schema identity mismatch")
+                stats = game.get("availableGameStats")
+                if stats == {}:
+                    # Require the second, explicit successful empty result too.
+                    data = {}
+                elif isinstance(stats, dict) and "achievements" in stats:
+                    data = achievement_schema(reply.data)
+                else:
+                    return Reply("unsupported_or_unavailable", reply.observed)
             else:
                 wrapper = reply.data["playerstats"]
+                if wrapper.get("steamID") not in (None, sid) or (
+                    wrapper.get("gameID") is not None
+                    and integer(wrapper["gameID"], 2**32 - 1) != appid
+                ):
+                    raise ValidationError("achievement identity mismatch")
                 rows = wrapper.get("achievements")
                 if wrapper.get("success") is not True:
-                    return Reply("private", reply.observed)
+                    return Reply("private_or_unavailable", reply.observed)
                 if not isinstance(rows, list) or len(rows) > 5000:
                     raise ValidationError("invalid achievement rows")
                 data = {
@@ -156,12 +185,15 @@ class EnrichmentAdapter:
         except Exception:
             return Reply("unavailable", self.clock())
 
-    async def _request(self, kind: str, params: dict[str, Any]) -> Reply:
+    async def _request(self, kind: str, params: dict[str, Any], key: str) -> Reply:
+        headers = {"accept": "application/json", "accept-encoding": "identity"}
+        if key:
+            headers["x-webapi-key"] = key
         request = RedactedRequest(
             "GET",
             ENDPOINTS[kind],
             params=params,
-            headers={"accept": "application/json", "accept-encoding": "identity"},
+            headers=headers,
             extensions={"timeout": {"connect": 3.0, "read": 3.0, "write": 3.0, "pool": 1.0}},
         )
         response = None
@@ -175,15 +207,17 @@ class EnrichmentAdapter:
                     return Reply("timeout", now)
                 if response.status_code in (401, 403):
                     return Reply("denied", now)
-                if response.status_code in (429, 503):
+                if response.status_code == 429 or 500 <= response.status_code <= 599:
                     delay = retry_after(response.headers.get("retry-after"), now)
                     return Reply(
                         "rate_limited" if response.status_code == 429 else "transient",
                         now,
-                        retry=max(60.0, min(86400.0, delay or 60.0)),
+                        retry=max(60.0, delay or 60.0),
                     )
                 if response.status_code == 404:
-                    return Reply("unsupported", now)
+                    return Reply(
+                        "unsupported" if kind == "reviews" else "unsupported_or_unavailable", now
+                    )
                 if response.status_code != 200:
                     return Reply("unavailable", now)
                 if (

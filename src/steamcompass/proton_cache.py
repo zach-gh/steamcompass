@@ -512,8 +512,17 @@ def _publish(staging: Path, cache: Path) -> None:
 def ordinary_cache_allowed(c: sqlite3.Connection, prefix: str = "") -> bool:
     """Fail closed on real qualification generations in ordinary instances."""
     try:
-        m = json.loads(c.execute("SELECT value FROM " + prefix + "manifest").fetchone()[0])
+        if prefix not in ("", "report_cache."):
+            return False
+        rows = c.execute(f"SELECT value FROM {prefix}manifest LIMIT 2").fetchall()
+        if len(rows) != 1:
+            return False
+        m = json.loads(rows[0][0])
         if not isinstance(m, dict):
+            return False
+        version = c.execute(f"PRAGMA {prefix}user_version").fetchone()[0]
+        expected = {1: "sc-synthetic-v1", 2: 2, 3: "sc-proton-outcomes-v3", 5: 5}
+        if version not in expected or m.get("schema") != expected[version]:
             return False
         if m.get("schema") == 5:
             from steamcompass.restricted_outcomes import validate
@@ -528,11 +537,20 @@ def ordinary_cache_allowed(c: sqlite3.Connection, prefix: str = "") -> bool:
         if m.get("schema") == 2:
             validate_manifest(c, m, prefix=prefix)
             return m.get("synthetic") is True
+        c.execute(f"SELECT appid,stamp,outcome,n FROM {prefix}reports LIMIT 0")
         return bool(
             m.get("schema") == "sc-synthetic-v1"
             and str(m.get("identity", "")).startswith("synthetic:")
         )
-    except (sqlite3.Error, TypeError, ValueError, IndexError):
+    except (
+        sqlite3.Error,
+        TypeError,
+        ValueError,
+        IndexError,
+        KeyError,
+        RecursionError,
+        AttributeError,
+    ):
         return False
 
 
@@ -545,9 +563,20 @@ def evidence(cache: Path, appid: int, now: float) -> dict[str, Any] | None:
     try:
         if not ordinary_cache_allowed(c):
             return None
-        m = json.loads(c.execute("SELECT value FROM manifest").fetchone()[0])
+        return field_evidence(c, appid, now, attached=False)
+    finally:
+        c.close()
+
+
+def field_evidence(
+    c: sqlite3.Connection, appid: int, now: float, *, attached: bool
+) -> dict[str, Any] | None:
+    prefix = "report_cache." if attached else ""
+    try:
+        m = json.loads(c.execute(f"SELECT value FROM {prefix}manifest").fetchone()[0])
         r = c.execute(
-            "SELECT total,latest,distinct_content,earliest FROM app_summary WHERE appid=?", (appid,)
+            f"SELECT total,latest,distinct_content,earliest FROM {prefix}app_summary WHERE appid=?",
+            (appid,),
         ).fetchone()
         if not r:
             return None
@@ -555,7 +584,7 @@ def evidence(cache: Path, appid: int, now: float) -> dict[str, Any] | None:
             v[0]
             for v in c.execute(
                 'SELECT DISTINCT execution||" / "||variant||" / "||version '
-                "FROM groups WHERE appid=? ORDER BY 1 LIMIT 12",
+                f"FROM {prefix}groups WHERE appid=? ORDER BY 1 LIMIT 12",
                 (appid,),
             )
         ]
@@ -578,7 +607,8 @@ def evidence(cache: Path, appid: int, now: float) -> dict[str, Any] | None:
                     )
                 )
                 for row in c.execute(
-                    "SELECT execution,variant,version,os,gpu,sum(n) FROM groups WHERE appid=? "
+                    f"SELECT execution,variant,version,os,gpu,sum(n) FROM {prefix}groups "
+                    "WHERE appid=? "
                     "GROUP BY execution,variant,version,os,gpu "
                     "ORDER BY sum(n) DESC,execution,variant,version,os,gpu LIMIT 12",
                     (appid,),
@@ -602,8 +632,6 @@ def evidence(cache: Path, appid: int, now: float) -> dict[str, Any] | None:
         }
     except (sqlite3.Error, KeyError, TypeError, ValueError, OverflowError):
         return None
-    finally:
-        c.close()
 
 
 def validate_manifest(

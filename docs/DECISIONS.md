@@ -1,5 +1,15 @@
 # Decision log
 
+## D-064 — Practical v1.0 and offline feature freeze (accepted 2026-12-23)
+
+The maintainer accepts `322034f` and [Option B](phase-5-sustained/README.md) with the [revised allocation](V1-ACCEPTANCE-SPEC.md#current-release-allocation). This decision supersedes earlier allocations only for unqualified commercial pricing, historical pricing and automatic pricing alerts. Preserve PRICE-01, the pricing portion of ALERT-01, D-010 and all existing code, evidence and eligibility standards for provisional v1.1. The private ITAD result confers no general access. Keep inactive preferences honest. Qualified local observations require explicit periods and comparability. Unverified reports cannot drive action, verified rankings or low claims.
+
+Ordinary authorized library and aggregate review integrations, community compatibility and non-pricing alerts remain mandatory along with offline capabilities, privacy, security, recovery and supported Linux and Unraid installations. Keep E-1/2/4/5 open individually through integration completion. Preserve E-3, E-6 and N-1 dispositions. The offline feature set is frozen. Permit integration work and necessary UI, material defects, accessibility, justified performance, integrity, reliability, security, recovery and operational completion. Defer cosmetic and unrelated changes.
+
+This does not authorize network activity, actual licensed data selection, communication, deployment or release. All spent authorities and operational holds survive. See the [integration record](phase-5-integration/README.md).
+
+## Historical decisions
+
 ## D-001 — Name and repository (accepted, 2026-11-29)
 
 SteamCompass; public independent repository, MIT license. Preserve notices for any separately approved third-party dependencies. Do not use Valve branding in a way that implies affiliation.

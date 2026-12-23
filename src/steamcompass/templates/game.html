@@ -48,6 +48,7 @@
 <section class="panel">
 <h2>Metadata & reviews</h2>
 <p>{{ g.review_label }}</p>
+{% if concept and s.role=='admin' %}<a href="/steam?profile={{ pid }}&amp;appid={{ g.appid }}#reviews">Check demo reviews & achievements →</a>{% endif %}
 <p>Genres: {{ g.genres|join(', ') if g.genres is not none else 'Unknown' }}</p>
 <dl class="fact-list">
 {% for key,label in [('single_player','Single-player'),('local_multiplayer','Local multiplayer'),('online_multiplayer','Online multiplayer'),('local_coop','Local co-op'),('online_coop','Online co-op'),('native_linux','Native Linux')] %}
@@ -90,26 +91,32 @@
 <p class="muted">{{ 'Steam Deck' if fact.field=='deck' else 'Native Linux' }} · {{ fact.source }} · {{ fact.freshness }} · {{ fact.date }}{% if fact.conflicted %} · Conflicting evidence, showing retained value{% endif %}</p>
 {% endfor %}
 <p class="muted">Valve retrieval is unqualified and disabled. Unknown or failed retrieval never means Unsupported.</p>
-<h3>Community evidence</h3>
+<h3 id="community-evidence">Community evidence</h3>
+{% if community %}
+<p class="muted">{% if not licensed_notice or licensed_notice.authored %}Synthetic reports for testing. {% endif %}Suitability uses matching reports from the last 365 days. For streaming, the host runs the game. Community reports cannot verify Steam Deck support.</p>
+{% if community.stale %}<p>Stale evidence · No recent reports for this game. Historical counts are shown for context.</p>{% endif %}
+{% endif %}
 {% if selected_suitability %}
-<p>{{ selected_suitability }}</p>
+<p>Selected device · <strong>{{ selected_suitability }}</strong></p>
 {% if selected_evidence and selected_evidence.questions %}
-<p class="muted">Provisional local interpretation · {{ selected_evidence.generation }} · {{ selected_evidence.relevant_occurrences }} recent relevant occurrences · {{ selected_evidence.relevant_canonical }} canonical contents. No independent contributor or performance claim.</p>
-<p class="muted">Matching uses coarse OS family, GPU vendor and execution/Proton variant. Exact OS release, GPU model and driver are not matched. An explicitly selected Proton version is matched; otherwise versions within that variant are pooled. Hardware-specific and handheld suitability remain unknown.</p>
-<p class="muted">Qualified configured subjective reports: favorable {{ selected_evidence.favorable }} · unfavorable {{ selected_evidence.unfavorable }}. Explicit prerequisite failures {{ selected_evidence.adverse_prerequisites }} · contradictory observations {{ selected_evidence.conflicts }}. Literal answers below remain independent.</p>
+<p>Provisional local interpretation · {{ selected_evidence.relevant_occurrences }} recent relevant occurrences · {{ selected_evidence.relevant_canonical }} canonical contents. No independent contributor or performance claim.</p>
 <details><summary>Observation chronology and interpretation</summary>
-<p>Latest context {{ selected_evidence.latest_context }} · latest qualified subjective {{ selected_evidence.latest_qualified }} · latest applicable adverse prerequisite {{ selected_evidence.latest_adverse }}. Imported {{ selected_evidence.published_at }} · retrieval {{ selected_evidence.retrieved_at or 'Authored fixture' }} · policy {{ selected_evidence.policy }}. Import and retrieval times never supply a compatibility-change watermark.</p>
+<p class="muted help">Matching uses coarse OS family, GPU vendor and execution/Proton variant. Exact OS release, GPU model and driver are not matched. An explicitly selected Proton version is matched; otherwise versions within that variant are pooled. Hardware-specific and handheld suitability remain unknown.</p>
+<p class="muted">Qualified configured subjective reports: favorable {{ selected_evidence.favorable }} · unfavorable {{ selected_evidence.unfavorable }}. Explicit prerequisite failures {{ selected_evidence.adverse_prerequisites }} · contradictory observations {{ selected_evidence.conflicts }}. Literal answers below remain independent.</p>
+<p>Latest context {{ selected_evidence.latest_context|utc_date if selected_evidence.latest_context else 'Unknown' }} · latest qualified subjective {{ selected_evidence.latest_qualified|utc_date if selected_evidence.latest_qualified else 'Unknown' }} · latest applicable adverse prerequisite {{ selected_evidence.latest_adverse|utc_date if selected_evidence.latest_adverse else 'Unknown' }}. Imported {{ selected_evidence.published_at|utc_date if selected_evidence.published_at is number else selected_evidence.published_at }} · retrieval {{ selected_evidence.retrieved_at or 'Authored fixture' }} · policy {{ selected_evidence.policy }}. Import and retrieval times do not count as new observations.</p>
 </details>
+<details><summary>Report answers and qualification counts</summary>
 {% for question, result in selected_evidence.questions.items() %}
-<p>{{ question }}: {{ result.state }} · Qualified yes {{ result.qualified_answers.yes }} / no {{ result.qualified_answers.no }} · {{ result.qualified }} qualified occurrences ({{ result.canonical_qualified }} canonical; yes {{ result.canonical_qualified_answers.yes }} / no {{ result.canonical_qualified_answers.no }}).</p>
+<p{% if loop.first %} class="help"{% endif %}>{{ question }}: {{ result.state }} · Qualified yes {{ result.qualified_answers.yes }} / no {{ result.qualified_answers.no }} · {{ result.qualified }} qualified occurrences ({{ result.canonical_qualified }} canonical; yes {{ result.canonical_qualified_answers.yes }} / no {{ result.canonical_qualified_answers.no }}).</p>
 <p class="muted">Literal answers: Yes {{ result.answers.yes }} · No {{ result.answers.no }} · Unknown {{ result.answers.unknown }} · Conflicting {{ result.answers.conflict }} · Inapplicable {{ result.answers.inapplicable }}. Outside qualification: {{ result.unqualified }} occurrences / {{ result.canonical_unqualified }} canonical. Question classification does not replace the overall assessment above.</p>
 {% endfor %}
+</details>
 {% endif %}
 {% endif %}
 {% if community %}
-<p>{% if community.v3 %}All-context summary: {% endif %}{{ community.state }} · {% if community.field_only %}Report occurrences: {{ community.total }}{% else %}{{ community.total }} retained observations{% endif %}</p>
+<p>{% if community.v3 %}All contexts · {% else %}{{ community.state }} · {% endif %} {% if community.field_only %}Report occurrences: {{ community.total }}{% else %}{{ community.total }} retained observations{% endif %}</p>
 {% if community.v3 %}
-<p>Provisional authored outcomes. {% if selected_suitability %}The selected device interpretation is shown above.{% else %}Select a matching desktop device to inspect question-level evidence.{% endif %}</p>
+<p>{% if licensed_notice and not licensed_notice.authored %}Local interpretation of licensed reports. {% else %}Provisional authored outcomes. {% endif %}{% if selected_suitability %}The selected device interpretation is shown above.{% else %}Select a matching desktop device to inspect question-level evidence.{% endif %}</p>
 {% elif not community.field_only %}
 <p>Works: {{ community.counts.works }} · Problems: {{ community.counts.problems }} · Fails: {{ community.counts.fails }}</p>
 {% else %}
@@ -122,10 +129,10 @@
 <p class="muted">Execution context describes the reports, not successful operation or suitability for your device.</p>
 </details>
 {% endif %}
-<p class="muted">Latest evidence: {{ community.date }} · {{ community.generation }} · Context (up to 12 groups): {{ community.versions|join(', ') }}. {{ community.attribution }}. <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noreferrer noopener" target="_blank">Database license</a> · <a href="{{ community.method_url|default('https://github.com/zach-gh/steamcompass/blob/fe0cb49c521ab2ca3a55c08ccfdd479e6c6ad6f4/docs/PROTONDB-LICENSED-CACHE.md') }}" rel="noreferrer noopener" target="_blank">Source and reproduction method</a> · <a href="https://opendatacommons.org/licenses/dbcl/1-0/" rel="noreferrer noopener" target="_blank">Contents license</a>
+<p class="muted">Latest evidence: {{ community.observed|utc_date if community.observed else community.date }} · {{ community.generation }}{% if community.versions %} · Context (up to 12 groups): {{ community.versions|join(', ') }}{% endif %}. {{ community.attribution }}. <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noreferrer noopener" target="_blank">Database license</a> · <a href="{{ community.method_url|default('https://github.com/zach-gh/steamcompass/blob/fe0cb49c521ab2ca3a55c08ccfdd479e6c6ad6f4/docs/PROTONDB-LICENSED-CACHE.md') }}" rel="noreferrer noopener" target="_blank">Source and reproduction method</a> · <a href="https://opendatacommons.org/licenses/dbcl/1-0/" rel="noreferrer noopener" target="_blank">Contents license</a>
 </p>
 {% else %}
-<p>No qualified local report generation available.</p>
+<p>No qualified community reports available for this game. You can still record your own device assessment.</p>
 {% endif %}
 <p class="muted">SteamCompass local analysis is independent of Valve assessments and official ProtonDB tiers. No performance guarantee.</p>
 <a href="https://www.protondb.com/app/{{ g.appid }}" rel="noreferrer noopener" target="_blank">View ProtonDB source ↗</a>
@@ -133,9 +140,10 @@
 <section class="panel">
 <h2>Achievements</h2>
 {% if achievement %}
-<p>{{ achievement.unlocked }} / {{ achievement.total }} unlocked{% if achievement.total %} · {{ (100*achievement.unlocked/achievement.total)|round(1) }}%{% else %} · No achievements established{% endif %}
-</p>
-<p class="muted">Profile-specific Steam achievement observation · {{ achievement.observed }}.</p>
+{% if achievement.total %}
+<p>{{ achievement.unlocked }} / {{ achievement.total }} unlocked · {{ (100*achievement.unlocked/achievement.total)|round(1) }}%</p>
+{% else %}<p>No achievements listed for this game.</p>{% endif %}
+<p class="muted">Profile-specific Steam achievement observation · {{ achievement.observed|utc_date }}.</p>
 {% else %}
 <p>Unavailable. No supported observation for this profile and game.</p>
 {% endif %}
@@ -144,7 +152,7 @@
 <section class="panel">
 <h2>Refresh status</h2>
 {% for h in health %}
-<p>{{ h.kind }} · {{ h.outcome }} · Last attempt: {{ h.last_attempt }} · Last success: {{ h.last_success if h.last_success is not none else 'Never' }}</p>
+<p>{{ h.kind }} · {{ h.outcome|replace("_"," ") }} · Last attempt {{ h.last_attempt|utc_date }} · Last success {{ h.last_success|utc_date if h.last_success is not none else 'Never' }}</p>
 {% else %}
 <p>No enrichment refresh recorded.</p>
 {% endfor %}

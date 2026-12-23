@@ -1,5 +1,11 @@
 # Roadmap
 
+## Current milestones · 23 December 2026
+
+[Practical v1.0](V1-ACCEPTANCE-SPEC.md#current-release-allocation) freezes the offline feature set. Complete ordinary Steam sync, aggregates and community compatibility, resolve E-1/2/4/5 individually, then qualify the exact build, security, recovery, Linux and Unraid targets. Preserve prior evidence within scope. Provisional 1.1 resumes PRICE-01 and automated price alerts under existing verification and authorization gates. See [integration status](phase-5-integration/README.md).
+
+## Historical milestones
+
 Latest evidence (December8,2026 Eastern): [NE-1A INCOMPLETE findings and NE-1B preparation](PHASE-5-NE1-RESULTS.md). One bounded read-only inspection completed with retained caps/races and three inspector defects; no repeat was performed. Exact VM-only fixture/controller/network artifacts remain closed and unapproved. [Official remediation recommendation](PHASE-5-NE1-ADVISORY-RECOMMENDATION.md) grants no waiver/deadline. First-start stays NO-GO; no VM, runtime, probe or host configuration operation is authorized.
 
 Current controller review: accepted4bc7850 is preparation only. Strict status parsing and independent guardian/lease/start serialization are implemented with closed host entrypoints and nonroot scratch-process evidence. [Bounded next-evidence plan](PHASE-5-FIRST-START-NEXT-EVIDENCE.md) is proposed, unexecuted. Source inspection corrects the earlier assumption: stock Engine startup invokes `runc features`; vulnerable-function/live reachability remains distinct. No operational waiver or active advisory deadline exists. First-start stays NO-GO; no privileged inspection/rehearsal, runtime, network or firewall operation is authorized.

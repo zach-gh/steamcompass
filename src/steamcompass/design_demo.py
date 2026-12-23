@@ -120,4 +120,7 @@ def serve_demo(secret: str, listener: socket.socket) -> None:
             server_header=False,
             access_log=False,
         )
-        uvicorn.Server(configuration).run(sockets=[listener])
+        from steamcompass.demo_steam import demo_worker
+
+        with demo_worker(database, key_directory):
+            uvicorn.Server(configuration).run(sockets=[listener])

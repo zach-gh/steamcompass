@@ -49,6 +49,8 @@ def test_review_contract_and_no_raw_records():
     assert params == dict(
         appid=3000000,
         languages=["all"],
+        filter=0,
+        display_language="english",
         review_type=0,
         purchase_type=0,
         num_per_page=1,
@@ -85,7 +87,7 @@ def test_http_failures(status, state):
     )
     reply = adapter.fetch("reviews", 3000000)
     assert reply.state == state
-    assert reply.retry <= 86400
+    assert reply.retry == (999999 if status in (429, 503) else 0)
 
 
 def test_timeout_malformed_body_and_content_type():

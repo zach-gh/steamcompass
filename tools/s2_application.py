@@ -1,7 +1,7 @@
 """Attended S-2 integration of the finite exchange and real SQLite job lifecycle.
 
-Never imported by the application. The encrypted workspace and the terminal/peer
-binding are independently closed. No credential is persisted between windows.
+Never imported by the application. Only the active authorized operator session
+binds the encrypted handoff, terminal and peer. No credential is persisted between windows.
 """
 
 import secrets
@@ -18,15 +18,16 @@ from steamcompass.steam import library_request, normalize
 from steamcompass.stewardship import NOTICE_VERSION, cancel_steam
 from tools.qualification_runtime import Refused
 from tools.s2_exchange import Comparison, attended
+from tools.s2_memory import HEADER, MemoryStore
 from tools.s2_window import ORDER, require
 
 EDIT = {"note": "Temporary comparison", "status": "in-progress", "priority": 2, "tags": ["quiet"]}
 
 
 def _workspace(window):
-    # A future run needs a separately attested disposable encrypted location, bound
-    # to this authorization and protected independently even on supervisor loss.
-    raise Refused()
+    from tools.s2_operator import session
+
+    return session(window).database
 
 
 class _Finite:
@@ -67,7 +68,8 @@ class _AttendedJobs(Jobs):
         require(scope in (Scope(), Scope("recent")))
         require(c.execute("SELECT maintenance FROM operation_state").fetchone()[0] == 0)
         require(
-            c.execute("SELECT steamid FROM steam_profiles").fetchall()[0][0] == self.window.owner
+            c.execute("SELECT steamid FROM steam_profiles WHERE id=1").fetchone()[0]
+            == self.window.owner
         )
         for permission in ("local.profile", scope.consent):
             require(
@@ -169,14 +171,18 @@ def _run(jobs, exchange, second):
 
 # Contains private minutes, not encrypted by this file format. The mandatory
 # outer workspace handles encryption, expiry and destruction after either exit.
-_HANDOFF = struct.Struct("!4sIQQ32s")
+_HANDOFF = HEADER
 _NAME = "s2-comparison.bin"
 
 
 def _baseline(database):
     try:
-        with directory(database.path.parent) as parent:
-            data = read_file(parent, _NAME)
+        if isinstance(database, MemoryStore):
+            data = database.handoff
+            require(data is not None)
+        else:
+            with directory(database.path.parent) as parent:
+                data = read_file(parent, _NAME)
         version, appid, total, recent, seal = _HANDOFF.unpack(data)
         require(version == b"SC02" and 0 < recent <= total and appid > 0)
         return Comparison(appid, total, recent, seal)
@@ -211,13 +217,12 @@ def observe(window):
         if not second:
             # Publish only after the operator comparison and final receipt.
             item = exchange.comparison
-            with directory(database.path.parent) as parent:
-                publish(
-                    parent,
-                    _NAME,
-                    _HANDOFF.pack(b"SC02", item.appid, item.total, item.recent, item.seal),
-                    initial=True,
-                )
+            data = _HANDOFF.pack(b"SC02", item.appid, item.total, item.recent, item.seal)
+            if isinstance(database, MemoryStore):
+                database.handoff = data
+            else:  # legacy disposable fixture adapter only
+                with directory(database.path.parent) as parent:
+                    publish(parent, _NAME, data, initial=True)
         succeeded = True
         return exchange.comparison
     finally:

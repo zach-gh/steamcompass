@@ -2,7 +2,7 @@
 
 ## Current milestones · 23 December 2026
 
-1. **Private owner** · Use the [Stage 0 review](phase-5-beta/eligibility.md) to settle application registration, notices and the attended comparison. Qualify [S-2](phase-5-beta/s2.md) on disposable storage under separate authority. In parallel, qualify one protected target and independent recovery. Request a manual-only pilot decision after evidence review. Evaluate scheduling separately.
+1. **Private owner** · Use the [Stage 0 review](phase-5-beta/eligibility.md) to settle application registration, notices and the attended comparison. Use [attended S-2](phase-5-beta/attended.md) on the disposable native desktop runtime only after separate authorization. Then qualify [one protected target](phase-5-beta/operations.md#environment-selection) and independent recovery. A direct Unraid path can skip Mojito. Request a manual-only pilot decision after evidence review. Evaluate scheduling separately.
 2. **Public self-hosting** · Independently qualify operator-supplied keys, ordinary library and aggregate operations, [community access and notices](phase-5-beta/community.md), non-pricing alerts, recovery, Linux and Unraid, security and reliability for the selected build. No household deployment milestone. Preserve multi-profile architecture and synthetic isolation testing.
 3. **Provisional v1.1** · Resume PRICE-01 and automatic pricing alerts under the existing standards. Pursue better integrations where rights permit.
 

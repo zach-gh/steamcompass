@@ -2,11 +2,12 @@
 
 import hashlib
 import json
+import math
 import sqlite3
 from typing import Any
 
 from steamcompass import owner_https
-from steamcompass.activation import ActivationRefused, Activations
+from steamcompass.activation import ActivationRefused, Activations, Permit
 from steamcompass.auth import Auth
 from steamcompass.config import Settings
 from steamcompass.credentials import ProtectedVault
@@ -22,10 +23,72 @@ from steamcompass.stewardship import NOTICE_VERSION, cancel_steam
 
 QUOTA = 60
 WINDOW = 86400
+_SLOTS = tuple(f"steam:owner:{i}" for i in range(QUOTA))
 
 
 class OwnerActivations(Activations):
     settings: Settings
+
+    @staticmethod
+    def _next_slot(c: sqlite3.Connection) -> tuple[str | None, float]:
+        # Each installation-wide allowance has its own 24-hour cooldown. Store
+        # only these bounded deadlines, independent of jobs, profiles and keys.
+        deadlines = dict(
+            c.execute(
+                "SELECT provider,next_attempt FROM provider_budget "
+                "WHERE provider GLOB 'steam:owner:*' LIMIT ?",
+                (QUOTA + 1,),
+            )
+        )
+        if not deadlines:
+            # A legacy fixed-window counter cannot reconstruct the spend times.
+            # Wait out the entire period from the last recorded interval.
+            legacy = c.execute(
+                "SELECT max(window_started,next_attempt) FROM activation_budgets "
+                "WHERE provider='steam' AND used>0"
+            ).fetchone()
+            return None, legacy[0] + WINDOW if legacy else 0.0
+        if deadlines.keys() != set(_SLOTS) or any(
+            not math.isfinite(t) or t < 0 for t in deadlines.values()
+        ):
+            raise ActivationRefused("invalid Steam accounting")
+        slot = min(_SLOTS, key=deadlines.__getitem__)
+        return slot, deadlines[slot]
+
+    def next_eligible(self, c: sqlite3.Connection, permit: Permit) -> float:
+        _, available = self._next_slot(c)
+        return max(super().next_eligible(c, permit), available)
+
+    def check(
+        self,
+        c: sqlite3.Connection,
+        permit: Permit,
+        slot: str,
+        *,
+        synthetic_transport: bool,
+        reserve: bool = False,
+    ) -> None:
+        if reserve:
+            # Recheck inside the dispatcher's BEGIN IMMEDIATE. The earlier
+            # eligibility read cannot reserve capacity for a concurrent worker.
+            if not c.in_transaction:
+                raise ActivationRefused("transaction required")
+            name, available = self._next_slot(c)
+            now = self.clock()
+            if available > now:
+                raise ActivationRefused("rolling Steam allowance exhausted")
+        # Retain the independent, potentially stricter contract and spacing
+        # checks. Both debits commit together before any HTTP attempt.
+        super().check(c, permit, slot, synthetic_transport=synthetic_transport, reserve=reserve)
+        if reserve:
+            if name is None:
+                # Initialize the entire pool at once so a lost row fails closed.
+                c.executemany("INSERT INTO provider_budget VALUES(?,0)", ((key,) for key in _SLOTS))
+                name = _SLOTS[0]
+            c.execute(
+                "UPDATE provider_budget SET next_attempt=? WHERE provider=?",
+                (now + WINDOW, name),
+            )
 
     def policy(self) -> owner_https.OwnerPolicy:
         policy = owner_https.reviewed_policy()

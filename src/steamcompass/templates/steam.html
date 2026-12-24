@@ -22,7 +22,7 @@
   <p class="help">Confirm the account with its owner before granting each permission. Library checks start immediately. Changes to permissions and schedules require recent sign-in. All demo checks share 30 requests per hour.</p>
   {% elif owner_build %}
   <p>Use your own registered account only. Each check sends your SteamID64 and a protected key to Steam. A matching number is an owner declaration, not independent proof of account ownership.</p>
-  <p>Storage including backups · {{ storage_countries }}. Up to 60 attempts per 24-hour window across this installation. {% if not scheduled %}Manual requests only. Automatic refresh and retries are off.{% endif %}</p>
+  <p>Storage including backups · {{ storage_countries }}. Up to 60 attempts in any rolling 24 hours across this installation. {% if not scheduled %}Manual requests only. Automatic refresh and retries are off.{% endif %}</p>
   {% else %}
   <p>Account ownership is unverified. Profile consent alone cannot enable Steam. Use local imports while provider access is pending.</p>
   {% endif %}

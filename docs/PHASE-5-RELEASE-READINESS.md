@@ -1,5 +1,7 @@
 # Phase 5 release-readiness register
 
+**D-066 · 23 December 2026** · [Attended S-2](phase-5-beta/attended.md) prepared and rehearsed offline. Owner eligibility and explicit one-use authorization remain outstanding. The initial ordinary manual-only design has a separate rolling cap. [Target selection](phase-5-beta/operations.md#environment-selection) permits a direct Unraid path in planning. No deployment, provider, recovery or public release gate has passed on this evidence.
+
 **D-065 · 23 December 2026** · [Two operating models and current qualification matrix](phase-5-beta/README.md). Prioritize a single private owner. Qualify public self-hosting separately. Retire the household operating track while retaining multi-profile functionality and synthetic security tests. [E-1, E-2, E-4 and E-5 fallbacks](V1-ACCEPTANCE-SPEC.md#approved-conditional-fallbacks) are accepted. D-064 and the operational holds remain. Earlier scope and experimental authority below are historical where superseded.
 
 ## Product allocation update · 23 December 2026

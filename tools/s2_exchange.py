@@ -1,4 +1,4 @@
-"""Closed S-2 wire and comparison contract. No executable entry or runtime binding."""
+"""Finite wire and comparison contract. Only the attended operator binds a session."""
 
 import getpass
 import hashlib
@@ -27,9 +27,9 @@ from tools.s2_window import require
 
 
 def _binding(window):
-    # Only synthetic tests provide terminal and network doubles. No operator setting,
-    # environment, file, credential or approval can turn this into an active runner.
-    raise Refused()
+    from tools.s2_operator import session
+
+    return session(window).binding()
 
 
 class OwnerTerminal(Terminal):
@@ -117,6 +117,11 @@ def _read(response, body):
 def _transfer(window, kind, key, body):
     """Called only inside the pre-debited request deadline. No arbitrary URLs."""
     _, network = _binding(window)
+    if network is None:
+        from tools.s2_operator import session
+
+        body.extend(session(window).fixture(kind))
+        return
     context = verified_context()
     require(
         context.verify_mode == ssl.CERT_REQUIRED
@@ -251,6 +256,7 @@ def attended(window, baseline=None):
                         baseline.seal, _seal(key, window, appid, baseline.total, baseline.recent)
                     )
                 )
+        window.check()
         exchange = _Exchange(pair, key, appid)
         key = ""
         try:

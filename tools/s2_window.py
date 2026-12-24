@@ -59,6 +59,9 @@ class Window:
         self.watched[path] = read_approval(path)
         return self.watched[path][0]
 
+    def _owner_binding(self):
+        return self.owner
+
     def _approval(self, path, run, number):
         data = bounded_json(self._watch(path))
         issued, expires = data["issued"], data["expires"]
@@ -73,7 +76,7 @@ class Window:
                 "approval_file": str(path),
                 "issued": issued,
                 "expires": expires,
-                "owner": self.owner,
+                "owner": self._owner_binding(),
                 "consent": "owned-appinfo-no-free+recent-100",
                 "release": "attended-once",
                 "comparison": "baseline" if number == 1 else "owner-observed-increase",

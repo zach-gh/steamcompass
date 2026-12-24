@@ -1,5 +1,11 @@
 # Decision log
 
+## D-066 — Attended qualification and ordinary owner limits (accepted 2026-12-23)
+
+The maintainer accepts `d7e51c1`. Keep D-064, D-065 and the provider-independent freeze. Qualify one private owner independently of public distribution. No household exercise. Start with explicitly owner-initiated reads only. After separate ordinary authorization, grant once per approved scope and refresh through application controls until expiry, changed conditions or revocation. Keep unattended synchronization disabled. Preserve credential, privacy, accounting, recovery and isolation controls.
+
+Approve an initial **60 attempts per installation in any rolling 24 hours** for future ordinary use, subject to stricter provider or contract limits. This confers no request authority. Reserve one-use procedures for experiments. Reuse current evidence for unchanged inputs and consolidate related reviews with distinct decisions. The [attended runner](phase-5-beta/attended.md) needs separate authority for at most four requests. No execution, installation or host decision is implied. Historical receipts, spent allowances, retained candidate and operational holds stand.
+
 ## D-065 — Single-owner priority and v1.0 fallbacks (accepted 2026-12-23)
 
 The maintainer accepts `e526efa`. Pursue a privately administered, single-owner Steam library first. Qualify public self-hosted software with independently registered operator credentials separately. Remove the household operating track and any dependency on a second person or account. Preserve multi-user support, isolation, security, overlapping synthetic profiles and all existing regression identities.

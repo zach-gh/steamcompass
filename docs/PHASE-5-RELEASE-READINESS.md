@@ -1,5 +1,7 @@
 # Phase 5 release-readiness register
 
+**D-065 · 23 December 2026** · [Two operating models and current qualification matrix](phase-5-beta/README.md). Prioritize a single private owner. Qualify public self-hosting separately. Retire the household operating track while retaining multi-profile functionality and synthetic security tests. [E-1, E-2, E-4 and E-5 fallbacks](V1-ACCEPTANCE-SPEC.md#approved-conditional-fallbacks) are accepted. D-064 and the operational holds remain. Earlier scope and experimental authority below are historical where superseded.
+
 ## Product allocation update · 23 December 2026
 
 [D-064](V1-ACCEPTANCE-SPEC.md#current-release-allocation) removes unqualified pricing, pricing history and automatic deal alerts from the mandatory public v1.0 path. Preserve the failed qualification, private-only boundaries, D-010 and future standards. This supersedes contrary pricing allocations below and in earlier matrices. All other gates including community evidence, non-pricing alerts, supported platforms and security remain. [Integration status and remaining gates](phase-5-integration/README.md). The operational handoff below is unchanged.

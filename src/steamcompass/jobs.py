@@ -34,6 +34,7 @@ class Gate:
     configured: bool = False
     synthetic_enabled: bool = False
     credentials: SyntheticCredentials | None = field(default=None, repr=False)
+    owner_enabled: bool = False
 
 
 def scope_from_key(key: str) -> Scope:
@@ -84,7 +85,10 @@ class Jobs:
         self.store._authorize(c, actor, profile)
         if scope.kind not in ("owned", "recent"):
             raise GuardDenied(Outcome.UNSUPPORTED)
-        if not self.adapter.synthetic or not self.gate.synthetic_enabled:
+        if not (
+            (self.adapter.synthetic and self.gate.synthetic_enabled)
+            or (self.adapter.owner and self.gate.owner_enabled)
+        ):
             raise GuardDenied(Outcome.DISABLED)
         if not self.gate.configured or self.gate.credentials is None:
             raise GuardDenied(Outcome.UNCONFIGURED)
@@ -297,6 +301,9 @@ class Jobs:
                     (outcome.value, row["profile_id"], row["scope"]),
                 )
 
+    def _retry(self, c: sqlite3.Connection, row: sqlite3.Row) -> bool:
+        return True
+
     def run(self, job: str) -> None:
         fence = self.claim(job)
         if fence is None:
@@ -348,6 +355,13 @@ class Jobs:
             )
             # A validated provider cooldown survives terminal budgets and withdrawn authority.
             # This provider-only fact contains no profile data and cannot authorize a commit.
+            if self.gate.owner_enabled and result.outcome in (Outcome.DENIED, Outcome.RATE_LIMITED):
+                with self.store.database.transaction(write=True) as c:
+                    c.execute(
+                        "UPDATE provider_budget SET next_attempt=max(next_attempt,?) "
+                        "WHERE provider='steam'",
+                        (self.clock() + 3600,),
+                    )
             if result.retry_after is not None and result.outcome in (
                 Outcome.RATE_LIMITED,
                 Outcome.TRANSIENT,
@@ -380,6 +394,7 @@ class Jobs:
                 current = self._check(c, job, fence)
                 if (
                     result.outcome in (Outcome.TRANSIENT, Outcome.TIMEOUT, Outcome.RATE_LIMITED)
+                    and self._retry(c, current)
                     and current["attempts"] < 3
                     and current["execution_seconds"] < ATTEMPT_BUDGET
                 ):
@@ -395,7 +410,8 @@ class Jobs:
                     )
                     c.execute(
                         "UPDATE provider_budget SET "
-                        "next_attempt=max(next_attempt,?) WHERE provider='steam'",
+                        "next_attempt=max(next_attempt,?) "
+                        "WHERE provider='steam'",
                         (self.clock() + delay,),
                     )
                     c.execute(
@@ -482,7 +498,10 @@ class Jobs:
                 ) * 3600
             status = (
                 "disabled"
-                if not self.adapter.synthetic or not self.gate.synthetic_enabled
+                if not (
+                    (self.adapter.synthetic and self.gate.synthetic_enabled)
+                    or (self.adapter.owner and self.gate.owner_enabled)
+                )
                 else "not_configured"
                 if not self.gate.configured
                 else "stale"

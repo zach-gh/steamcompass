@@ -8,9 +8,9 @@
 {% block content %}
 <div class="page-heading">
   <div>
-    <p class="eyebrow">CONNECTIONS · {{ 'SYNTHETIC DEMO' if demo else 'OFFLINE' }}</p>
+    <p class="eyebrow">CONNECTIONS · {{ 'SYNTHETIC DEMO' if demo else 'PRIVATE OWNER' if owner_build else 'OFFLINE' }}</p>
     <h1>Steam sync</h1>
-    <p class="muted">Live access is off. Your library and local edits remain available.</p>
+    <p class="muted">{% if owner_build %}Only approved ownership and recent play checks are available.{% else %}Live access is off.{% endif %} Your library and local edits remain available.</p>
   </div>
   {% if profiles %}{% include 'profile_picker.html' %}{% endif %}
 </div>
@@ -20,10 +20,25 @@
   {% if demo and s.role=='admin' %}
   <p>Only invented data is used. Initialize the keyring and save an invented Steam API key starting with <code>synthetic-</code> for library and achievement checks. Reviews need no key.</p>
   <p class="help">Confirm the account with its owner before granting each permission. Library checks start immediately. Changes to permissions and schedules require recent sign-in. All demo checks share 30 requests per hour.</p>
+  {% elif owner_build %}
+  <p>Use your own registered account only. Each check sends your SteamID64 and a protected key to Steam. A matching number is an owner declaration, not independent proof of account ownership.</p>
+  <p>Storage including backups · {{ storage_countries }}. Up to 60 attempts per 24-hour window across this installation. {% if not scheduled %}Manual requests only. Automatic refresh and retries are off.{% endif %}</p>
   {% else %}
   <p>Account ownership is unverified. Profile consent alone cannot enable Steam. Use local imports while provider access is pending.</p>
   {% endif %}
+  {% if s.role=='admin' %}
+  <details>
+    <summary>Before connecting your own Steam account</summary>
+    <ol>
+      <li>Check the registered application and domain for your own Steam Web API user key. Never enter your Steam password or a session cookie.</li>
+      <li>Review <a href="/privacy{{ profile_query }}">storage, backups and Steam terms</a>. Storage countries · {{ storage_countries or "not declared" }}.</li>
+      <li>{% if owner_build %}Save your key in Credentials, then confirm the matching account for each check below.{% else %}Wait for an approved private build and protected HTTPS setup. Leave real credentials out of this build.{% endif %}</li>
+    </ol>
+    <p class="help">Revoking permission stops future checks. Replacing an encrypted key stops its current connections. Deleting a profile leaves shared metadata and older backups for separate review.</p>
+  </details>
+  {% endif %}
   <div class="next-actions">
+    {% if owner_build and s.role=='admin' %}<a class="button secondary" href="/credentials{{ profile_query }}">Manage Steam key</a>{% endif %}
     {% if demo and s.role=='admin' %}<a class="button secondary" href="/credentials{{ profile_query }}">Manage demo key</a>{% elif not concept and s.role=='admin' %}<a class="button secondary" href="/library/import{{ profile_query }}">Import library</a>{% endif %}
     <a href="/library{{ profile_query }}">Open library</a>
     <a href="/steam{{ profile_query }}">Reload status</a>
@@ -33,16 +48,17 @@
 <div class="setup-columns">
 {% for item in services %}
 <section id="{{ item.kind }}" class="notice" aria-labelledby="title-{{ item.kind }}">
-  <p class="eyebrow">{{ 'DEMO ACTIVE' if item.active else 'OFF' }} · CONSENT {{ item.consent|upper }}</p>
+  <p class="eyebrow">{{ 'DEMO ACTIVE' if item.active and demo else 'ACTIVE' if item.active else 'OFF' }} · CONSENT {{ item.consent|upper }}</p>
   <h2 id="title-{{ item.kind }}">{{ item.label }}</h2>
   <p>{{ item.help }}</p>
   <p><strong>{{ item.result }}</strong>{% if item.health and not item.library %} · <a href="/library/{{ item.health.appid }}{{ profile_query }}">AppID {{ item.health.appid }}</a>{% endif %}</p>
   {% if item.health %}
   <p class="help">Last attempt {{ item.health.last_attempt|utc_date }}<br>Last success {{ item.health.last_success|utc_date if item.health.last_success is not none else 'never' }}{% if item.stale %} · Stale{% endif %}</p>
   {% endif %}
-  {% if item.active %}<p class="help">Demo permission ends {{ item.expires|utc_date }} or on shutdown.</p>{% endif %}
+  {% if item.active %}<p class="help">{{ 'Demo permission' if demo else 'Permission' }} ends {{ item.expires|utc_date }}{{ ' or on shutdown' if demo else '' }}.
+  {% if item.available %}Next eligible check · {{ item.available|utc_date }}.{% endif %}</p>{% endif %}
   {% if item.pending %}<p role="status">{{ 'Running' if item.pending.state=='running' else 'Queued' }}{% if not item.library %} · AppID {{ item.pending.appid }}{% endif %}{% if item.active and item.due >= item.expires %} · Permission ends before this check can run{% else %} · Earliest check {{ item.due|utc_date }}{% endif %}</p>{% endif %}
-  {% if demo and s.role=='admin' %}
+  {% if (demo or (owner_build and item.library)) and s.role=='admin' %}
     {% if item.active and not item.enabled %}
     <p>Managed by another administrator. Only that administrator can refresh or reschedule this check.</p>
     {% elif item.enabled %}
@@ -51,9 +67,9 @@
       {% if not item.library %}<label>Library AppID<input name="appid" value="{{ prefill|default('') }}" inputmode="numeric" maxlength="10" pattern="[1-9][0-9]{0,9}" required></label>{% endif %}
       <button class="primary">Refresh {{ item.label|lower }}</button>
     </form>
-    {% if item.library %}
+    {% if item.library and (demo or scheduled) %}
     {% if item.schedule and item.schedule.due >= item.expires %}
-    <p>Demo permission ends before this schedule runs. Choose a shorter interval.</p>
+    <p>{{ 'Demo permission' if demo else 'Permission' }} ends before this schedule runs. Choose a shorter interval.</p>
     {% else %}
     <p>{{ 'Next run ' ~ (item.schedule.due|utc_date) if item.schedule else 'Manual refresh only' }}</p>
     {% endif %}
@@ -63,6 +79,15 @@
       <button class="secondary">Save schedule</button>
     </form>
     {% endif %}
+    {% elif owner_build %}
+    {% if item.attention %}<p>Review your key, account and permissions before reconnecting.</p>{% endif %}
+    <form method="post" action="/steam{{ profile_query }}" hx-boost="false" autocomplete="off">
+      {{ fields(item,'grant') }}
+      <label>Confirm SteamID64<input name="identity" inputmode="numeric" pattern="[1-9][0-9]{16}" maxlength="17" required></label>
+      <label class="check"><input type="checkbox" name="registered" value="yes" required>I control this registered application and key and have reviewed the storage and Steam notices.</label>
+      <label class="check"><input type="checkbox" name="owner" value="yes" required>I own this Steam account and request {{ item.label|lower }} for my profile.</label>
+      <button class="primary" name="confirmation" value="CONNECT OWNER">Connect & sync</button>
+    </form>
     {% elif item.expired %}
     <p>Demo permission is unavailable. Start a fresh disposable demo to try this check.</p>
     {% else %}
@@ -73,14 +98,14 @@
       <button class="primary" name="confirmation" value="ACTIVATE SYNTHETIC">Enable demo{% if item.library %} & sync{% endif %}</button>
     </form>
     {% endif %}
-    {% if item.consent=='granted' %}
+  {% endif %}
+    {% if (demo or (production and item.library)) and s.role=='admin' and item.consent=='granted' %}
     <form method="post" action="/steam{{ profile_query }}">
       {{ fields(item,'revoke') }}
       <button class="secondary">Revoke permission</button>
       <p class="help">Stops queued and scheduled work. Saved records remain until deleted.</p>
     </form>
     {% endif %}
-  {% endif %}
 </section>
 {% endfor %}
 </div>

@@ -487,26 +487,27 @@ def build_generation(
 def _publish(staging: Path, cache: Path) -> None:
     with staging.open("rb") as saved:
         os.fsync(saved.fileno())
+        staged_identity = os.fstat(saved.fileno())
     current = cache / "reports.sqlite3"
     previous = staging.parent / "previous.sqlite3"
     if current.exists():
         os.link(current, previous)
-    published = False
+    fd = os.open(cache, os.O_RDONLY | os.O_DIRECTORY)
     try:
         os.replace(staging, current)
-        published = True
-        fd = os.open(cache, os.O_RDONLY | os.O_DIRECTORY)
-        try:
-            os.fsync(fd)
-        finally:
-            os.close(fd)
+        os.fsync(fd)
     except BaseException:
-        if published:
+        # Cancellation may arrive after rename(2) commits but before Python
+        # returns from replace(). Roll back only this writer's published inode.
+        if current.exists() and os.path.samestat(staged_identity, current.lstat()):
             if previous.exists():
                 os.replace(previous, current)
             else:
                 current.unlink(missing_ok=True)
+            os.fsync(fd)
         raise
+    finally:
+        os.close(fd)
 
 
 def ordinary_cache_allowed(c: sqlite3.Connection, prefix: str = "") -> bool:

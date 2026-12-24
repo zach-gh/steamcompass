@@ -36,7 +36,7 @@ def guarded_mock(
 class ActivatedLibraryJobs(Jobs):
     def bind_activation(self, coordinator: Activations, permit: Permit) -> None:
         if (
-            not self.adapter.synthetic
+            not (self.adapter.synthetic or self.adapter.owner)
             or permit.provider != "steam"
             or coordinator.store.database is not self.store.database
             or hasattr(self, "permit")
@@ -112,7 +112,7 @@ class ActivatedPriceJobs(PriceJobs):
 
 
 def library_pump(jobs: ActivatedLibraryJobs) -> Callable[[], int]:
-    if not jobs.adapter.synthetic:
+    if not (jobs.adapter.synthetic or jobs.adapter.owner):
         raise ActivationRefused("actual transport closed")
 
     def tick() -> int:

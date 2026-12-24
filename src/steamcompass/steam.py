@@ -95,20 +95,44 @@ def normalize(body: bytes, scope: Scope, observed: float) -> Result:
         return Result(Outcome.INVALID, scope, observed)
 
 
+def library_request(scope: Scope, steam_id: str, key: str) -> RedactedRequest:
+    parameters: dict[str, Any] = {"steamid": steam_id}
+    if scope.kind == "owned":
+        parameters.update(include_appinfo=True, include_played_free_games=scope.include_free)
+    else:
+        parameters["count"] = scope.recent_count
+    return RedactedRequest(
+        "GET",
+        ORIGIN + ENDPOINTS[scope.kind],
+        params={"format": "json", "input_json": json.dumps(parameters)},
+        headers={
+            "x-webapi-key": key,
+            "accept": "application/json",
+            "accept-encoding": "identity",
+        },
+        extensions={"timeout": {"connect": 3.0, "read": 3.0, "write": 3.0, "pool": 1.0}},
+    )
+
+
 class SteamAdapter:
     def __init__(
         self,
-        transport: httpx.MockTransport | None = None,
+        transport: httpx.AsyncBaseTransport | None = None,
         *,
         clock: Callable[[], float] = time.time,
     ) -> None:
-        # No live HTTPTransport is constructed or dispatched in this phase.
         self._transport = transport
         self.clock = clock
 
     @property
     def synthetic(self) -> bool:
         return type(self._transport) is httpx.MockTransport
+
+    @property
+    def owner(self) -> bool:
+        from steamcompass.owner_https import OwnerHTTPS, reviewed_policy
+
+        return type(self._transport) is OwnerHTTPS and reviewed_policy() is not None
 
     def fetch(
         self,
@@ -119,7 +143,7 @@ class SteamAdapter:
         budget_seconds: float = REQUEST_SECONDS,
     ) -> Result:
         now = self.clock()
-        if not self.synthetic:
+        if not (self.synthetic or self.owner):
             return Result(Outcome.DISABLED, scope, now)
         if scope.kind not in ENDPOINTS:
             return Result(Outcome.UNSUPPORTED, scope, now)
@@ -144,22 +168,7 @@ class SteamAdapter:
             return Result(Outcome.UNKNOWN, scope, self.clock())
 
     async def _request(self, scope: Scope, steam_id: str, key: str, budget: float) -> Result:
-        parameters: dict[str, Any] = {"steamid": steam_id}
-        if scope.kind == "owned":
-            parameters.update(include_appinfo=True, include_played_free_games=scope.include_free)
-        else:
-            parameters["count"] = scope.recent_count
-        request = RedactedRequest(
-            "GET",
-            ORIGIN + ENDPOINTS[scope.kind],
-            params={"format": "json", "input_json": json.dumps(parameters)},
-            headers={
-                "x-webapi-key": key,
-                "accept": "application/json",
-                "accept-encoding": "identity",
-            },
-            extensions={"timeout": {"connect": 3.0, "read": 3.0, "write": 3.0, "pool": 1.0}},
-        )
+        request = library_request(scope, steam_id, key)
         response = None
         start = self.clock()
         try:

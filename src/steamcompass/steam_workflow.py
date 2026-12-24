@@ -1,4 +1,4 @@
-"""Steam profile controls and worker plumbing. Only the disposable demo supplies transport."""
+"""Steam profile controls and worker plumbing shared with the gated owner workflow."""
 
 import sqlite3
 from collections.abc import Callable
@@ -103,6 +103,9 @@ class SteamWorkflow:
         self.store, self.auth, self.handler = store, auth, handler
         self.coordinator = Activations(store, auth, vault, auth.clock)
 
+    def available(self, kind: str) -> bool:
+        return self.handler is not None and kind in OPERATIONS
+
     def _check(self, c: sqlite3.Connection, permit: Permit) -> None:
         self.coordinator.check(
             c, permit, _slot(permit.operation), synthetic_transport=self.handler is not None
@@ -111,15 +114,30 @@ class SteamWorkflow:
     def authorize(
         self, token: str, pid: int, kind: str, grant: bool, owner: bool, confirmation: str
     ) -> None:
-        if self.handler is None or kind not in OPERATIONS or type(grant) is not bool:
+        if self.handler is None or not self.available(kind) or type(grant) is not bool:
             raise AccessDenied()
         if grant and (owner is not True or confirmation != "ACTIVATE SYNTHETIC"):
             raise AccessDenied()
+        self._record(token, pid, kind, grant, None)
+
+    def _prepare(
+        self, c: sqlite3.Connection, uid: int, pid: int, operation: str, identity: str | None
+    ) -> str:
+        if identity is not None or self.handler is None:
+            raise AccessDenied()
+        return "owner-confirmed"
+
+    def _record(self, token: str, pid: int, kind: str, grant: bool, identity: str | None) -> None:
         operation = OPERATIONS[kind]
         now = self.auth.clock()
         with self.store.database.transaction(write=True) as c:
             session = self.auth._session(c, token, recent=True, admin=True)
             self.store._authorize(c, Actor(session.user_id, self.store._authority), pid)
+            confirmation = (
+                self._prepare(c, session.user_id, pid, operation, identity)
+                if grant
+                else "operator-revoked"
+            )
             cancel_steam(c, pid, operation, now)
             c.execute(
                 "INSERT INTO profile_consent VALUES(?,?,?,?,?,?) "
@@ -132,7 +150,7 @@ class SteamWorkflow:
                     "granted" if grant else "revoked",
                     iso(now),
                     NOTICE_VERSION,
-                    "owner-confirmed" if grant else "operator-revoked",
+                    confirmation,
                 ),
             )
             if grant:
@@ -181,7 +199,7 @@ class SteamWorkflow:
     def request(
         self, token: str, pid: int, kind: str, *, appid: int | None = None, hours: int | None = None
     ) -> None:
-        if self.handler is None or kind not in OPERATIONS:
+        if not self.available(kind):
             raise AccessDenied()
         with self.store.database.transaction(write=hours == 0) as c:
             session = self.auth._session(c, token, admin=True, recent=hours is not None)
@@ -209,7 +227,7 @@ class SteamWorkflow:
             raise ValidationError("invalid refresh")
 
     def tick(self) -> int:
-        if self.handler is None:
+        if not any(self.available(k) for k in OPERATIONS):
             return 0
         with self.store.database.transaction() as c:
             rows = c.execute(
@@ -219,7 +237,9 @@ class SteamWorkflow:
         count = 0
         for row in rows:
             permit = _permit(row)
-            if permit.operation not in OPERATIONS.values():
+            if not any(
+                op == permit.operation and self.available(k) for k, op in OPERATIONS.items()
+            ):
                 continue
             try:
                 with self.store.database.transaction() as c:
@@ -261,7 +281,7 @@ class SteamWorkflow:
                     enabled=False,
                     attention=False,
                 )
-                if self.handler is not None:
+                if self.available(kind):
                     contract = c.execute(
                         "SELECT expires FROM provider_contracts "
                         "WHERE provider='steam' AND operation=?",

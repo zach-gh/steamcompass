@@ -20,6 +20,7 @@ class Settings:
     port: int = 8000
     database_path: Path | None = None
     steam_enabled: bool = False
+    storage_countries: str = ""
     owned_hours: int = 12
     recent_hours: int = 12
     credential_directory: Path | None = None
@@ -85,6 +86,17 @@ class Settings:
                 raise ConfigError("unsupported backend bind")
             if self.database_path is None or self.credential_directory is None:
                 raise ConfigError("production requires explicit database and protected storage")
+        if not isinstance(self.storage_countries, str) or (
+            self.storage_countries
+            and (
+                len(self.storage_countries) > 160
+                or not re.fullmatch(
+                    r"[A-Za-z][A-Za-z .'-]{1,54}(?:, [A-Za-z][A-Za-z .'-]{1,54})*",
+                    self.storage_countries,
+                )
+            )
+        ):
+            raise ConfigError("use comma-separated storage country names")
         if type(self.steam_enabled) is not bool:
             raise ConfigError("steam.enabled must be a boolean")
         for cadence in (self.owned_hours, self.recent_hours):
@@ -171,7 +183,12 @@ def load_config(path: Path | None = None) -> LoadedConfig:
         raise ConfigError("database.path must be an absolute file path")
     selected = Path(value) if value is not None else None
     steam = data.get("steam", {})
-    if not isinstance(steam, dict) or set(steam) - {"enabled", "owned_hours", "recent_hours"}:
+    if not isinstance(steam, dict) or set(steam) - {
+        "enabled",
+        "owned_hours",
+        "recent_hours",
+        "storage_countries",
+    }:
         raise ConfigError("unsupported Steam configuration")
     credentials = data.get("credentials", {})
     if not isinstance(credentials, dict) or set(credentials) - {
@@ -202,6 +219,7 @@ def load_config(path: Path | None = None) -> LoadedConfig:
             database_path=selected,
             backup_directory=Path(backup_path) if backup_path else None,
             backup_copies=operations.get("backup_copies", 14),
+            storage_countries=steam.get("storage_countries", ""),
             steam_enabled=steam.get("enabled", False),
             owned_hours=steam.get("owned_hours", 12),
             recent_hours=steam.get("recent_hours", 12),

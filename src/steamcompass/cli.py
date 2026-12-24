@@ -151,6 +151,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         import threading
 
         from steamcompass.operations import Operations, worker_lock
+        from steamcompass.owner_steam import owner_worker
 
         operation_db = Database(database_path(config.settings))
         stopped = threading.Event()
@@ -165,8 +166,11 @@ def main(argv: Sequence[str] | None = None) -> int:
                     config.settings.backup_directory,
                     backup_copies=config.settings.backup_copies,
                 )
+                owner = owner_worker(operation_db, config.settings)
                 while not stopped.is_set():
                     operations.tick()
+                    if owner is not None and not stopped.is_set():
+                        owner.tick()
                     if args.once:
                         break
                     stopped.wait(5)
@@ -222,6 +226,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                 return 0
             print("Compare this snapshot with later operator-held deletion and consent records.")
             print("Purge identities/profiles that must stay deleted. Backups may retain remnants.")
+            print("Reconcile changed keys, later spending and longer provider cooldowns.")
             print("Restored consent stays revoked. Providers need fresh reviewed activation.")
             if input("Type RECONCILED only after completing that review: ") != "RECONCILED":
                 return 2

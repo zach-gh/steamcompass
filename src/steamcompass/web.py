@@ -61,6 +61,7 @@ from steamcompass.library_import import LibraryImport
 from steamcompass.notification_settings import NotificationSettings
 from steamcompass.ntfy import Destination
 from steamcompass.operations import Operations
+from steamcompass.owner_steam import OwnerWorkflow
 from steamcompass.price_jobs import PriceJobs
 from steamcompass.price_store import detail as price_detail
 from steamcompass.qualification_reader import QualificationReader, ReaderRefused
@@ -345,6 +346,9 @@ def create_app(
                 "error": error,
                 "concept": _concept,
                 "production": production,
+                "storage_countries": settings.storage_countries,
+                "backup_copies": settings.backup_copies,
+                "owner_build": steam.available("owned") if production else False,
                 "licensed_notice": _qualification.notice() if _qualification else None,
                 **data,
             },
@@ -1065,11 +1069,17 @@ def create_app(
         credential_files,
     )
 
-    steam = SteamWorkflow(
-        store,
-        auth,
-        vault,
-        respond if _concept and settings.credential_directory and not credential_files else None,
+    steam: SteamWorkflow = (
+        OwnerWorkflow(store, auth, vault, settings)
+        if isinstance(vault, ProtectedVault)
+        else SteamWorkflow(
+            store,
+            auth,
+            vault,
+            respond
+            if _concept and settings.credential_directory and not credential_files
+            else None,
+        )
     )
 
     @app.get("/steam")
@@ -1094,7 +1104,19 @@ def create_app(
         token = request.cookies.get(cookie, "")
         intent, kind = data.get("intent"), data.get("kind", "")
         try:
-            if intent in ("grant", "revoke"):
+            if isinstance(steam, OwnerWorkflow) and intent in ("grant", "revoke"):
+                await run_in_threadpool(
+                    steam.authorize,
+                    token,
+                    pid,
+                    kind,
+                    intent == "grant",
+                    data.get("owner") == "yes",
+                    data.get("confirmation", ""),
+                    identity=data.get("identity", ""),
+                    registered=data.get("registered") == "yes",
+                )
+            elif intent in ("grant", "revoke"):
                 await run_in_threadpool(
                     steam.authorize,
                     token,
@@ -1117,7 +1139,7 @@ def create_app(
             return problem(
                 request,
                 "Steam check unavailable",
-                "Check profile consent, the demo key and library AppID. "
+                "Check profile consent, the matching account, key and library AppID. "
                 "Schedules accept 0 to 168 hours. If the queue is full, wait and retry. "
                 "Your library is unchanged.",
                 409,
@@ -1231,13 +1253,21 @@ def create_app(
     def credentials_page(request: Request) -> Response:
         token = request.cookies.get(cookie, "")
         rows = vault.status(token, include_conditional=True)
-        pid = personal_profile(request) if _concept and "profile" in request.query_params else None
+        pid = (
+            personal_profile(request)
+            if (_concept or production) and "profile" in request.query_params
+            else None
+        )
         return page(request, "credentials", s=auth.resolve(token), pid=pid, statuses=rows)
 
     @app.post("/credentials")
     async def credentials_change(request: Request) -> Response:
         data, _ = await form(request, private=True)
-        pid = personal_profile(request) if _concept and "profile" in request.query_params else None
+        pid = (
+            personal_profile(request)
+            if (_concept or production) and "profile" in request.query_params
+            else None
+        )
         # Real entry is never exercised by initial engineering verification. Storage
         # capability is restricted to the explicit HTTPS deployment boundary.
         if not (_concept or production):

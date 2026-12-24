@@ -6,7 +6,20 @@
 
 Move unqualified commercial prices, historical prices and automatic price alerts to provisional v1.1. Retain implementation, tests, evidence and qualification standards including D-010. Where separately permitted and qualified, informational reports must state their source, scope, receipt time, expiry and verification limits. Never let an unverified report alone trigger alerts, purchase recommendations, historical-low claims or verified price ordering. Label local lows with explicit observation periods, comparable scope and gaps. The private ITAD exercise grants no public feature rights. This allocation supersedes contrary pricing dependencies in older phase gates, workflows, matrices and status records. Historical evidence remains unchanged.
 
-Pursue E-1 comprehensive metadata and artwork, E-2 official Deck assessments, E-4 best-effort achievement synchronization and E-5 automatic Steam wishlist synchronization through integration completion. Each still needs qualification or individual fallback approval. The [feature freeze](DECISIONS.md#d-064--practical-v10-and-offline-feature-freeze-accepted-2026-12-23) limits further provider-independent work to the accepted exceptions. [Integration evidence](phase-5-integration/README.md) distinguishes synthetic operation from qualification.
+[D-065](DECISIONS.md#d-065--single-owner-priority-and-v10-fallbacks-accepted-2026-12-23) prioritizes one private owner, then independent public self-hosting. No household qualification, extra accounts or household deployment exercises are required. Keep multi-profile functionality, synthetic concurrency, isolation and security gates. The [feature freeze](DECISIONS.md#d-064--practical-v10-and-offline-feature-freeze-accepted-2026-12-23) remains in force.
+
+### Approved conditional fallbacks
+
+These approvals supersede earlier open exception decisions for these rows only. Verify each fallback in the release build. Do not count the corresponding provider capability as delivered.
+
+| ID | Accepted v1.0 behavior | Continue when qualified |
+| --- | --- | --- |
+| E-1 | Use independently qualified factual fields with provenance, unknowns and local placeholders. Missing artwork rights do not block release. | Broader descriptions and metadata, separately licensed artwork with cache and display rights |
+| E-2 | Link to the exact Steam game, show unknown official status where no permitted assessment exists, separate personal and community observations. Never infer unsupported. | Authoritative Valve assessment with identity and date |
+| E-4 | Manual completion and unknown progress when unreliable. Preserve unsupported, absent, private, unavailable and known zero distinctions. | Best-effort scoped achievement synchronization |
+| E-5 | Manual wishlist management and import. Preserve notes, targets and local decisions. | Authorized, sufficiently complete owner feed with conservative reconciliation |
+
+The [qualification and private beta plan](phase-5-beta/README.md) distinguishes access decisions from engineering evidence. E-3, E-6 and N-1 remain unchanged.
 
 ## Original baseline and subsequent evidence
 

@@ -8,5 +8,7 @@ port = 8000
 
 [steam]
 enabled = false # Cannot fulfill the separate live-enablement gate.
+# Declare every country holding data or backups before future owner operation.
+# storage_countries = "Canada, United States"
 owned_hours = 12
 recent_hours = 12

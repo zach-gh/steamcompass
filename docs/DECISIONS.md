@@ -1,5 +1,11 @@
 # Decision log
 
+## D-065 — Single-owner priority and v1.0 fallbacks (accepted 2026-12-23)
+
+The maintainer accepts `e526efa`. Pursue a privately administered, single-owner Steam library first. Qualify public self-hosted software with independently registered operator credentials separately. Remove the household operating track and any dependency on a second person or account. Preserve multi-user support, isolation, security, overlapping synthetic profiles and all existing regression identities.
+
+Accept the [individual v1.0 fallbacks](V1-ACCEPTANCE-SPEC.md#approved-conditional-fallbacks) for E-1, E-2, E-4 and E-5. Retain the adapters, best-effort qualification and separate rights checks. Keep D-064, the offline feature freeze, qualified community requirement and provisional v1.1 pricing allocation. No permission for external reads, correspondence, data selection, deployment or release follows. Historical budgets remain spent. See the [two-model qualification matrix](phase-5-beta/README.md).
+
 ## D-064 — Practical v1.0 and offline feature freeze (accepted 2026-12-23)
 
 The maintainer accepts `322034f` and [Option B](phase-5-sustained/README.md) with the [revised allocation](V1-ACCEPTANCE-SPEC.md#current-release-allocation). This decision supersedes earlier allocations only for unqualified commercial pricing, historical pricing and automatic pricing alerts. Preserve PRICE-01, the pricing portion of ALERT-01, D-010 and all existing code, evidence and eligibility standards for provisional v1.1. The private ITAD result confers no general access. Keep inactive preferences honest. Qualified local observations require explicit periods and comparability. Unverified reports cannot drive action, verified rankings or low claims.

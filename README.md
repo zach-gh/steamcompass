@@ -15,6 +15,8 @@ SteamCompass is a planned self-hosted gaming library intelligence dashboard for 
 
 ## Project status
 
+[Single-owner beta readiness](docs/phase-5-beta/README.md) · Steam connections are closed. The current build supports offline use and synthetic tests. No personal credentials or library required. [Owner eligibility](docs/phase-5-beta/eligibility.md) and [attended comparison](docs/phase-5-beta/s2.md) are separate from public self-hosting. E-1, E-2, E-4 and E-5 have approved fallbacks.
+
 [Practical v1.0 integration status](docs/phase-5-integration/README.md) · Offline features frozen at `322034f`. Steam sync, aggregate reviews, community evidence and non-pricing notifications remain required. Saved targets and preferences stay in v1.0. Commercial pricing and automated deal alerts are provisional v1.1. [Accepted allocation](docs/V1-ACCEPTANCE-SPEC.md#current-release-allocation). Live activation, deployment and release remain on hold.
 
 ### Earlier checkpoints

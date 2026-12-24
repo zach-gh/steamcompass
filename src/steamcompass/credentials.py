@@ -325,6 +325,8 @@ class Vault:
                 (provider, slot, encrypted, kid, self.auth.clock()),
             )
             c.execute("UPDATE credential_state SET revision=revision+1")
+            if (provider, slot) == ("steam", "api-key") and (provider, slot) not in self.files:
+                _cancel_grants(c, self.auth.clock(), key_only=True)
 
     def replace_file(self, token: str, csrf: str, provider: str, slot: str, value: str) -> None:
         """Atomically replace a synthetic file without importing its value into SQLite."""
@@ -541,6 +543,7 @@ class Vault:
                     raw = read_file(parent, path.name).decode("ascii").removesuffix("\n")
                     self._validate(raw)
                     length = len(raw)
+                    material = raw
                 except UnicodeError:
                     raise CredentialError("secret file invalid") from None
         else:
@@ -556,8 +559,15 @@ class Vault:
                     raise CredentialError("credential unavailable")
                 value = decrypt(row, keys, validator=self._validate)
                 length = len(value.value)
+                material = value.value
         if provider == "steam" and slot == "api-key" and length > 128:
             raise CredentialError("unsupported key length")
+        if (
+            (provider, slot) == ("steam", "api-key")
+            and isinstance(self, ProtectedVault)
+            and not material.isalnum()
+        ):
+            raise CredentialError("unsupported Steam key format")
         if self.stamp(c, provider, slot) != before:
             raise CredentialError("credential generation changed")
 

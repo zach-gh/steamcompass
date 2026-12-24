@@ -2,7 +2,11 @@
 
 ## Current milestones · 23 December 2026
 
-[Practical v1.0](V1-ACCEPTANCE-SPEC.md#current-release-allocation) freezes the offline feature set. Complete ordinary Steam sync, aggregates and community compatibility, resolve E-1/2/4/5 individually, then qualify the exact build, security, recovery, Linux and Unraid targets. Preserve prior evidence within scope. Provisional 1.1 resumes PRICE-01 and automated price alerts under existing verification and authorization gates. See [integration status](phase-5-integration/README.md).
+1. **Private owner** · Use the [Stage 0 review](phase-5-beta/eligibility.md) to settle application registration, notices and the attended comparison. Qualify [S-2](phase-5-beta/s2.md) on disposable storage under separate authority. In parallel, qualify one protected target and independent recovery. Request a manual-only pilot decision after evidence review. Evaluate scheduling separately.
+2. **Public self-hosting** · Independently qualify operator-supplied keys, ordinary library and aggregate operations, [community access and notices](phase-5-beta/community.md), non-pricing alerts, recovery, Linux and Unraid, security and reliability for the selected build. No household deployment milestone. Preserve multi-profile architecture and synthetic isolation testing.
+3. **Provisional v1.1** · Resume PRICE-01 and automatic pricing alerts under the existing standards. Pursue better integrations where rights permit.
+
+[D-064 and D-065](V1-ACCEPTANCE-SPEC.md#current-release-allocation) freeze provider-independent features and accept E-1/2/4/5 fallbacks. Preserve historical gates within their actual scope. See the [private beta checklist](phase-5-beta/README.md).
 
 ## Historical milestones
 

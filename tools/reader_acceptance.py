@@ -7,6 +7,7 @@ import sqlite3
 import time
 from collections import Counter
 from contextlib import contextmanager
+from datetime import UTC, datetime
 from urllib.request import Request
 
 from steamcompass.config import Settings
@@ -48,10 +49,11 @@ def http_loopback(app, token, csrf):
 
 
 def verify_result(result, *, teardown=True):
-    require(isinstance(result, dict) and result.get("format") == "finite-reader-evidence-v2")
+    require(isinstance(result, dict) and result.get("format") == "finite-reader-evidence-v3")
     expected = {
         "library",
         "detail",
+        "selected_detail",
         "contextual_projection",
         "recommendation_policy",
         "unknown_conservative",
@@ -78,7 +80,7 @@ def verify_result(result, *, teardown=True):
         and all(value is True for value in checks.values())
     )
     http = result.get("http")
-    require(isinstance(http, list) and len(http) >= 3)
+    require(isinstance(http, list) and len(http) == 5)
     for row in http:
         require(
             isinstance(row, dict)
@@ -186,6 +188,9 @@ def verify_result(result, *, teardown=True):
         and len(set(appids)) == len(appids)
         and all(type(aid) is int and 1 <= aid <= 2**32 - 1 for aid in appids)
     )
+    device = result.get("selected_device")
+    require(type(device) is int and device > 0)
+    require([row.get("route") for row in http] == _routes(appids, device))
     for counts in result["observed_categories"].values():
         require(
             isinstance(counts, dict)
@@ -197,6 +202,43 @@ def verify_result(result, *, teardown=True):
             )
         )
     return result
+
+
+def _routes(appids, did):
+    return [
+        "/library?profile=1",
+        f"/library/{appids[0]}?profile=1",
+        f"/library/{appids[-1]}?profile=1",
+        f"/discover?profile=1&device={did}&retained=yes&uncertainty=explore",
+        f"/library/{appids[0]}?profile=1&device={did}",
+    ]
+
+
+def _verify_selected(text, ev):
+    """The revised detail must reconcile with the independent full-library read."""
+    require("Selected device ·" in text)
+    if ev is None:
+        require("compatibility remains unknown" in text and "Latest context " not in text)
+        return
+    require(f"· {ev['relevant_occurrences']} recent relevant occurrence" in text)
+    require(f"· {ev['relevant_canonical']} distinct canonical record" in text)
+    require(f"policy {ev['policy']}" in text)
+    for label, field in (
+        ("Latest context", "latest_context"),
+        ("latest qualified subjective", "latest_qualified"),
+        ("latest applicable adverse prerequisite", "latest_adverse"),
+    ):
+        stamp = ev[field]
+        date = (
+            datetime.fromtimestamp(stamp, UTC).strftime("%d %b %Y · %H:%M UTC")
+            if stamp
+            else "Unknown"
+        )
+        require(f"{label} {date}" in text)
+    cutoff = ev["after_cutoff"]
+    require(("Recent matching observations on or after" in text) == bool(cutoff))
+    if cutoff:
+        require(f"{ev['report_before']} UTC · {cutoff}." in text)
 
 
 def exercise(
@@ -380,12 +422,7 @@ def exercise(
             raise Refused()
     notice = reader.notice()
     http = []
-    routes = [
-        "/library?profile=1",
-        f"/library/{appids[0]}?profile=1",
-        f"/library/{appids[-1]}?profile=1",
-        f"/discover?profile=1&device={did}&retained=yes&uncertainty=explore",
-    ]
+    routes = _routes(appids, did)
     app = create_app(Settings(database_path=db.path, port=18182), _qualification=reader)
     with http_factory(app, token, csrf) as get:
         for route in routes:
@@ -394,6 +431,12 @@ def exercise(
                 started = time.perf_counter()
                 status, text = get(route)
                 samples.append((time.perf_counter() - started) * 1000)
+                if route == routes[-1]:
+                    _verify_selected(text, evidence["selected"].get(appids[0]))
+                if not notice["authored"]:
+                    require(
+                        notice["source_revision"] and f'href="{notice["source_revision"]}"' in text
+                    )
                 require(
                     status == 200
                     and all(
@@ -433,6 +476,7 @@ def exercise(
                         "source_sha256",
                         "retrieved",
                         "imported",
+                        "report_from",
                         "report_before",
                     )
                 )
@@ -457,6 +501,7 @@ def exercise(
         for k in (
             "library",
             "detail",
+            "selected_detail",
             "contextual_projection",
             "recommendation_policy",
             "unknown_conservative",
@@ -474,10 +519,11 @@ def exercise(
         )
     }
     return {
-        "format": "finite-reader-evidence-v2",
+        "format": "finite-reader-evidence-v3",
         "checks": checks,
         "observed_categories": categories,
         "fixture_library_appids": appids,
+        "selected_device": did,
         "observed_contexts": list(evidence),
         "synthetic_regression_categories_are_separate": True,
         "http": http,

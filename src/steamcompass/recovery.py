@@ -418,6 +418,13 @@ def quarantine(c: sqlite3.Connection, now: float) -> None:
     )
     for table in (*SANITIZED_TABLES, "sync_schedules", "price_schedules"):
         c.execute(f"DELETE FROM {table}")
+    # A snapshot may predate the last debit. Preserve longer recorded cooldowns.
+    # Later/unknown restrictions still require operator reconciliation offline.
+    c.execute(
+        "INSERT INTO provider_budget VALUES('steam',?) ON CONFLICT(provider) "
+        "DO UPDATE SET next_attempt=max(next_attempt,excluded.next_attempt)",
+        (now + 86400,),
+    )
     c.execute("UPDATE provider_activations SET enabled=0,revision=revision+1")
     c.execute("UPDATE profile_consent SET status='revoked'")
     c.execute("UPDATE app_users SET enabled=enabled")  # identity and pending-job fences

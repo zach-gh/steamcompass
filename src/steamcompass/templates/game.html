@@ -99,7 +99,10 @@
 {% if selected_suitability %}
 <p>Selected device · <strong>{{ selected_suitability }}</strong></p>
 {% if selected_evidence and selected_evidence.questions %}
-<p>Provisional local interpretation · {{ selected_evidence.relevant_occurrences }} recent relevant occurrences · {{ selected_evidence.relevant_canonical }} canonical contents. No independent contributor or performance claim.</p>
+<p>Provisional local interpretation · {{ selected_evidence.relevant_occurrences }} recent relevant occurrence{{ '' if selected_evidence.relevant_occurrences == 1 else 's' }} · {{ selected_evidence.relevant_canonical }} distinct canonical record{{ '' if selected_evidence.relevant_canonical == 1 else 's' }}. No independent contributor or performance claim.</p>
+{% if selected_evidence.after_cutoff %}
+<p class="notice">Context only · Recent matching observations on or after {{ selected_evidence.report_before }} UTC · {{ selected_evidence.after_cutoff }}. The questionnaire for this period has not been verified. These answers appear in the literal counts below and carry no weight in recommendations or alerts.</p>
+{% endif %}
 <details><summary>Observation chronology and interpretation</summary>
 <p class="muted help">Matching uses coarse OS family, GPU vendor and execution/Proton variant. Exact OS release, GPU model and driver are not matched. An explicitly selected Proton version is matched; otherwise versions within that variant are pooled. Hardware-specific and handheld suitability remain unknown.</p>
 <p class="muted">Qualified configured subjective reports: favorable {{ selected_evidence.favorable }} · unfavorable {{ selected_evidence.unfavorable }}. Explicit prerequisite failures {{ selected_evidence.adverse_prerequisites }} · contradictory observations {{ selected_evidence.conflicts }}. Literal answers below remain independent.</p>

@@ -88,7 +88,11 @@
     <main id="main" class="content" tabindex="-1">
       {% block content %}{% endblock %}
     </main>
+    {% if production %}
+    <footer><span>Steam data provided by <a href="https://store.steampowered.com/" rel="noreferrer noopener" hx-boost="false">Steam</a> · <a href="https://www.valvesoftware.com/" rel="noreferrer noopener" hx-boost="false">Valve</a>. Independent, no endorsement.</span><a href="/privacy{{ profile_query }}#steam-notice">Privacy &amp; Steam terms</a></footer>
+    {% else %}
     <footer>Know what you own. Know what runs. Know what to play.<span>Independent · Local · No telemetry</span></footer>
+    {% endif %}
   </div>
 </div>
 {% endblock %}

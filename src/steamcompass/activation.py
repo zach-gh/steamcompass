@@ -59,6 +59,14 @@ class Activations:
     def __init__(self, store: Store, auth: Auth, vault: Vault, clock: Callable[[], float]) -> None:
         self.store, self.auth, self.vault, self.clock = store, auth, vault, clock
 
+    def _contract(self, c: sqlite3.Connection, contract: sqlite3.Row, uid: int, pid: int) -> None:
+        if not contract["synthetic"] or not contract["evidence"].startswith("authored:"):
+            raise ActivationRefused("actual transport closed")
+
+    def _transport(self, synthetic: bool) -> None:
+        if not synthetic:
+            raise ActivationRefused("actual transport closed")
+
     def _check(
         self, c: sqlite3.Connection, uid: int, provider: str, operation: str, pid: int, slot: str
     ) -> tuple[sqlite3.Row, str, str, int]:
@@ -72,8 +80,7 @@ class Activations:
             raise ActivationRefused("maintenance review required")
         if not contract or contract["expires"] <= self.clock():
             raise ActivationRefused("unqualified")
-        if not contract["synthetic"] or not contract["evidence"].startswith("authored:"):
-            raise ActivationRefused("actual transport closed")
+        self._contract(c, contract, uid, pid)
         if not contract["permission"] or not contract["retention"]:
             raise ActivationRefused("permission or retention unresolved")
         for scope in ("local.profile", operation):
@@ -192,8 +199,7 @@ class Activations:
         synthetic_transport: bool,
         reserve: bool = False,
     ) -> None:
-        if not synthetic_transport:
-            raise ActivationRefused("actual transport closed")
+        self._transport(synthetic_transport)
         try:
             contract, stamp, auth, epoch = self._check(
                 c, permit.principal, permit.provider, permit.operation, permit.profile, slot

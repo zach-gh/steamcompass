@@ -46,6 +46,15 @@ TRANSFORM = "sc-proton-restricted-2022-v1"
 SCHEMA = 5
 START = int(datetime(2022, 3, 1, tzinfo=UTC).timestamp())
 END = int(datetime(2026, 11, 1, tzinfo=UTC).timestamp())
+# This interval belongs to the reviewed interpretation, not the export cadence.
+# A later source with identical-looking answers cannot extend it.
+_INVALID_SUPPORT = (
+    f"(supported=1 AND (generation<>'questionnaire_2022' OR stamp<{START} OR stamp>={END} "
+    "OR os<>'linux' OR gpu NOT IN ('amd','intel','nvidia') "
+    "OR NOT ((variant='native' AND execution='native') OR "
+    "(variant IN ('official','experimental','older','ge') AND execution='proton')))) "
+    "OR (supported<>1 AND (subjective<>'unknown' OR adverse<>0))"
+)
 # Immutable method baseline plus a content-bound local interpretation identifier.
 # Final handoff supplies the exact reviewed implementing commit for reproduction.
 METHOD = "https://github.com/zach-gh/steamcompass/blob/16c24b5b58f112c14c8fc60b8d2116f0a2f8bae0/docs/PROTONDB-RESTRICTED-INTERPRETATION.md"
@@ -413,7 +422,8 @@ def validate(c: sqlite3.Connection, m: dict[str, Any], *, full: bool = False) ->
             }:
                 raise ValueError
             if c.execute(
-                "SELECT count(*) FROM observations WHERE n<1 OR d<0 OR d>n "
+                f"SELECT count(*) FROM observations WHERE {_INVALID_SUPPORT} "
+                "OR n<1 OR d<0 OR d>n "
                 "OR structural_conflict NOT IN (0,1) OR supported NOT IN (0,1) "
                 "OR conflict NOT IN (0,1) OR adverse NOT IN (0,1) OR "
                 "(subjective<>'unknown' AND (supported<>1 OR conflict<>0 OR structural_conflict<>0 "
@@ -610,6 +620,7 @@ def projection(
     args: list[Any] = [
         now - 365 * 86400,
         now,
+        now,
         pid,
         spec["os"],
         spec["gpu"],
@@ -630,8 +641,10 @@ def projection(
         "appid",
         "sum(n) total",
         "sum(d) distinct_content",
-        "max(stamp) latest_context",
-        "max(CASE WHEN supported=1 THEN stamp ELSE 0 END) latest_supported",
+        "max(CASE WHEN observed THEN stamp ELSE 0 END) latest_context",
+        "max(CASE WHEN observed AND supported=1 THEN stamp ELSE 0 END) latest_supported",
+        f"max(CASE WHEN {_INVALID_SUPPORT} THEN 1 ELSE 0 END) invalid_support",
+        f"sum(CASE WHEN recent AND stamp>={END} THEN n ELSE 0 END) after_cutoff",
     ]
     for key, pred in {
         "favorable": "recent=1 AND subjective='yes'",
@@ -678,7 +691,7 @@ def projection(
                     f"THEN {column} ELSE 0 END) {q}_qualified_{a}_{suffix}"
                 )
     sql = (
-        "WITH selected AS (SELECT o.*,stamp BETWEEN ? AND ? recent FROM "
+        "WITH selected AS (SELECT o.*,stamp BETWEEN ? AND ? recent, stamp<=? observed FROM "
         "report_cache.observations o "
         "JOIN library l ON l.appid=o.appid AND l.profile_id=? WHERE o.os=? AND o.gpu=? "
         "AND o.execution=? AND o.variant=?"
@@ -688,8 +701,11 @@ def projection(
         + " FROM selected GROUP BY appid"
     )
     result: dict[int, dict[str, Any]] = {}
+    cutoff = datetime.fromtimestamp(END, UTC).date().isoformat()
     for raw in c.execute(sql, args):
         row = dict(raw)
+        if row.pop("invalid_support"):
+            raise ValidationError("community evidence outside reviewed interpretation")
         if len(result) >= 20000:
             raise ValidationError("candidate population exceeds bounded projection limit")
         row.update(
@@ -699,6 +715,7 @@ def projection(
             context_only=not row["latest_supported"] and not row["conflicts"],
             obsolete=bool(row["latest_supported"] and row["latest_supported"] < now - 365 * 86400),
             provisional=True,
+            report_before=cutoff,
             published_at=m["imported"],
             retrieved_at=m["source"]["retrieved"],
             dataset_identity=m["source"]["sha256"],

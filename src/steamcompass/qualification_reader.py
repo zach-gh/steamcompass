@@ -10,6 +10,7 @@ import threading
 import time
 from collections.abc import Callable, Iterator
 from contextlib import closing, contextmanager, suppress
+from copy import deepcopy
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -99,9 +100,15 @@ class QualificationReader:
         self._deadline: float
         self._max_reads: int
         self._max_requests: int
-        self._binding: dict[str, Any]
-        self.manifest: dict[str, Any] = {}
+        self._build_commit: str
+        self._manifest: dict[str, Any] = {}
         self.validation: dict[str, Any] = {}
+
+    @property
+    def manifest(self) -> dict[str, Any]:
+        """Reports may inspect the manifest but cannot rewrite later attribution."""
+        self.check()
+        return deepcopy(self._manifest)
 
     def _fast(self) -> None:
         from steamcompass.proton_cache import memory
@@ -151,7 +158,9 @@ class QualificationReader:
         self.check(application)
         with self._lock:
             self._reads += 1
-            _require(self._reads <= self._max_reads)
+            if self._reads > self._max_reads:
+                self._failure = True
+                raise ReaderRefused()
         try:
             yield
         finally:
@@ -162,7 +171,9 @@ class QualificationReader:
         self.check()
         with self._lock:
             self._requests += 1
-            _require(self._requests <= self._max_requests)
+            if self._requests > self._max_requests:
+                self._failure = True
+                raise ReaderRefused()
         try:
             yield
         finally:
@@ -211,24 +222,28 @@ class QualificationReader:
         from steamcompass.restricted_outcomes import METHOD
 
         self.check()
-        source = self.manifest["source"]
-        commit = self._binding["build_commit"]
+        source = self._manifest["source"]
+        commit = self._build_commit
+        start, end = self._manifest["interval"]
+        revision = source["commit"]
         return {
             "authored": source["identity"].startswith(("synthetic:", "authored:")),
             "identity": source["identity"],
             "source": SOURCE,
-            "source_commit": source["commit"],
+            "source_commit": revision,
+            "source_revision": f"{SOURCE}/tree/{revision}" if revision != "synthetic" else None,
             "source_archive": source["archive"],
             "source_sha256": source["sha256"],
             "source_member": source["member"],
             "retrieved": source["retrieved"],
-            "imported": self.manifest["imported"],
+            "imported": self._manifest["imported"],
             "database_license": ODBL,
             "contents_license": DBCL,
             "method": METHOD,
             "implementation": f"https://github.com/zach-gh/steamcompass/tree/{commit}",
             "lock": f"https://github.com/zach-gh/steamcompass/blob/{commit}/uv.lock",
-            "report_before": datetime.fromtimestamp(self.manifest["interval"][1], UTC).isoformat(),
+            "report_from": datetime.fromtimestamp(start, UTC).isoformat(),
+            "report_before": datetime.fromtimestamp(end, UTC).isoformat(),
         }
 
 
@@ -266,8 +281,11 @@ def _open_reader(
     reader._guard, reader._permission = guard, permission
     reader._deadline = time.monotonic() + seconds
     reader._max_reads, reader._max_requests = max_reads, max_requests
-    reader._binding, reader._generation = binding, generation
+    binding = deepcopy(binding)
+    reader._generation = generation
     try:
+        reader._build_commit = binding["build_commit"]
+        _require(re.fullmatch(r"[0-9a-f]{40}", reader._build_commit))
         _require(generation.is_absolute() and generation.resolve() == generation)
         s = generation.lstat()
         _require(stat.S_ISDIR(s.st_mode) and s.st_uid == os.getuid() and not s.st_mode & 0o077)
@@ -375,7 +393,7 @@ def _open_reader(
             reader.validation["manifest_value_sha256"] = hashlib.sha256(
                 values[0][0].encode()
             ).hexdigest()
-            reader.manifest = m
+            reader._manifest = m
         yield reader
         reader.check(application)
     except (OSError, ValueError, KeyError, TypeError, sqlite3.Error):

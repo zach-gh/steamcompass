@@ -203,7 +203,7 @@ def test_preimport_rejects_wrong_worker_or_approval(tmp_path, monkeypatch):
     rt.preimport(["_worker"], identity, rt.input_digest(prepared), {})
     with pytest.raises(rt.Drift):
         rt.preimport(["_worker"], identity, "other", {})
-    folder = tmp_path / ".s2-authority"
+    folder = tmp_path / ".s2-authority-v2"
     folder.mkdir(mode=0o700)
     path = folder / "authority.json"
     path.write_text(json.dumps({"identity": prepared}))
@@ -211,3 +211,16 @@ def test_preimport_rejects_wrong_worker_or_approval(tmp_path, monkeypatch):
     rt.preimport(["start"], identity, None, {})
     with pytest.raises(rt.Drift):
         rt.preimport(["start"], {**identity, "tree": "changed"}, None, {})
+
+
+def test_previous_authority_cannot_start_updated_runner(tmp_path, monkeypatch):
+    monkeypatch.setattr(rt, "ROOT", tmp_path)
+    old = tmp_path / ".s2-authority"
+    old.mkdir(mode=0o700)
+    identity = {"mode": "committed", "tree": "A"}
+    path = old / "authority.json"
+    path.write_text(json.dumps({"identity": identity}))
+    path.chmod(0o600)
+    with pytest.raises(FileNotFoundError):
+        rt.preimport(["start"], identity, None, {})
+    assert path.exists() and not (tmp_path / ".s2-authority-v2").exists()

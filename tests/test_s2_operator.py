@@ -2,9 +2,11 @@
 
 import os
 import secrets
+import select
 import signal
 import subprocess
 import sys
+import termios
 import time
 from pathlib import Path
 
@@ -15,6 +17,7 @@ if __name__ == "__main__":
     base = Path(__file__).resolve().parents[1]
     sys.path[:0] = [str(base), str(base / "src")]
 
+from tools import s2_entry as entry
 from tools import s2_memory as mem
 from tools import s2_operator as op
 from tools.qualification_runtime import Refused
@@ -23,20 +26,21 @@ from tools.qualification_runtime import Refused
 class ExampleRuntime:
     identity = {"mode": "rehearsal"}
 
-    def __init__(self, root):
+    def __init__(self, root, accelerated=False):
         self.root = root
+        self.accelerated = accelerated
 
     def unchanged(self):
         pass
 
     def command(self, args):
-        return [sys.executable, "-B", str(Path(__file__).resolve()), str(self.root), *args]
+        fast = ["accelerated"] if self.accelerated else []
+        return [sys.executable, "-B", str(Path(__file__).resolve()), str(self.root), *fast, *args]
 
 
 if __name__ == "__main__":
     if sys.argv[2] == "expiry":
         import fcntl
-        import termios
 
         from tools.s2_expiry import watchdog
 
@@ -45,7 +49,13 @@ if __name__ == "__main__":
             print("guard ready", flush=True)
             time.sleep(15)
         raise SystemExit(1)
-    rt = ExampleRuntime(Path(sys.argv[1]))
+    accelerated = sys.argv[2] == "accelerated"
+    if accelerated:
+        del sys.argv[2]
+        # Only in these isolated fixture processes. Use the real terminal clock.
+        entry.ENTRY_SECONDS = 2
+        entry.REOPEN_SECONDS = 2
+    rt = ExampleRuntime(Path(sys.argv[1]), accelerated)
     assert sys.argv[2] in {"rehearse", "_example", "_worker"}
     raise SystemExit(op.main(sys.argv[2:], rt))
 
@@ -104,7 +114,7 @@ def test_grant_refusals(tmp_path, field, value):
 
 def test_replay_or_relocation_refused(tmp_path):
     rt = ExampleRuntime(tmp_path)
-    folder = tmp_path / ".s2-authority"
+    folder = tmp_path / ".s2-authority-v2"
     folder.mkdir(mode=0o700)
     data = example(folder, rt)
     op._exclusive(folder / "authority.json", data)
@@ -196,12 +206,12 @@ def test_early_next_cannot_release(monkeypatch):
     stream = iter((b"NEXT\n", b"STOP\n"))
     monkeypatch.setattr(os, "read", lambda *a: next(stream))
     with pytest.raises(Refused):
-        op._wait(lambda: 1, 100, 1000, False, lambda: None)
+        op._wait(lambda: 1, 100, 10000, False, lambda: None)
 
 
 def test_approval_cannot_use_rehearsal_build(tmp_path):
     rt = ExampleRuntime(tmp_path)
-    folder = tmp_path / ".s2-authority"
+    folder = tmp_path / ".s2-authority-v2"
     folder.mkdir(mode=0o700)
     data = example(folder, rt)
     data.update(synthetic=False, country="Example")
@@ -244,3 +254,123 @@ def test_cancel_before_first_window_is_final(tmp_path, monkeypatch):
     with pytest.raises(Refused):
         op._run(rt, tmp_path, data)
     assert len(list(tmp_path.iterdir())) == 2
+
+
+def test_entry_time_fits_watchdogs_and_two_observations():
+    assert (entry.ENTRY_SECONDS, entry.REOPEN_SECONDS) == (600, 180)
+    assert entry.MAX_ENTRY == 1380
+    assert entry.MAX_ENTRY + 30 + 120 < op.APPROVAL_SECONDS
+    assert op.APPROVAL_SECONDS < op.WORKER_SECONDS < op.WINDOW_SECONDS < 2000
+    assert op.START_SECONDS > 120 + 2 * op.WINDOW_SECONDS + 3600
+
+
+@pytest.mark.parametrize("case", ["restart", "second-expiry", "reopen-expiry", "decline"])
+def test_pre_dispatch_recovery_in_same_terminal(tmp_path, case):
+    scratch = tmp_path / ".s2-runtime"
+    scratch.mkdir(mode=0o700)
+    master, slave = os.openpty()
+    saved = termios.tcgetattr(slave)
+    pending = bytearray()
+    transcript = bytearray()
+    marker = b"PRIVATEpartialInput"
+    end = time.monotonic() + 65
+
+    def expect(label, answer=None):
+        while label not in pending:
+            assert time.monotonic() < end and len(pending) < 16384
+            if select.select([master], [], [], 0.25)[0]:
+                data = os.read(master, 4096)
+                pending.extend(data)
+                transcript.extend(data)
+            else:
+                assert process.poll() is None
+        del pending[: pending.index(label) + len(label)]
+        if answer is not None:
+            assert not termios.tcgetattr(slave)[3] & termios.ECHO
+            os.write(master, f"{answer}\n".encode())
+
+    def partial():
+        assert not termios.tcgetattr(slave)[3] & termios.ECHO
+        os.write(master, marker)
+        expect(b"00:01 remaining")
+        expect(b"No request sent in this window.")
+        expect(
+            b"Type REOPEN for 10 more minutes or Ctrl+C to stop: ",
+            {"reopen-expiry": None, "decline": "STOP"}.get(case, "REOPEN"),
+        )
+
+    def identify():
+        expect(b"Your SteamID64 (hidden): ", op.FIXTURE_ID)
+        expect(b"Repeat SteamID64 (hidden): ", op.FIXTURE_ID)
+        expect(b"comparison AppID (hidden): ", op.FIXTURE_GAME)
+
+    try:
+        with subprocess.Popen(
+            ExampleRuntime(tmp_path, True).command(["_example"]),
+            env={},
+            start_new_session=True,
+            stdin=slave,
+            stdout=slave,
+            stderr=slave,
+        ) as process:
+            try:
+                expect(b"Type START within 2 minutes to proceed: ", "START")
+                if case == "restart":
+                    # Timeout after RELEASE, with a partial key and a durable reservation.
+                    identify()
+                    expect(b"Type RELEASE to continue: ", "RELEASE")
+                    expect(b"Steam key (hidden): ")
+                    partial()
+                    expect(b"Type RELEASE to continue: ", "RELEASE")
+                    expect(b"Steam key (hidden): ", op.FIXTURE_KEY)
+                    expect(b"Type CONFIRM within 2 minutes: ", "CONFIRM")
+                    expect(b"Type NEXT after that time or Ctrl+C to end and discard.")
+                    os.write(master, b"NEXT\n")
+                expect(b"Your SteamID64 (hidden): ")
+                partial()
+                if case == "restart":
+                    # Window 2 reopens before identity. The encrypted baseline survives.
+                    identify()
+                    expect(b"Type RELEASE to continue: ", "RELEASE")
+                    expect(b"Steam key (hidden): ", op.FIXTURE_KEY)
+                    expect(b"Previous lifetime 87 min   Previous two weeks 35 min")
+                    expect(b"Type CONFIRM within 2 minutes: ", "CONFIRM")
+                    expect(b"four simulated intents")
+                    expect(b"Scratch removed.")
+                    assert process.wait(timeout=8) == 0
+                    assert transcript.count(b"Type RELEASE to continue: ") == 3
+                else:
+                    if case == "second-expiry":
+                        expect(b"Entry timed out again.")
+                    assert process.wait(timeout=8) != 0
+                    assert b"Type RELEASE" not in transcript
+                assert not list(scratch.iterdir())
+                assert marker not in transcript and op.FIXTURE_KEY.encode() not in transcript
+                assert termios.tcgetattr(slave) == saved
+            finally:
+                if process.poll() is None:
+                    process.kill()
+    finally:
+        os.close(slave)
+        os.close(master)
+
+
+def test_slow_start_has_its_full_two_minutes(tmp_path, monkeypatch):
+    rt = ExampleRuntime(tmp_path)
+    data = example(tmp_path, rt)
+    op._exclusive(tmp_path / "authority.json", data)
+    now = [data["expires"] - op.START_SECONDS - 1]
+    monkeypatch.setattr(op, "SessionClock", lambda *_: lambda: now[0])
+    monkeypatch.setattr(op, "_operator_tty", lambda: None)
+    monkeypatch.setattr(op, "_confirm", lambda *_: now.__setitem__(0, now[0] + 119))
+
+    class ReachedFirstWorker(Exception):
+        pass
+
+    def launch(*args):
+        assert args[5] == 1
+        raise ReachedFirstWorker
+
+    monkeypatch.setattr(op, "_launch", launch)
+    with pytest.raises(ReachedFirstWorker):
+        op._run(rt, tmp_path, data)

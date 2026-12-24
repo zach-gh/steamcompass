@@ -289,7 +289,7 @@ def preimport(argv, identity, expected, watched):
         check(expected == input_digest(identity))
     if argv == ["start"]:
         check(identity["mode"] == "committed")
-        ledger = ROOT / ".s2-authority"
+        ledger = ROOT / ".s2-authority-v2"
         private(ledger)
         path = ledger / "authority.json"
         st = path.lstat()

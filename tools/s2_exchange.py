@@ -23,6 +23,7 @@ from tools.execute_qualification import Terminal
 from tools.qualification_deadlines import check_deadline, hard_deadlines
 from tools.qualification_runtime import Refused
 from tools.qualification_transport import HOST, deadline, termination_scope, verified_context
+from tools.s2_entry import MAX_ENTRY
 from tools.s2_window import require
 
 
@@ -33,12 +34,13 @@ def _binding(window):
 
 
 class OwnerTerminal(Terminal):
-    def identify(self):
+    def identify(self, read=None):
+        read = read or getpass.getpass
         with warnings.catch_warnings():
             warnings.simplefilter("error", getpass.GetPassWarning)
-            owner = getpass.getpass("Your SteamID64 (hidden): ")
-            require(owner == getpass.getpass("Repeat SteamID64 (hidden): "))
-            appid = getpass.getpass("Owned, recently played comparison AppID (hidden): ")
+            owner = read("Your SteamID64 (hidden): ")
+            require(owner == read("Repeat SteamID64 (hidden): "))
+            appid = read("Owned, recently played comparison AppID (hidden): ")
             require(re.fullmatch(r"[1-9][0-9]{0,9}", appid))
             return owner, int(appid)
 
@@ -224,7 +226,7 @@ def attended(window, baseline=None):
     """Consume before hidden key entry. Release at most one pair with manual confirmation."""
     operator, _ = _binding(window)
     with hard_deadlines(), termination_scope(), window.reserve() as pair:
-        with deadline(time.monotonic() + 120):
+        with deadline(time.monotonic() + MAX_ENTRY + 15):
             owner, appid = operator.identify()
             require(
                 owner == window.owner
@@ -236,18 +238,26 @@ def attended(window, baseline=None):
             )
             second = window.data["purpose"] == "S-2-2"
             require(second == (baseline is not None))
-            require(
-                operator.compare(
-                    {
-                        "owner": owner,
-                        "chosen_appid": appid,
-                        "attended_release": window.data["purpose"],
-                        "scope": window.data["consent"],
-                        "comparison": window.data["comparison"],
-                    }
+
+            def release_and_read():
+                require(
+                    operator.compare(
+                        {
+                            "owner": owner,
+                            "chosen_appid": appid,
+                            "attended_release": window.data["purpose"],
+                            "scope": window.data["consent"],
+                            "comparison": window.data["comparison"],
+                        }
+                    )
                 )
-            )
-            key = operator.key()
+                return operator.key()
+
+            # Only this input group is repeatable, inside the original reservation.
+            if isinstance(operator, OwnerTerminal):
+                key = operator.entry.collect(release_and_read)
+            else:
+                key = release_and_read()
             require(isinstance(key, str) and re.fullmatch(r"[a-zA-Z0-9]{1,128}", key))
             if second:
                 require(

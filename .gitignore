@@ -252,3 +252,4 @@ __marimo__/
 # Local verified S-2 code and private one-use accounting (never package or publish).
 /.s2-runtime/
 /.s2-authority/
+/.s2-authority-v2/

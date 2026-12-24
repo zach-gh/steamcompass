@@ -28,15 +28,22 @@ from tools.qualification_deadlines import hard_deadlines
 from tools.qualification_runtime import Refused
 from tools.qualification_transport import deadline
 from tools.s2_application import observe
+from tools.s2_entry import MAX_ENTRY, Entry
 from tools.s2_exchange import OwnerTerminal
 from tools.s2_memory import MAX_PACKET, MemoryStore, SessionClock, boot, check_spill, protect
 from tools.s2_window import Window, events, ledger, require
 
 _ACTIVE = None
-PURPOSE = "S-2-attended-owned-recent-v1"
+PURPOSE = "S-2-attended-owned-recent-v2"
 SCOPE = "owned-appinfo-no-free+recent-100"
 FIXTURE_ID = str((0x01100001 << 32) + 0xFFFFFFFE)
 FIXTURE_GAME = 4200001
+# Allow the shared entry clock, pair (30 s), comparison (120 s) and worker startup.
+APPROVAL_SECONDS = MAX_ENTRY + 210
+WORKER_SECONDS = APPROVAL_SECONDS + 60
+WINDOW_SECONDS = WORKER_SECONDS + 30
+START_PROMPT = 120
+START_SECONDS = START_PROMPT + 2 * WINDOW_SECONDS + 3600 + 40
 FIXTURE_KEY = "syntheticRehearsalOnly"  # pragma: allowlist secret - invented
 
 
@@ -88,7 +95,7 @@ def _grant(runtime, folder, synthetic):
     require(0 < start <= time.time() < end <= start + 86400)
     if not synthetic:
         require(
-            runtime.identity["mode"] == "committed" and folder == runtime.root / ".s2-authority"
+            runtime.identity["mode"] == "committed" and folder == runtime.root / ".s2-authority-v2"
         )
         require(data["country"] != "Synthetic")
     return data, (body, stamp)
@@ -108,7 +115,7 @@ def _confirm(prompt, answer):
 
 
 class _Terminal(OwnerTerminal):
-    def __init__(self, number, country):
+    def __init__(self, number, country, check=_operator_tty):
         _operator_tty()
         super().__init__()
         self.number = number
@@ -118,10 +125,16 @@ class _Terminal(OwnerTerminal):
             "No backup, export or repeat. Steam data is provided as available, "
             "subject to Valve's warranty exclusions and limits of liability. "
             "Review the S-2 privacy and Steam terms notice before continuing. "
+            "You have 10 minutes for ID, game, release and key together. "
+            "If entry times out, type REOPEN within 3 minutes for one more try. "
             "All input is hidden. Cancel with Ctrl+C.",
             file=sys.stderr,
         )
-        self.selection = super().identify()
+        self.entry = Entry(check)
+        self.selection = self.entry.collect(lambda: OwnerTerminal.identify(self, self.entry.read))
+
+    def key(self):
+        return self.entry.read("Separately approved finite Steam key (hidden): ")
 
     def identify(self):
         return self.selection
@@ -138,7 +151,7 @@ class _Terminal(OwnerTerminal):
                     "I independently saw BOTH playtime values increase for this game "
                     "and request both reads now."
                 )
-            _confirm(text + " Type RELEASE to continue: ", "RELEASE")
+            require(self.entry.read(text + " Type RELEASE to continue: ") == "RELEASE")
         else:
             with open("/dev/tty", "w") as tty:
                 tty.write("\x1b[?1049h\x1b[2J\x1b[H")
@@ -159,7 +172,7 @@ class _Terminal(OwnerTerminal):
                         )
                     tty.flush()
                     _confirm(
-                        "Identity, coverage, counts and both minutes match Steam? Type CONFIRM: ",
+                        "Identity, counts and minutes match? Type CONFIRM within 2 minutes: ",
                         "CONFIRM",
                     )
                 finally:
@@ -194,13 +207,13 @@ class _Session(Window):
         run = grant["authorization_id"]
         path = ledger(folder, number, run).with_suffix(".json")
         now = clock()
-        require(grant["expires"] - now >= 300)
+        require(grant["expires"] - now >= 180)
         data = {
             "purpose": f"S-2-{number}",
             "authorization_id": run,
             "identity": runtime.identity,
             "issued": now,
-            "expires": now + 300,
+            "expires": min(now + APPROVAL_SECONDS, grant["expires"]),
             "approval_file": str(path),
             "owner": self.commitment,
             "consent": SCOPE,
@@ -280,11 +293,23 @@ def _worker(runtime, channel, expected_parent):
     try:
         if number == 2:
             database.reopen(key, proof[0], _receive(channel))
-        if not synthetic:
-            check_spill()
-        with hard_deadlines(), deadline(time.monotonic() + 120):
-            terminal = _Terminal(number, grant["country"])
+
+        marker = read_approval(folder / "consumed.json")
+
+        def check_identity():
+            clock()
+            runtime.unchanged()
+            _operator_tty()
+            require(location(folder) == grant["ledger"])
+            require(read_approval(folder / "authority.json") == proof)
+            require(read_approval(folder / "consumed.json") == marker)
+            if not synthetic:
+                check_spill()
+
+        with hard_deadlines(), deadline(time.monotonic() + MAX_ENTRY + 15):
+            terminal = _Terminal(number, grant["country"], check_identity)
         window = _Session(folder, number, runtime, clock, grant, proof, terminal, key, database)
+        terminal.entry.check = window.check
         _ACTIVE = window
         observe(window)
         window.check()
@@ -319,7 +344,7 @@ def _launch(runtime, folder, grant, proof, origin, number, key, checkpoint):
     }
     host, child = socket.socketpair()
     with host, child:
-        host.settimeout(410)
+        host.settimeout(WORKER_SECONDS)
         command = runtime.command(["_worker", str(child.fileno()), str(os.getpid())])
         process = subprocess.Popen(
             command, env={}, pass_fds=(child.fileno(),), stdout=subprocess.DEVNULL
@@ -349,14 +374,16 @@ def _launch(runtime, folder, grant, proof, origin, number, key, checkpoint):
 
 
 def _wait(clock, due, expires, synthetic, recheck):
-    require(clock() < due and due + 480 < expires)
+    require(clock() < due and due + WINDOW_SECONDS < expires)
     print(
         "First observation confirmed. Leave this terminal open and the computer awake. "
         "Play the chosen game normally, exit it and check both playtime increases in Steam.",
         flush=True,
     )
     print(
-        "Earliest second release",
+        "Start the second entry before",
+        time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime(expires - WINDOW_SECONDS)),
+        "\nEarliest second release",
         time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime(due)),
         "\nType NEXT after that time or Ctrl+C to end and discard.",
         flush=True,
@@ -366,7 +393,7 @@ def _wait(clock, due, expires, synthetic, recheck):
         if not synthetic:
             check_spill()
             _operator_tty()
-        remaining = expires - clock() - 450
+        remaining = expires - clock() - WINDOW_SECONDS
         require(remaining > 0)
         if select.select([0], [], [], min(15, remaining))[0]:
             answer = os.read(0, 64)
@@ -382,7 +409,7 @@ def _run(runtime, folder, approved):
     require(approved == grant)
     origin = [time.time(), boot(), time.monotonic()]
     clock = SessionClock(origin, grant["expires"])
-    require(grant["expires"] - clock() > 5000)
+    require(grant["expires"] - clock() > START_SECONDS)
     runtime.unchanged()
     if not synthetic:
         check_spill()
@@ -397,18 +424,18 @@ def _run(runtime, folder, approved):
         require(read_approval(folder / "authority.json") == proof)
         require(read_approval(folder / "consumed.json") == marker)
 
-    with hard_deadlines(), deadline(time.monotonic() + 120):
-        _confirm("One-use session reserved. Type START to proceed: ", "START")
+    with hard_deadlines(), deadline(time.monotonic() + START_PROMPT):
+        _confirm("One-use session reserved. Type START within 2 minutes to proceed: ", "START")
     require(_grant(runtime, folder, synthetic) == (grant, proof))
-    require(grant["expires"] - clock() > 5000)
+    require(grant["expires"] - clock() > START_SECONDS - START_PROMPT)
     key = secrets.token_bytes(32)
     checkpoint = None
     try:
         for number in (1, 2):
             recheck()
             remaining = grant["expires"] - clock()
-            require(remaining > 440)
-            with hard_deadlines(), deadline(time.monotonic() + 430):
+            require(remaining > WINDOW_SECONDS)
+            with hard_deadlines(), deadline(time.monotonic() + WORKER_SECONDS):
                 result = _launch(runtime, folder, grant, proof, origin, number, key, checkpoint)
             if number == 1:
                 due, checkpoint = result
@@ -482,7 +509,7 @@ def main(argv, runtime):
         )
         return 0
     if argv == ["start"]:
-        folder = runtime.root / ".s2-authority"
+        folder = runtime.root / ".s2-authority-v2"
         grant, _ = _grant(runtime, folder, False)
         _operator_tty()
         return _supervise(runtime, folder, grant)

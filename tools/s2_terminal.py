@@ -53,7 +53,7 @@ def _drive(process, master, slave):
             answer = f"{value}\n".encode()
             require(os.write(master, answer) == len(answer))
 
-    expect(b"Type START to proceed: ", "START")
+    expect(b"Type START within 2 minutes to proceed: ", "START")
     for number in (1, 2):
         if number == 2:
             expect(b"Type NEXT after that time or Ctrl+C to end and discard.")
@@ -67,7 +67,7 @@ def _drive(process, master, slave):
         expect(b"Lifetime 87 min" if number == 1 else b"Lifetime 117 min")
         if number == 2:
             expect(b"Previous lifetime 87 min   Previous two weeks 35 min")
-        expect(b"Type CONFIRM: ", "CONFIRM")
+        expect(b"Type CONFIRM within 2 minutes: ", "CONFIRM")
     expect(b"Scratch removed.")
     require(process.wait(timeout=5) == 0)
     require(termios.tcgetattr(slave) == initial)

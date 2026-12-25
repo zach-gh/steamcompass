@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from steamcompass import price_jobs
+from steamcompass.alerts import Alerts
 from steamcompass.config import Settings
 from steamcompass.engine_models import iso
 from steamcompass.pricing import prices
@@ -42,7 +43,9 @@ def browser(ready):
                 revision=str(revision),
                 enabled="on",
             )
-            assert response.status_code == 303
+            assert response.status_code == 404
+            # Exercise legacy records directly while keeping their creation route retired.
+            Alerts(store, auth).configure(token, 1, 220, kind, True, revision)
         yield client
 
 
@@ -122,15 +125,12 @@ def test_exact_direct_offer_drives_target_and_local_low(browser, ready, monkeypa
     assert current(ready, 1000, include_cheaper_unknown=True) == "available"
     detail = browser.get(WISH)
     assert detail.status_code == 200
-    assert "Direct Steam: USD 10.00" in detail.text
-    assert "Your recorded direct Steam low: USD 10.00" in detail.text
-    assert "Edition unverified" in detail.text  # the cheaper unrelated offer
+    assert "USD 10.00" not in detail.text and "Edition unverified" not in detail.text
     alerts = browser.get(ALERTS)
     assert alerts.status_code == 200
     assert "2 events" in alerts.text
-    assert "Target reached" in alerts.text and "New local comparable low" in alerts.text
-    assert alerts.text.count("USD 10.00") == 2
-    assert alerts.text.count(PRODUCT) == 2
+    assert "Archived event" in alerts.text and "Target reached" not in alerts.text
+    assert "USD 10.00" not in alerts.text and PRODUCT not in alerts.text
     with ready[0].transaction() as c:
         assert c.execute(
             "SELECT count(DISTINCT observation_id),count(*) FROM price_events "
@@ -158,10 +158,8 @@ def test_each_unverified_offer_dimension_blocks_strict_alerts(
     assert current(ready, 500) == "available"
     detail = browser.get(WISH)
     assert detail.status_code == 200
-    assert message in detail.text
-    assert "This offer cannot trigger a strict price alert." in detail.text
-    assert "No current qualifying comparable offer" in detail.text
-    assert "Your recorded direct Steam low: USD 15.00" in detail.text
+    assert message not in detail.text
+    assert "USD 15.00" not in detail.text and "USD 5.00" not in detail.text
     assert "0 events" in browser.get(ALERTS).text
     with ready[0].transaction() as c:
         assert dict(c.execute("SELECT kind,state FROM price_rules")) == {
@@ -187,12 +185,7 @@ def test_wire_only_claims_and_steam_filtered_history_remain_unverified(browser, 
         assert run_kind(ready, kind) == "available"
     detail = browser.get(WISH)
     assert detail.status_code == 200
-    assert "Edition unverified" in detail.text
-    assert "Retailer eligibility unverified" in detail.text
-    assert "Steam activation unverified" in detail.text
-    assert "provider all" in detail.text and "provider retailer" in detail.text
-    assert "No-offer gap" in detail.text
-    assert "These records cannot trigger strict historical-low alerts." in detail.text
+    assert "provider retailer" not in detail.text and "USD 5.00" not in detail.text
     assert "Your recorded direct Steam low" not in detail.text
     assert "0 events" in browser.get(ALERTS).text
     with ready[0].transaction() as c:
@@ -208,8 +201,7 @@ def test_wire_only_claims_and_steam_filtered_history_remain_unverified(browser, 
     assert current(ready, 1500) == "available"
     assert run_kind(ready, "store_low") == "available"
     detail = browser.get(WISH)
-    assert "provider retailer" in detail.text
-    assert "Your recorded direct Steam low: USD 15.00" in detail.text
+    assert "provider retailer" not in detail.text and "USD 15.00" not in detail.text
     assert "0 events" in browser.get(ALERTS).text
     with ready[0].transaction() as c:
         assert (

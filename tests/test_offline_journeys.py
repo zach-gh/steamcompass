@@ -99,22 +99,16 @@ def test_wishlist_preferences_precede_rules_and_evidence(browser):
     seed_prices(auth.db)
     path = "/wishlist/3100000?profile=1"
     page = client.get(path).text
-    assert page.index('id="tracking"') < page.index('id="rules"') < page.index('id="offers"')
-    assert "A target alone does not create an alert" in page
-    assert "Configured · Requires qualifying evidence" in page
-    assert "Automatic price checks are off" in page
+    assert "Personal notes" in page and "Target price" not in page
+    assert 'id="rules"' not in page and 'id="offers"' not in page
     response = post(
         client,
         path,
         name="Starfall",
-        target="8.35",
-        currency="USD",
         revision="1",
-        tracking="on",
-        alerts="on",
-        note="",
+        note="Keep this note",
     )
     assert response.status_code == 303
     page = client.get(path).text
-    assert "Needs reset" in page and "Review this rule" in page
-    assert "USD 8.35" in page
+    assert "Keep this note" in page and "Starfall" in page
+    assert "USD" not in page and "/rules?" not in page

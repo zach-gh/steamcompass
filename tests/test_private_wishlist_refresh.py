@@ -60,11 +60,11 @@ def test_private_refresh_requires_opt_in_and_fresh_discovery(ready):
 
 def test_private_refresh_shows_unavailable_and_stale_without_alerts(browser, ready, monkeypatch):
     db, _, _, _, _, _, jobs, _, _, clock = ready
-    assert "Prices are unavailable." in browser.get(WISH).text
+    assert "Prices are unavailable." not in browser.get(WISH).text
     discovered(ready)
     authored_qualification(monkeypatch)
     assert private_job(ready, current(ready))[1] == "available"
-    assert "Direct Steam: USD 9.00" in browser.get(WISH).text
+    assert "USD 9.00" not in browser.get(WISH).text
     with db.transaction() as c:
         assert tuple(
             c.execute("SELECT coverage,population,as_of FROM price_retrieval_scope").fetchone()
@@ -81,8 +81,7 @@ def test_private_refresh_shows_unavailable_and_stale_without_alerts(browser, rea
     assert outcome == "transient"
     assert jobs.run(failed) == "inactive"
     detail = browser.get(WISH).text
-    assert "Prices are stale." in detail
-    assert "Last direct Steam observation: USD 9.00" in detail
+    assert "Prices are stale." not in detail and "USD 9.00" not in detail
     assert "Fresh eligible offer" not in detail
     assert "0 events" in browser.get("/alerts?profile=1").text
 
@@ -91,8 +90,7 @@ def test_private_refresh_shows_unavailable_and_stale_without_alerts(browser, rea
     browser.get("/login")
     assert post(browser, "/login", username="explorer", password=PASSPHRASE).status_code == 303
     detail = browser.get(WISH).text
-    assert "Prices are stale." in detail and "Prices are unavailable." in detail
-    assert "Last direct Steam observation: USD 9.00" not in detail
+    assert "Prices are stale." not in detail and "USD 9.00" not in detail
 
 
 def test_private_refresh_rejects_undiscovered_retailer(ready):

@@ -34,13 +34,13 @@ def test_empty_alerts_offer_the_current_profiles_next_step(browser):
     revision = wishes.detail(token, "1", 3100000)["w"]["revision"]
     Alerts(store, auth).configure(token, 1, 3100000, "target", True, revision)
     configured = client.get("/alerts?profile=1").text
-    assert "Automatic price checks and external delivery are off" in configured
+    assert "Compatibility updates will appear here" in configured
     assert "disabled>Mark all read" in configured
-    assert 'href="/wishlist?profile=1&amp;rules=configured"' in configured
-    assert 'href="/settings?profile=1#pricing"' in configured
+    assert 'href="/wishlist?profile=1"' in configured
+    assert "#pricing" not in configured
     empty = client.get("/alerts?profile=2").text
-    assert "enable its target rule" in empty
+    assert "enable its target rule" not in empty
     assert "Review configured rules" not in empty
-    assert 'href="/settings?profile=2#pricing"' in empty
+    assert "#pricing" not in empty
     unread = client.get("/alerts?profile=1&unread=yes").text
     assert "caught up" in unread and "Review configured rules" not in unread

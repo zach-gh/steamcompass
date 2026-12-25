@@ -325,7 +325,7 @@ def test_clean_restore_reconciles_then_recovers_personal_workflows(
             ("/library/3000000?profile=1&device=1", "Offline voyage"),
             ("/devices?profile=1", "Aurora"),
             ("/backlog?profile=1&tag=evening", "Evening adventures"),
-            ("/wishlist/3100000?profile=1", "9.99"),
+            ("/wishlist/3100000?profile=1", "Starfall Caravan"),
             ("/settings?profile=1", "9 daily copies"),
         ):
             page = client.get(url)

@@ -12,7 +12,7 @@
   <form class="notice setup-actions" hx-boost="true" hx-target="#main" hx-select="#main" hx-swap="outerHTML" method="post" action="/onboarding">
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <h2>Start offline</h2>
-    <p>{% if owner_build %}You can request Steam library checks after setup.{% else %}Steam, ProtonDB, ITAD, IGDB and ntfy are disabled.{% endif %} External connections require separate qualification and consent.</p>
+    <p>{% if owner_build %}You can request Steam library checks after setup.{% else %}Steam, ProtonDB, IGDB and ntfy are disabled.{% endif %} External connections require separate qualification and consent.</p>
     <label class="check">
       <input type="checkbox" name="privacy" value="yes" required> I understand administrator and host authority and the local-data notice.
     </label>

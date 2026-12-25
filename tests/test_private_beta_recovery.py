@@ -7,7 +7,8 @@ import pytest
 from steamcompass import owner_https
 from steamcompass.auth import Auth
 from steamcompass.credentials import CredentialError, ProtectedVault
-from steamcompass.database import Database
+from steamcompass.database import Database, DatabaseError, DatabaseState
+from steamcompass.migrations import MIGRATIONS, Migration
 from steamcompass.recovery import backup, restore, verify
 from steamcompass.repository import Store
 from steamcompass.wishlist import Wishlist
@@ -18,7 +19,8 @@ from tests.test_phase5_operations import SECRET
 from tests.test_phase5_operations import ready as ready
 
 
-def test_manual_library_reopen_and_recover(owner, transport, monkeypatch, tmp_path):
+def test_manual_library_reopen_and_recover(owner, transport, monkeypatch, tmp_path_factory):
+    tmp_path = tmp_path_factory.mktemp("recovery")
     flow, token, _, clock = owner
     policy = owner_https.OwnerPolicy("offline-manual", clock() + 172800)
     monkeypatch.setattr(owner_https, "reviewed_policy", lambda: policy)
@@ -39,9 +41,21 @@ def test_manual_library_reopen_and_recover(owner, transport, monkeypatch, tmp_pa
     keys = tmp_path / "separate"
     for folder in (snapshots, recovered, rollback, keys):
         folder.mkdir(mode=0o700)
+    with db.transaction() as c:
+        library = list(c.execute("SELECT appid FROM library WHERE profile_id=1 ORDER BY appid"))
+        assert library
     bundle = backup(db, snapshots)
     verify(bundle)
     assert not (bundle / "keyring.json").exists()
+    # A failed upgrade must roll back DDL and leave the previous release usable.
+    candidate = Migration(
+        len(MIGRATIONS) + 1,
+        ("CREATE TABLE beta_probe(id INTEGER)", "SELECT synthetic_failure()"),
+    )
+    with pytest.raises(DatabaseError):
+        db._migrate((*MIGRATIONS, candidate))
+    assert db.status() == DatabaseState.INITIALIZED
+    assert wishes.detail(token, "1", 3100123)["w"]["note"] == "Restore this note"
     ring = flow.coordinator.vault.path / "keyring.json"
     shutil.copy2(ring, keys / "keyring.json")
     ring.rename(ring.with_suffix(".offline"))
@@ -55,7 +69,9 @@ def test_manual_library_reopen_and_recover(owner, transport, monkeypatch, tmp_pa
         assert not c.execute("SELECT 1 FROM sessions").fetchone()
         assert not c.execute("SELECT 1 FROM sync_schedules").fetchone()
         assert not c.execute("SELECT 1 FROM provider_activations WHERE enabled=1").fetchone()
-        assert c.execute("SELECT 1 FROM library WHERE profile_id=1").fetchone()
+        assert not c.execute("PRAGMA foreign_key_check").fetchone()
+        query = "SELECT appid FROM library WHERE profile_id=1 ORDER BY appid"
+        assert list(c.execute(query)) == library
     auth = Auth(target, clock=clock)
     with pytest.raises(CredentialError):
         ProtectedVault(target, auth, rollback).dispatch_secret("steam", "api-key", mock=True)
@@ -64,4 +80,7 @@ def test_manual_library_reopen_and_recover(owner, transport, monkeypatch, tmp_pa
     fresh, _ = auth.login("explorer", SECRET, "invented")
     restored = Wishlist(Store(target), auth).detail(fresh, "1", 3100123)
     assert restored["w"]["note"] == "Restore this note"
+    followup = tmp_path / "followup"
+    followup.mkdir(mode=0o700)
+    verify(backup(target, followup))
     assert len(transport) == 2

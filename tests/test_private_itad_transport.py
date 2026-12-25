@@ -6,7 +6,6 @@ import socket
 import threading
 import time
 from dataclasses import replace
-from datetime import UTC, datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
@@ -235,7 +234,6 @@ def test_private_real_transport_uses_exact_queue_and_renders_wishlist(
         fetched = c.execute(
             "SELECT retrieved FROM price_retrieval_scope WHERE appid=620"
         ).fetchone()[0]
-    fetch_label = datetime.fromtimestamp(fetched, UTC).strftime("%d %b %Y · %H:%M UTC")
     reported = "Latest price reported by ITAD:"
     warning = "Current Steam price could not be verified."
     app = create_app(Settings(database_path=db.path))
@@ -247,35 +245,23 @@ def test_private_real_transport_uses_exact_queue_and_renders_wishlist(
         paid = client.get(f"/wishlist/620?profile={binding.profile}")
         free = client.get(f"/wishlist/440?profile={binding.profile}")
         assert listed.status_code == paid.status_code == free.status_code == 200
-        assert "0 fresh comparable offers · 0 targets reached" in listed.text
-        for page in (listed, paid):
-            assert f"{reported} <strong>USD 9.99</strong> · fetched {fetch_label}" in page.text
-            assert warning in page.text
-        assert "No current qualifying comparable offer." in paid.text
-        assert "More comparable observations are needed for a chart." in paid.text
-        assert "USD 9.99" not in paid.text.split("Comparable history during active tracking", 1)[1]
-        if free_offer:
-            for page in (listed, free):
-                assert f"{reported} <strong>USD 0.00</strong> · fetched {fetch_label}" in page.text
-                assert warning in page.text
-        else:
-            for page in (listed, free):
-                assert f"{reported} Unavailable." in page.text
-                assert "USD 0.00" not in page.text
+        for page in (listed, paid, free):
+            assert reported not in page.text and warning not in page.text
+            assert "USD 9.99" not in page.text and "USD 0.00" not in page.text
+            assert "comparable offers" not in page.text
 
         app.state.auth.clock = lambda: paid_expiry + 1
         for path in ("/wishlist", "/wishlist/620"):
             page = client.get(f"{path}?profile={binding.profile}")
             assert page.status_code == 200
-            assert f"{reported} Unavailable." in page.text
+            assert reported not in page.text
             assert "USD 9.99" not in page.text
 
         app.state.auth.clock = lambda: fetched + FRESH_SECONDS + 1
         for path in ("/wishlist", "/wishlist/440"):
             page = client.get(f"{path}?profile={binding.profile}")
             assert page.status_code == 200
-            assert f"{reported} Unavailable · stale refresh." in page.text
-            assert f"{reported} <strong>" not in page.text
+            assert reported not in page.text
             assert "USD 0.00" not in page.text
 
         app.state.auth.clock = lambda: fetched + FRESH_SECONDS + 2

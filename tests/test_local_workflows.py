@@ -86,29 +86,25 @@ def test_rule_filters_distinguish_preferences_and_current_revisions(browser):
     alerts.configure(token, 1, 4001001, "target", True, revision())
     assert count("configured") == 1 and count("configured", "2") == 0
     assert count("reset") == 0
-    link = "/wishlist/4001001?profile=1&q=Winter+%26+Sky&rules=configured"
-    page = client.get("/wishlist?profile=1&q=Winter+%26+Sky&rules=configured")
-    assert link in unescape(page.text) and "Rule configured" in page.text
+    link = "/wishlist/4001001?profile=1&q=Winter+%26+Sky"
+    page = client.get("/wishlist?profile=1&q=Winter+%26+Sky")
+    assert link in unescape(page.text) and "Rule configured" not in page.text
     detail = client.get(link)
-    assert 'name="enabled" checked' in detail.text and "USD 0.00" in detail.text
+    assert 'name="enabled"' not in detail.text and "USD 0.00" not in detail.text
     response = post(
         client,
         link,
         name="Winter & Sky",
         revision=str(revision()),
-        target="2.50",
-        tracking="on",
-        alerts="on",
+        note="Updated",
     )
     assert response.headers["location"] == link
-    assert count("reset") == count("none") == 1 and count("configured") == 0
-    assert "Rule needs reset" in client.get("/wishlist?profile=1&rules=reset").text
-    assert "Needs reset" in client.get(link).text
-    assert "No games match" in client.get("/wishlist?profile=1&rules=configured").text
-    assert client.get("/wishlist?rules=unknown").status_code == 400
+    assert count("none") == 1 and count("configured") == 0
+    assert "Updated" in client.get(link).text
+    for rules in ("reset", "configured", "unknown"):
+        assert client.get(f"/wishlist?profile=1&rules={rules}").status_code == 400
     assert post(client, link + "&rules=none", revision=str(revision())).status_code == 400
-    alerts.configure(token, 1, 4001001, "target", True, revision(), 1)
-    assert count("reset") == 0 and count("configured") == 1
+    assert not wishes.detail(token, "1", 4001001)["w"]["tracking"]
 
 
 def test_read_action_retains_unread_view_and_page(browser):

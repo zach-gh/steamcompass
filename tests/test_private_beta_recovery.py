@@ -1,5 +1,6 @@
 """PB-2/3/4 manual-only worker and clean restore with invented data and isolated test keys."""
 
+import json
 import shutil
 
 import pytest
@@ -10,8 +11,10 @@ from steamcompass.credentials import CredentialError, ProtectedVault
 from steamcompass.database import Database, DatabaseError, DatabaseState
 from steamcompass.migrations import MIGRATIONS, Migration
 from steamcompass.recovery import backup, restore, verify
-from steamcompass.repository import Store
+from steamcompass.repository import AccessDenied, Store
 from steamcompass.wishlist import Wishlist
+from tests.test_daily_use_readiness import confirm_cli
+from tests.test_offline_recovery import guarded_subprocess as guarded_subprocess
 from tests.test_owner_steam import KEY, connect, restart
 from tests.test_owner_steam import owner as owner
 from tests.test_owner_steam import transport as transport
@@ -19,7 +22,9 @@ from tests.test_phase5_operations import SECRET
 from tests.test_phase5_operations import ready as ready
 
 
-def test_manual_library_reopen_and_recover(owner, transport, monkeypatch, tmp_path_factory):
+def test_manual_library_reopen_and_recover(
+    owner, transport, monkeypatch, tmp_path_factory, guarded_subprocess
+):
     tmp_path = tmp_path_factory.mktemp("recovery")
     flow, token, _, clock = owner
     policy = owner_https.OwnerPolicy("offline-manual", clock() + 172800)
@@ -77,6 +82,15 @@ def test_manual_library_reopen_and_recover(owner, transport, monkeypatch, tmp_pa
         ProtectedVault(target, auth, rollback).dispatch_secret("steam", "api-key", mock=True)
     vault = ProtectedVault(target, auth, keys)
     assert vault.dispatch_secret("steam", "api-key", mock=True).value == KEY
+    held, _ = auth.login("explorer", SECRET, "invented")
+    with pytest.raises(AccessDenied):
+        Wishlist(Store(target), auth).detail(held, "1", 3100123)
+    # The fixture has no intervening deletions. Exercise the real offline review path.
+    config = tmp_path / "recovered.toml"
+    config.write_text(f"[database]\npath = {json.dumps(str(target.path))}\n")
+    assert "Local review completed" in confirm_cli(
+        ["--config", str(config), "maintenance", "review"], "RECONCILED"
+    )
     fresh, _ = auth.login("explorer", SECRET, "invented")
     restored = Wishlist(Store(target), auth).detail(fresh, "1", 3100123)
     assert restored["w"]["note"] == "Restore this note"

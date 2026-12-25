@@ -24,19 +24,10 @@ mkdir -p -m 0700 "$PWD/local"
 /usr/bin/python3 -I -S -B tools/pack_pb_native.py "$PWD/local/pb-offline"
 ```
 
-From a directory containing the verified offline.tar, set EXPECTED to its reviewed SHA-256. Run each block with Bash. Stop on any failure. The initial installation refuses an existing destination. Never repeat init over partial state or format an existing volume.
+Run the reviewed [installer](../../deploy/native/install-offline) from this checkout as the desktop user in an unrecorded private terminal. Set ARCHIVE to the full path to offline.tar and EXPECTED to the independently reviewed SHA-256. The installer verifies both the source and the root-owned copy. It prompts for INSTALL OFFLINE and refuses an existing destination. Stop on any failure. Never repeat init over partial state or format an existing volume.
 
 ```bash
-(
-  set -euo pipefail
-  [[ $EXPECTED =~ ^[a-f0-9]{64}$ ]]
-  base=/opt/steamcompass
-  sudo mkdir -m 0755 "$base"
-  sudo install -m 0600 /dev/stdin "$base/offline.tar" < offline.tar
-  printf '%s  %s\n' "$EXPECTED" "$base/offline.tar" | sudo sha256sum -c -
-  sudo tar --no-same-owner --same-permissions -xf "$base/offline.tar" -C "$base"
-  sudo "$base/pbctl" init
-)
+/usr/bin/bash deploy/native/install-offline "$ARCHIVE" "$EXPECTED"
 ```
 
 Record the printed **public CA fingerprint** independently. The signing key is never stored. Keep the private leaf key on the encrypted volume. Confirm the mapped device, mount, directory owners and unit definitions locally. Preserve only redacted results.
@@ -108,9 +99,11 @@ For example, set DATA_MEDIA and KEY_MEDIA to **different mounted independent** c
 )
 ```
 
-For the drill, close the original volume and keep it unavailable. Use the same verified runtime with a **clean, separate encrypted scratch volume** mounted at the expected location, fresh private directories and a new local TLS identity. Do not run init against the original. Have the operator verify new device identity, encryption, service ownership and empty destinations. Use retrieved copies only. Never substitute personal data in this exercise.
+For this synthetic drill, close the original volume and keep it unavailable. Use retrieved copies only. The separate drill-init command below creates a second **new** 8 GiB LUKS2 file under /var/lib/steamcompass-drill. It binds its own UUIDs and trust material. Like init, it requires at least 12 GiB of remaining free space. It mounts a fresh ext4 root at the original path under the same mapping name with nosuid,nodev,noexec, root:steamcompass 0750 and seven empty private subdirectories before issuing a fresh test certificate. Record its distinct public CA fingerprint as DRILL_SHA256. Verify the new device and permissions. Do not reuse either volume or its trust for the other. Never substitute personal data in this exercise.
 
 ```bash
+sudo /opt/steamcompass/pbctl close
+sudo /opt/steamcompass/pbctl drill-init
 beta_run host prepare
 sudo -u steamcompass bash -c 'umask 077; set -C; cat > "$1"' _ "$state/transfer-data/retrieved.sc" < "$DATA_MEDIA/$LABEL.sc"
 sudo -u steamcompass bash -c 'umask 077; set -C; cat > "$1"' _ "$state/transfer-key/retrieved.sc" < "$KEY_MEDIA/$LABEL.sc"
@@ -134,7 +127,15 @@ beta_app db status
 beta_app maintenance status
 ```
 
-Check revocations, later deletions, credential changes, spending and cooldowns against independent records. Purge anything deleted since the snapshot. If accounting cannot be reconciled, keep provider access closed. Run `beta_app maintenance review` only after reconciliation. Verify a fresh login, preserved synthetic personal edits and device settings, no automatic dispatch, a new verified backup and elapsed recovery time. Never operate two copies. The controller pins the original UUIDs. On scratch use the guarded units with systemctl directly and verify its new certificate before browsing. Stop and isolate scratch before reopening the original.
+Check revocations, later deletions, credential changes, spending and cooldowns against independent records. Purge anything deleted since the snapshot. If accounting cannot be reconciled, keep provider access closed. Run `beta_app maintenance review` only after reconciliation. Verify a fresh login, preserved synthetic personal edits and device settings, no automatic dispatch, a new verified backup and elapsed recovery time. Never operate two copies. Use only the drill commands on scratch. Verify the new certificate before browsing. The original trust copy remains unchanged.
+
+```bash
+sudo /opt/steamcompass/pbctl drill-start
+sudo /opt/steamcompass/pbctl drill-status
+/opt/steamcompass/open-browser "$DRILL_SHA256" drill
+```
+
+After the checks and fresh backup, exit Firefox and run `sudo /opt/steamcompass/pbctl drill-close`. Only then reopen the original. Keep both encrypted volumes. This proves logical recovery on one host. Physical independence of the retrieved backup and key still requires separate media.
 
 **Interrupted writes.** Stop both units with `sudo /opt/steamcompass/pbctl stop`. Preserve the whole data directory including sidecars privately on encrypted storage. For the matching build and an interrupted DELETE journal only, run `beta_run host recover-journal`. This takes the exclusive service lock and lets SQLite perform recovery, checks schema, integrity and references, and never migrates. On refusal retain all files and use the clean restore path. Never manually delete journals.
 

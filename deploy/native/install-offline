@@ -1,0 +1,21 @@
+#!/usr/bin/bash
+# Owner reviews and runs this helper as their ordinary desktop user.
+set -euo pipefail
+export PATH=/usr/bin
+umask 077
+[[ $EUID != 0 && -t 0 && -t 1 && $# == 2 && $2 =~ ^[0-9a-f]{64}$ ]]
+archive=$1
+expected=$2
+base=/opt/steamcompass
+[[ -f $archive && ! -L $archive && ! -e $base && ! -L $base ]]
+digest=$(sha256sum < "$archive")
+[[ ${digest%% *} == "$expected" ]]
+echo "Verified offline archive. Creates a system user, 8 GiB encrypted file and offline units."
+echo "The installation will prompt for a new local volume passphrase. Keep it private."
+read -r -p "Type INSTALL OFFLINE to proceed: " answer
+[[ $answer == "INSTALL OFFLINE" ]]
+sudo mkdir -m 0755 "$base"
+sudo install -m 0600 /dev/stdin "$base/offline.tar" < "$archive"
+printf '%s  %s\n' "$expected" "$base/offline.tar" | sudo sha256sum -c -
+sudo tar --no-same-owner --same-permissions -xf "$base/offline.tar" -C "$base"
+sudo "$base/pbctl" init

@@ -19,17 +19,120 @@ service_user() {
 }
 app() { service_user app --config "$config" "$@"; }
 absent() { [[ ! -e "$1" && ! -L "$1" ]]; }
+valid_uuid() { [[ $1 =~ ^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$ ]]; }
+check_volume() {
+    local saved actual
+    [[ -f $container && ! -L $container ]]
+    saved=$(<volume.uuid)
+    valid_uuid "$saved"
+    actual=$(cryptsetup luksUUID "$container")
+    [[ $actual == "$saved" ]]
+}
+check_mapping() {
+    local saved mapped
+    check_volume
+    [[ -b $device ]]
+    saved=$(<volume.uuid)
+    devno=$(lsblk -rdn -o MAJ:MIN "$device")
+    [[ $devno =~ ^[0-9]+:[0-9]+$ ]]
+    mapped=$(<"/sys/dev/block/$devno/dm/uuid")
+    [[ $mapped == "CRYPT-LUKS2-${saved//-/}-steamcompass" ]]
+}
 check_device() {
-    [[ -b $device && -f $container && ! -L $container ]]
-    [[ $(cryptsetup luksUUID "$container") == "$(<volume.uuid)" ]]
-    [[ $(blkid -p -s UUID -o value "$device") == "$(<filesystem.uuid)" ]]
+    local saved actual
+    check_mapping
+    saved=$(<filesystem.uuid)
+    valid_uuid "$saved"
+    actual=$(blkid -p -s UUID -o value "$device")
+    [[ $actual == "$saved" ]]
+}
+check_mount() {
+    local mounted
+    check_device
+    mounted=$(findmnt -rn -o MAJ:MIN -M "$state")
+    [[ $mounted == "$devno" ]]
+}
+check_services() {
+    local pid listener
+    systemctl is-active "${units[0]}"
+    systemctl is-active "${units[1]}"
+    pid=$(systemctl show -p MainPID --value "${units[0]}")
+    [[ $pid =~ ^[1-9][0-9]*$ ]]
+    listener=$(ss -H -ltnp 'sport = :8443')
+    [[ $listener != *$'\n'* && $listener == *"pid=$pid,"* ]]
+    [[ $(awk '{print $4}' <<<"$listener") == 127.0.0.1:8443 ]]
+    echo "Web and worker active. Sole HTTPS listener owned by web on 127.0.0.1:8443."
+}
+check_port_free() {
+    local listeners
+    listeners=$(ss -H -ltn 'sport = :8443')
+    [[ -z $listeners ]]
 }
 attach() {
     check_device
-    ! mountpoint -q "$state" || exit 1
+    if mountpoint -q "$state"; then exit 1; else [[ $? == 32 ]]; fi
     mount -t ext4 -o nosuid,nodev,noexec "$device" "$state"
 }
-case "$1" in
+create_fresh_storage() {
+    absent "$device"
+    absent "${container%/*}"
+    absent volume.uuid
+    absent filesystem.uuid
+    absent "$service_user_ca"
+    if mountpoint -q "$state"; then exit 1; else [[ $? == 32 ]]; fi
+    available=$(df --output=avail -B1 /var/lib | tail -1)
+    [[ $available -gt 12884901888 ]]
+    mkdir -m 0700 "${container%/*}"
+    # Never take a path or device argument. The parent was just created, root-only.
+    (set -C; : >"$container")
+    fallocate -l 8G "$container"
+    cryptsetup luksFormat --type luks2 --verify-passphrase "$container"
+    cryptsetup luksUUID "$container" >volume.uuid
+    cryptsetup open --type luks2 "$container" steamcompass
+    # Only reachable after exclusive creation, successful format and a fresh mapping.
+    check_mapping
+    mkfs.ext4 -m 1 "$device"
+    blkid -p -s UUID -o value "$device" >filesystem.uuid
+    attach
+    chown root:steamcompass "$state"
+    chmod 0750 "$state"
+    for name in data keys tls snapshots transfer-data transfer-key drill; do
+        install -d -m 0700 -o steamcompass -g steamcompass "$state/$name"
+    done
+    service_user host prepare
+    service_user layout "$config"
+    service_user certificate "$state/tls"
+    runuser -u steamcompass -- openssl x509 -in "$state/tls/ca.pem" >"$service_user_ca"
+    chmod 0644 "$service_user_ca"
+}
+operation=$1
+service_user_ca=/opt/steamcompass/local-ca.pem
+case "$operation" in
+    drill-init|drill-open|drill-start|drill-status|drill-close)
+        # The original must be closed. A separate UUID pair binds every drill operation.
+        container=/var/lib/steamcompass-drill/state.luks
+        service_user_ca=/opt/steamcompass/drill-ca.pem
+        if [[ $operation == drill-init ]]; then
+            absent "$device"
+            check_port_free
+            [[ -d $state && ! -L $state && -f volume.uuid && -f filesystem.uuid ]]
+            [[ -f $unit && -f $config && -f local-ca.pem ]]
+            for service in "${units[@]}"; do
+                status=$(systemctl show -p ActiveState --value "$service")
+                [[ $status == inactive ]]
+            done
+            mkdir -m 0700 drill
+        fi
+        cd /opt/steamcompass/drill
+        operation=${operation#drill-}
+        if [[ $operation == init ]]; then
+            create_fresh_storage
+            echo "Empty encrypted drill storage ready. Restore the synthetic pair offline."
+            exit 0
+        fi
+        ;;
+esac
+case "$operation" in
     init)
         for path in "$state" "${container%/*}" "${config%/*}" "$device" "$unit" \
                     volume.uuid filesystem.uuid; do
@@ -38,34 +141,14 @@ case "$1" in
         if getent passwd steamcompass >/dev/null || getent group steamcompass >/dev/null; then
             exit 1
         fi
-        [[ -z $(ss -H -ltn 'sport = :8443') ]]
+        check_port_free
         [[ $(df --output=avail -B1 /var/lib | tail -1) -gt 12884901888 ]]
         useradd --system --user-group --no-create-home --home-dir /nonexistent \
             --shell /usr/bin/nologin steamcompass
         mkdir -m 0755 "${config%/*}"
         install -m 0644 beta.toml "$config"
-        mkdir -m 0700 "${container%/*}" "$state"
-        # Never take a path or device argument. The parent was just created, root-only.
-        (set -C; : >"$container")
-        fallocate -l 8G "$container"
-        cryptsetup luksFormat --type luks2 --verify-passphrase "$container"
-        cryptsetup luksUUID "$container" >volume.uuid
-        cryptsetup open --type luks2 "$container" steamcompass
-        # Only reachable after exclusive creation, successful format and a fresh mapping.
-        mkfs.ext4 -m 1 "$device"
-        blkid -p -s UUID -o value "$device" >filesystem.uuid
-        attach
-        chown root:steamcompass "$state"
-        chmod 0750 "$state"
-        for name in data keys tls snapshots transfer-data transfer-key drill; do
-            install -d -m 0700 -o steamcompass -g steamcompass "$state/$name"
-        done
-        service_user host prepare
-        service_user layout "$config"
-        service_user certificate "$state/tls"
-        service_user_ca=/opt/steamcompass/local-ca.pem
-        runuser -u steamcompass -- cat "$state/tls/ca.pem" >"$service_user_ca"
-        chmod 0644 "$service_user_ca"
+        mkdir -m 0700 "$state"
+        create_fresh_storage
         app db init
         service_user host serve
         install -m 0644 steamcompass@.service "$unit"
@@ -74,31 +157,34 @@ case "$1" in
         ;;
     open)
         absent "$device"
-        [[ -f $container && ! -L $container ]]
-        [[ $(cryptsetup luksUUID "$container") == "$(<volume.uuid)" ]]
+        check_volume
         cryptsetup open --type luks2 "$container" steamcompass
         attach
         service_user host prepare
         ;;
     start)
-        check_device
+        check_mount
         service_user host serve
         systemctl start "${units[@]}"
+        for attempt in {1..20}; do
+            listening=$(ss -H -ltn 'sport = :8443')
+            if [[ -n $listening ]]; then break; fi
+            sleep 1
+        done
+        check_services
         ;;
     stop) systemctl stop "${units[@]}" ;;
     close)
-        check_device
+        check_mount
         systemctl stop "${units[@]}"
-        [[ $(findmnt -rn -o MAJ:MIN -M "$state") == "$(lsblk -rdn -o MAJ:MIN "$device" | xargs)" ]]
         umount "$state"
         cryptsetup close steamcompass
         ;;
     status)
-        check_device
+        check_mount
         service_user host serve
         app status
-        systemctl is-active "${units[@]}"
-        ss -H -ltn 'sport = :8443'
+        check_services
         ;;
     *) exit 2 ;;
 esac

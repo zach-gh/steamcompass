@@ -11,13 +11,13 @@ Current controller review: accepted4bc7850 is preparation only. Strict status pa
 
 <p align="center"><strong>Know what you own. Know what runs. Know what to play.</strong></p>
 
-SteamCompass is a planned self-hosted gaming library intelligence dashboard for Steam, focused on Linux and Steam Deck compatibility, backlog management, personalized game recommendations, wishlist price monitoring, and deal alerts.
+SteamCompass is a planned self-hosted gaming library intelligence dashboard for Steam, focused on Linux and Steam Deck compatibility, backlog management, personalized game recommendations and a personal wishlist.
 
 ## Project status
 
-[Single-owner beta readiness](docs/phase-5-beta/README.md) · Steam connections are closed. The current build supports offline use and synthetic tests. No personal credentials or library required. [Owner eligibility](docs/phase-5-beta/eligibility.md) and [attended comparison](docs/phase-5-beta/s2.md) are separate from public self-hosting. E-1, E-2, E-4 and E-5 have approved fallbacks.
+[Persistent private beta](docs/phase-5-beta/persistent.md) · The operator verified S-2 across a worker restart. All four requests were used. Ordinary Steam access remains closed pending separate qualification and authorization.
 
-[Practical v1.0 integration status](docs/phase-5-integration/README.md) · Offline features frozen at `322034f`. Steam sync, aggregate reviews, community evidence and non-pricing notifications remain required. Saved targets and preferences stay in v1.0. Commercial pricing and automated deal alerts are provisional v1.1. [Accepted allocation](docs/V1-ACCEPTANCE-SPEC.md#current-release-allocation). Live activation, deployment and release remain on hold.
+[Practical v1.0 integration status](docs/phase-5-integration/README.md) · Offline features frozen at `322034f`. Steam sync, aggregate reviews, community evidence and non-pricing notifications remain required. Manual wishlist entries and notes remain. Price tracking and deal alerts have been removed from the roadmap. [Accepted allocation](docs/V1-ACCEPTANCE-SPEC.md#current-release-allocation). Live activation, deployment and release remain on hold.
 
 ### Earlier checkpoints
 
@@ -48,7 +48,7 @@ See [developer workflow](docs/DEVELOPMENT.md) and the [Phase 1C implementation r
 - Search and filter owned games, playtime, genres, multiplayer features and compatibility.
 - Compare Linux desktop, Steam Deck and streaming suitability; retain personal compatibility notes.
 - Manage a backlog and discover suitable games using explainable recommendations.
-- Track wishlist prices, historical lows and personal targets; send optional alerts.
+- Save games to your wishlist, import a local list and annotate each game.
 - Run unattended on a home server with a responsive browser dashboard and local data storage.
 
 ## Design direction

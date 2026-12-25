@@ -1,12 +1,13 @@
 # Roadmap
 
-## Current milestones · 23 December 2026
+## Current milestones · 24 December 2026
 
-1. **Private owner** · Use the [Stage 0 review](phase-5-beta/eligibility.md) to settle application registration, notices and the attended comparison. Use [attended S-2](phase-5-beta/attended.md) on the disposable native desktop runtime only after separate authorization. Then qualify [one protected target](phase-5-beta/operations.md#environment-selection) and independent recovery. A direct Unraid path can skip Mojito. Request a manual-only pilot decision after evidence review. Evaluate scheduling separately.
+**D-067 · 24 December 2026** · [Persistent private beta](phase-5-beta/persistent.md) follows the operator-verified S-2 pass. Remove price monitoring, targets, price history, commercial offers, deal alerts and pricing-provider qualification from all releases. Keep manual wishlist management, notes, imports and compatibility notifications. This supersedes prior price requirements, including provisional v1.1. Historical records and legacy data remain intact.
+
+1. **Private owner** · Qualify protected local storage, HTTPS, authentication, independent recovery and rollback on the selected desktop before a newly authorized manual import.
 2. **Public self-hosting** · Independently qualify operator-supplied keys, ordinary library and aggregate operations, [community access and notices](phase-5-beta/community.md), non-pricing alerts, recovery, Linux and Unraid, security and reliability for the selected build. No household deployment milestone. Preserve multi-profile architecture and synthetic isolation testing.
-3. **Provisional v1.1** · Resume PRICE-01 and automatic pricing alerts under the existing standards. Pursue better integrations where rights permit.
 
-[D-064 and D-065](V1-ACCEPTANCE-SPEC.md#current-release-allocation) freeze provider-independent features and accept E-1/2/4/5 fallbacks. Preserve historical gates within their actual scope. See the [private beta checklist](phase-5-beta/README.md).
+[D-064 and D-065](V1-ACCEPTANCE-SPEC.md#current-release-allocation) otherwise freeze provider-independent features and accept E-1/2/4/5 fallbacks. Preserve historical gates within their actual scope. See the [private beta checklist](phase-5-beta/README.md).
 
 ## Historical milestones
 

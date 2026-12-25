@@ -167,6 +167,18 @@ def parse_import(body: bytes, format: str) -> tuple[ImportRow, ...]:
         ) from None
 
 
+def parse_notes(body: bytes, format: str) -> tuple[ImportRow, ...]:
+    """Accept local membership and annotations only. Never silently drop old fields."""
+    result = []
+    for row in parse_import(body, format):
+        values = row.values()
+        if values.keys() - {"name", "note"}:
+            raise ValidationError("import only AppID, name and note")
+        values.update(tracking=False, alerts=False)
+        result.append(ImportRow(row.appid, json.dumps(values, sort_keys=True)))
+    return tuple(result)
+
+
 @dataclass(frozen=True)
 class Query:
     q: str = ""
@@ -330,6 +342,42 @@ class Wishlist:
             self.store._authorize(c, actor, pid)
             for aid, v in values:
                 self._put(c, pid, aid, v)
+
+    def local_list(self, token: str, selected: str | None, q: Query) -> dict[str, Any]:
+        if q.sort not in ("name", "appid"):
+            raise ValidationError("unsupported wishlist sort")
+        with self.store.database.transaction() as c:
+            data = context(c, self.store, self.auth, token, selected)
+            pid = data["pid"]
+            data.update(wishes=[], count=0, total=0, query=q)
+            if pid is None:
+                return data
+            clauses, args = ["w.profile_id=?", MEMBER], [pid]
+            if q.q:
+                escaped = q.q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+                clauses.append(NAME + " LIKE ? ESCAPE '\\'")
+                args.append("%" + escaped + "%")
+            data["total"] = c.execute(
+                "SELECT count(*) FROM wishlist w WHERE w.profile_id=? AND " + MEMBER, (pid,)
+            ).fetchone()[0]
+            join = " FROM wishlist w LEFT JOIN games g ON g.appid=w.appid WHERE "
+            where = " AND ".join(clauses)
+            data["count"] = c.execute("SELECT count(*)" + join + where, args).fetchone()[0]
+            data["wishes"] = [
+                dict(row)
+                for row in c.execute(
+                    "SELECT w.appid,"
+                    + NAME
+                    + " AS display_name"
+                    + join
+                    + where
+                    + " ORDER BY "
+                    + SORTS[q.sort]
+                    + ",w.appid LIMIT ? OFFSET ?",
+                    [*args, q.size, (q.page - 1) * q.size],
+                )
+            ]
+            return data
 
     def browse(self, token: str, selected: str | None, q: Query) -> dict[str, Any]:
         with self.store.database.transaction() as c:

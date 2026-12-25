@@ -310,3 +310,22 @@ def test_equal_time_partial_source_conflicts_fail_before_mutation(ready):
         apply_snapshot(c, 1, Snapshot(((220, 1, None),), 101, "complete", authoritative=True))
     with pytest.raises(ValidationError), db.transaction(write=True) as c:
         apply_snapshot(c, 1, Snapshot(((620, 1, None),), 101, "partial"))
+
+
+def test_local_wishlist_excludes_pricing(ready):
+    from steamcompass.wishlist import parse_notes
+
+    db, store, auth, token, csrf, wishes = ready
+    rows = parse_notes(
+        b'{"schema_version":1,"wishlist":[{"appid":222,"name":"Local","note":"Private"}]}',
+        "json",
+    )
+    wishes.commit(token, 1, rows)
+    result = wishes.local_list(token, "1", Query(q="Loc"))
+    assert result["wishes"] == [{"appid": 222, "display_name": "Local"}]
+    row = wishes.detail(token, "1", 222)["w"]
+    assert row["note"] == "Private" and not row["tracking"] and not row["alerts"]
+    with pytest.raises(ValidationError):
+        parse_notes(b'{"schema_version":1,"wishlist":[{"appid":222,"tracking":true}]}', "json")
+    with pytest.raises(ValidationError):
+        wishes.local_list(token, "1", Query(sort="price"))

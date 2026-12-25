@@ -58,9 +58,9 @@ def main():
                     page.set_viewport_size({"width": width, "height": height})
                     for route, name in (
                         ("/wishlist?profile=1", "wishlist"),
-                        ("/wishlist/3100000?profile=1", "price-detail"),
-                        ("/wishlist/3100001?profile=1", "conditional-offer"),
-                        ("/wishlist/3100002?profile=1", "unknown-offer"),
+                        ("/wishlist/3100000?profile=1", "wishlist-detail"),
+                        ("/wishlist/3100001?profile=1", "second-entry"),
+                        ("/wishlist/3100002?profile=1", "third-entry"),
                         ("/alerts?profile=1", "alerts"),
                         ("/credentials", "credentials"),
                         ("/settings?profile=1", "settings-health"),
@@ -73,17 +73,9 @@ def main():
                         filename = f"{'normal' if normal else 'demo'}-{name}-{label}.png"
                         page.screenshot(path=str(output / filename), animations="disabled")
                         report["screenshots"].append(filename)
-                        if name == "price-detail":
-                            page.get_by_role(
-                                "heading",
-                                name="Comparable history during active tracking",
-                                exact=True,
-                            ).scroll_into_view_if_needed()
-                            history_name = (
-                                f"{'normal' if normal else 'demo'}-tracking-history-{label}.png"
-                            )
-                            page.screenshot(path=str(output / history_name), animations="disabled")
-                            report["screenshots"].append(history_name)
+                        if name == "wishlist-detail":
+                            expect(page.locator('input[name="target"]')).to_have_count(0)
+                            expect(page.locator('form[action*="/rules"]')).to_have_count(0)
                     page.goto(ORIGIN + "/wishlist?profile=1")
                     page.get_by_label("Search tracked games", exact=True).fill("Starfall")
                     page.get_by_role("button", name="Apply", exact=True).click()
@@ -109,14 +101,7 @@ def main():
                         "Invented browser note <safe>"
                     )
                     page.wait_for_load_state("networkidle")
-                    page.get_by_label("Target price", exact=True).fill("1.001")
-                    with page.expect_response(
-                        lambda r: r.request.method == "POST" and "/wishlist/" in r.url
-                    ):
-                        page.get_by_role("button", name="Save preferences", exact=True).click()
-                    expect(
-                        page.get_by_role("heading", name="Check the submitted values", exact=True)
-                    ).to_be_visible()
+                    expect(page.locator('input[name="tracking"]')).to_have_count(0)
                     page.goto(ORIGIN + "/alerts?profile=1")
                     mark_all = page.get_by_role("button", name="Mark all read", exact=True)
                     # The previous viewport leaves the same profile caught up.
@@ -161,8 +146,7 @@ def main():
                                     {
                                         "appid": imported_id,
                                         "name": "Invented browser import",
-                                        "target_minor": 999,
-                                        "alerts": True,
+                                        "note": "Imported private note",
                                     }
                                 ],
                             }
@@ -176,40 +160,9 @@ def main():
                     page.get_by_role("button", name="Commit add/update", exact=True).click()
                     page.wait_for_url(ORIGIN + "/wishlist?profile=1")
                     page.goto(ORIGIN + f"/wishlist/{imported_id}?profile=1")
-                    expect(page.get_by_label("Target price", exact=True)).to_have_value("9.99")
-                    target_form = page.locator("form").filter(
-                        has=page.locator('input[name="kind"][value="target"]')
+                    expect(page.get_by_label("Personal notes", exact=True)).to_have_value(
+                        "Imported private note"
                     )
-                    previous_rule = int(
-                        target_form.locator('input[name="rule_revision"]').input_value()
-                    )
-                    target_form.get_by_role("checkbox").check()
-                    with page.expect_response(
-                        lambda r: r.request.method == "POST" and "/rules?" in r.url
-                    ) as rule_response:
-                        target_form.get_by_role(
-                            "button", name="Create / reset rule", exact=True
-                        ).click()
-                    assert rule_response.value.status == 200
-                    page.wait_for_load_state("networkidle")
-                    expect(
-                        page.get_by_text(
-                            f"target · created · revision {previous_rule + 1}", exact=True
-                        )
-                    ).to_be_visible()
-                    target_form = page.locator("form").filter(
-                        has=page.locator('input[name="kind"][value="target"]')
-                    )
-                    expect(target_form.get_by_role("checkbox")).to_be_checked()
-                    target_form.get_by_role("checkbox").uncheck()
-                    target_form.get_by_role(
-                        "button", name="Create / reset rule", exact=True
-                    ).click()
-                    expect(
-                        page.get_by_text(
-                            f"target · disabled · revision {previous_rule + 2}", exact=True
-                        )
-                    ).to_be_visible()
                     page.wait_for_load_state("networkidle")
                     page.get_by_role("link", name="Skip to content", exact=True).focus()
                     page.keyboard.press("Tab")
@@ -220,9 +173,9 @@ def main():
                     assert page.evaluate('matchMedia("(prefers-reduced-motion: reduce)").matches')
                     report["checks"].append(
                         f"{'normal' if normal else 'demo'} {label}: "
-                        "search/HTMX, notes, target validation, per-event read/unread, "
+                        "search/HTMX, notes, retired controls absent, per-event read/unread, "
                         "import preview/commit, "
-                        "rule enable/disable, focus/motion/overflow"
+                        "imported notes, focus/motion/overflow"
                     )
                 page.goto(ORIGIN + "/wishlist/import?profile=2")
                 page.get_by_label("Wishlist data", exact=True).fill(
@@ -243,11 +196,7 @@ def main():
                 page.get_by_role("button", name="Commit add/update", exact=True).click()
                 page.wait_for_url(ORIGIN + "/wishlist?profile=2")
                 page.goto(ORIGIN + "/wishlist/3100000?profile=2")
-                expect(
-                    page.get_by_text(
-                        "More comparable observations are needed for a chart.", exact=True
-                    )
-                ).to_be_visible()
+                expect(page.get_by_label("Personal notes", exact=True)).to_have_value("")
                 assert "Your recorded combined comparable low:" not in page.content()
                 assert "Invented browser note &lt;safe&gt;" not in page.content()
                 report["checks"].append(
@@ -273,7 +222,7 @@ def main():
                     page.wait_for_load_state("networkidle")
                     page.goto(ORIGIN + "/credentials")
                     expect(page.get_by_label("Invented credential", exact=True)).to_have_value("")
-                    row = page.get_by_role("heading", name="ITAD · api-key", exact=True).locator(
+                    row = page.get_by_role("heading", name="STEAM · api-key", exact=True).locator(
                         ".."
                     )
                     expect(

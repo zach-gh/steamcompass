@@ -62,16 +62,14 @@ from steamcompass.notification_settings import NotificationSettings
 from steamcompass.ntfy import Destination
 from steamcompass.operations import Operations
 from steamcompass.owner_steam import OwnerWorkflow
-from steamcompass.price_jobs import PriceJobs
-from steamcompass.price_store import detail as price_detail
 from steamcompass.qualification_reader import QualificationReader, ReaderRefused
 from steamcompass.recommendations import Query as DiscoverQuery
 from steamcompass.recommendations import Recommendations
 from steamcompass.records import ValidationError
-from steamcompass.repository import AccessDenied, Actor, Store
+from steamcompass.repository import AccessDenied, Store
 from steamcompass.steam_workflow import LIBRARY, SteamWorkflow
 from steamcompass.stewardship import CONSENT_SCOPES, NOTICE_VERSION, Stewardship
-from steamcompass.wishlist import Query, Wishlist, app_id, parse_import, target
+from steamcompass.wishlist import Query, Wishlist, app_id, parse_notes
 
 ROOT = Path(__file__).parent
 COOKIE = "sc_session"  # Explicit production mode selects __Host- names below.
@@ -180,7 +178,8 @@ def create_app(
                     import re
 
                     if request.method != "GET" or not re.fullmatch(
-                        r"/(?:health|library(?:/[0-9]+)?|games/[0-9]+|discover|static/[a-zA-Z0-9_./-]+)",
+                        r"/(?:health|library(?:/[0-9]+)?|games/[0-9]+|discover|"
+                        r"static/[a-zA-Z0-9_./-]+)",
                         request.url.path,
                     ):
                         return PlainTextResponse("Finite read route refused", 403)
@@ -262,10 +261,7 @@ def create_app(
                 "No partial download was sent."
             )
         elif path.startswith("/wishlist"):
-            message = (
-                "Review the AppID, import schema or USD target (at most two decimal places). "
-                "Set a target before enabling its rule. Reload if the record changed."
-            )
+            message = "Review the AppID and import schema. Reload if the record changed."
         elif path == "/notifications":
             message = (
                 "Use an invented HTTPS .example destination, approved connect addresses "
@@ -939,7 +935,12 @@ def create_app(
     def wish_query(request: Request) -> Query:
         if len(request.query_params.multi_items()) != len(request.query_params):
             raise ValidationError("duplicate wishlist parameters")
-        return Query.parse(request.query_params)
+        query = Query.parse(request.query_params)
+        if query.sort not in ("name", "appid") or any(
+            (query.tracking, query.alerts, query.offer, query.sale, query.reached, query.rules)
+        ):
+            raise ValidationError("unsupported wishlist filter")
+        return query
 
     def wish_profile(request: Request) -> int:
         raw = request.query_params.get("profile", "")
@@ -953,7 +954,7 @@ def create_app(
         return page(
             request,
             "wishlist",
-            **wishes.browse(
+            **wishes.local_list(
                 request.cookies.get(cookie, ""),
                 request.query_params.get("profile"),
                 wish_query(request),
@@ -965,14 +966,16 @@ def create_app(
         data, _ = await form(request, private=True)
         pid = wish_profile(request)
         aid = app_id(data.get("appid", ""))
-        values = {"name": data["name"]} if data.get("name") else {}
+        values: dict[str, Any] = {"tracking": False, "alerts": False}
+        if data.get("name"):
+            values["name"] = data["name"]
         await run_in_threadpool(wishes.add, request.cookies.get(cookie, ""), pid, aid, values)
         return RedirectResponse(f"/wishlist/{aid}?profile={pid}", 303)
 
     @app.get("/wishlist/import")
     def wishlist_import_page(request: Request) -> Response:
         session(request)
-        data = wishes.browse(
+        data = wishes.local_list(
             request.cookies.get(cookie, ""), request.query_params.get("profile"), Query(size=1)
         )
         return page(request, "wishlist_import", **data, preview=None, body="", format="json")
@@ -982,11 +985,11 @@ def create_app(
         data, _ = await form(request, private=True)
         pid = wish_profile(request)
         body, format = data.get("body", ""), data.get("format", "")
-        rows = parse_import(body.encode("utf-8"), format)
+        rows = parse_notes(body.encode("utf-8"), format)
         if data.get("intent") == "commit":
             await run_in_threadpool(wishes.commit, request.cookies.get(cookie, ""), pid, rows)
             return RedirectResponse(f"/wishlist?profile={pid}", 303)
-        result = wishes.browse(request.cookies.get(cookie, ""), str(pid), Query(size=1))
+        result = wishes.local_list(request.cookies.get(cookie, ""), str(pid), Query(size=1))
         return page(
             request, "wishlist_import", **result, preview=len(rows), body=body, format=format
         )
@@ -998,33 +1001,6 @@ def create_app(
             request.cookies.get(cookie, ""), request.query_params.get("profile"), appid
         )
         data["browse_params"] = wish_query(request).params(data["pid"])
-        data["pricing"] = price_detail(
-            store, auth, request.cookies.get(cookie, ""), data["pid"], appid
-        )
-        data["pricing"]["now"] = auth.clock()
-        chart = [
-            dict(minor=r["offer"].price.minor, observed=r["offer"].observed)
-            for r in reversed(data["pricing"]["observations"])
-            if r["offer"].qualifies(r["offer"].retrieved)
-        ][-30:]
-        first = min([p["observed"] for p in chart] + [auth.clock()])
-        last = max([p["observed"] for p in chart] + [first])
-        data["pricing"].update(
-            chart=chart,
-            chart_first=first,
-            chart_last=last,
-            chart_span=max(1, last - first),
-            chart_max=max([p["minor"] for p in chart] + [data["w"]["target_minor"] or 0, 1]),
-        )
-        with database.transaction() as c:
-            current = auth._session(c, request.cookies.get(cookie, ""))
-            store._authorize(c, Actor(current.user_id, store._authority), data["pid"])
-            data["rules"] = [
-                dict(r)
-                for r in c.execute(
-                    "SELECT * FROM price_rules WHERE profile_id=? AND appid=?", (data["pid"], appid)
-                )
-            ]
         return page(request, "wishlist_detail", **data)
 
     @app.post("/wishlist/{appid}")
@@ -1044,10 +1020,8 @@ def create_app(
         values = {
             "name": data.get("name") or None,
             "note": data.get("note", ""),
-            "target_minor": target(data.get("target", "")),
-            "currency": data.get("currency", "USD"),
-            "tracking": data.get("tracking") == "on",
-            "alerts": data.get("alerts") == "on",
+            "tracking": False,
+            "alerts": False,
         }
         await run_in_threadpool(wishes.edit, token, pid, appid, int(raw), values)
         return RedirectResponse(f"/wishlist/{appid}?{params}", 303)
@@ -1056,7 +1030,6 @@ def create_app(
     credential_files = {}
     for provider, slot, path in [
         ("steam", "api-key", settings.steam_key_file),
-        ("itad", "api-key", settings.itad_key_file),
         ("ntfy", "bearer", settings.ntfy_token_file),
     ]:
         if path is not None:
@@ -1151,34 +1124,11 @@ def create_app(
                 prefill = f"&appid={raw}"
         return RedirectResponse(f"/steam?profile={pid}{prefill}#{kind}", status_code=303)
 
-    @app.post("/wishlist/{appid}/rules")
-    async def price_rule(request: Request, appid: int) -> Response:
-        data, _ = await form(request, private=True)
-        pid = wish_profile(request)
-        params = wish_query(request).params(pid)
-        raw = data.get("revision", "")
-        if not raw.isascii() or not raw.isdecimal() or len(raw) > 10:
-            raise ValidationError("invalid wishlist revision")
-        rule_raw = data.get("rule_revision", "0")
-        if not rule_raw.isascii() or not rule_raw.isdecimal() or len(rule_raw) > 10:
-            raise ValidationError("invalid rule revision")
-        await run_in_threadpool(
-            alerts.configure,
-            request.cookies.get(cookie, ""),
-            pid,
-            appid,
-            data.get("kind", ""),
-            data.get("enabled") == "on",
-            int(raw),
-            int(rule_raw),
-        )
-        return RedirectResponse(f"/wishlist/{appid}?{params}", 303)
-
     @app.get("/alerts")
     def alerts_page(request: Request) -> Response:
         session(request)
         q = wish_query(request)
-        data = wishes.browse(
+        data = wishes.local_list(
             request.cookies.get(cookie, ""), request.query_params.get("profile"), Query(size=1)
         )
         result = (
@@ -1253,6 +1203,7 @@ def create_app(
     def credentials_page(request: Request) -> Response:
         token = request.cookies.get(cookie, "")
         rows = vault.status(token, include_conditional=True)
+        rows = [r for r in rows if r["provider"] != "itad" or r["configured"]]
         pid = (
             personal_profile(request)
             if (_concept or production) and "profile" in request.query_params
@@ -1286,6 +1237,8 @@ def create_app(
                 data.get("identity", ""),
             )
         elif data.get("intent") == "replace":
+            if data.get("provider") == "itad":
+                raise CredentialError("unsupported provider")
             await run_in_threadpool(
                 vault.replace,
                 token,
@@ -1411,11 +1364,6 @@ def create_app(
             store, auth, request.cookies.get(cookie, ""), request.query_params.get("profile")
         )
         data.pop("onboarding")
-        data["pricing_jobs"] = (
-            PriceJobs(store, vault).status(Actor(data["s"].user_id, store._authority), data["pid"])
-            if data["pid"]
-            else []
-        )
         with database.transaction() as c:
             data["maintenance_jobs"] = (
                 [

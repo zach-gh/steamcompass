@@ -1,5 +1,11 @@
 # Decision log
 
+## D-067 — Persistent desktop beta and pricing retirement (accepted 2026-12-24)
+
+**D-067 · 24 December 2026** · [Persistent private beta](phase-5-beta/persistent.md) follows the operator-verified S-2 pass. Remove price monitoring, targets, price history, commercial offers, deal alerts and pricing-provider qualification from all releases. Keep manual wishlist management, notes, imports and compatibility notifications. This supersedes prior price requirements, including provisional v1.1. Historical records and legacy data remain intact.
+
+D-066 still governs ordinary access. No reuse of the spent four-request allowance, no automatic synchronization and no promotion of the disposable installation. The new work covers private desktop readiness only.
+
 ## D-066 — Attended qualification and ordinary owner limits (accepted 2026-12-23)
 
 The maintainer accepts `d7e51c1`. Keep D-064, D-065 and the provider-independent freeze. Qualify one private owner independently of public distribution. No household exercise. Start with explicitly owner-initiated reads only. After separate ordinary authorization, grant once per approved scope and refresh through application controls until expiry, changed conditions or revocation. Keep unattended synchronization disabled. Preserve credential, privacy, accounting, recovery and isolation controls.

@@ -1,6 +1,6 @@
 # Connecting one private Steam account
 
-**D-066 · [Current S-2 operator guide](attended.md)** · Accepted `d7e51c1`. Native desktop rehearsal passed offline with hidden prompts, two processes for the observations, encrypted memory handoff and permanent accounting semantics tested in scratch storage. No live authority or requests. See [environment selection](operations.md#environment-selection). The earlier evidence below retains its original scope.
+**D-067 · 24 December 2026** · [Persistent private beta](persistent.md) follows the operator-verified S-2 pass. Remove price monitoring, targets, price history, commercial offers, deal alerts and pricing-provider qualification from all releases. Keep manual wishlist management, notes, imports and compatibility notifications. This supersedes prior price requirements, including provisional v1.1. Historical records and legacy data remain intact.
 
 23 December 2026 Eastern · [Accepted engineering base](https://github.com/zach-gh/steamcompass/commit/e526efab46d26df9c9c08fdc25e3e8a6bc106b67) · [D-065 and D-064](../DECISIONS.md) · [Acceptance](../V1-ACCEPTANCE-SPEC.md#current-release-allocation)
 
@@ -12,7 +12,7 @@ Use the [Stage 0 issue matrix](eligibility.md) for applicable requirements, sour
 
 | Capability | Implemented and simulated | Prior actual evidence | Ordinary private authority | Public qualification |
 | --- | --- | --- | --- | --- |
-| LIB-01, OPS-01/02 owned and recent | Owner control plane, fixed HTTPS transport with test doubles, queue and interrupted worker, [attended comparison](s2.md) | [S-1](../PHASE-5-S1-RESULTS.md) one complete pair with a different runner. No new wire, restart or activity evidence against Steam | Closed. Manual pilot proposed after S-2 and target review | Open |
+| LIB-01, OPS-01/02 owned and recent | Owner control plane, fixed HTTPS transport with test doubles, queue and interrupted worker, [attended comparison](s2.md) | [S-1](../PHASE-5-S1-RESULTS.md) one complete pair with a different runner. [S-2](persistent.md) passed both windows across restart, allowance spent | Closed. Manual pilot proposed after S-2 and target review | Open |
 | Recurring Steam | Explicit schedules, stale and success history, shared limits, retries only under schedule policy | No recurring evidence | Closed pending SSA §4C disposition and explicit opt-in | Open, required for v1.0 |
 | REV-01 aggregates | Anonymous per-AppID normalization and cached summaries, no ordinary transport | [R-1](../PHASE-5-R1-RESULTS.md) two populated first pages | Closed. Keep R-2 deferred | Open, required for v1.0 |
 | COMP-01/03, REC-01 and non-price ALERT-01 | [Bounded community interpretation, attribution, replacement and alerts](community.md) | Earlier C-1/G1 restricted generation only | Off. G-2 requires its own zero-upstream approval | Open, mandatory |
@@ -20,7 +20,7 @@ Use the [Stage 0 issue matrix](eligibility.md) for applicable requirements, sour
 | E-2 official Deck | Valve link and unknown alongside separate observations | No approved general reader | Off | Fallback accepted |
 | E-4 progress | Best-effort schema and unlock checks, manual completion, unknowns | [A-1](../PHASE-5-A1-RP1-RESULTS.md) supported games only | Off. A-2 deferred | Fallback accepted |
 | E-5 wishlist | Manual and file import, protected reconciliation | No complete authorized owner feed | Automatic access off | Fallback accepted |
-| PRICE-01 and pricing alerts | Targets, preferences and existing implementation retained | Private evidence only | No expansion | Provisional v1.1 |
+| PRICE-01 and deal alerts | Retired under D-067 | Historical only | Closed | Removed |
 
 ## Owner implementation and limits
 

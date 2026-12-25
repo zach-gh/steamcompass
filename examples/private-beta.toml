@@ -1,0 +1,21 @@
+# Offline rehearsal only. Replace the reserved hostname, countries and paths.
+[server]
+runtime_mode = "production"
+canonical_origin = "https://compass.example.invalid"
+trusted_proxy = "127.0.0.1"
+backend_bind = "127.0.0.1"
+port = 8000
+
+[database]
+path = "/var/lib/steamcompass/data/library.sqlite3"
+
+[credentials]
+directory = "/var/lib/steamcompass/keys"
+
+[operations]
+backup_directory = "/var/lib/steamcompass/snapshots"
+backup_copies = 14
+
+[steam]
+enabled = false
+storage_countries = "Replace Me"

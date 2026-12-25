@@ -314,7 +314,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 3
     if args.command == "wishlist":
         from steamcompass.auth import Auth
-        from steamcompass.wishlist import MAX_IMPORT, Wishlist, parse_import
+        from steamcompass.wishlist import MAX_IMPORT, Wishlist, parse_notes
 
         try:
             store = Store(Database(database_path(config.settings)))
@@ -329,7 +329,7 @@ def main(argv: Sequence[str] | None = None) -> int:
                     if not stat.S_ISREG(st.st_mode) or st.st_size > MAX_IMPORT:
                         raise ValidationError("invalid bounded wishlist input file")
                     body = stream.read(MAX_IMPORT + 1)
-                rows = parse_import(body, args.file.suffix.lower().removeprefix("."))
+                rows = parse_notes(body, args.file.suffix.lower().removeprefix("."))
                 if args.commit:
                     Wishlist(store, Auth(store.database)).commit_trusted(actor, args.profile, rows)
             if args.commit:

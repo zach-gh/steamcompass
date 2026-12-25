@@ -456,8 +456,7 @@ class ITAD:
             headers = {"accept": "application/json", "accept-encoding": "identity"}
             if kind not in ("shops", "shop_map"):
                 key = secret()
-                if self.private is None or self.private.loopback:
-                    synthetic(key.value)
+                synthetic(key.value)
                 headers["ITAD-API-Key"] = key.value
             method, path = PATHS[kind]
             request = Request(

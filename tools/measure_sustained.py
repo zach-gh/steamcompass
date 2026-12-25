@@ -77,7 +77,7 @@ def setup(db, clock, password, size):
     )
     with db.transaction(write=True) as c:
         write_mapping(c, Mapping(220, "found", GID, NOW, "game"))
-    Alerts(store, auth).configure(
+    Alerts(store, auth, include_archived=True).configure(
         token, 1, 220, "target", True, wishes.detail(token, "1", 220)["w"]["revision"]
     )
     return {1: token, 2: login(auth, password, 2)}
@@ -218,7 +218,7 @@ if jobs.claim(sys.argv[3]) is not None:
     for offset, amount in enumerate((999, 999, 1500, 999, 1500)):
         observe(db, amount, clock() + offset, state="failed" if offset == 2 else "complete")
     clock.advance(5)
-    alerts = Alerts(store, auth)
+    alerts = Alerts(store, auth, include_archived=True)
     assert alerts.page(tokens[1], 1)["count"] == day and alerts.page(tokens[2], 2)["count"] == 0
 
 

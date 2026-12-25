@@ -14,8 +14,7 @@ import httpx2 as httpx
 from steamcompass.activation import ActivationRefused, Activations, Permit
 from steamcompass.engine_models import Scope
 from steamcompass.jobs import GuardDenied, Jobs
-from steamcompass.price_jobs import PriceJobs
-from steamcompass.repository import AccessDenied, Actor
+from steamcompass.repository import Actor
 
 
 def guarded_mock(
@@ -92,25 +91,6 @@ class ActivatedLibraryJobs(Jobs):
             raise GuardDenied() from None
 
 
-class ActivatedPriceJobs(PriceJobs):
-    def bind_activations(self, coordinator: Activations, permits: tuple[Permit, ...]) -> None:
-        if not self.adapter.synthetic or any(p.provider != "itad" for p in permits):
-            raise ActivationRefused("actual transport closed")
-        self.activation = coordinator
-        self.permits = {(p.principal, p.profile): p for p in permits}
-
-    def _guard(self, c: sqlite3.Connection, actor: Actor, pid: int, aid: int) -> tuple[str, int]:
-        result = super()._guard(c, actor, pid, aid)
-        permit = getattr(self, "permits", {}).get((actor.user_id, pid))
-        if permit is None or permit.operation != "itad.pricing":
-            raise AccessDenied()
-        try:
-            self.activation.check(c, permit, "api-key", synthetic_transport=self.adapter.synthetic)
-        except ActivationRefused:
-            raise AccessDenied() from None
-        return result
-
-
 def library_pump(jobs: ActivatedLibraryJobs) -> Callable[[], int]:
     if not (jobs.adapter.synthetic or jobs.adapter.owner):
         raise ActivationRefused("actual transport closed")
@@ -131,27 +111,6 @@ def library_pump(jobs: ActivatedLibraryJobs) -> Callable[[], int]:
                     permit.principal,
                     permit.operation.removeprefix("steam."),
                 ),
-            ).fetchone()
-        if row is None:
-            return 0
-        jobs.run(row[0])
-        return 1
-
-    return tick
-
-
-def price_pump(jobs: ActivatedPriceJobs) -> Callable[[], int]:
-    if not jobs.adapter.synthetic:
-        raise ActivationRefused("actual transport closed")
-
-    def tick() -> int:
-        jobs.recover()
-        jobs.tick()
-        with jobs.store.database.transaction() as c:
-            row = c.execute(
-                "SELECT id FROM price_jobs WHERE state='pending' AND eligible<=? "
-                "ORDER BY created,id LIMIT 1",
-                (jobs.clock(),),
             ).fetchone()
         if row is None:
             return 0

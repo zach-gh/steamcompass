@@ -32,7 +32,7 @@
   <section class="empty">
     <h2>A clear horizon.</h2>
     <p>No local games recorded for this profile. {% if s.role=='admin' and not concept %}{% if local_consent=='granted' %}Preview a CSV or JSON file before importing. <a class="button primary" href="/library/import?profile={{ pid }}">Import library →</a>{% else %}<a href="/privacy?profile={{ pid }}">Review local storage consent</a> before importing.{% endif %}{% elif concept %}This demo profile is empty.{% else %}An administrator can import a CSV or JSON library for this profile.{% endif %}</p>
-    <p>You can already <a href="/devices?profile={{ pid }}">add a device</a> or <a href="/wishlist?profile={{ pid }}">track a game</a>.</p>
+    <p>You can already <a href="/devices?profile={{ pid }}">add a device</a> or <a href="/wishlist?profile={{ pid }}">save a game</a>.</p>
   </section>
   {% endif %}
   <section class="overview-links" aria-label="Library summary">

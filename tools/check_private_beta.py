@@ -16,7 +16,7 @@ def check(settings: Settings) -> None:
     if (
         settings.runtime_mode != "production"
         or settings.backend_bind != "127.0.0.1"
-        or settings.trusted_proxy != "127.0.0.1"
+        or (settings.native_tls_directory is None and settings.trusted_proxy != "127.0.0.1")
         or not settings.canonical_origin
         or settings.canonical_origin.endswith(".invalid")
         or settings.storage_countries in ("", "Replace Me")
@@ -31,7 +31,9 @@ def check(settings: Settings) -> None:
     ):
         raise ConfigError("check offline production settings and declarations")
 
-    roots = (db.parent, keys, copies)
+    roots = [db.parent, keys, copies]
+    if settings.native_tls_directory is not None:
+        roots.append(settings.native_tls_directory)
     seen: set[tuple[int, int]] = set()
     uid = os.geteuid()
     flags = os.O_DIRECTORY | os.O_NOFOLLOW | os.O_RDONLY
@@ -57,7 +59,7 @@ def check(settings: Settings) -> None:
                 or os.fstatvfs(fd).f_flag & os.ST_RDONLY
                 or os.listdir(fd)
             ):
-                raise ConfigError("use three distinct empty private writable directories")
+                raise ConfigError("use distinct empty private writable directories")
             seen.add(identity)
 
 

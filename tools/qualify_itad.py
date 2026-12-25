@@ -1,11 +1,6 @@
-"""Standalone bounded Category A qualification; ordinary app transports remain closed.
-
-`preflight` is synthetic. `prepare`/`run` require an independently approved protected
-permit for this exact clean Git head. Do not invoke them before maintainer approval.
-"""
+"""Retired pricing qualification. Mock regressions and helpers shared with ntfy only."""
 
 import asyncio
-import getpass
 import json
 import logging
 import os
@@ -25,8 +20,8 @@ from uuid import UUID
 
 import httpx2 as httpx
 
-from steamcompass.cli import SafeParser
-from steamcompass.credentials import CredentialError, Secret, directory, publish, read_file
+from steamcompass.cli import SafeParser as SafeParser
+from steamcompass.credentials import CredentialError, Secret, directory, read_file
 from steamcompass.engine_models import bounded_json
 from steamcompass.pricing import (
     MAX_BODY,
@@ -120,6 +115,8 @@ async def fetch(
     params: dict[str, Any] | None = None,
     ids: tuple[str, ...] = (),
 ) -> Any:
+    if type(transport) is not httpx.MockTransport:
+        raise Stop("retired provider")
     if kind not in ("shops", "shop_map", "lookup", "prices", "history_low", "store_low", "history"):
         raise Stop("unsupported qualification operation")
     method, path = PATHS[kind]
@@ -334,7 +331,16 @@ def deadline(seconds: int = 150) -> Iterator[None]:
         signal.signal(signal.SIGALRM, old)
 
 
-def run_live(parent: int) -> dict[str, Any]:
+def run_fixture(parent: int, factory) -> dict[str, Any]:
+    """Retain the historical cleanup/ledger checks only for injected mock fixtures."""
+    transport = factory(
+        verify=True,
+        trust_env=False,
+        retries=0,
+        limits=httpx.Limits(max_connections=1, max_keepalive_connections=0),
+    )
+    if type(transport) is not httpx.MockTransport:
+        raise Stop("retired provider")
     permit(parent)
     ledger = Ledger(parent)
     old_logging = logging.root.manager.disable
@@ -345,12 +351,7 @@ def run_live(parent: int) -> dict[str, Any]:
             key = credential(read_file(parent, CREDENTIAL).decode("ascii").removesuffix("\n"))
 
             async def run():
-                async with httpx.AsyncHTTPTransport(
-                    verify=True,
-                    trust_env=False,
-                    retries=0,
-                    limits=httpx.Limits(max_connections=1, max_keepalive_connections=0),
-                ) as transport:
+                async with transport:
                     return await plan(transport, key, ledger)
 
             return asyncio.run(run())
@@ -436,41 +437,5 @@ def preflight() -> dict[str, Any]:
             ledger.close()
 
 
-def main() -> int:
-    parser = SafeParser(description=__doc__)
-    parser.add_argument("operation", choices=["preflight", "prepare", "run"])
-    parser.add_argument("--directory", type=Path)
-    args = parser.parse_args()
-    try:
-        if args.operation == "preflight":
-            print(json.dumps(preflight(), indent=2))
-            return 0
-        if args.directory is None or args.directory.is_relative_to(PROJECT):
-            raise Stop("explicit protected qualification directory outside checkout required")
-        with directory(args.directory) as parent:
-            permit(parent)
-            if args.operation == "prepare":
-                try:
-                    os.stat(LEDGER, dir_fd=parent, follow_symlinks=False)
-                except FileNotFoundError:
-                    pass
-                else:
-                    raise Stop("qualification already consumed; no new credential input")
-                if not sys.stdin.isatty() or not sys.stdout.isatty():
-                    raise Stop("protected interactive terminal required")
-                key = credential(getpass.getpass("Existing installation ITAD key (hidden): "))
-                publish(parent, CREDENTIAL, key.value.encode(), initial=True)
-                print("Protected temporary input prepared; no provider request made")
-            else:
-                print(json.dumps(run_live(parent), indent=2))
-        return 0
-    except (Stop, CredentialError, ValidationError, OSError, KeyboardInterrupt):
-        print(
-            "HOLD: qualification stopped; inspect protected aggregate ledger; no automatic retry",
-            file=sys.stderr,
-        )
-        return 2
-
-
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit("Pricing qualification has been retired. No operation performed.")

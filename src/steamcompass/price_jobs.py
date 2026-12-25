@@ -386,10 +386,6 @@ class PriceJobs:
                     raise AccessDenied()
 
         def secret() -> Secret:
-            if self.adapter.private is not None:
-                return self.vault._resolve_dispatch_secret(
-                    "itad", "api-key", expected_stamp=job["credential_stamp"]
-                )
             return self.vault.dispatch_secret(
                 "itad", "api-key", mock=True, expected_stamp=job["credential_stamp"]
             )
@@ -591,7 +587,7 @@ class PriceJobs:
             return outcome
 
     def run_private_validation(self, actor: Actor, profile: int) -> tuple[str, ...]:
-        """Run only the approved sequence through normal queued dispatch and commit."""
+        """Offline regression only, with a synthetic loopback endpoint."""
         transport = self.adapter.private
         if transport is None or transport.closed or transport.attempts:
             raise AccessDenied()
@@ -668,7 +664,7 @@ class PriceJobs:
             schedules = [
                 dict(r)
                 for r in c.execute(
-                    "SELECT * FROM price_schedules WHERE due<=? "
+                    "SELECT * FROM price_schedules WHERE due<=? AND authorization!='retired' "
                     "ORDER BY due,principal,profile_id,kind LIMIT 100",
                     (self.clock(),),
                 )

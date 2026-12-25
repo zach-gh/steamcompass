@@ -7,8 +7,7 @@ import pytest
 from steamcompass.alerts import Alerts
 from steamcompass.backlog import Backlog
 from steamcompass.dashboard import overview_data
-from steamcompass.demo_prices import seed_prices
-from steamcompass.design_demo import STAMP
+from steamcompass.design_demo import STAMP, seed_compatibility_alert
 from steamcompass.records import LibraryObservation
 from steamcompass.repository import Store
 from steamcompass.wishlist import Query, Snapshot, Wishlist, apply_snapshot
@@ -111,7 +110,7 @@ def test_dashboard_counts_current_wishlist_memberships_once_including_paused(das
 
 def test_dashboard_unread_is_per_account_and_limited_to_authorized_profile(dashboard):
     client, store, auth, admin = dashboard
-    seed_prices(auth.db)
+    seed_compatibility_alert(auth.db)
     alerts = Alerts(store, auth)
     events = alerts.page(admin, 1)["events"]
     assert events

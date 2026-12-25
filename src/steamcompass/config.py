@@ -33,13 +33,30 @@ class Settings:
     canonical_origin: str | None = None
     trusted_proxy: str | None = None
     backend_bind: str = "127.0.0.1"
+    native_tls_directory: Path | None = None
 
     def __post_init__(self) -> None:
         if type(self.backup_copies) is not int or not 1 <= self.backup_copies <= 365:
             raise ConfigError("backup copies must be an integer between 1 and 365")
         if self.runtime_mode not in ("development", "production"):
             raise ConfigError("unsupported runtime mode")
-        if self.runtime_mode == "development":
+        if self.runtime_mode == "production" and (
+            self.database_path is None or self.credential_directory is None
+        ):
+            raise ConfigError("production requires explicit database and protected storage")
+        if self.native_tls_directory is not None:
+            if (
+                self.runtime_mode != "production"
+                or self.canonical_origin != f"https://steamcompass.localhost:{self.port}"
+                or self.backend_bind != "127.0.0.1"
+                or self.trusted_proxy is not None
+                or any(
+                    p is not None
+                    for p in (self.steam_key_file, self.itad_key_file, self.ntfy_token_file)
+                )
+            ):
+                raise ConfigError("native TLS requires the dedicated loopback origin and vault")
+        elif self.runtime_mode == "development":
             if self.canonical_origin is not None or self.trusted_proxy is not None:
                 raise ConfigError("proxy settings require explicit production mode")
             if self.backend_bind != "127.0.0.1":
@@ -84,8 +101,6 @@ class Settings:
                 raise ConfigError("production requires one exact trusted proxy address") from None
             if self.backend_bind not in ("127.0.0.1", "0.0.0.0"):
                 raise ConfigError("unsupported backend bind")
-            if self.database_path is None or self.credential_directory is None:
-                raise ConfigError("production requires explicit database and protected storage")
         if not isinstance(self.storage_countries, str) or (
             self.storage_countries
             and (
@@ -108,6 +123,7 @@ class Settings:
             if "\x00" in str(self.database_path):
                 raise ConfigError("database.path must be an absolute file path")
         for path in (
+            self.native_tls_directory,
             self.credential_directory,
             self.backup_directory,
             self.steam_key_file,
@@ -173,6 +189,7 @@ def load_config(path: Path | None = None) -> LoadedConfig:
         "canonical_origin",
         "trusted_proxy",
         "backend_bind",
+        "native_tls_directory",
     }:
         raise ConfigError("unsupported server configuration")
     database = data.get("database", {})
@@ -194,10 +211,12 @@ def load_config(path: Path | None = None) -> LoadedConfig:
     if not isinstance(credentials, dict) or set(credentials) - {
         "directory",
         "steam_key_file",
-        "itad_key_file",
         "ntfy_token_file",
     }:
         raise ConfigError("unsupported credential reference configuration")
+    tls = server.get("native_tls_directory")
+    if tls is not None and (not isinstance(tls, str) or not tls):
+        raise ConfigError("invalid TLS directory")
     references = {}
     for k, v in credentials.items():
         if not isinstance(v, str) or not v:
@@ -215,6 +234,7 @@ def load_config(path: Path | None = None) -> LoadedConfig:
             runtime_mode=server.get("runtime_mode", "development"),
             canonical_origin=server.get("canonical_origin"),
             trusted_proxy=server.get("trusted_proxy"),
+            native_tls_directory=Path(tls) if tls else None,
             backend_bind=server.get("backend_bind", "127.0.0.1"),
             database_path=selected,
             backup_directory=Path(backup_path) if backup_path else None,

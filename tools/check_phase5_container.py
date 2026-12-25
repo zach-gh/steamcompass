@@ -210,9 +210,9 @@ assert request('/credentials')[0]==200
 # All credential values are invented; no actual provider transport can be constructed.
 token=cookies['__Host-sc_session']; csrf=cookies['__Host-sc_csrf']
 vault=ProtectedVault(db,auth,Path('/keys'));vault.initialize(token,csrf)
-vault.replace(token,csrf,'itad','api-key','invented-container-only-value')
+vault.replace(token,csrf,'steam','api-key','invented-container-only-value')
 vault.rotate(token,csrf)
-assert vault.dispatch_secret('itad','api-key',mock=True).value=='invented-container-only-value'
+assert vault.dispatch_secret('steam','api-key',mock=True).value=='invented-container-only-value'
 timings=[]
 for size in (5000,10000):
  first=0 if size==5000 else 5000
@@ -286,7 +286,7 @@ with db.transaction() as c:
  assert c.execute('SELECT maintenance FROM operation_state').fetchone()[0]==1
  assert not c.execute('SELECT 1 FROM sessions').fetchone()
 vault=ProtectedVault(db,Auth(db),Path('/keys'))
-assert vault.dispatch_secret('itad','api-key',mock=True).value=='invented-container-only-value'
+assert vault.dispatch_secret('steam','api-key',mock=True).value=='invented-container-only-value'
 """
             )
             report["checks"]["restore_key_recovery_maintenance_hold"] = True

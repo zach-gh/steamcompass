@@ -64,7 +64,6 @@ CONSENT_SCOPES = (
     "steam.recent:count=100",
     "steam.reviews",
     "steam.achievements",
-    "itad.pricing",
     "ntfy.delivery",
     "compatibility.alerts",
 )
@@ -328,11 +327,21 @@ class Stewardship:
             purge(c, kind, target, self.auth.clock())
 
     def consent(self, token: str, pid: int, scope: str, grant: bool, owner: bool) -> None:
-        if scope not in CONSENT_SCOPES or (grant and not owner):
+        retiring = scope == "itad.pricing" and not grant
+        if (scope not in CONSENT_SCOPES and not retiring) or (grant and not owner):
             raise AccessDenied()
         with self.store.database.transaction(write=True) as c:
             s = self.auth._session(c, token, recent=True, admin=True)
             self.store._authorize(c, Actor(s.user_id, self.store._authority), pid)
+            if (
+                retiring
+                and not c.execute(
+                    "SELECT 1 FROM profile_consent WHERE profile_id=? "
+                    "AND scope=? AND status='granted'",
+                    (pid, scope),
+                ).fetchone()
+            ):
+                raise AccessDenied()
             # Existing per-scope revision triggers fence all pre-change job authority,
             # including revoke-then-regrant. Installation activation is invalidated too.
             c.execute(

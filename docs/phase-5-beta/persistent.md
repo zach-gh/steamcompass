@@ -1,5 +1,7 @@
 # Persistent private beta · 24 December 2026
 
+See the [native offline installation and recovery steps](native.md) for the current implementation.
+
 ## S-2 closure
 
 The operator reports independent verification of the protected receipts and completion marker for [bfbacda](https://github.com/zach-gh/steamcompass/commit/bfbacdadd585d7797facb216343ab063bef06405). Both attended windows passed in order, owned games then recent play in each. Account continuity, playtime reconciliation across worker restart, personal edits and isolation passed. Four of four requests consumed. The allowance is permanently spent. Keep private receipts and the spent ledger protected. Never copy the disposable database or credentials into the beta. This record makes no claim about disposal, ordinary access, unattended operation or deployment.
@@ -10,11 +12,11 @@ Keep the native desktop private and loopback-only. Do not use a LAN listener. No
 
 ### PB-1 · Before first start
 
-Use a dedicated unprivileged account and verified encrypted local storage. Check snapshot, swap and backup coverage on the actual machine. Prepare separate empty private directories for the database, credential keyring and local snapshots. Review the [offline example](../../examples/private-beta.toml) and replace the example hostname, paths and storage countries with verified values. Run `python -m tools.check_private_beta /absolute/path/to/config.toml` as that account with the matching package installed. This read-only check applies before initialization only. It cannot establish encryption, recoverability, host trust or domain control.
+Use a dedicated unprivileged account and verified encrypted local storage. Check snapshot, swap and backup coverage on the actual machine. Prepare separate empty private directories for the database, credential keyring, TLS identity and local snapshots. Review the [offline example](../../examples/private-beta.toml) and verify its fixed local origin, storage paths and processing country. Run `python -m tools.check_private_beta /absolute/path/to/config.toml` as that account with the matching package installed. This read-only check applies before initialization only. It cannot establish encryption, recoverability, host trust or domain control.
 
 ### PB-2 · Synthetic installation
 
-Keep Steam disabled. Confirm package identity and security review. Use the [HTTPS rehearsal](../../tools/check_phase5_https.py) in isolation. On the selected host verify the dedicated name and certificate chain, loopback-only proxy and backend, rejected foreign hosts and forwarded headers, closed bootstrap, administrator login, logout, session expiry and CSRF rejection. Verify that direct backend access cannot impersonate the trusted proxy. Confirm the storage disclosure, attribution, retention and deletion policy. Use invented credentials and mocked owner requests to check replacement, revocation and worker restart.
+Keep Steam disabled. Confirm package identity and security review. Use the [direct HTTPS rehearsal](../../tools/check_pb_native.py) in isolation. On the selected host verify the dedicated name and certificate chain, loopback-only HTTPS listener, rejected foreign hosts and forwarded headers, closed bootstrap, administrator login, logout, session expiry and CSRF rejection. Verify that plaintext access fails and no backend listener exists. Confirm the storage disclosure, attribution, retention and deletion policy. Use invented credentials and mocked owner requests to check replacement, revocation and worker restart.
 
 ### PB-3 · Recovery and rollback
 

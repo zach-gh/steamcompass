@@ -32,11 +32,13 @@ def test_empty_alerts_offer_the_current_profiles_next_step(browser):
     token = auth.login("explorer", SECRET, "synthetic")[0]
     wishes.add(token, 1, 3100000, {"target_minor": 600, "tracking": True, "alerts": True})
     revision = wishes.detail(token, "1", 3100000)["w"]["revision"]
-    Alerts(store, auth).configure(token, 1, 3100000, "target", True, revision)
+    Alerts(store, auth, include_archived=True).configure(
+        token, 1, 3100000, "target", True, revision
+    )
     configured = client.get("/alerts?profile=1").text
     assert "Compatibility updates will appear here" in configured
     assert "disabled>Mark all read" in configured
-    assert 'href="/wishlist?profile=1"' in configured
+    assert 'href="/devices?profile=1"' in configured
     assert "#pricing" not in configured
     empty = client.get("/alerts?profile=2").text
     assert "enable its target rule" not in empty

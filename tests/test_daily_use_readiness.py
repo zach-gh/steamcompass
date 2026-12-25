@@ -275,7 +275,7 @@ def test_cli_restore_with_separate_key_and_fresh_local_login(populated, tmp_path
     vault = ProtectedVault(db, auth, source_keys)
     vault.initialize(token, csrf)
     invented = "invented-daily-use-test-credential"  # pragma: allowlist secret
-    vault.replace(token, csrf, "itad", "api-key", invented)
+    vault.replace(token, csrf, "steam", "api-key", invented)
     shutil.copy2(source_keys / "keyring.json", recovery_keys / "keyring.json")
 
     source_config = config(db.path.parent, db, source_keys)
@@ -295,9 +295,9 @@ def test_cli_restore_with_separate_key_and_fresh_local_login(populated, tmp_path
         assert client.get("/login").status_code == 503
 
     recovered = ProtectedVault(target, Auth(target), recovery_keys)
-    assert recovered.dispatch_secret("itad", "api-key", mock=True).value == invented
+    assert recovered.dispatch_secret("steam", "api-key", mock=True).value == invented
     with pytest.raises(CredentialError, match="live dispatch disabled"):
-        recovered.dispatch_secret("itad", "api-key")
+        recovered.dispatch_secret("steam", "api-key")
 
     assert "activation remains disabled" in confirm_cli(
         [*target_config, "maintenance", "review"], "RECONCILED"

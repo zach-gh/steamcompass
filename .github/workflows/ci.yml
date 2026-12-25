@@ -43,6 +43,8 @@ jobs:
           uv run --no-sync python -m tools.check_phase3_browser
           uv run --no-sync python -m tools.check_phase4_browser
           uv run --no-sync python -m tools.check_phase5_https
+          uv run --no-sync python -m tools.check_pb_native
+          PYTHONPATH=tests/network_guard uv run --no-sync python -m tools.check_pb_owner
           SC_PHASE4_EVIDENCE_DIR=/tmp/steamcompass-semantic-browser uv run --no-sync python -m tools.check_phase4_semantic_browser
       - if: matrix.python == '3.14'
         run: |

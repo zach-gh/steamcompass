@@ -1,10 +1,10 @@
-# Offline rehearsal only. Replace the reserved hostname, countries and paths.
+# Native offline rehearsal. Confirm the actual storage countries before setup.
 [server]
 runtime_mode = "production"
-canonical_origin = "https://compass.example.invalid"
-trusted_proxy = "127.0.0.1"
+canonical_origin = "https://steamcompass.localhost:8443"
+native_tls_directory = "/var/lib/steamcompass/tls"
 backend_bind = "127.0.0.1"
-port = 8000
+port = 8443
 
 [database]
 path = "/var/lib/steamcompass/data/library.sqlite3"
@@ -18,4 +18,4 @@ backup_copies = 14
 
 [steam]
 enabled = false
-storage_countries = "Replace Me"
+storage_countries = "United States"

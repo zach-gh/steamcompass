@@ -1,20 +1,19 @@
-"""One finite direct-Steam Wishlist transport. Provider approval is closed."""
+"""Historical finite transport retained solely for synthetic loopback regression tests."""
 
 import asyncio
-import hashlib
 import json
 import os
 import re
 import threading
 import time
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, field
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import httpx2 as httpx
 
 from steamcompass.credentials import CredentialError, directory, regular
-from steamcompass.pricing import ITAD, MAX_BODY, ORIGIN, PATHS, Reply, mapping, prices, retailers
+from steamcompass.pricing import ITAD, MAX_BODY, PATHS, Reply, mapping, prices, retailers
 from steamcompass.records import ValidationError
 
 APPIDS = (620, 440)
@@ -25,10 +24,6 @@ ATTEMPTS = 5
 WINDOW = 75.0
 SPACING = 2.0
 TOTAL_BODY = 10 * 1024 * 1024
-
-# A separately reviewed release of the exact provider binding is required.
-# No CLI, environment variable or config file can populate this pin.
-APPROVED_PROVIDER_BINDING: str | None = None
 
 
 @dataclass(frozen=True)
@@ -45,19 +40,10 @@ class PrivateBinding:
     expires: float
     expected_uuids: tuple[str, str] | None = None
 
-    def digest(self) -> str:
-        return hashlib.sha256(
-            json.dumps(asdict(self), default=str, sort_keys=True).encode()
-        ).hexdigest()
-
 
 class PrivateITAD:
     def __init__(self, binding: PrivateBinding, *, loopback_port: int | None = None):
-        if loopback_port is None and (
-            APPROVED_PROVIDER_BINDING is None
-            or binding.digest() != APPROVED_PROVIDER_BINDING
-            or binding.expected_uuids is None
-        ):
+        if loopback_port is None:
             raise ValidationError("private ITAD provider dispatch closed")
         if (
             not binding.database.is_absolute()
@@ -69,11 +55,10 @@ class PrivateITAD:
             or not time.time() < binding.expires <= time.time() + 86400
         ):
             raise ValidationError("private ITAD binding or quota evidence unavailable")
-        if loopback_port is not None and not 1 <= loopback_port <= 65535:
+        if type(loopback_port) is not int or not 1 <= loopback_port <= 65535:
             raise ValidationError("invalid loopback port")
         self.binding = binding
-        self.loopback = loopback_port is not None
-        self.origin = ORIGIN if not self.loopback else f"http://127.0.0.1:{loopback_port}"
+        self.origin = f"http://127.0.0.1:{loopback_port}"
         self.attempts = 0
         self.bytes = 0
         self.mappings: dict[int, str] = {}
@@ -118,7 +103,12 @@ class PrivateITAD:
             raise ValidationError("private ITAD budget or approval expired")
         step, appid = STEPS[self.attempts]
         method, path = PATHS[step]
-        if request.method != method or str(request.url.copy_with(query=None)) != self.origin + path:
+        if (
+            request.url.scheme != "http"
+            or request.url.host != "127.0.0.1"
+            or request.method != method
+            or str(request.url.copy_with(query=None)) != self.origin + path
+        ):
             raise ValidationError("private ITAD request outside the exact sequence")
         params = {
             "shops": {"country": "US"},

@@ -1,0 +1,104 @@
+#!/usr/bin/bash
+# Owner-run only from a verified, root-owned installation. No boot-time password file.
+set -euo pipefail
+umask 077
+export PATH=/usr/bin
+cd /opt/steamcompass
+[[ $EUID == 0 && $# == 1 && -t 0 && -t 1 ]]
+state=/var/lib/steamcompass
+container=/var/lib/steamcompass-volume/state.luks
+device=/dev/mapper/steamcompass
+config=/etc/steamcompass/beta.toml
+unit=/etc/systemd/system/steamcompass@.service
+units=(steamcompass@serve.service steamcompass@worker.service)
+exec 9>/opt/steamcompass/control.lock
+flock -n 9
+service_user() {
+    runuser -u steamcompass -- env -i PATH=/usr/bin LANG=C.UTF-8 \
+        /usr/bin/python3 -I -S -B /opt/steamcompass/runtime/run.py "$@"
+}
+app() { service_user app --config "$config" "$@"; }
+absent() { [[ ! -e "$1" && ! -L "$1" ]]; }
+check_device() {
+    [[ -b $device && -f $container && ! -L $container ]]
+    [[ $(cryptsetup luksUUID "$container") == "$(<volume.uuid)" ]]
+    [[ $(blkid -p -s UUID -o value "$device") == "$(<filesystem.uuid)" ]]
+}
+attach() {
+    check_device
+    ! mountpoint -q "$state" || exit 1
+    mount -t ext4 -o nosuid,nodev,noexec "$device" "$state"
+}
+case "$1" in
+    init)
+        for path in "$state" "${container%/*}" "${config%/*}" "$device" "$unit" \
+                    volume.uuid filesystem.uuid; do
+            absent "$path"
+        done
+        if getent passwd steamcompass >/dev/null || getent group steamcompass >/dev/null; then
+            exit 1
+        fi
+        [[ -z $(ss -H -ltn 'sport = :8443') ]]
+        [[ $(df --output=avail -B1 /var/lib | tail -1) -gt 12884901888 ]]
+        useradd --system --user-group --no-create-home --home-dir /nonexistent \
+            --shell /usr/bin/nologin steamcompass
+        mkdir -m 0755 "${config%/*}"
+        install -m 0644 beta.toml "$config"
+        mkdir -m 0700 "${container%/*}" "$state"
+        # Never take a path or device argument. The parent was just created, root-only.
+        (set -C; : >"$container")
+        fallocate -l 8G "$container"
+        cryptsetup luksFormat --type luks2 --verify-passphrase "$container"
+        cryptsetup luksUUID "$container" >volume.uuid
+        cryptsetup open --type luks2 "$container" steamcompass
+        # Only reachable after exclusive creation, successful format and a fresh mapping.
+        mkfs.ext4 -m 1 "$device"
+        blkid -p -s UUID -o value "$device" >filesystem.uuid
+        attach
+        chown root:steamcompass "$state"
+        chmod 0750 "$state"
+        for name in data keys tls snapshots transfer-data transfer-key drill; do
+            install -d -m 0700 -o steamcompass -g steamcompass "$state/$name"
+        done
+        service_user host prepare
+        service_user layout "$config"
+        service_user certificate "$state/tls"
+        service_user_ca=/opt/steamcompass/local-ca.pem
+        runuser -u steamcompass -- cat "$state/tls/ca.pem" >"$service_user_ca"
+        chmod 0644 "$service_user_ca"
+        app db init
+        service_user host serve
+        install -m 0644 steamcompass@.service "$unit"
+        systemctl daemon-reload
+        echo "Offline storage initialized. Both services remain stopped."
+        ;;
+    open)
+        absent "$device"
+        [[ -f $container && ! -L $container ]]
+        [[ $(cryptsetup luksUUID "$container") == "$(<volume.uuid)" ]]
+        cryptsetup open --type luks2 "$container" steamcompass
+        attach
+        service_user host prepare
+        ;;
+    start)
+        check_device
+        service_user host serve
+        systemctl start "${units[@]}"
+        ;;
+    stop) systemctl stop "${units[@]}" ;;
+    close)
+        check_device
+        systemctl stop "${units[@]}"
+        [[ $(findmnt -rn -o MAJ:MIN -M "$state") == "$(lsblk -rdn -o MAJ:MIN "$device" | xargs)" ]]
+        umount "$state"
+        cryptsetup close steamcompass
+        ;;
+    status)
+        check_device
+        service_user host serve
+        app status
+        systemctl is-active "${units[@]}"
+        ss -H -ltn 'sport = :8443'
+        ;;
+    *) exit 2 ;;
+esac

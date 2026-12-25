@@ -270,7 +270,7 @@ def test_clean_restore_reconciles_then_recovers_personal_workflows(
     admin, _ = auth.login("explorer", SECRET, "synthetic")
     auth.activate(auth.invite(admin, "ranger", "standard"), SECRET, "secondary")
     auth.assign(admin, 2, 2, True)
-    alerts = Alerts(Store(db), auth)
+    alerts = Alerts(Store(db), auth, include_archived=True)
     alerts.mark(admin, 1, alerts.page(admin, 1)["events"][0]["id"], True)
     with browser(db) as client:
         sign_in(client)

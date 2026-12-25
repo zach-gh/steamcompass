@@ -15,7 +15,7 @@ from tests.test_price_jobs import ready as jobs_ready
 @pytest.fixture
 def ready(tmp_path):
     db, auth, token, csrf, store, vault, jobs, actor, host, clock = jobs_ready.__wrapped__(tmp_path)
-    alerts = Alerts(store, auth)
+    alerts = Alerts(store, auth, include_archived=True)
     with db.transaction() as c:
         revision = c.execute(
             "SELECT revision FROM wishlist WHERE profile_id=1 AND appid=220"
@@ -36,6 +36,7 @@ def ready(tmp_path):
         destination,
         Ntfy(httpx.MockTransport(lambda r: httpx.Response(200))),
         clock=lambda: clock[0],
+        include_archived=True,
         resolver=lambda host: ("93.184.216.34",),
     )
     return db, auth, token, csrf, store, vault, host, clock, alerts, queue

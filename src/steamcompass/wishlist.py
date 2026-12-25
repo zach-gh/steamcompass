@@ -21,7 +21,7 @@ from steamcompass.tracking import reconcile
 MAX_IMPORT = 1024 * 1024
 MAX_ROWS = 10000
 SORTS = {
-    "name": "coalesce(w.name,g.name,'Untitled tracked game') COLLATE NOCASE",
+    "name": "coalesce(w.name,g.name,'Untitled game') COLLATE NOCASE",
     "appid": "w.appid",
     "target": "w.target_minor NULLS LAST",
     "price": "ep.current_minor NULLS LAST",
@@ -30,7 +30,7 @@ MEMBER = (
     "(w.manual=1 OR EXISTS(SELECT 1 FROM wishlist_sources ws WHERE "
     "ws.profile_id=w.profile_id AND ws.appid=w.appid AND ws.present=1))"
 )
-NAME = "coalesce(w.name,g.name,'Untitled tracked game')"
+NAME = "coalesce(w.name,g.name,'Untitled game')"
 # Distinguish the preference switch from a rule bound to the current revision.
 # No provider freshness or delivery guarantee follows from configuration.
 RULES = (
@@ -100,9 +100,10 @@ class ImportRow:
         return v
 
 
-def parse_import(body: bytes, format: str) -> tuple[ImportRow, ...]:
+def parse_import(body: bytes, format: str, *, local: bool = False) -> tuple[ImportRow, ...]:
     if len(body) > MAX_IMPORT:
         raise ValidationError("wishlist import exceeds size limit")
+    fields = {"name", "note"} if local else FIELDS
     try:
         if format == "json":
             root = bounded_json(body)
@@ -120,7 +121,7 @@ def parse_import(body: bytes, format: str) -> tuple[ImportRow, ...]:
                 not reader.fieldnames
                 or len(set(reader.fieldnames)) != len(reader.fieldnames)
                 or not {"schema_version", "appid"} <= set(reader.fieldnames)
-                or set(reader.fieldnames) - {"schema_version", "appid", *FIELDS}
+                or set(reader.fieldnames) - {"schema_version", "appid", *fields}
             ):
                 raise ValidationError("invalid wishlist CSV columns")
             rows = []
@@ -158,6 +159,8 @@ def parse_import(body: bytes, format: str) -> tuple[ImportRow, ...]:
                 raise ValidationError("duplicate or conflicting wishlist AppID")
             seen.add(aid)
             values = {k: v for k, v in r.items() if k != "appid"}
+            if values.keys() - fields:
+                raise ValidationError("unsupported wishlist field")
             validate(values)
             result.append(ImportRow(aid, json.dumps(values, sort_keys=True)))
         return tuple(result)
@@ -170,10 +173,8 @@ def parse_import(body: bytes, format: str) -> tuple[ImportRow, ...]:
 def parse_notes(body: bytes, format: str) -> tuple[ImportRow, ...]:
     """Accept local membership and annotations only. Never silently drop old fields."""
     result = []
-    for row in parse_import(body, format):
+    for row in parse_import(body, format, local=True):
         values = row.values()
-        if values.keys() - {"name", "note"}:
-            raise ValidationError("import only AppID, name and note")
         values.update(tracking=False, alerts=False)
         result.append(ImportRow(row.appid, json.dumps(values, sort_keys=True)))
     return tuple(result)
@@ -344,8 +345,10 @@ class Wishlist:
                 self._put(c, pid, aid, v)
 
     def local_list(self, token: str, selected: str | None, q: Query) -> dict[str, Any]:
-        if q.sort not in ("name", "appid"):
-            raise ValidationError("unsupported wishlist sort")
+        if q.sort not in ("name", "appid") or any(
+            (q.tracking, q.alerts, q.offer, q.sale, q.reached, q.rules)
+        ):
+            raise ValidationError("unsupported wishlist filter")
         with self.store.database.transaction() as c:
             data = context(c, self.store, self.auth, token, selected)
             pid = data["pid"]
@@ -506,12 +509,15 @@ class Wishlist:
             data["wishes"] = wishes
             return data
 
-    def detail(self, token: str, selected: str | None, aid: int) -> dict[str, Any]:
+    def detail(
+        self, token: str, selected: str | None, aid: int, *, local: bool = False
+    ) -> dict[str, Any]:
         integer(aid, 2**32 - 1)
         with self.store.database.transaction() as c:
             data = context(c, self.store, self.auth, token, selected)
+            fields = "w.appid,w.name,w.note,w.manual,w.revision" if local else "w.*"
             row = c.execute(
-                "SELECT w.*," + NAME + " AS display_name FROM wishlist w "
+                "SELECT " + fields + "," + NAME + " AS display_name FROM wishlist w "
                 "LEFT JOIN games g ON g.appid=w.appid WHERE w.profile_id=? "
                 "AND w.appid=? AND " + MEMBER,
                 (data["pid"], aid),

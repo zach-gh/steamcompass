@@ -1,5 +1,13 @@
 # Phase 5 release-readiness register
 
+## Active private-owner checkpoint · D-067
+
+[Native beta procedure](phase-5-beta/native.md) · PB-1 through PB-3 have offline implementation and synthetic evidence. Encrypted target storage, actual service and trust setup, reboot, off-device backup and retrieved restoration still require owner verification. PB-4 remains closed. D-066 retains manual requests and a 60-attempt rolling daily installation ceiling subject to stricter limits. [S-2 passed](phase-5-beta/persistent.md) with its four attempts permanently spent.
+
+PRICE-01 and all commercial features including saved targets, providers and deal alerts are retired for every release. Disregard older pricing gates below. WISH-01 and compatibility alerts remain. Public release and deployment on other hosts stay separate.
+
+## Historical checkpoints
+
 **D-066 · 23 December 2026** · [Attended S-2](phase-5-beta/attended.md) prepared and rehearsed offline. Owner eligibility and explicit one-use authorization remain outstanding. The initial ordinary manual-only design has a separate rolling cap. [Target selection](phase-5-beta/operations.md#environment-selection) permits a direct Unraid path in planning. No deployment, provider, recovery or public release gate has passed on this evidence.
 
 **D-065 · 23 December 2026** · [Two operating models and current qualification matrix](phase-5-beta/README.md). Prioritize a single private owner. Qualify public self-hosting separately. Retire the household operating track while retaining multi-profile functionality and synthetic security tests. [E-1, E-2, E-4 and E-5 fallbacks](V1-ACCEPTANCE-SPEC.md#approved-conditional-fallbacks) are accepted. D-064 and the operational holds remain. Earlier scope and experimental authority below are historical where superseded.
@@ -8,7 +16,7 @@
 
 [D-064](V1-ACCEPTANCE-SPEC.md#current-release-allocation) removes unqualified pricing, pricing history and automatic deal alerts from the mandatory public v1.0 path. Preserve the failed qualification, private-only boundaries, D-010 and future standards. This supersedes contrary pricing allocations below and in earlier matrices. All other gates including community evidence, non-pricing alerts, supported platforms and security remain. [Integration status and remaining gates](phase-5-integration/README.md). The operational handoff below is unchanged.
 
-## Current handoff · December 13, 2026 Eastern
+## Historical handoff · December 13, 2026 Eastern
 
 **Mojito first-start NO-GO. LAN deployment and public v1.0 HOLD. Window 2 paused.** The next deployment milestone is the existing provider-disabled application on Mojito, with one ordinary Brave smoke test on awcachy. This review continues published checkpoint `b323089c983a03a3b8a3940de1a53e83b58554aa`. The accepted v1.0 criteria, narrow E-3 and E-6 exceptions and N-1 deferral still apply. [Acceptance specification](V1-ACCEPTANCE-SPEC.md)
 

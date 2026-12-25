@@ -36,7 +36,7 @@ def ready(tmp_path):
     )
     with db.transaction(write=True) as c:
         write_mapping(c, Mapping(220, "found", GID, NOW, "game"))
-    return db, auth, token, store, wishes, Alerts(store, auth)
+    return db, auth, token, store, wishes, Alerts(store, auth, include_archived=True)
 
 
 def observe(db, amount, stamp=NOW, *, strict=True, state="complete"):
@@ -63,7 +63,7 @@ def test_target_equal_trigger_continuing_rearm_and_restart(ready):
     assert alerts.page(token, 1)["count"] == 1
     observe(db, 999, NOW + 1)
     observe(db, 999, NOW + 2)
-    assert Alerts(Store(db), auth).page(token, 1)["count"] == 1
+    assert Alerts(Store(db), auth, include_archived=True).page(token, 1)["count"] == 1
     observe(db, 1500, NOW + 3, state="failed")  # cannot rearm on failed or stale retained evidence
     observe(db, 999, NOW + 4)
     assert alerts.page(token, 1)["count"] == 1

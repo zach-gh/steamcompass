@@ -627,6 +627,17 @@ class ProtectedVault(Vault):
     boundary. Initial Phase5 verification uses invented inputs exclusively.
     """
 
+    def __init__(
+        self,
+        db: Database,
+        auth: Auth,
+        path: Path,
+        files: Mapping[tuple[str, str], Path] | None = None,
+    ) -> None:
+        if any(provider == "itad" for provider, _ in files or {}):
+            raise CredentialError("retired provider")
+        super().__init__(db, auth, path, files)
+
     def _validate(self, value: str) -> None:
         if (
             not isinstance(value, str)
@@ -637,9 +648,16 @@ class ProtectedVault(Vault):
             raise CredentialError("invalid protected value")
 
     def replace(self, token: str, csrf: str, provider: str, slot: str, value: str) -> None:
-        if (provider, slot) == ("steam", "share-token"):
+        if provider == "itad" or (provider, slot) == ("steam", "share-token"):
             raise CredentialError("unqualified credential identity")
         super().replace(token, csrf, provider, slot, value)
+
+    def _resolve_dispatch_secret(
+        self, provider: str, slot: str, *, expected_stamp: str | None
+    ) -> Secret:
+        if provider == "itad":
+            raise CredentialError("retired provider")
+        return super()._resolve_dispatch_secret(provider, slot, expected_stamp=expected_stamp)
 
 
 def _cancel_grants(c: sqlite3.Connection, now: float, *, key_only: bool) -> None:

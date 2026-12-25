@@ -964,6 +964,8 @@ def create_app(
     @app.post("/wishlist")
     async def wishlist_add(request: Request) -> Response:
         data, _ = await form(request, private=True)
+        if data.keys() - {"csrf", "appid", "name"}:
+            raise ValidationError("unsupported wishlist fields")
         pid = wish_profile(request)
         aid = app_id(data.get("appid", ""))
         values: dict[str, Any] = {"tracking": False, "alerts": False}
@@ -998,7 +1000,7 @@ def create_app(
     def wishlist_detail(request: Request, appid: int) -> Response:
         session(request)
         data = wishes.detail(
-            request.cookies.get(cookie, ""), request.query_params.get("profile"), appid
+            request.cookies.get(cookie, ""), request.query_params.get("profile"), appid, local=True
         )
         data["browse_params"] = wish_query(request).params(data["pid"])
         return page(request, "wishlist_detail", **data)
@@ -1013,10 +1015,17 @@ def create_app(
             raise ValidationError("invalid wishlist revision")
         token = request.cookies.get(cookie, "")
         if data.get("intent") == "remove":
-            if data.get("confirm") != "yes":
+            if data.get("confirm") != "yes" or data.keys() - {
+                "csrf",
+                "revision",
+                "intent",
+                "confirm",
+            }:
                 raise ValidationError("confirm wishlist removal")
             await run_in_threadpool(wishes.remove, token, pid, appid, int(raw))
             return RedirectResponse(f"/wishlist?{params}", 303)
+        if data.keys() - {"csrf", "revision", "name", "note"} or "note" not in data:
+            raise ValidationError("unsupported wishlist fields")
         values = {
             "name": data.get("name") or None,
             "note": data.get("note", ""),
@@ -1203,13 +1212,21 @@ def create_app(
     def credentials_page(request: Request) -> Response:
         token = request.cookies.get(cookie, "")
         rows = vault.status(token, include_conditional=True)
-        rows = [r for r in rows if r["provider"] != "itad" or r["configured"]]
+        retired_key = any(r["provider"] == "itad" and r["configured"] for r in rows)
+        rows = [r for r in rows if r["provider"] != "itad"]
         pid = (
             personal_profile(request)
             if (_concept or production) and "profile" in request.query_params
             else None
         )
-        return page(request, "credentials", s=auth.resolve(token), pid=pid, statuses=rows)
+        return page(
+            request,
+            "credentials",
+            s=auth.resolve(token),
+            pid=pid,
+            statuses=rows,
+            retired_key=retired_key,
+        )
 
     @app.post("/credentials")
     async def credentials_change(request: Request) -> Response:
@@ -1228,6 +1245,8 @@ def create_app(
             await run_in_threadpool(vault.initialize, token, data.get("csrf", ""))
         elif data.get("intent") == "rotate":
             await run_in_threadpool(vault.rotate, token, data.get("csrf", ""))
+        elif data.get("intent") == "revoke-retired":
+            await run_in_threadpool(vault.revoke, token, data.get("csrf", ""), "itad", "api-key")
         elif data.get("intent") == "revoke":
             await run_in_threadpool(
                 vault.revoke,
@@ -1281,7 +1300,10 @@ def create_app(
             request,
             "privacy",
             **data,
-            consents=consent,
+            consents=[r for r in consent if r["scope"] != "itad.pricing"],
+            retired_grant=any(
+                r["scope"] == "itad.pricing" and r["status"] == "granted" for r in consent
+            ),
             export_parts=stewardship.parts(token, data["pid"]) if data["pid"] else ("", 0),
             notice_version=NOTICE_VERSION,
             account_choices=[dict(r) for r in _privacy_accounts(token)],
@@ -1323,7 +1345,7 @@ def create_app(
             stewardship.consent,
             request.cookies.get(cookie, ""),
             pid,
-            data.get("scope", ""),
+            "itad.pricing" if data.get("intent") == "revoke-retired" else data.get("scope", ""),
             data.get("grant") == "yes",
             data.get("owner") == "yes",
         )

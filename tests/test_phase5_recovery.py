@@ -241,7 +241,7 @@ def test_restore_ciphertext_with_correct_missing_and_recovered_key(ready, tmp_pa
     vault = ProtectedVault(db, auth, keys)
     vault.initialize(token, csrf)
     invented = "invented-vault-recovery-example-only"
-    vault.replace(token, csrf, "itad", "api-key", invented)
+    vault.replace(token, csrf, "steam", "api-key", invented)
     bundle = backup(db, copies)
     assert invented.encode() not in (bundle / "database.sqlite3").read_bytes()
     target_folder = tmp_path / "recovered"
@@ -249,15 +249,15 @@ def test_restore_ciphertext_with_correct_missing_and_recovered_key(ready, tmp_pa
     target = Database(target_folder / "app.sqlite3")
     restore(target, bundle, copies)
     recovered = ProtectedVault(target, Auth(target), keys)
-    assert recovered.dispatch_secret("itad", "api-key", mock=True).value == invented
+    assert recovered.dispatch_secret("steam", "api-key", mock=True).value == invented
     encoded = (keys / "keyring.json").read_bytes()
     (keys / "keyring.json").unlink()
     with pytest.raises(CredentialError):
-        recovered.dispatch_secret("itad", "api-key", mock=True)
+        recovered.dispatch_secret("steam", "api-key", mock=True)
     assert not (keys / "keyring.json").exists()  # never silently regenerate
     (keys / "keyring.json").write_bytes(encoded)
     (keys / "keyring.json").chmod(0o600)
-    assert recovered.dispatch_secret("itad", "api-key", mock=True).value == invented
+    assert recovered.dispatch_secret("steam", "api-key", mock=True).value == invented
 
 
 def test_supported_schema19_snapshot_restore_migrates_under_hold(tmp_path):
@@ -310,7 +310,7 @@ def test_offline_explicit_lost_key_discard_never_overwrites_material(ready, tmp_
     keys.mkdir(mode=0o700)
     vault = ProtectedVault(db, auth, keys)
     vault.initialize(token, csrf)
-    vault.replace(token, csrf, "itad", "api-key", "invented-reentry-test")
+    vault.replace(token, csrf, "steam", "api-key", "invented-reentry-test")
     with pytest.raises(CredentialError):
         discard_unrecoverable(db, keys, "wrong")
     with pytest.raises((CredentialError, MaintenanceError)):

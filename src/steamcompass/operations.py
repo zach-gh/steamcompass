@@ -52,6 +52,7 @@ class Operations:
     ) -> None:
         self.database, self.backup_directory, self.clock = database, backup_directory, clock
         self.synthetic_pumps = synthetic_pumps
+        self._startup = True
         integer(backup_copies, 365)
         self.backup_copies = backup_copies
 
@@ -72,6 +73,29 @@ class Operations:
         with self.database.transaction(write=True) as c:
             if c.execute("SELECT maintenance FROM operation_state").fetchone()[0]:
                 return 0
+            if self._startup:
+                # D-067. Fence pre-upgrade work once per worker, before any
+                # maintenance snapshot. Preserve settings, events and history.
+                c.execute(
+                    "UPDATE provider_activations SET enabled=0,revision=revision+1,changed=? "
+                    "WHERE provider='itad' AND enabled=1",
+                    (now,),
+                )
+                c.execute(
+                    "UPDATE price_schedules SET authorization='retired' "
+                    "WHERE authorization!='retired'"
+                )
+                c.execute(
+                    "UPDATE price_jobs SET state='cancelled',outcome='retired',"
+                    "lease=NULL,fence=fence+1 WHERE state IN ('pending','running')"
+                )
+                c.execute(
+                    "UPDATE delivery_outbox SET "
+                    "state=CASE WHEN state='running' THEN 'ambiguous' ELSE 'cancelled' END,"
+                    "outcome='retired',lease=NULL,fence=fence+1 "
+                    "WHERE state IN ('pending','running') AND event_id IN "
+                    "(SELECT id FROM price_events)"
+                )
             c.execute(
                 "UPDATE maintenance_schedules SET lease=NULL,fence=fence+1,"
                 "due=min(due,?),outcome='interrupted' WHERE lease<=?",
@@ -92,6 +116,7 @@ class Operations:
                     (now + LEASE, now, now + job["cadence"], job["kind"]),
                 )
                 job["fence"] += 1
+        self._startup = False
         for job in jobs:
             outcome = "successful"
             try:

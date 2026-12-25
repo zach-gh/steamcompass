@@ -10,7 +10,7 @@ from playwright.sync_api import expect, sync_playwright
 
 from steamcompass.database import Database
 from steamcompass.demo_prices import seed_prices
-from steamcompass.design_demo import seed
+from steamcompass.design_demo import seed, seed_compatibility_alert
 from tools.check_browser import ORIGIN, PROJECT, server
 
 
@@ -29,6 +29,7 @@ def main():
         password = secrets.token_urlsafe(32) + " synthetic"
         seed(db, password)
         seed_prices(db)
+        seed_compatibility_alert(db)
         browser = pw.chromium.launch()
         for normal in (True, False):
             context = browser.new_context(reduced_motion="reduce")
@@ -76,8 +77,13 @@ def main():
                         if name == "wishlist-detail":
                             expect(page.locator('input[name="target"]')).to_have_count(0)
                             expect(page.locator('form[action*="/rules"]')).to_have_count(0)
+                        if name == "alerts":
+                            expect(
+                                page.get_by_text("Compatibility changed", exact=True)
+                            ).to_be_visible()
+                            expect(page.get_by_text("Archived event", exact=True)).to_have_count(0)
                     page.goto(ORIGIN + "/wishlist?profile=1")
-                    page.get_by_label("Search tracked games", exact=True).fill("Starfall")
+                    page.get_by_label("Search wishlist", exact=True).fill("Starfall")
                     page.get_by_role("button", name="Apply", exact=True).click()
                     expect(
                         page.get_by_role("heading", name="1 matching game", exact=True)

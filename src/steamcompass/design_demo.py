@@ -1,10 +1,12 @@
 "Explicit foreground-only synthetic visual sample. Never selects the normal database."
 
 import socket
+import time
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from uuid import uuid4
 
 import uvicorn
 
@@ -63,6 +65,49 @@ def seed(database: Database, secret: str) -> None:
         c.execute("UPDATE auth_state SET onboarding=1")
 
 
+def seed_wishlist(database: Database) -> None:
+    """Only local memberships and notes, with no provider settings or tracking."""
+    with database.transaction(write=True) as c:
+        if c.execute("SELECT 1 FROM steam_profiles WHERE id=1").fetchone():
+            names = (
+                "Starfall Caravan",
+                "Glass Harbor",
+                "Ember Atlas",
+                "Midnight Circuit",
+                "Quiet Orbit",
+                "Signal Beyond",
+            )
+            now = time.time()
+            c.executemany(
+                "INSERT INTO wishlist(profile_id,appid,name,note,changed,tracking) "
+                "VALUES(1,?,?,'Authored synthetic demo record',?,0)",
+                ((3100000 + i, name, now) for i, name in enumerate(names)),
+            )
+
+
+def seed_compatibility_alert(database: Database) -> None:
+    """A local synthetic alert for disposable browser tests, with an inactive rule."""
+    now, event = time.time(), uuid4().hex
+    with database.transaction(write=True) as c:
+        device = c.execute(
+            "INSERT INTO devices(profile_id,name,kind,characteristics,revision,context_revision) "
+            "VALUES(1,'Invented desktop','linux-desktop','{}',1,1)"
+        ).lastrowid
+        c.execute(
+            "INSERT INTO compatibility_rules VALUES(1,3000000,?,1,'fixture','fixture',"
+            "0,1,0,NULL,NULL,NULL,1)",
+            (device,),
+        )
+        c.execute(
+            "INSERT INTO notification_events VALUES(?,1,3000000,'compatibility',?)", (event, now)
+        )
+        c.execute(
+            "INSERT INTO compatibility_events VALUES(?,1,3000000,?,1,1,'mixed','favorable',"
+            "'synthetic comparison',?,?)",
+            (event, device, now, now),
+        )
+
+
 class DemoStartupError(Exception):
     def __init__(self, port: int) -> None:
         super().__init__(
@@ -93,9 +138,7 @@ def serve_demo(secret: str, listener: socket.socket) -> None:
         database = Database(Path(directory) / "concept.sqlite3")
         seed(database, secret)
         seed_facts(database)
-        from steamcompass.demo_prices import seed_prices
-
-        seed_prices(database)
+        seed_wishlist(database)
         from steamcompass.demo_personal import seed_personal
 
         seed_personal(database, secret)

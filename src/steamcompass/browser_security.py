@@ -23,10 +23,12 @@ async def protect(
     settings: Settings | None = None,
 ) -> Response:
     production = settings is not None and settings.runtime_mode == "production"
+    native = production and settings is not None and settings.native_tls_directory is not None
     origin = f"http://{request.headers.get('host', '')}"
     forwarding = {"forwarded", "x-forwarded-host", "x-forwarded-proto", "x-forwarded-for"}
     if (
         production
+        and not native
         and request.method == "GET"
         and request.scope["path"] == "/health"
         and request.client is not None
@@ -36,7 +38,29 @@ async def protect(
     ):
         # Container-local liveness only: no database, setup, user or provider state.
         return secured(PlainTextResponse("ok"))
-    if production:
+    if native:
+        assert settings is not None and settings.canonical_origin is not None
+        origin = settings.canonical_origin
+        if (
+            request.client is None
+            or request.client.host != "127.0.0.1"
+            or request.scope["scheme"] != "https"
+            or any(
+                k.startswith("x-forwarded-")
+                or k
+                in {
+                    "forwarded",
+                    "remote-user",
+                    "x-remote-user",
+                    "x-auth-request-user",
+                    "x-authenticated-user",
+                    "x-real-ip",
+                }
+                for k in request.headers
+            )
+        ):
+            return secured(PlainTextResponse("Invalid local TLS request", 400))
+    elif production:
         assert settings is not None and settings.canonical_origin is not None
         origin = settings.canonical_origin
         expected = {

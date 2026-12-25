@@ -45,7 +45,9 @@ def browser(ready):
             )
             assert response.status_code == 404
             # Exercise legacy records directly while keeping their creation route retired.
-            Alerts(store, auth).configure(token, 1, 220, kind, True, revision)
+            Alerts(store, auth, include_archived=True).configure(
+                token, 1, 220, kind, True, revision
+            )
         yield client
 
 
@@ -128,8 +130,8 @@ def test_exact_direct_offer_drives_target_and_local_low(browser, ready, monkeypa
     assert "USD 10.00" not in detail.text and "Edition unverified" not in detail.text
     alerts = browser.get(ALERTS)
     assert alerts.status_code == 200
-    assert "2 events" in alerts.text
-    assert "Archived event" in alerts.text and "Target reached" not in alerts.text
+    assert "0 events" in alerts.text
+    assert "Archived event" not in alerts.text and "Target reached" not in alerts.text
     assert "USD 10.00" not in alerts.text and PRODUCT not in alerts.text
     with ready[0].transaction() as c:
         assert c.execute(

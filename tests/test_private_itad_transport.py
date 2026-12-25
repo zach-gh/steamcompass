@@ -122,7 +122,7 @@ def prepared(tmp_path):
             token, profile.id, aid, {"tracking": True, "alerts": True, "target_minor": 1000}
         )
         revision = wishlist.detail(token, str(profile.id), aid)["w"]["revision"]
-        alerts = Alerts(store, auth)
+        alerts = Alerts(store, auth, include_archived=True)
         for kind in ("target", "local_low"):
             alerts.configure(token, profile.id, aid, kind, True, revision)
     vault = Vault(db, auth, keydir)

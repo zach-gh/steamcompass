@@ -33,8 +33,10 @@ class DeliveryQueue:
         *,
         clock: Callable[[], float] = time.time,
         resolver: Callable[[str], tuple[str, ...]] | None = None,
+        include_archived: bool = False,
     ) -> None:
         self.store, self.auth, self.vault = store, auth, vault
+        self.include_archived = include_archived
         self.destination, self.adapter, self.clock, self.resolver = (
             destination,
             adapter or Ntfy(),
@@ -85,6 +87,7 @@ class DeliveryQueue:
         if (
             not config
             or not self.adapter.synthetic
+            or (event["kind"] != "compatibility" and not self.include_archived)
             or config["destination_digest"] != self._digest()
         ):
             raise AccessDenied()
@@ -195,16 +198,17 @@ class DeliveryQueue:
                 "pc.profile_id=e.profile_id AND pc.scope='ntfy.delivery' AND pc.status='granted' "
                 "WHERE e.created>=? AND NOT EXISTS(SELECT 1 FROM delivery_outbox o "
                 "WHERE o.event_id=e.id) AND ("
-                "(e.kind!='compatibility' AND EXISTS(SELECT 1 FROM wishlist w JOIN price_rules r "
-                "ON r.profile_id=w.profile_id AND r.appid=w.appid AND r.kind=e.kind "
-                "WHERE w.profile_id=e.profile_id AND w.appid=e.appid AND w.tracking=1 "
+                "(? AND e.kind!='compatibility' AND EXISTS(SELECT 1 FROM wishlist w "
+                "JOIN price_rules r ON r.profile_id=w.profile_id AND r.appid=w.appid "
+                "AND r.kind=e.kind WHERE w.profile_id=e.profile_id AND w.appid=e.appid "
+                "AND w.tracking=1 "
                 "AND w.alerts=1 AND r.enabled=1 AND r.revision=e.rule_revision "
                 "AND r.wish_revision=w.revision)) OR "
                 "(e.kind='compatibility' AND EXISTS(SELECT 1 FROM compatibility_rules r "
                 "WHERE r.profile_id=e.profile_id AND r.appid=e.appid AND r.device_id=e.device_id "
                 "AND r.enabled=1 AND r.revision=e.rule_revision))) "
                 "ORDER BY e.created,e.id LIMIT 100",
-                (self.clock() - 90 * 86400,),
+                (self.clock() - 90 * 86400, self.include_archived),
             ).fetchall()
             for row in rows:
                 count += self.enqueue_event(c, row["id"])

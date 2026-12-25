@@ -1,9 +1,5 @@
 <p align="center">
 
-Latest evidence (December8,2026 Eastern): [NE-1A INCOMPLETE findings and NE-1B preparation](docs/PHASE-5-NE1-RESULTS.md). One bounded read-only inspection completed with retained caps/races and three inspector defects; no repeat was performed. Exact VM-only fixture/controller/network artifacts remain closed and unapproved. [Official remediation recommendation](docs/PHASE-5-NE1-ADVISORY-RECOMMENDATION.md) grants no waiver/deadline. First-start stays NO-GO; no VM, runtime, probe or host configuration operation is authorized.
-
-Current controller review: accepted4bc7850 is preparation only. Strict status parsing and independent guardian/lease/start serialization are implemented with closed host entrypoints and nonroot scratch-process evidence. [Bounded next-evidence plan](docs/PHASE-5-FIRST-START-NEXT-EVIDENCE.md) is proposed, unexecuted. Source inspection corrects the earlier assumption: stock Engine startup invokes `runc features`; vulnerable-function/live reachability remains distinct. No operational waiver or active advisory deadline exists. First-start stays NO-GO; no privileged inspection/rehearsal, runtime, network or firewall operation is authorized.
-
   <img src="docs/assets/steamcompass.svg" alt="SteamCompass compass emblem" width="128" height="128">
 </p>
 
@@ -15,11 +11,17 @@ SteamCompass is a planned self-hosted gaming library intelligence dashboard for 
 
 ## Project status
 
+[Native single-owner beta](docs/phase-5-beta/native.md) · Offline qualification build. Direct HTTPS on loopback, a separately supervised worker and encrypted backup recovery are available for synthetic rehearsal. Owner installation, boot recovery and independent backup retrieval remain unverified. The Steam transport stays closed.
+
 [Persistent private beta](docs/phase-5-beta/persistent.md) · The operator verified S-2 across a worker restart. All four requests were used. Ordinary Steam access remains closed pending separate qualification and authorization.
 
 [Practical v1.0 integration status](docs/phase-5-integration/README.md) · Offline features frozen at `322034f`. Steam sync, aggregate reviews, community evidence and non-pricing notifications remain required. Manual wishlist entries and notes remain. Price tracking and deal alerts have been removed from the roadmap. [Accepted allocation](docs/V1-ACCEPTANCE-SPEC.md#current-release-allocation). Live activation, deployment and release remain on hold.
 
 ### Earlier checkpoints
+
+Latest evidence (December8,2026 Eastern): [NE-1A INCOMPLETE findings and NE-1B preparation](docs/PHASE-5-NE1-RESULTS.md). One bounded read-only inspection completed with retained caps/races and three inspector defects; no repeat was performed. Exact VM-only fixture/controller/network artifacts remain closed and unapproved. [Official remediation recommendation](docs/PHASE-5-NE1-ADVISORY-RECOMMENDATION.md) grants no waiver/deadline. First-start stays NO-GO; no VM, runtime, probe or host configuration operation is authorized.
+
+Current controller review: accepted4bc7850 is preparation only. Strict status parsing and independent guardian/lease/start serialization are implemented with closed host entrypoints and nonroot scratch-process evidence. [Bounded next-evidence plan](docs/PHASE-5-FIRST-START-NEXT-EVIDENCE.md) is proposed, unexecuted. Source inspection corrects the earlier assumption: stock Engine startup invokes `runc features`; vulnerable-function/live reachability remains distinct. No operational waiver or active advisory deadline exists. First-start stays NO-GO; no privileged inspection/rehearsal, runtime, network or firewall operation is authorized.
 
 Current direction (December 10, 2026 Eastern). [Mojito delivery checkpoint](docs/PHASE-5-MOJITO-CHECKPOINT.md) prioritizes a provider-disabled LAN milestone and keeps the finite private ITAD pricing check separately gated. Awcachy connected-preview work is paused. Mojito first-start, deployment and public v1.0 remain held.
 

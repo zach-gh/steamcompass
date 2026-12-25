@@ -485,6 +485,18 @@ def main(argv: Sequence[str] | None = None) -> int:
                 print(
                     "Check separate backup storage, permissions and free space. Keep prior copies."
                 )
+    elif config.settings.native_tls_directory is not None:
+        from steamcompass.credentials import CredentialError
+        from steamcompass.native_tls import serve
+
+        try:
+            serve(config.settings)
+        except (OSError, ConfigError, CredentialError, MaintenanceError, DatabaseError):
+            print(
+                "Native startup refused. Check the database, certificate and service status.",
+                file=sys.stderr,
+            )
+            return 3
     else:
         uvicorn.run(
             create_app(config.settings),

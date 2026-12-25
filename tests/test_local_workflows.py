@@ -9,7 +9,7 @@ import pytest
 from steamcompass.alerts import Alerts
 from steamcompass.demo_facts import seed_facts
 from steamcompass.demo_personal import seed_personal
-from steamcompass.demo_prices import seed_prices
+from steamcompass.design_demo import seed_compatibility_alert
 from steamcompass.repository import Store
 from steamcompass.wishlist import Query, Wishlist
 from tests.test_web_security import SECRET, login, post
@@ -66,7 +66,7 @@ def test_rule_filters_distinguish_preferences_and_current_revisions(browser):
     client, auth = browser
     token, _ = auth.login("explorer", SECRET, "rule-fixture")
     store = Store(auth.db)
-    wishes, alerts = Wishlist(store, auth), Alerts(store, auth)
+    wishes, alerts = Wishlist(store, auth), Alerts(store, auth, include_archived=True)
     login(client)
     for pid in (1, 2):
         wishes.add(
@@ -109,7 +109,7 @@ def test_rule_filters_distinguish_preferences_and_current_revisions(browser):
 
 def test_read_action_retains_unread_view_and_page(browser):
     client, auth = browser
-    seed_prices(auth.db)
+    seed_compatibility_alert(auth.db)
     login(client)
     page = client.get("/alerts?profile=1&unread=yes")
     assert "/alerts/read?profile=1&amp;unread=yes" in page.text

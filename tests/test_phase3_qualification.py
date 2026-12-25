@@ -141,10 +141,9 @@ def test_mocked_live_boundary_tls_no_proxy_retries_cleanup_redaction(tmp_path, m
     monkeypatch.setattr(
         q, "permit", lambda parent: None
     )  # synthetic permit; all transport remains mocked
-    monkeypatch.setattr(q.httpx, "AsyncHTTPTransport", factory)
     caplog.set_level(logging.DEBUG)
     with directory(tmp_path) as parent:
-        result = q.run_live(parent)
+        result = q.run_fixture(parent, factory)
     assert result["requests"] == 10 and len(calls) == 10
     assert settings[0]["verify"] is True and settings[0]["trust_env"] is False
     assert settings[0]["retries"] == 0
@@ -157,17 +156,16 @@ def test_mocked_failure_cleans_ephemeral_input_and_preserves_consumed_ledger(tmp
     source.write_text(MARKER)
     source.chmod(0o600)
     monkeypatch.setattr(q, "permit", lambda parent: None)
-    monkeypatch.setattr(
-        q.httpx,
-        "AsyncHTTPTransport",
-        lambda **kwargs: httpx.MockTransport(lambda request: httpx.Response(403)),
-    )
+
+    def refused(**kwargs):
+        return httpx.MockTransport(lambda request: httpx.Response(403))
+
     with directory(tmp_path) as parent, pytest.raises(q.Stop):
-        q.run_live(parent)
+        q.run_fixture(parent, refused)
     assert not source.exists()
     assert (tmp_path / q.LEDGER).stat().st_mode & 0o777 == 0o600
     with directory(tmp_path) as parent, pytest.raises(q.Stop):
-        q.run_live(parent)
+        q.run_fixture(parent, refused)
 
 
 def test_ledger_fsync_failure_closes_descriptor_and_preserves_fail_stop(tmp_path, monkeypatch):
@@ -194,14 +192,13 @@ def test_synthetic_ordinary_interrupt_removes_input_without_renewing_ledger(tmp_
     source.write_text(MARKER)
     source.chmod(0o600)
     monkeypatch.setattr(q, "permit", lambda parent: None)
-    monkeypatch.setattr(q.httpx, "AsyncHTTPTransport", lambda **kw: httpx.MockTransport(q.fixture))
 
     async def interrupted(*args, **kwargs):
         raise KeyboardInterrupt()
 
     monkeypatch.setattr(q, "plan", interrupted)
     with directory(tmp_path) as parent, pytest.raises(KeyboardInterrupt):
-        q.run_live(parent)
+        q.run_fixture(parent, lambda **kw: httpx.MockTransport(q.fixture))
     assert not source.exists()
     with directory(tmp_path) as parent, pytest.raises(q.Stop):
         q.Ledger(parent)

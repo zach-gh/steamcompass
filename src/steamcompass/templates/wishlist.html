@@ -4,7 +4,7 @@
 {% if concept %}<div class="demo-strip"><span class="chip">SYNTHETIC DEMO</span><p>Invented local records.</p></div>{% endif %}
 {% if pid %}<form class="library-filters panel" action="/wishlist" method="get" hx-get="/wishlist" hx-target="#main" hx-select="#main" hx-swap="outerHTML" hx-push-url="true">
 <input type="hidden" name="profile" value="{{ pid or '' }}"><input type="hidden" name="size" value="{{ query.size }}"><div class="search-row">
-<label>Search tracked games<input type="search" name="q" maxlength="128" value="{{ query.q }}"></label>
+<label>Search wishlist<input type="search" name="q" maxlength="128" value="{{ query.q }}"></label>
 <label>Sort by<select name="sort">{% for key in ['name','appid'] %}<option value="{{ key }}"{{ ' selected' if query.sort==key else '' }}>{{ key|capitalize }}</option>{% endfor %}</select></label>
 <button class="primary">Apply</button><a class="button secondary" href="/wishlist?profile={{ pid or '' }}">Reset</a></div><span class="loading-state" role="status">Loading local records…</span></form>{% endif %}
 <div class="section-heading"><div><h2 tabindex="-1">{{ count }} matching {{ 'game' if count==1 else 'games' }}</h2><p class="muted">{{ total }} local memberships</p></div>{% if pid %}<a class="button secondary" href="/wishlist/import?profile={{ pid }}">Import wishlist</a>{% endif %}</div>

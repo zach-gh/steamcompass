@@ -1,0 +1,24 @@
+#!/usr/bin/bash
+# Optional owner-only trust in a new RAM-backed Firefox profile, never host trust.
+set -euo pipefail
+umask 077
+[[ $EUID != 0 && -t 0 && -t 1 && ${1:-} =~ ^[0-9a-f]{64}$ && $# == 1 ]]
+[[ $(findmnt -rn -o FSTYPE -T "/run/user/$UID") == tmpfs ]]
+session=$(mktemp -d "/run/user/$UID/steamcompass-XXXXXXXX")
+profile=$session/profile
+mkdir "$profile" "$session/tmp"
+cp /opt/steamcompass/local-ca.pem "$session/ca.pem"
+actual=$(openssl x509 -in "$session/ca.pem" -outform DER | sha256sum | cut -d' ' -f1)
+[[ $actual == "$1" ]]
+certutil -N -d "sql:$profile" --empty-password
+certutil -A -d "sql:$profile" -n "SteamCompass private beta" -t 'C,,' -i "$session/ca.pem"
+export HOME=$session TMPDIR=$session/tmp XDG_CONFIG_HOME=$session/config
+export XDG_CACHE_HOME=$session/cache XDG_DATA_HOME=$session/data XDG_STATE_HOME=$session/state
+export MOZ_CRASHREPORTER_DISABLE=1
+unset SSLKEYLOGFILE MOZ_LOG MOZ_LOG_FILE
+printf '%s\n' 'user_pref("network.proxy.type", 0);' \
+    'user_pref("signon.rememberSignons", false);' \
+    'user_pref("browser.shell.checkDefaultBrowser", false);' \
+    'user_pref("network.dns.disablePrefetch", true);' >"$profile/user.js"
+exec /usr/bin/firefox --no-remote --profile "$profile" --private-window \
+    https://steamcompass.localhost:8443/

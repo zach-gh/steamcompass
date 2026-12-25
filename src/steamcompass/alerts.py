@@ -172,20 +172,25 @@ def evaluate(
         )
 
 
-def unread_total(c: sqlite3.Connection, user_id: int, pid: int) -> int:
+def unread_total(
+    c: sqlite3.Connection, user_id: int, pid: int, *, include_archived: bool = False
+) -> int:
     """Count in the caller's authorized profile snapshot, using this account's read state."""
     return int(
         c.execute(
             "SELECT count(*) FROM notification_details e LEFT JOIN notification_reads r "
-            "ON r.event_id=e.id AND r.user_id=? WHERE e.profile_id=? AND r.event_id IS NULL",
-            (user_id, pid),
+            "ON r.event_id=e.id AND r.user_id=? WHERE e.profile_id=? AND r.event_id IS NULL "
+            "AND (? OR e.kind='compatibility')",
+            (user_id, pid, include_archived),
         ).fetchone()[0]
     )
 
 
 class Alerts:
-    def __init__(self, store: Store, auth: Auth) -> None:
+    def __init__(self, store: Store, auth: Auth, *, include_archived: bool = False) -> None:
         self.store, self.auth = store, auth
+        # The historical union remains available to offline regression fixtures.
+        self.include_archived = include_archived
 
     def configure(
         self,
@@ -197,7 +202,11 @@ class Alerts:
         wish_revision: int,
         rule_revision: int = 0,
     ) -> None:
-        if kind not in ("target", "local_low") or type(enabled) is not bool:
+        if (
+            not self.include_archived
+            or kind not in ("target", "local_low")
+            or type(enabled) is not bool
+        ):
             raise ValidationError("unsupported pricing alert rule")
         integer(wish_revision)
         with self.store.database.transaction(write=True) as c:
@@ -232,15 +241,17 @@ class Alerts:
         with self.store.database.transaction() as c:
             s = self.auth._session(c, token)
             self.store._authorize(c, Actor(s.user_id, self.store._authority), pid)
-            where = "e.profile_id=?" + (" AND r.event_id IS NULL" if unread else "")
+            where = "e.profile_id=? AND (? OR e.kind='compatibility')"
+            if unread:
+                where += " AND r.event_id IS NULL"
             join = (
                 " FROM notification_details e LEFT JOIN notification_reads r ON r.event_id=e.id "
                 "AND r.user_id=? "
             )
             count = c.execute(
-                "SELECT count(*)" + join + "WHERE " + where, (s.user_id, pid)
+                "SELECT count(*)" + join + "WHERE " + where, (s.user_id, pid, self.include_archived)
             ).fetchone()[0]
-            unread_count = unread_total(c, s.user_id, pid)
+            unread_count = unread_total(c, s.user_id, pid, include_archived=self.include_archived)
             events = [
                 dict(r)
                 for r in c.execute(
@@ -249,7 +260,7 @@ class Alerts:
                     + "WHERE "
                     + where
                     + " ORDER BY e.created DESC,e.id LIMIT 50 OFFSET ?",
-                    (s.user_id, pid, (page - 1) * 50),
+                    (s.user_id, pid, self.include_archived, (page - 1) * 50),
                 )
             ]
             return dict(
@@ -268,26 +279,24 @@ class Alerts:
         with self.store.database.transaction(write=True) as c:
             s = self.auth._session(c, token)
             self.store._authorize(c, Actor(s.user_id, self.store._authority), pid)
-            if (
-                event is not None
-                and not c.execute(
-                    "SELECT 1 FROM notification_events WHERE id=? AND profile_id=?", (event, pid)
-                ).fetchone()
-            ):
+            selected = (
+                " FROM notification_events WHERE profile_id=? "
+                "AND (? OR kind='compatibility') AND (? IS NULL OR id=?)"
+            )
+            args = (pid, self.include_archived, event, event)
+            if event is not None and not c.execute("SELECT id" + selected, args).fetchone():
                 raise GameMissing()
             if read:
                 c.execute(
-                    "INSERT INTO notification_reads SELECT id,?,? FROM notification_events "
-                    "WHERE profile_id=? AND (? IS NULL OR id=?) "
+                    "INSERT INTO notification_reads SELECT id,?,?" + selected + " "
                     "ON CONFLICT(event_id,user_id) DO NOTHING",
-                    (s.user_id, self.auth.clock(), pid, event, event),
+                    (s.user_id, self.auth.clock(), *args),
                 )
             else:
                 c.execute(
                     "DELETE FROM notification_reads WHERE user_id=? AND event_id IN "
-                    "(SELECT id FROM notification_events WHERE profile_id=? AND"
-                    " (? IS NULL OR id=?))",
-                    (s.user_id, pid, event, event),
+                    "(SELECT id" + selected + ")",
+                    (s.user_id, *args),
                 )
 
 
